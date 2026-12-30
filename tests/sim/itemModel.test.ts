@@ -5,6 +5,7 @@ import { HUSBANDRY_ITEMS } from '../../src/content/items/husbandry';
 import { FISH_ITEMS } from '../../src/content/items/fish';
 import { FURNITURE_ITEMS } from '../../src/content/items/furniture';
 import { DISH_ITEMS } from '../../src/content/items/dishes';
+import { TRAIL_ITEMS } from '../../src/content/items/unwritten';
 import { TIER34_ITEMS } from '../../src/content/items/tier34';
 import { TIER78_ITEMS } from '../../src/content/items/tier78';
 import { OFF_HAND_ITEMS } from '../../src/content/items/offHand';
@@ -325,6 +326,7 @@ describe('item set', () => {
         ...TIER78_ITEMS,
         ...MAGIC_WEAPONS,
         ...OFF_HAND_ITEMS,
+        ...TRAIL_ITEMS, // The eight trails' ends (POW-M11-04), counted in `farTrails`.
       ].map((i) => i.id),
     );
     const all = Object.values(ITEMS).filter((i) => !farm.has(i.id));

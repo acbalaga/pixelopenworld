@@ -1,13 +1,15 @@
 import { FAR } from '../../../content/balance/unwritten';
 import type { FillBiome } from '../../../content/world/fill';
-import { FAR_OPEN_OBJECTS, type FarWall } from '../../../content/world/unwritten/fill';
+import type { FarWall } from '../../../content/world/unwritten/fill';
 import { FAR_LANDS, type FarLandDef } from '../../../content/world/unwritten/lands';
 import { Terrain, tilesetId } from '../../../content/world/tileset';
-import { CHUNK_TILES as T, createChunk, Solid, tileIndex, type Chunk } from '../chunk';
+import { CHUNK_TILES as T, createChunk, tileIndex, type Chunk } from '../chunk';
 import { cliffPart, wetGround } from '../fill/ground';
 import { h32 } from '../fill/roll';
 import { scatterAt } from '../fill/scatter';
 import { noise } from './noise';
+import { farPlaces } from './places';
+import { farSolid } from './solid';
 import { ashore, landAt, nearLanding, trackAt, wallAt } from './place';
 
 /**
@@ -29,14 +31,6 @@ const SALT = {
 /** Heights: raised ground, and the wall round the Continent. */
 const RAISED = 1;
 const WALL = 2;
-
-const OPEN = new Set(FAR_OPEN_OBJECTS.map(tilesetId));
-/** What a made tile is to a walker (the bake asks the sprites; `farChunk.test` holds this to them). */
-export function farSolid(ground: number, object: number): number {
-  if (ground === Terrain.Sea || ground === Terrain.BlackWater || ground === Terrain.Spring)
-    return Solid.Water;
-  return object !== 0 && !OPEN.has(object) ? Solid.Full : Solid.None;
-}
 
 /** Two octaves, the broad one worth three of the fine one. */
 const broad = (x: number, y: number, s: number, fine: number, a: number, b: number): number =>
@@ -70,7 +64,7 @@ interface Spot {
   height: number;
 }
 
-/** The land of a chunk: its layers, with nothing alive in it yet (`farChunk` in `./index` adds that). */
+/** The land of a chunk: its layers and the places in it, with nothing alive in it yet (`farChunk` in `./index` adds that). */
 export function farGround(cx: number, cy: number): Chunk {
   const c = createChunk(cx, cy);
   const S = T + 2;
@@ -94,6 +88,7 @@ export function farGround(cx: number, cy: number): Chunk {
       else layLand(c, i, cx * T + x, cy * T + y, s, beside);
       c.collision[i] = farSolid(c.ground[i] as number, c.object[i] as number);
     }
+  farPlaces(c);
   return c;
 }
 

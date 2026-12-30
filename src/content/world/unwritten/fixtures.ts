@@ -1,5 +1,13 @@
-import { FAR_VENT, FAR_WIND } from '../../balance/unwritten';
+import { FAR_FINDS as F, FAR_STONE, FAR_VENT, FAR_WIND } from '../../balance/unwritten';
+import { NODES } from '../../items/recipes';
 import type { FixtureDef } from '../fixtures';
+import { FAR_PARTS } from './below';
+import { FAR_FIXTURE, farChest, farHoard, farPack } from './finds';
+import { ALL_CLUES, clueKind, trailChest } from './handmade';
+import { CLUE_LOOK } from './ids';
+import { FAR_TRAILS } from './trails';
+import { FAR_LANDS, type FarLand } from './lands';
+import { FAR_LIFE_OF, FAR_TIER_OF } from './life';
 
 /**
  * What the ground and the wind do by themselves out there (POW-M11-02, design/17, Six lands): vents on the
@@ -19,6 +27,46 @@ export const farLane = (dir: FarWind): { w: number; h: number } =>
     ? { w: FAR_WIND.wide, h: FAR_WIND.long }
     : { w: FAR_WIND.long, h: FAR_WIND.wide };
 
+/** The tiers a find comes in: the land's own, to the last there are goods of. */
+const TIERS = [5, 6, 7, 8] as const;
+
+/** What a land's ground gives, the best first, of a tier or the one under it. */
+function goods(land: FarLand | null, tier: number): string[] {
+  const nodes = land ? FAR_LIFE_OF[land].nodes : Object.values(FAR_LIFE_OF).flatMap((l) => l.nodes);
+  const of = (t: number): string[] =>
+    [...new Set(nodes)]
+      .filter((n) => FAR_TIER_OF[n] === t)
+      .flatMap((n) => {
+        // What a node mostly gives: its gems stay in the rock.
+        const best = NODES[n]?.yields.reduce((a, b) => (b.weight > a.weight ? b : a));
+        return best ? [best.item] : [];
+      });
+  // Every land has something of tier 5, so there is always a second.
+  return [...new Set([8, 7, 6, 5].filter((t) => t <= tier).flatMap(of))];
+}
+
+const find = (
+  kind: string,
+  sprite: string,
+  coin: number,
+  items: readonly string[],
+  qty: readonly number[],
+): FixtureDef => ({
+  ...{ kind, type: 'chest', sprite, find: true },
+  loot: { coin, items: qty.map((n, i) => ({ item: items[i] as string, qty: n })) },
+});
+
+const FINDS: readonly FixtureDef[] = TIERS.flatMap((t) => [
+  ...(Object.keys(FAR_LANDS) as FarLand[]).flatMap((land) => {
+    const g = goods(land, t);
+    return [
+      find(farChest(land, t), 'prop.chest', F.coin.chest * t, g, F.chest),
+      find(farHoard(land, t), 'prop.chest', F.coin.hoard * t, g, F.hoard),
+    ];
+  }),
+  find(farPack(t), 'prop.far_pack', F.coin.pack * t, goods(null, t), F.pack),
+]);
+
 export const FAR_FIXTURES: readonly FixtureDef[] = [
   {
     kind: FAR_VENT_KIND,
@@ -33,4 +81,28 @@ export const FAR_FIXTURES: readonly FixtureDef[] = [
     sprite: 'prop.far_wind',
     gust: { ...farLane(dir), dir },
   })),
+  ...FINDS,
+  {
+    kind: FAR_FIXTURE.stone,
+    ...{ type: 'waystone', sprite: 'prop.far_stone' },
+    ...{ mends: FAR_STONE.mends, ring: FAR_STONE.ring },
+  },
+  ...ALL_CLUES.map(({ trail, n, id }): FixtureDef => ({
+    ...{ kind: clueKind(trail, n), type: 'look', sprite: 'prop.far_note', size: 10 },
+    look: `${CLUE_LOOK}${id}`,
+  })),
+  ...FAR_TRAILS.map((t, i): FixtureDef => ({
+    ...{ kind: trailChest(i), type: 'chest', sprite: 'prop.chest', find: true },
+    loot: { coin: F.coin.trail, items: [{ item: t.piece, qty: 1 }] },
+  })),
+  ...FAR_PARTS,
+  {
+    kind: FAR_FIXTURE.mouth,
+    ...{ type: 'portal', sprite: 'prop.uc_stair_down', flat: true, far: 'down' },
+  },
+  { kind: FAR_FIXTURE.up, type: 'portal', sprite: 'prop.uc_stair_up', far: 'up' },
+  // The signs that can be seen from far off have nothing on the ground: the land's own view draws them.
+  { kind: FAR_FIXTURE.smoke, type: 'decor' },
+  { kind: FAR_FIXTURE.birds, type: 'decor' },
+  { kind: FAR_FIXTURE.lamp, type: 'decor' },
 ];

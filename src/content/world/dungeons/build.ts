@@ -101,7 +101,7 @@ const LADDER_DOWN = { sprite: 'prop.mine_ladder_down', flat: true } as const;
 const LADDER_UP = { sprite: 'prop.mine_ladder_up' } as const;
 
 /** The plain sprites a theme's kit replaces, by fixture type. */
-function dressed(def: FixtureDef, theme: string | undefined): FixtureDef {
+export function dressed(def: FixtureDef, theme: string | undefined): FixtureDef {
   const kit = theme === undefined ? undefined : THEME_BY_ID.get(theme)?.kit;
   if (!kit) return def;
   const to =

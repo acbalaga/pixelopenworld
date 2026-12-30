@@ -8,6 +8,7 @@ import { moorBoats } from '../boatMoor';
 import { pointsOf } from '../skills';
 import { usePiece } from '../pieces';
 import { houseDoorOpen, housePlotOfDoor, payInnFee, restedBonusPct } from '../housing';
+import { farSim } from '../far/hook';
 import { attune, stoneOfFixture } from './waystones';
 import { wakePointAt } from './singulars';
 import { STATUSES } from '../../content/combat/statuses';
@@ -20,6 +21,7 @@ import { emit } from '../kernel/events';
 import { dirStep, px, SUBPX } from '../kernel/fixed';
 import { countItem, ensureStorage, give, removeItem } from '../items';
 import { DESERT } from '../../content/balance/desert';
+import { STATIONS } from '../../content/items/stations';
 import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
 import { overlapsSolid, type Box, type CollisionGrid } from './collision';
@@ -31,7 +33,7 @@ import { fixtureOfKind, useLever } from './liftCage';
 import { earnCoin } from '../ledger';
 import { SLUICE_HOLD_TICKS } from '../sluice';
 import { BOLT_THROWER as BOLT } from '../../content/balance/dungeons';
-import { applyMods, hasStatus, pathMods } from '../mods';
+import { activeMods, applyMods, hasStatus } from '../mods';
 import { startDive } from '../dive';
 import { touchFlame } from '../flame';
 import { shutTap, tapOpen } from '../taps';
@@ -74,6 +76,8 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
     setComp(state.entities, id, 'body', { w: slab, h: slab, solid: !open });
     return id;
   }
+  // A vent that can be cooked on has nothing to bump into, but it can be used from the front.
+  if (def.type === 'vent' && STATIONS[kind]) setComp(state.entities, id, 'interactable', { kind });
   if (
     def.type === 'portal' ||
     def.type === 'arrival' ||
@@ -514,7 +518,7 @@ function useLedge(state: SimState, who: EntityId, id: EntityId): void {
     return;
   }
   // Cragfoot halves the cost (POW-M8-09 part D); a goat climbs for free.
-  const cost = goat ? 0 : applyMods(def.climb.stamina, 'climbStaPct', pathMods(state, who));
+  const cost = goat ? 0 : applyMods(def.climb.stamina, 'climbStaPct', activeMods(state, who));
   if (pools.sta < cost) {
     emit(state.events, { type: 'denied', id: who, reason: 'stamina' });
     return;
@@ -574,8 +578,9 @@ function useChest(state: SimState, who: EntityId, id: EntityId): void {
     emit(state.events, { type: 'under', who, step: 'keyed' });
   }
   f.open = true;
-  for (const l of def.loot.items) give(state, who, l.item, l.qty, 'chest');
-  if (a && def.loot.coin) earnCoin(state, who, def.loot.coin, 'chest');
+  const from = def.find ? 'find' : 'chest';
+  for (const l of def.loot.items) give(state, who, l.item, l.qty, from);
+  if (a && def.loot.coin) earnCoin(state, who, def.loot.coin, from);
   const j = getComp(state.entities, who, 'journal');
   if (j && def.setsFlag && !j.flags.includes(def.setsFlag)) j.flags.push(def.setsFlag);
   emit(state.events, { type: 'chestOpened', id, who });
@@ -716,11 +721,32 @@ function sleepOutdoors(state: SimState, who: EntityId): boolean {
   return true;
 }
 
+/**
+ * A broken Waystone takes what it asks for, once, and is mended for good (POW-M11-06). Whether this one
+ * works now. The land round one out there tells whoever touches it how hard it is.
+ */
+function mended(state: SimState, who: EntityId, id: EntityId): boolean {
+  const f = getComp(state.entities, id, 'fixture');
+  const inv = getComp(state.entities, who, 'inventory');
+  const asks = f ? FIXTURES[f.kind]?.mends : undefined;
+  if (!f || !inv || !asks) return true;
+  farSim(state)?.tells(state, who);
+  if (f.open) return true;
+  const stone = stoneOfFixture(state, id) ?? '';
+  const missing = asks.filter((i) => countItem(inv, i.item) < i.qty);
+  emit(state.events, { type: 'stoneMend', who, id, stone, missing });
+  if (missing.length > 0) return false;
+  for (const i of asks) removeItem(inv, i.item, i.qty);
+  f.open = true;
+  return true;
+}
+
 function useWaystone(state: SimState, who: EntityId, id: EntityId): void {
   const a = getComp(state.entities, who, 'avatar');
   const p = getComp(state.entities, id, 'pos');
   const pools = getComp(state.entities, who, 'pools');
   if (!a || !p) return;
+  if (!mended(state, who, id)) return;
   // Wake just south of the stone.
   a.respawn = { x: p.x, y: p.y + px(12) };
   if (pools && W.waystoneHeals) {
@@ -1065,7 +1091,7 @@ export function fixturesSystem(state: SimState): void {
     const p = getComp(state.entities, id, 'pos');
     if (!f || def?.type !== 'portal' || !p) continue;
     const leads = def.toCamp ? campGateKind(campNow(state).id) : def.to;
-    if (!leads && !def.cross) continue;
+    if (!leads && !def.cross && !def.far) continue;
     if ((def.unlockedBy || def.shutDoor) && !f.open) continue;
     if (def.when && !isPresent(state, id, def)) continue;
     for (const a of avatars) {
@@ -1105,6 +1131,10 @@ export function fixturesSystem(state: SimState): void {
         emit(state.events, { type: 'houseOffered', id: a, plot: housePlotOfDoor(f.kind) });
         continue;
       }
+      if (def.far) {
+        takeStair(state, a, p, def.far);
+        continue;
+      }
       if (!leads) continue;
       const dest = FIXTURES[leads];
       const dp = portalTarget(state, leads);
@@ -1126,6 +1156,31 @@ export function fixturesSystem(state: SimState): void {
       movedRooms(state, a, from);
     }
   }
+}
+
+/** A stair between the Unwritten and the rooms under it (POW-M11-04): taken once the far side is loaded. */
+function takeStair(
+  state: SimState,
+  who: EntityId,
+  p: { x: number; y: number },
+  way: 'down' | 'up',
+): void {
+  const q = getComp(state.entities, who, 'pos');
+  const to = farSim(state)?.through(
+    Math.floor(p.x / SUBPX / TILE),
+    Math.floor((p.y / SUBPX - 1) / TILE),
+    way,
+  );
+  if (!q || !to) return;
+  const stream = state.stream;
+  if (stream && !stream.source.chunk(Math.floor(to.x / 32), Math.floor(to.y / 32))) return;
+  const from = roomOfPos(state, q.x, q.y);
+  q.x = px(to.x * TILE + TILE / 2);
+  q.y = px(to.y * TILE + 14);
+  const v = getComp(state.entities, who, 'vel');
+  if (v) v.x = v.y = 0;
+  arriveAt(state, who);
+  movedRooms(state, who, from);
 }
 
 /** A plate that wants an exact weight on it goes down for that and nothing else (the Weighing Rooms). */

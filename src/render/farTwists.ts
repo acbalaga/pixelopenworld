@@ -1,10 +1,16 @@
 import { FAR_VENT } from '../content/balance/unwritten';
 import { PALETTE } from '../content/sprites/palette';
 import { FAR_VENT_KIND } from '../content/world/unwritten/fixtures';
+import { FAR_ROOM, isBelow, slotOf } from '../content/world/unwritten/slot';
+import { THEME_BY_ID } from '../content/world/dungeons/themes';
+import { FAR_THEME } from '../content/world/unwritten/rooms';
+import { FAR_FIXTURE } from '../content/world/unwritten/finds';
 import { FAR_TWISTS } from '../content/world/unwritten/twists';
 import { SUBPX } from '../sim/kernel/fixed';
 import type { SimState } from '../sim/state';
 import { ventBeat } from '../sim/systems/dungeon';
+import { dungeonIn } from '../sim/world/far/below';
+import type { FxRoom } from './dungeonFx';
 import type { DrawTwists, FarPen, FarView } from './farHook';
 import { Layer } from './renderer';
 
@@ -131,15 +137,65 @@ const drawTwists: DrawTwists = (pen, state, id, twists, { x, y, tall, facing }, 
   return { scale, hidden: false };
 };
 
+/** A thin column over a fire that is still warm: it leans as it climbs, and shows over the trees. */
+function drawSmoke(pen: FarPen, x: number, y: number, now: number): void {
+  const PUFFS = 14;
+  for (let i = 0; i < PUFFS; i++) {
+    const k = (i + (now % 900) / 900) / PUFFS;
+    const w = 3 + Math.round(k * 7);
+    const lean = Math.round(k * k * 26 + Math.sin(now / 900 + k * 5) * 3 * k);
+    pen.drawRect(
+      Layer.Overhead,
+      x + lean - (w >> 1),
+      y - 6 - Math.round(k * 150),
+      ...([w, w, PALE, 0.42 * (1 - k)] as const),
+    );
+  }
+}
+
+/** A lamp on a long rope from a leaning pole. The wind never lets it hang still. */
+function drawLamp(pen: FarPen, x: number, y: number, now: number): void {
+  for (let k = 0; k < 44; k++)
+    pen.drawRect(Layer.Overhead, x - 12 + (k >> 2), y + 6 - k, 2, 1, EARTH);
+  const swing = Math.sin(now / 900) * 13;
+  const [tx, ty] = [x - 1, y - 38];
+  for (let k = 0; k < 24; k++)
+    pen.drawRect(Layer.Overhead, tx + Math.round((swing * k) / 24), ty + k, 1, 1, PALE, 0.8);
+  const lx = tx + Math.round(swing);
+  pen.drawRect(Layer.Overhead, lx - 3, ty + 23, 7, 8, c(0));
+  pen.drawRect(Layer.Overhead, lx - 2, ty + 24, 5, 6, GLOW);
+  pen.drawRect(Layer.Overhead, lx - 1, ty + 25, 2, 3, PALE);
+  pen.drawLight(Layer.Grade, lx, ty + 27, 76, GLOW, 0.5);
+}
+
+/** Five birds that keep circling one spot: something is down there. */
+function drawBirds(pen: FarPen, x: number, y: number, now: number): void {
+  for (let i = 0; i < 5; i++) {
+    const a = now / (2600 + i * 260) + i * 1.3;
+    const bx = x + Math.round(Math.cos(a) * (26 + i * 7));
+    const by = y - 66 - i * 5 + Math.round(Math.sin(a) * 12);
+    // The wings beat now and then, and are held out for the rest of the way round.
+    const flap = Math.floor(now / 140 + i * 3) % 12 < 4 ? Math.floor(now / 140) % 2 : 0;
+    pen.drawRect(Layer.Overhead, bx - 1, by, 2, 2, c(0));
+    for (const s of [-1, 1])
+      pen.drawRect(Layer.Overhead, bx + s * 3 - 1, by - 1 + flap * 2, 3, 1, c(0));
+  }
+}
+
 /** The ground swells for a second, a ring closing on the vent, and then the steam goes up. */
 function drawGround(pen: FarPen, state: SimState, now: number): void {
   const { fixture, pos } = state.entities.comps;
   const V = FAR_VENT.blow;
   for (const id of fixture.keys()) {
     const p = pos[id];
-    if (fixture[id]?.kind !== FAR_VENT_KIND || !p) continue;
+    const kind = fixture[id]?.kind;
+    if (!p) continue;
     const x = Math.round(p.x / SUBPX);
     const y = Math.round(p.y / SUBPX) - 6;
+    if (kind === FAR_FIXTURE.smoke) drawSmoke(pen, x, y, now);
+    if (kind === FAR_FIXTURE.birds) drawBirds(pen, x, y, now);
+    if (kind === FAR_FIXTURE.lamp) drawLamp(pen, x, y, now);
+    if (kind !== FAR_VENT_KIND) continue;
     const t = ventBeat(state.tick, p, V.period);
     if (t < V.telegraph) {
       const k = t / V.telegraph;
@@ -173,4 +229,22 @@ function drawGround(pen: FarPen, state: SimState, now: number): void {
   }
 }
 
-export const FAR_VIEW: FarView = { twists: drawTwists, ground: drawGround };
+/** What stops a line of studs on a floor. */
+const WALLS: ReadonlySet<string> = new Set(['#', 'O', '~', '_']);
+/** The dungeon last drawn: the player is only ever in one. */
+let below: { key: string; room: FxRoom } | null = null;
+
+function roomBelow(tx: number, ty: number): FxRoom | undefined {
+  if (!isBelow(ty)) return undefined;
+  const slot = slotOf(tx, ty);
+  const key = `${FAR_ROOM}.${slot.gx}.${slot.gy}`;
+  if (below?.key === key) return below.room;
+  const d = dungeonIn(slot);
+  const theme = d && THEME_BY_ID.get(FAR_THEME[d.land]);
+  if (!d || !theme) return undefined;
+  const room = { id: key, theme, map: d.layout.rows, solid: WALLS, x0: d.x, y0: d.y };
+  below = { key, room };
+  return room;
+}
+
+export const FAR_VIEW: FarView = { twists: drawTwists, ground: drawGround, room: roomBelow };

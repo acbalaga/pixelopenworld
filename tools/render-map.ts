@@ -8,7 +8,7 @@ import { PNG } from 'pngjs';
 import { GRASS_VARIANTS, TERRAINS, TILESET } from '../src/content/world/tileset';
 import { blobIndex } from '../src/shared/autotile';
 import { CHUNK_TILES, decodeChunk, tileIndex, type Chunk } from '../src/sim/world/chunk';
-import { farGround } from '../src/sim/world/far/chunk';
+import { farChunk } from '../src/sim/world/far';
 import { TileWorld } from '../src/sim/world/world';
 import { readdirSync } from 'node:fs';
 
@@ -69,7 +69,7 @@ function madeChunks(): Chunk[] {
     number,
   ];
   const out: Chunk[] = [];
-  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) out.push(farGround(cx, cy));
+  for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) out.push(farChunk(cx, cy));
   return out;
 }
 

@@ -9,6 +9,7 @@ import { GD_REGION_SECRETS } from '../../../regions/glass_desert/pois/secrets';
 import { MANYFOLD_REST, MANYFOLD_ROUND } from '../../../regions/glass_desert/roamers';
 import { CAMP_PLACEMENTS, CAMP_SIZE, CAMPS, MIRAGE_AT, type CampId } from '../../camps';
 import { crossingsIn, DROVE_ROAD, LEDGE_ROAD, SALT_ROAD } from '../../crossings';
+import { wayOut } from '../../unwritten/ways';
 import { SAND_HATCHES } from '../../desertFixtures';
 import { interiorsOf, MIRAGE_WAGON } from '../../interiors';
 import { GD_MOUTHS } from '../../dungeons/glassDesertMinis';
@@ -205,12 +206,16 @@ export const SAIL_RESTS: readonly TilePoint[] = [
   { x: 300, y: 133 },
 ];
 
+/** The way on into the Unwritten, west over the salt pan (POW-M11-04). */
+const SALT_OUT = wayOut('salt_pan', 36);
+
 /** Where the ways in come out. Not wake points (D19). */
 export const GLASS_DESERT_ARRIVALS = {
   weir_yard: { x: 175, y: 379 },
   drove_road: DROVE_ROAD.glass_desert.land,
   salt_road: SALT_ROAD.glass_desert.land,
   ledge_road: LEDGE_ROAD.glass_desert.land,
+  far_salt_pan: SALT_OUT.land,
   culvert_mouth: { x: 83, y: 332 },
   ford_end: { x: 271, y: 347 },
   glide_landing: { x: 336, y: 48 },
@@ -254,6 +259,9 @@ const nodes = {
   // And the caravan ledge to the Crown, round the foot of the Mirror Stair (POW-M9-08).
   lr_1: { x: 336, y: LEDGE_ROAD.glass_desert.y },
   lr_e: { x: 383, y: LEDGE_ROAD.glass_desert.y },
+  // Over the salt and out into the Unwritten (POW-M11-04).
+  so_1: SALT_OUT.in,
+  so_w: SALT_OUT.out,
   // The harder ways in join it.
   a2: { x: 83, y: 337 },
   c1: { x: 112, y: 314 },
@@ -517,6 +525,7 @@ export const GLASS_DESERT: RegionSpec = {
       { a: 'dr_s', b: 'dr_n', width: 5, surface: 'packed' },
       { a: 'sr_n', b: 'sr_1', width: 5, surface: 'packed' },
       { a: 'lr_1', b: 'lr_e', width: 5, surface: 'packed' },
+      { a: 'so_1', b: 'so_w', width: 5, surface: 'packed' },
       ...TRACKS.map(([a, b]) => ({ a, b, width: 2, surface: 'packed' as const })),
     ],
   },

@@ -29,6 +29,10 @@ export interface FarSim {
   notices(state: SimState, by: EntityId, who: EntityId): number;
   /** What a blow from a point does to it, percent. */
   takes(state: SimState, dst: EntityId, from: Vec, staggered: boolean): number;
+  /** Where a stair on this tile leads: the tile to stand on, or null for one that leads nowhere. */
+  through(tx: number, ty: number, way: 'down' | 'up'): { x: number; y: number } | null;
+  /** Tells whoever touches a Waystone how hard the land is, against what they wear. */
+  tells(state: SimState, who: EntityId): void;
 }
 
 let sim: FarSim | null = null;

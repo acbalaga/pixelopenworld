@@ -27,6 +27,8 @@ import {
   type DeltaKind,
 } from './deltas';
 import type { Fog } from './fog';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
+import { putAway, setOut, tidyFar } from './far/keep';
 import { populateMap, type MapObject } from './populate';
 import { dayIndex } from '../time';
 import {
@@ -60,6 +62,8 @@ export interface StreamState {
   pending: boolean;
   /** Creature spawners are placed when a chunk goes live. Off for `?foes=0`. */
   spawners: boolean;
+  /** The day the Unwritten's records were last gone through (POW-M11-07). */
+  tidied?: number;
   /** Chunks materialized and dematerialized since creation, for tests and the debug line. */
   placed: number;
   removed: number;
@@ -126,10 +130,15 @@ function tempFixtures(state: SimState): number[] {
 /** Folds the objects of the given chunks into deltas and removes their entities. */
 export function dematerialize(state: SimState, keys: ReadonlySet<string>): void {
   if (keys.size === 0) return;
+  // Land that never ends keeps far less (POW-M11-07).
+  const far = state.region === UNWRITTEN;
   for (const e of mapEntities(state)) {
     const key = chunkKeyOfTile(e.tx, e.ty);
     if (!keys.has(key)) continue;
-    if (e.type === 'fixture' || e.type === 'node') {
+    if (far && e.type === 'fixture') {
+      putAway(state, e.id, e.kind, e.tx, e.ty);
+      destroy(state.entities, e.id);
+    } else if (e.type === 'fixture' || e.type === 'node') {
       storeDelta(
         state.deltas,
         key,
@@ -141,7 +150,7 @@ export function dematerialize(state: SimState, keys: ReadonlySet<string>): void 
       // A daily spawner that was cleared today stays cleared while its chunk is away.
       const sp = getComp(state.entities, e.id, 'spawner');
       const cleared =
-        sp?.clearedDay !== undefined && dayIndex(state.worldTick) <= sp.clearedDay
+        !far && sp?.clearedDay !== undefined && dayIndex(state.worldTick) <= sp.clearedDay
           ? { spawner: { kind: sp.kind, timer: 0, members: [], clearedDay: sp.clearedDay } }
           : null;
       storeDelta(state.deltas, key, objectKey(e.kind, e.tx, e.ty), cleared);
@@ -177,6 +186,8 @@ function materialize(state: SimState, chunk: Chunk, spawners: boolean): void {
     onSpawn: (id, o) => {
       const d = delta?.[objectKey(o.kind, o.tx, o.ty)];
       if (d) applyDelta(state, id, d);
+      if (state.region === UNWRITTEN && o.kind.startsWith('fixture.'))
+        setOut(state, id, o.kind, o.tx, o.ty);
     },
   });
   // What the player built on the homestead stands again when its chunk does (M6-08).
@@ -192,6 +203,18 @@ function clearMoved(state: SimState, key: string): void {
   for (const e of mapEntities(state))
     if (gone.some((m) => m.kind === e.kind && m.x === e.tx && m.y === e.ty))
       destroy(state.entities, e.id);
+}
+
+/** Once a day, wherever the player is, what has grown back out there is forgotten. */
+function tidyDaily(state: SimState, s: StreamState): void {
+  const day = dayIndex(state.worldTick);
+  if (s.tidied === day) return;
+  s.tidied = day;
+  const deltas = state.region === UNWRITTEN ? state.deltas : state.elsewhere?.[UNWRITTEN];
+  if (!deltas) return;
+  tidyFar(deltas, state.worldTick);
+  if (state.elsewhere?.[UNWRITTEN] && Object.keys(deltas).length === 0)
+    delete state.elsewhere[UNWRITTEN];
 }
 
 /** The avatar's chunk, or null if it has none. */
@@ -227,6 +250,7 @@ export function streamSystem(state: SimState): void {
   const leaving = new Set<string>();
   for (const k of s.live) if (!wantKeys.has(k)) leaving.add(k);
   dematerialize(state, leaving);
+  if (leaving.size > 0) tidyDaily(state, s);
   for (const k of leaving) {
     s.live.delete(k);
     s.unchecked?.delete(k);

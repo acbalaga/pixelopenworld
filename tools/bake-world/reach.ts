@@ -21,13 +21,15 @@ export function reachableBlocks(
   chunksW: number,
   chunksH: number,
   seeds: readonly { x: number; y: number }[],
+  /** Ground that can be walked and is not to be explored. */
+  apart: (x: number, y: number) => boolean = () => false,
 ): ReachableBlocks | null {
   const w = chunksW * CHUNK_TILES;
   const h = chunksH * CHUNK_TILES;
   const byPos = new Map<number, Chunk>();
   for (const c of chunks) byPos.set(c.cy * chunksW + c.cx, c);
   const open = (x: number, y: number): boolean => {
-    if (x < 0 || y < 0 || x >= w || y >= h) return false;
+    if (x < 0 || y < 0 || x >= w || y >= h || apart(x, y)) return false;
     const c = byPos.get(Math.floor(y / CHUNK_TILES) * chunksW + Math.floor(x / CHUNK_TILES));
     return !!c && !blocks(c.collision[tileIndex(x % CHUNK_TILES, y % CHUNK_TILES)] as number);
   };

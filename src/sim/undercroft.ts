@@ -7,6 +7,7 @@ import { UNDERCROFT as UC } from '../content/balance/undercroft';
 import { ITEMS } from '../content/items';
 import { FIXTURES } from '../content/world/fixtures';
 import { UNDERCROFT } from '../content/world/undercroftStairs';
+import { UNWRITTEN } from '../content/world/unwritten/region';
 import { len } from './combat/geometry';
 import { centerPx } from './combat/center';
 import { carriesFlame } from './flame';
@@ -60,9 +61,13 @@ export const ringAt = (state: SimState, at: Vec): Ring | undefined =>
 /** Whether this creature keeps out of the light. */
 export const ofTheDark = (creature: string): boolean => UC.dark.includes(creature);
 
-/** True where a thing of the dark will not go, nor look: a lit ring, for one of them, down here. */
+/**
+ * True where a creature will not go, nor look: a lit ring, for a thing of the dark down here, and for
+ * anything at all the ring of a mended Waystone in the Unwritten (POW-M11-06).
+ */
 export const keptOff = (state: SimState, creature: string, at: Vec): boolean =>
-  inUndercroft(state) && ofTheDark(creature) && ringAt(state, at) !== undefined;
+  (state.region === UNWRITTEN || (inUndercroft(state) && ofTheDark(creature))) &&
+  ringAt(state, at) !== undefined;
 
 /** A Snuffer has had the light out of their hand, for a little yet. */
 export const snuffed = (state: SimState): boolean => (state.snuffed ?? 0) > state.tick;

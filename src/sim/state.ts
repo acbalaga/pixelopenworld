@@ -1,4 +1,5 @@
 import { normalForm } from './forms';
+import { hasFar, normalFar, type FarState } from './farState';
 import { hasLore, normalLore } from './lore';
 import type { Compartment } from '../content/furniture/pieces';
 import { createStore, destroy, query, spawn, setComp, type EntityStore } from './kernel/entities';
@@ -982,6 +983,8 @@ export interface SimState {
   lift?: import('./systems/liftCage').LiftState | undefined;
   /** Transient: dark rooms an Ember technique lights, by room id, until which tick. Not saved. */
   emberLight?: Record<string, number> | undefined;
+  /** What the player has done in the Unwritten (POW-M11-07). Saved once there is anything of it. */
+  far?: FarState | undefined;
   /** Transient: the creatures that warned first on this trip into the Unwritten, by how hard they are. */
   farMet?: Record<number, number[]> | undefined;
   /** Transient: many of one thing being made (POW-M9-12). A load finds the piece in hand, and the rest in the bag. */
@@ -1197,6 +1200,7 @@ function persistent(state: SimState): Omit<
   mire: MireState | undefined;
   frost: FrostState | undefined;
   lore: SimState['lore'];
+  far: FarState | undefined;
 } {
   return {
     seed: state.seed,
@@ -1232,6 +1236,8 @@ function persistent(state: SimState): Omit<
     quay: Object.keys(state.quay.bought).length > 0 ? state.quay : undefined,
     // Written only once a piece is found or a mark written down (POW-M10-02).
     lore: hasLore(state.lore) ? state.lore : undefined,
+    // Written only once the player has been out there (POW-M11-07).
+    far: hasFar(state.far) ? state.far : undefined,
     form: state.form?.on ? state.form : undefined,
     // Written only while a pool is held clean, so an older save reads as it did.
     mire: state.mire.cleared.length > 0 ? state.mire : undefined,
@@ -1296,6 +1302,7 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     deltas: raw.deltas ?? {},
     map: raw.map ?? newMapState(),
     lore: normalLore(raw.lore),
+    far: normalFar(raw.far),
     form: normalForm(raw.form),
     // A state from before Travelers has none: they start as a fresh generation from the seed.
     travelers: raw.travelers === undefined ? initialLives(raw.seed) : livesFromText(raw.travelers),

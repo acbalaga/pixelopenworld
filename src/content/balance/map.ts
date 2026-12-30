@@ -22,6 +22,8 @@ export const MAP_BALANCE = {
   ],
   /** Cartography XP for each block revealed for the first time. */
   xpPerBlock: 1,
+  /** Blocks a new chunk of the Unwritten counts for: all of it, since no map is kept of it. */
+  farBlocks: 16,
   /**
    * Blocks uncovered, across every region, before Cartography awakens (owner decision 2026-11-27).
    * The first look around a wake point uncovers about 29, so the skill no longer wakes before the

@@ -6,7 +6,8 @@ import { ceilOf } from '../../sim/shop';
 import { honorFor } from '../../content/balance/pit';
 import { SINGULARS } from '../../content/singulars';
 import { MAP_BALANCE } from '../../content/balance/map';
-import { WAYSTONES } from '../../content/world/waystones';
+import { stoneIn } from '../../sim/waystoneAt';
+import { farProblem } from '../../sim/world/far/keep';
 import { validFogBits } from '../../sim/world/fog';
 import { parseChunkKey } from '../../sim/world/window';
 import { SKILLS_BALANCE as SB } from '../../content/balance/skills';
@@ -59,6 +60,7 @@ const maxAffixes = (def: ItemDef): number =>
 const COIN_SOURCES = [
   'loot',
   'chest',
+  'find',
   'request',
   'sale',
   'echo',
@@ -105,6 +107,7 @@ const ITEM_SOURCES = [
   'cook',
   'craft',
   'chest',
+  'find',
   'request',
   'dialogue',
   'shop',
@@ -501,12 +504,16 @@ export function consistency(v: View): Reason[] {
   const stones = new Set<string>();
   for (const k of map.waystones) {
     const [region, id] = k.split(':');
-    if (stones.has(k) || !region || !WAYSTONES[region]?.some((w) => w.id === id))
+    if (stones.has(k) || !region || !id || !stoneIn(region, id))
       fail('MAP_STATE', `waystone ${k.slice(0, 60)}`);
     stones.add(k);
   }
   if (new Set(map.rumors).size !== map.rumors.length || map.rumors.some((r) => !findMapRumor(r)))
     fail('MAP_STATE', 'rumors');
+
+  // The Unwritten (POW-M11-07): places and clues that there are, each once.
+  const far = sim.far ? farProblem(sim.far) : null;
+  if (far) fail('FAR_STATE', far);
 
   // Singulars (M4-20): known ids, a step within range, done only when past the last.
   for (const [id, p] of Object.entries(journal.singulars ?? {})) {

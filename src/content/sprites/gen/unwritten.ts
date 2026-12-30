@@ -271,8 +271,141 @@ function mudPot(): SpriteDef {
   return mark('tile.mud_pot', im);
 }
 
+/**
+ * A tall stone somebody set leaning toward the nearest place to rest, and a line of three pebbles on the
+ * ground before it that says the same (POW-M11-04). `dir` is a facing, north and then round by eighths.
+ */
+function leaning(dir: number): SpriteDef {
+  const im = new Img(26, 30);
+  const dx = [0, 5, 7, 5, 0, -5, -7, -5][dir] as number;
+  const dy = [-1, -1, 0, 1, 1, 1, 0, -1][dir] as number;
+  // Leaning back it stands tall and narrow at the top, and leaning out over its foot it is short and broad.
+  const tall = 19 - dy * 4;
+  const foot = 24;
+  for (let k = 0; k <= tall; k++) {
+    const t = k / tall;
+    const cx = 12.5 + dx * t;
+    const half = 4 + dy * t * 1.4 - (t > 0.86 ? 1.5 : 0);
+    for (let x = Math.ceil(cx - half); x <= cx + half; x++) {
+      const u = (x - cx) / half;
+      const lit = u < -0.35 ? STONE[3] : u < 0.3 ? STONE[2] : u < 0.75 ? STONE[1] : STONE[0];
+      im.set(x, foot - k, k < 2 ? STONE[0] : lit);
+    }
+  }
+  // A ring cut round it, two thirds of the way up.
+  const r = Math.round(tall * 0.62);
+  const rx = Math.round(12.5 + (dx * r) / tall);
+  im.rect(rx - 3, foot - r, rx + 2, foot - r, STONE[0]);
+  im.rect(rx - 3, foot - r - 1, rx + 1, foot - r - 1, PALE);
+  const out = outlined(im);
+  const step = [
+    [0, -1],
+    [1, -1],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+    [-1, 1],
+    [-1, 0],
+    [-1, -1],
+  ][dir] as [number, number];
+  for (let k = 0; k < 2; k++) {
+    const x = 12 + step[0] * (7 + k * 4);
+    const y = 24 + Math.round(step[1] * (3 + k * 2.4));
+    if (out.get(x, y) === null) out.rect(x, y, x + 1, y + 1, PALE);
+  }
+  return toSprite(`tile.lean_${dir}`, GROUP, [13, 26], { base: out });
+}
+
+/** A Waystone on its side in two pieces, with nothing in it, and the same one mended and lit (POW-M11-06). */
+function brokenStone(): SpriteDef {
+  const GLOW: Tones4 = [24, 25, 26, 27];
+  const broken = new Img(20, 34);
+  shadedEllipse(broken, 9.5, 30, 8, 3, STONE);
+  broken.rect(6, 20, 12, 29, STONE[1]);
+  broken.rect(6, 20, 8, 29, STONE[2]);
+  broken.rect(12, 21, 12, 29, STONE[0]);
+  for (let x = 6; x <= 12; x++)
+    broken.rect(x, 17 + ((x * 5) % 4), x, 20, x < 9 ? STONE[2] : STONE[1]);
+  broken.rect(13, 27, 18, 31, STONE[1]);
+  broken.rect(13, 27, 18, 27, STONE[3]);
+  broken.rect(8, 23, 10, 25, STONE[0]);
+  const lit = new Img(20, 34);
+  shadedEllipse(lit, 9.5, 30, 8, 3, STONE);
+  for (let y = 5; y < 30; y++) {
+    const half = y < 9 ? 2 + (y - 5) * 0.5 : 4;
+    for (let x = Math.ceil(9 - half); x <= 9 + half; x++)
+      lit.set(x, y, x < 7 ? STONE[3] : x < 10 ? STONE[2] : x < 12 ? STONE[1] : STONE[0]);
+  }
+  // The seam it was mended along.
+  for (let x = 5; x <= 13; x++) lit.set(x, 18 + ((x * 5) % 3), STONE[0]);
+  lit.rect(8, 11, 10, 15, GLOW[2]);
+  lit.rect(9, 10, 9, 16, GLOW[3]);
+  lit.rect(8, 23, 10, 25, GLOW[2]);
+  return toSprite('prop.far_stone', GROUP, [10, 31], {
+    closed: outlined(broken),
+    open: outlined(lit),
+  });
+}
+
+/** Somebody's pack, set down against nothing and never picked up: strapped, and gone through. */
+function lostPack(): SpriteDef {
+  const HIDE: Tones4 = [32, 33, 34, 35];
+  const draw = (open: boolean): Img => {
+    const im = new Img(18, 18);
+    // The blanket rolled on top, or beside it once it has been opened.
+    const [rx, ry] = open ? [1, 13] : [3, 2];
+    im.rect(rx, ry, rx + (open ? 5 : 10), ry + 2, LEAF[1]);
+    im.rect(rx, ry, rx + (open ? 5 : 10), ry, LEAF[2]);
+    im.rect(rx + 2, ry, rx + 2, ry + 2, HIDE[0]);
+    im.rect(4, 5, 13, 15, HIDE[1]);
+    im.rect(4, 5, 6, 14, HIDE[2]);
+    im.rect(12, 6, 13, 15, HIDE[0]);
+    if (open) {
+      im.rect(4, 5, 13, 8, DARK);
+      im.rect(5, 3, 13, 4, HIDE[2]);
+      im.rect(6, 3, 12, 3, HIDE[3]);
+    } else {
+      im.rect(3, 5, 14, 9, HIDE[2]);
+      im.rect(3, 5, 14, 5, HIDE[3]);
+      im.rect(3, 9, 14, 9, HIDE[0]);
+      im.rect(8, 8, 9, 11, METAL[2]);
+      im.set(8, 8, METAL[3]);
+    }
+    im.rect(6, 12, 11, 14, HIDE[0]);
+    im.rect(6, 12, 11, 12, HIDE[2]);
+    return im;
+  };
+  return toSprite('prop.far_pack', GROUP, [9, 15], {
+    closed: outlined(draw(false)),
+    open: outlined(draw(true)),
+  });
+}
+
+/** A scrap of paper nailed to a stake, where whoever comes next will see it. */
+function trailNote(): SpriteDef {
+  const im = new Img(14, 22);
+  im.rect(6, 4, 7, 20, STRAW[0]);
+  im.rect(6, 4, 6, 20, STRAW[1]);
+  im.rect(2, 2, 11, 11, STRAW[3]);
+  im.rect(2, 2, 11, 2, PALE);
+  im.rect(2, 11, 11, 11, STRAW[2]);
+  im.set(11, 2, STRAW[2]);
+  im.rect(6, 1, 7, 3, FLAME[1]);
+  for (const [y, x] of [
+    [5, 9],
+    [7, 10],
+    [9, 7],
+  ] as const)
+    im.rect(4, y, x, y, STONE[1]);
+  return toSprite('prop.far_note', GROUP, [7, 20], { base: outlined(im) });
+}
+
 export function unwrittenSprites(): SpriteDef[] {
   return [
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(leaning),
+    brokenStone(),
+    lostPack(),
+    trailNote(),
     ...[0, 1].flatMap((v) => [orangeMud(v), blackRock(v), redPillar(v)]),
     ...[0, 1, 2].map(longGrass),
     ...[0, 1, 2].map(stoneTrunk),

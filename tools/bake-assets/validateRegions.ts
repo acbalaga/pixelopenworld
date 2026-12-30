@@ -30,14 +30,14 @@ export function bakedDawnmeadowKinds(): string[] {
  * Regions and supply (POW-M3-12). Every gathering node kind, creature spawner kind and chest with
  * loot belongs to exactly one region's supply, and every supply entry exists. A built region's
  * supply is exactly what its map places, so the first map cannot quietly grow what is meant to
- * live outside it. A planned region has no map to compare with.
+ * live outside it. A planned region has no map to compare with, and neither has the Unwritten.
  */
 export function validateRegions(
   regions: readonly RegionDef[] = REGIONS,
   nodes: readonly string[] = Object.keys(NODES),
   spawners: readonly string[] = Object.keys(SPAWNERS),
   chests: readonly string[] = Object.values(FIXTURES)
-    .filter((f) => f.type === 'chest' && f.loot && !f.dungeon)
+    .filter((f) => f.type === 'chest' && f.loot && !f.dungeon && !f.kind.startsWith('fixture.far_'))
     .map((f) => f.kind),
   // Dawnmeadow's first map (the slice) and its baked overworld together.
   placed: readonly string[] = [

@@ -1126,6 +1126,11 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       ? { ...old, schema: 76, sim: serializeState(sim), trust }
       : { ...old, schema: 76, trust };
   },
+  /**
+   * 76 to 77 (POW-M11-07): what the player has done in the Unwritten (`SimState.far`), and coin and goods
+   * from its finds in the ledger. Nobody has been there yet, so an older save has none of either.
+   */
+  76: (old) => ({ ...old, schema: 77 }),
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */

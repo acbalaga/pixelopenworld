@@ -8,6 +8,7 @@ import { SUNKEN_MIRE_POIS } from '../../../regions/sunken_mire/pois/pois';
 import { SM_REGION_SECRETS } from '../../../regions/sunken_mire/pois/secrets';
 import { GULPER_WALLOW } from '../../../regions/sunken_mire/roamers';
 import { crossingsIn, DROVE_ROAD } from '../../crossings';
+import { wayOut } from '../../unwritten/ways';
 import { SUNKEN_MIRE_BUILT } from '../../dungeons/registry';
 import {
   BOG_COURT_BUILT,
@@ -166,12 +167,18 @@ const ROWS: readonly [string, number, number][] = [
   ['straight_rows_c', 98, 98],
 ];
 
+/** The two ways on into the Unwritten (POW-M11-04): west past Peatcut, and south past the Last Posts. */
+const BOARDS_OUT = wayOut('peatcut', 37);
+const POSTS_OUT = wayOut('last_posts', 34);
+
 /** Where the ways in come out (section 5). Not wake points (D19). */
 export const SUNKEN_MIRE_ARRIVALS = {
   causeway_end: { x: 377, y: 110 },
   reedwalk_end: { x: 377, y: 144 },
   boat_landing: { x: 332, y: 276 },
   drove_road: DROVE_ROAD.sunken_mire.land,
+  far_peatcut: BOARDS_OUT.land,
+  far_last_posts: POSTS_OUT.land,
 } as const;
 
 const T = AT.stiltwater;
@@ -191,6 +198,10 @@ const nodes = {
   d1: { x: 135, y: 76 },
   d2: { x: 140, y: 38 },
   d3: { x: DROVE_ROAD.sunken_mire.x, y: 0 },
+  fb_1: BOARDS_OUT.in,
+  fb_w: BOARDS_OUT.out,
+  fp_1: POSTS_OUT.in,
+  fp_s: POSTS_OUT.out,
   // West and south round Stiltwater.
   r1: { x: 130, y: 118 },
   r2: { x: 116, y: 132 },
@@ -421,6 +432,8 @@ export const SUNKEN_MIRE: RegionSpec = {
     edges: [
       ...WALK.map(([a, b]) => ({ a, b, width: 3, surface: 'boards' as const })),
       { a: 'd2', b: 'd3', width: 5, surface: 'dirt' },
+      { a: 'fb_1', b: 'fb_w', width: 5, surface: 'boards' },
+      { a: 'fp_1', b: 'fp_s', width: 5, surface: 'boards' },
     ],
   },
   rivers: [],

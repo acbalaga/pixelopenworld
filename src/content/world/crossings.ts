@@ -17,7 +17,7 @@ import {
 } from './undercroftStairs';
 import { UNDERCROFT as UC } from '../balance/undercroft';
 import { UNWRITTEN } from './unwritten/region';
-import { FAR_WAYS, FAR_WAYS_OPEN, farLanding } from './unwritten/ways';
+import { FAR_WAYS, farLanding } from './unwritten/ways';
 
 /**
  * What a harder way beside an open one asks for: an ox at the ford, or the wind (`sim/desert`), and the
@@ -159,7 +159,7 @@ export const MULE_ROAD = {
 
 /**
  * The four ways out of the Continent (POW-M11-02), each a road's width off its edge, and back from the
- * landing on the far side. `POW-M11-04` cuts them through the walls and opens them.
+ * landing on the far side (POW-M11-04): open to anybody on foot, both ways, from the first day.
  */
 export const farRoads = (): Crossing[] =>
   FAR_WAYS.flatMap((w) => {
@@ -185,7 +185,7 @@ export const farRoads = (): Crossing[] =>
  * of Saltreach's west sea is POW-M8-10's boat crossing (`content/boats`).
  */
 export const CROSSINGS: readonly Crossing[] = [
-  ...(FAR_WAYS_OPEN ? farRoads() : []),
+  ...farRoads(),
   // Dawnmeadow's coast road east edge (E) and Saltreach's A1, the coast road's milestone.
   ...pair(
     'coast',

@@ -1,5 +1,6 @@
 import type { FarTwist } from '../content/world/unwritten/twists';
 import type { SimState } from '../sim/state';
+import type { FxRoom } from './dungeonFx';
 import type { Renderer } from './renderer';
 
 /**
@@ -29,6 +30,8 @@ export interface FarView {
   twists: DrawTwists;
   /** What the ground is about to do, under whoever stands on it. */
   ground(pen: FarPen, state: SimState, now: number): void;
+  /** The dungeon a tile below ground is in, for its floors, its air and its wires. */
+  room(tx: number, ty: number): FxRoom | undefined;
 }
 
 let view: FarView | null = null;

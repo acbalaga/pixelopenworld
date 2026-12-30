@@ -7,6 +7,7 @@ import { ITEM_FROST_STRINGS } from './itemsFrost';
 import { ITEM_DESERT_STRINGS } from './itemsDesert';
 import { ITEM_CROWN_STRINGS } from './itemsCrown';
 import { ITEM_UNDERCROFT_STRINGS } from './itemsUndercroft';
+import { ITEM_TRAIL_STRINGS } from './itemsUnwritten';
 import { ITEM_MAGIC_STRINGS } from './itemsMagic';
 import { ITEM_OFF_HAND_STRINGS } from './itemsOffHand';
 import { ITEM_T56_STRINGS } from './itemsTier56';
@@ -759,4 +760,5 @@ export const ITEM_STRINGS: Readonly<Record<string, string>> = {
   ...ITEM_DESERT_STRINGS,
   ...ITEM_CROWN_STRINGS,
   ...ITEM_UNDERCROFT_STRINGS,
+  ...ITEM_TRAIL_STRINGS,
 };

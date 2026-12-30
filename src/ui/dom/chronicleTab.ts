@@ -85,6 +85,7 @@ export class ChronicleTab {
         (songsView(state, who).show ? songsView(state, who).rows.length : 0),
       story: chronicleLines(state, who).length,
       writing: loreOf(state).found.length,
+      far: LATE_PAGES.far && LATE.far && state.far ? state.far.seen.length || 1 : 0,
     };
   }
 
@@ -106,6 +107,7 @@ export class ChronicleTab {
       fairView(state, who),
       songsView(state, who),
       state.lore,
+      state.far && [state.far.furthest, state.far.seen, state.far.read, state.map.waystones],
       this.h.deps.settings.get().closedSections,
       this.h.deps.settings.get().menuViews,
       open ? open.id : '',
@@ -142,6 +144,10 @@ export class ChronicleTab {
 
   private tally(body: HTMLElement): void {
     LATE_PAGES.tally?.page(this.h, body);
+  }
+
+  private far(body: HTMLElement): void {
+    LATE_PAGES.far?.(this.h, body);
   }
 
   private writing(body: HTMLElement): void {

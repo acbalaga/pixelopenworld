@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { LEDGE_ROAD, MULE_ROAD } from '../../src/content/world/crossings';
+import { FAR_WAYS, farLanding, wayOut } from '../../src/content/world/unwritten/ways';
 import { stairTile } from '../../src/content/world/dungeons/cellars';
 import { KEEP_DOOR, THORNWALL_BUILT } from '../../src/content/world/dungeons/thornwall';
 import { WAYS_WEST } from '../../src/content/world/dungeons/west';
@@ -133,6 +134,19 @@ test('the ice chimney is a plain walk to Frostspine and back', async ({ page }) 
   await ready(page);
   await cross(page, { x: 185, y: 9 }, 'frostspine', { x: 243, y: 376 });
   await cross(page, { x: 243, y: 380 }, 'ironvale', { x: 187, y: 13 });
+  expect(problems.pageErrors).toEqual([]);
+});
+
+test('the boards past Peatcut lead out into the Unwritten and back', async ({ page }) => {
+  const problems = await watchProblems(page);
+  const way = FAR_WAYS.find((w) => w.id === 'peatcut')!;
+  const out = farLanding(way);
+  await page.goto(
+    `/?region=sunken_mire&at=${way.at.x + 5},${way.at.y}&nosave=1&foes=0&crowd=0&weather=clear`,
+  );
+  await ready(page);
+  await cross(page, way.at, 'unwritten', { x: out.x - 3, y: out.y });
+  await cross(page, out, 'sunken_mire', wayOut('peatcut', 0).land);
   expect(problems.pageErrors).toEqual([]);
 });
 

@@ -124,6 +124,8 @@ export const STATIONS: Readonly<Record<string, StationDef>> = {
   ...Object.fromEntries(
     Object.entries(CAMP_STATIONS).map(([k, base]) => [k, BASE_STATIONS[base] as StationDef]),
   ),
+  // A vent of the Warm Ground boils what a pot does (design/17).
+  'fixture.far_vent': BASE_STATIONS['camp_pot'] as StationDef,
   // The camp has no oven: its pot bakes too, in the coals (POW-M9-23).
   'fixture.cr_camp_pot': {
     ...(BASE_STATIONS['camp_pot'] as StationDef),

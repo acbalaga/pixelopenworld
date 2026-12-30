@@ -63,8 +63,11 @@ import { PIT_HONOR_NAMES, PIT_STRINGS } from '../content/strings/pit';
 import { GUILD_STRINGS } from '../content/strings/guild';
 import { GUILDS } from '../content/travelers/guilds';
 import { UNWRITTEN } from '../content/world/unwritten/region';
-import { farLandNow } from '../sim/far/hook';
+import { farLandNow, farSim } from '../sim/far/hook';
+import { stoneIn, stoneName } from '../sim/waystoneAt';
+import { farNotice } from '../ui/messages/farNotice';
 import { farView } from '../render/farHook';
+import { drawFarLight } from '../render/farSights';
 import { LockNote } from '../ui/dom/lockNote';
 import { PartyFrames } from '../ui/dom/partyFrames';
 import { BUTTON_ICONS } from '../content/ui/buttonIcons';
@@ -72,7 +75,7 @@ import { SIGN_STRINGS } from '../content/strings/signs';
 import { LATE } from '../content/strings/late';
 import { loadLateText } from '../platform/lateText';
 import { LateCode } from '../platform/lateCode';
-import { ART_FIRST, ART_LATER, artFor } from '../render/artGroups';
+import { ART_FAR, ART_FIRST, ART_LATER, artFor } from '../render/artGroups';
 import { BELL_ORDER } from '../content/world/dungeons/west';
 import { TECHNIQUES } from '../content/combat/techniques';
 import { BUILD_LABEL, BUILD_ID } from '../shared/version';
@@ -618,7 +621,9 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   // the page takes their art from there. Nothing here is waited for.
   void Promise.all([artComing, homeIn]).then(async () => {
     await fillOffline();
-    for (const g of ART_LATER) await bring([g]).catch(() => undefined);
+    // The Unwritten's creatures too, for the book of whoever has been out there.
+    const rest = restored?.far ? [...ART_LATER, ...ART_FAR] : ART_LATER;
+    for (const g of rest) await bring([g]).catch(() => undefined);
   });
   const world = new TileWorld();
   // No chunk is put in the world before its region's pack is registered (POW-M8-00). There are no
@@ -1663,7 +1668,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         x = Math.round(x);
         y = Math.round(y);
       }
-      if (def.type === 'waystone') {
+      if (def.type === 'waystone' && !def.mends) {
         const key = `${def.sprite}#glow`;
         let a = fixtureHandle.get(key);
         if (a === undefined) {
@@ -1946,7 +1951,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
               pendingCommands.push({ type: 'travel', stone, region });
               return;
             }
-            const def = regionManifest.waystones?.find((w) => w.id === stone);
+            const def = stoneIn(regionId, stone);
             const block = travelBlock(state, who, stone);
             if (!def || (block !== null && block !== 'loading')) return;
             menu.now?.close();
@@ -1999,6 +2004,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           exportCurrent: () => exportFile(),
           planImport: openBackup,
           hasSave: () => saves !== null,
+          saveBytes: () => saves?.lastBytes ?? 0,
           applyImport: async (plan) => {
             if (!saves) throw new Error('saving is off');
             await saves.importSave(plan.plain);
@@ -2689,6 +2695,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       renderer.drawRect(Layer.Hud, w - d, d, d, h - 2 * d, c, a);
     }
   };
+  chunkRenderer.cut = (tx, ty) =>
+    state.region === UNWRITTEN && state.far?.cut?.[`${tx},${ty}`] !== undefined;
   // Only low ground, bad pools and slick ice can change, so the draw asks the sim about those tiles alone.
   chunkRenderer.mire = (tx, ty) => {
     const t = world.terrainAt(tx, ty, 0);
@@ -3870,13 +3878,15 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             ) {
               notices.toast(singularBanner(state, who, e) as string);
             } else if (e.type === 'waystoneAttuned' && e.who === who) {
-              const n = MAP_STRINGS.waystones[e.stone as keyof typeof MAP_STRINGS.waystones];
+              const n = stoneName(regionId, e.stone);
               if (n) notices.toast(fill(MAP_STRINGS.attunedToast, { name: n }));
+            } else if (farNotice(who, e)) {
+              notices.toast(farNotice(who, e) as string);
             } else if (e.type === 'regionCross' && e.who === who) {
               void crossOut(e.region, { x: e.x, y: e.y }, e.boat);
             } else if (e.type === 'traveled' && e.who === who) {
               fadeAt = performance.now();
-              const n = MAP_STRINGS.waystones[e.to as keyof typeof MAP_STRINGS.waystones];
+              const n = stoneName(regionId, e.to);
               if (n) notices.toast(fill(MAP_STRINGS.arrived, { name: n }));
               requestSave('transition');
             } else if (e.type === 'mirrorOpened') mirror.open();
@@ -3968,8 +3978,13 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             const f = state.entities.comps.fixture[id];
             const p = state.entities.comps.pos[id];
             const def = f ? FIXTURES[f.kind] : undefined;
-            const to = def?.type === 'portal' && def.to ? FIXTURES[def.to]?.at : undefined;
-            if (!to || !p || Math.hypot(p.x / 256 - pxX, p.y / 256 - pxY) > 160) continue;
+            if (def?.type !== 'portal' || !p) continue;
+            if (Math.hypot(p.x / 256 - pxX, p.y / 256 - pxY) > 160) continue;
+            const on = feetTile(p);
+            const to = def.far
+              ? farSim(state)?.through(on.x, on.y, def.far)
+              : def.to && FIXTURES[def.to]?.at;
+            if (!to) continue;
             void streamer
               .preload(Math.floor(to.x / CHUNK_TILES), Math.floor(to.y / CHUNK_TILES))
               .catch(() => {});
@@ -4003,7 +4018,11 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         // Between a cart tunnel's mouths there is nothing to see (POW-M8-07 part D).
         const tunnel = !fly && (state.rail?.tunnel ?? 0) > 0;
         const dark = tunnel || (!fly && !litFor(state, who));
-        const drawnRoom = fly ? undefined : fxRoom(room.id);
+        const drawnRoom = fly
+          ? undefined
+          : state.region === UNWRITTEN
+            ? farView()?.room(feetTile(apos).x, feetTile(apos).y)
+            : fxRoom(room.id);
         const view = { x: camera.x, y: camera.y, w: renderer.width, h: renderer.height };
         if (tunnel) {
           renderer.drawRect(
@@ -4306,6 +4325,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
               });
           }
           if (level > 0) {
+            drawFarLight(renderer, state.region ?? '', now, level);
             const glow = (
               x: number,
               y: number,
@@ -4329,6 +4349,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
               const fp = state.entities.comps.pos[id];
               const t = f ? FIXTURES[f.kind]?.type : undefined;
               if (!f || !fp || (t !== 'waystone' && !(t === 'torch' && f.open))) continue;
+              if (FIXTURES[f.kind]?.mends && !f.open) continue;
               glow(
                 Math.round(fp.x / 256),
                 Math.round(fp.y / 256) - 8,

@@ -3,14 +3,11 @@ import { campGateKind, campOn } from '../../src/content/world/camps';
 import { CROSSINGS } from '../../src/content/world/crossings';
 import { FIXTURES, type FixtureDef } from '../../src/content/world/fixtures';
 import { REGION_SPECS } from '../../src/content/world/regions/index';
-import { STAMPS } from '../../src/content/world/stamps';
 import { getComp } from '../../src/sim/kernel/entities';
 import { blocks } from '../../src/sim/systems/collision';
-import { decodeChunk } from '../../src/sim/world/chunk';
 import { TileWorld } from '../../src/sim/world/world';
-import { bakeRegion } from '../../tools/bake-world/bake';
 import '../support/content';
-import { DOOR_REGIONS, DoorWalker, middle } from '../support/doorWalk';
+import { chunksOf, DOOR_REGIONS, DoorWalker, middle } from '../support/doorWalk';
 
 /**
  * Nobody is kept from wandering (POW-M8-36, owner 2026-12-25: "as long as we're not restricting the
@@ -44,16 +41,13 @@ const solidBody = (d: FixtureDef): boolean =>
 
 const land = (region: string): Land => {
   const out: Land = { grid: new TileWorld(), shut: new Set(), doors: new Map(), at: new Map() };
-  for (const [name, v] of bakeRegion(REGION_SPECS[region]!, STAMPS)) {
-    const m = /\/chunk-(\d+)-(\d+)\.bin$/.exec(name);
-    if (!m) continue;
-    const c = decodeChunk(v as Uint8Array);
+  for (const c of chunksOf(region)) {
     out.grid.set(c);
     for (const o of c.objects) {
       const def = FIXTURES[o.kind];
       if (!def) continue;
-      const x = Number(m[1]) * 32 + o.x;
-      const y = Number(m[2]) * 32 + o.y;
+      const x = c.cx * 32 + o.x;
+      const y = c.cy * 32 + o.y;
       if (!out.at.has(o.kind)) out.at.set(o.kind, { x, y });
       if (def.type === 'portal')
         out.doors.set(`${x},${y}`, [...(out.doors.get(`${x},${y}`) ?? []), def]);

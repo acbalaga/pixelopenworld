@@ -6,6 +6,8 @@ import type { RoomDef } from './fixtures';
 import { DRIFT_REGION, UNDERCITY } from './drift';
 import { SHUT_ROOMS } from './shutRooms';
 import { SHAFT, UNDERCROFT } from './undercroftStairs';
+import { UNWRITTEN } from './unwritten/region';
+import { farRoomAt } from './unwritten/slot';
 
 /** The streets under the Crown's drift (POW-M9-08): one roof over all of them, and lamps of their own. */
 export const UNDERCITY_ROOM: RoomDef = {
@@ -86,6 +88,7 @@ export function roomsOf(region: string): readonly RoomDef[] {
 
 /** The room containing a tile in a region, or null in the rock between rooms. */
 export function roomAt(tx: number, ty: number, region: string): RoomDef | null {
+  if (region === UNWRITTEN) return farRoomAt(tx, ty);
   for (const r of roomsOf(region)) if (tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1) return r;
   return null;
 }

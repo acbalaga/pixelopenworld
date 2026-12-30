@@ -6,6 +6,8 @@ import {
   shopTable,
 } from '../../content/registry';
 import { CREATURE_IDS } from '../../content/regionIndex';
+import { TAMING } from '../../content/balance/taming';
+import { FAR_FINDS } from '../../content/balance/unwritten';
 import { FARMING } from '../../content/balance/farming';
 import { HOMESTEAD } from '../../content/balance/housing';
 import { HUSBANDRY } from '../../content/balance/husbandry';
@@ -280,8 +282,20 @@ export function maxItemPerKill(creature: string, item: string): number {
 
 /** Coin in every loaded chest, each opened once. */
 export const chestCoinTotal = derived((): number =>
-  Object.values(FIXTURES).reduce((n, f) => n + (f.loot?.coin ?? 0), 0),
+  Object.values(FIXTURES).reduce((n, f) => n + (f.find ? 0 : (f.loot?.coin ?? 0)), 0),
 );
+
+/**
+ * The Unwritten (POW-M11-07): how fast anybody can go further out, in chunks a second (at the fastest a
+ * mount goes, and a half again for whatever helps it), how long the quickest find takes, and the most coin
+ * and goods one can hold.
+ */
+export const FAR_BOUND = {
+  chunksPerSecond: (TAMING.mountMaxSpeed * TPS * 1.5) / (256 * 16 * 32),
+  secondsPerFind: 4,
+  coin: FAR_FINDS.coin.hoard * 8,
+  items: FAR_FINDS.hoard.reduce((n, q) => n + q, 0),
+} as const;
 
 /** Coin paid by every loaded request, each once. */
 const requestCoinTotal = (): number =>

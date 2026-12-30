@@ -11,6 +11,7 @@ import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { SUBPX } from '../../sim/kernel/fixed';
 import { mastered } from '../../sim/combat/knowledge';
 import { pointsOf } from '../../sim/skills';
+import { stoneName } from '../../sim/waystoneAt';
 import type { SimState } from '../../sim/state';
 import { CAMP_REGION, campGate, inMirage, onLand } from '../../content/world/camps';
 import { stoneKey } from '../../content/world/waystones';
@@ -202,6 +203,32 @@ export function highlightOf(view: MapView, ctx: MapContext, key: string): Highli
   };
 }
 
+/**
+ * The stones there is a trip to: the ones attuned in this region, in the order they were touched, and then
+ * the rest of the world's, region by region, where a trip crosses (POW-M8-10).
+ */
+export function stonesFor(state: SimState, who: EntityId, region: string): StoneView[] {
+  const here = attunedIn(state, region).flatMap((id): StoneView[] => {
+    const name = stoneName(region, id);
+    if (name === null) return [];
+    // The game loads the ground around a stone before it sends the command, so a stone that is only
+    // still loading counts as open.
+    const b = travelBlock(state, who, id);
+    const block = b === 'loading' ? null : b;
+    return [{ id, name, attuned: true, block, cost: travelCost(state, who, id) }];
+  });
+  const rest = INDEX_REGIONS.filter((r) => r.id !== region).flatMap((r) =>
+    attunedIn(state, r.id).flatMap((id): StoneView[] => {
+      const name = stoneName(r.id, id);
+      if (name === null) return [];
+      const block = acrossBlock(state, who, r.id, id);
+      const trip = { block, cost: acrossCost(), region: r.id, regionName: r.name };
+      return [{ id, name, attuned: true, ...trip }];
+    }),
+  );
+  return [...here, ...rest];
+}
+
 export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapView {
   const fog = state.map.fog[ctx.region] ?? {};
   const pos = getComp(state.entities, who, 'pos');
@@ -270,36 +297,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     });
   }
 
-  // Attuned stones, in the order they were touched. The game loads the ground around a stone
-  // before it sends the command, so a stone that is only still loading counts as open.
-  const stones: StoneView[] = [];
-  for (const id of attunedIn(state, ctx.region)) {
-    if (!(id in S.waystones)) continue;
-    const b = travelBlock(state, who, id);
-    stones.push({
-      id,
-      name: S.waystones[id as keyof typeof S.waystones],
-      attuned: true,
-      block: b === 'loading' ? null : b,
-      cost: travelCost(state, who, id),
-    });
-  }
-  // Then the stones attuned in other regions, region by region: a trip there crosses (POW-M8-10).
-  for (const r of INDEX_REGIONS) {
-    if (r.id === ctx.region) continue;
-    for (const id of attunedIn(state, r.id)) {
-      if (!(id in S.waystones)) continue;
-      stones.push({
-        id,
-        name: S.waystones[id as keyof typeof S.waystones],
-        attuned: true,
-        block: acrossBlock(state, who, r.id, id),
-        cost: acrossCost(),
-        region: r.id,
-        regionName: r.name,
-      });
-    }
-  }
+  const stones = stonesFor(state, who, ctx.region);
 
   const player = pos
     ? { x: Math.floor(pos.x / SUBPX / TILE), y: Math.floor((pos.y / SUBPX - 1) / TILE) }

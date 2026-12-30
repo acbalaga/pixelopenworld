@@ -12,12 +12,13 @@ import { roomAt } from '../../content/world/rooms';
 import { dungeonOfRoom } from '../../content/world/dungeons';
 import { onLand } from '../../content/world/camps';
 import { dayIndex } from '../time';
-import { WAYSTONES, stoneKey, stoneAtTile } from '../../content/world/waystones';
+import { stoneKey } from '../../content/world/waystones';
 import { getComp, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX, px } from '../kernel/fixed';
 import { arriveAt } from '../doorstep';
 import type { SimState } from '../state';
+import { stoneIn, stoneNear, stoneOn } from '../waystoneAt';
 import { chunkOfPx } from '../world/window';
 
 const TILE = 16;
@@ -50,12 +51,12 @@ export function stoneOfFixture(state: SimState, id: EntityId): string | null {
   if (!p) return null;
   const tx = Math.floor(p.x / SUBPX / TILE);
   const ty = Math.floor((p.y / SUBPX - 1) / TILE);
-  return stoneAtTile(currentRegion(state), tx, ty)?.id ?? null;
+  return stoneOn(currentRegion(state), tx, ty)?.id ?? null;
 }
 
 /** Coin a trip from where the avatar stands to `stone` costs. */
 export function travelCost(state: SimState, who: EntityId, stone: string): number {
-  const def = WAYSTONES[currentRegion(state)]?.find((w) => w.id === stone);
+  const def = stoneIn(currentRegion(state), stone);
   const pos = getComp(state.entities, who, 'pos');
   if (!def || !pos) return 0;
   // Mirage is as far off as the well it stands at today (POW-M9-06).
@@ -69,7 +70,7 @@ export function travelCost(state: SimState, who: EntityId, stone: string): numbe
 /** Whether the avatar may travel to `stone` now. */
 export function travelBlock(state: SimState, who: EntityId, stone: string): TravelBlock | null {
   const region = currentRegion(state);
-  const def = WAYSTONES[region]?.find((w) => w.id === stone);
+  const def = stoneIn(region, stone);
   const pos = getComp(state.entities, who, 'pos');
   const f = getComp(state.entities, who, 'fighter');
   const pools = getComp(state.entities, who, 'pools');
@@ -96,13 +97,13 @@ export function travelBlock(state: SimState, who: EntityId, stone: string): Trav
 export function travelTo(state: SimState, who: EntityId, stone: string): boolean {
   if (travelBlock(state, who, stone) !== null) return false;
   const region = currentRegion(state);
-  const def = WAYSTONES[region]?.find((w) => w.id === stone);
+  const def = stoneIn(region, stone);
   const pos = getComp(state.entities, who, 'pos');
   const vel = getComp(state.entities, who, 'vel');
   const a = getComp(state.entities, who, 'avatar');
   const f = getComp(state.entities, who, 'fighter');
   if (!def || !pos || !a || !f) return false;
-  const from = nearestStone(region, pos.x, pos.y);
+  const from = stoneNear(region, pos.x / SUBPX / TILE, pos.y / SUBPX / TILE)?.id ?? null;
   // The boat goes home, and a player aboard steps onto the dock first (POW-M8-05 part B).
   moorBoats(state, who);
   // A cart left out goes home with the player gone (POW-M8-07 part D).
@@ -135,7 +136,7 @@ export function acrossBlock(
   stone: string,
 ): TravelBlock | null {
   if (region === currentRegion(state)) return travelBlock(state, who, stone);
-  const def = WAYSTONES[region]?.find((w) => w.id === stone);
+  const def = stoneIn(region, stone);
   const pos = getComp(state.entities, who, 'pos');
   const f = getComp(state.entities, who, 'fighter');
   const pools = getComp(state.entities, who, 'pools');
@@ -163,7 +164,7 @@ export function travelAcross(
 ): boolean {
   if (region === currentRegion(state)) return travelTo(state, who, stone);
   if (acrossBlock(state, who, region, stone) !== null) return false;
-  const def = WAYSTONES[region]?.find((w) => w.id === stone);
+  const def = stoneIn(region, stone);
   const a = getComp(state.entities, who, 'avatar');
   const f = getComp(state.entities, who, 'fighter');
   if (!def || !a || !f) return false;
@@ -175,19 +176,4 @@ export function travelAcross(
   state.crossing = at;
   emit(state.events, { type: 'regionCross', who, ...at });
   return true;
-}
-
-function nearestStone(region: string, x: number, y: number): string | null {
-  let best: string | null = null;
-  let d2 = Infinity;
-  for (const w of WAYSTONES[region] ?? []) {
-    if (w.built) continue;
-    const dx = x / SUBPX / TILE - w.x;
-    const dy = y / SUBPX / TILE - w.y;
-    if (dx * dx + dy * dy < d2) {
-      d2 = dx * dx + dy * dy;
-      best = w.id;
-    }
-  }
-  return best;
 }

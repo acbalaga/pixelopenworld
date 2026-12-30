@@ -9,7 +9,7 @@ import { createDemoState } from '../../src/sim/state';
 import { contextTarget } from '../../src/sim/systems/interact';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { newStream, streamSystem } from '../../src/sim/world/stream';
-import { DOOR_REGIONS, ground } from '../support/doorWalk';
+import { MAPPED_REGIONS, ground } from '../support/doorWalk';
 
 /**
  * Two things on one tile take the same press, and one of them always wins (POW-M9-30: a Waystone
@@ -109,7 +109,7 @@ function buried(region: string, hour: number): string[] {
 }
 
 describe('everything there is to press (POW-M9-30)', () => {
-  it.each(DOOR_REGIONS.map((r) => [r]))('can be pressed from somewhere in %s', (region) => {
+  it.each(MAPPED_REGIONS.map((r) => [r]))('can be pressed from somewhere in %s', (region) => {
     let left = buried(region, 10);
     // What the tide covers is reached when it is out.
     for (let hour = 0; left.length > 0 && hour < 48; hour += 4) {

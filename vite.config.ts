@@ -111,7 +111,7 @@ function buildStamp(): Plugin {
 
 /** Chunks a start in the first land never runs: the other lands' packs and code. */
 const NOT_AT_START =
-  /src\/content\/regions\/(?!dawnmeadow\/)[a-z0-9_]+\/pack\.ts$|src\/platform\/under\.ts$/;
+  /src\/content\/regions\/(?!dawnmeadow\/)[a-z0-9_]+\/pack\.ts$|src\/platform\/(under|far)\.ts$|src\/sim\/world\/far\/index\.ts$/;
 
 /** Files the worker may fetch after a first visit has started. Anything not known to be so is not. */
 function laterFiles(bundle: Rolldown.OutputBundle): Set<string> {
@@ -128,7 +128,7 @@ function laterFiles(bundle: Rolldown.OutputBundle): Set<string> {
   }
   return new Set(
     Object.keys(bundle).filter(
-      (f) => (chunks.has(f) && !start.has(f)) || /^assets\/atlas-region-/.test(f),
+      (f) => (chunks.has(f) && !start.has(f)) || /^assets\/(atlas-region-|made-)/.test(f),
     ),
   );
 }
@@ -255,6 +255,13 @@ export default defineConfig(({ mode }) => ({
         .replace("connect-src 'self'", "connect-src 'self' ws://127.0.0.1:* ws://localhost:*"),
     },
   },
+  // The chunk worker brings the maker of a land with no files only when that land is walked.
+  worker: {
+    format: 'es',
+    rolldownOptions: {
+      output: { chunkFileNames: 'assets/made-[hash].js' },
+    },
+  },
   build: {
     target: 'es2022',
     sourcemap: false,
@@ -273,7 +280,9 @@ export default defineConfig(({ mode }) => ({
           groups: [
             {
               name: 'core',
-              test: /src[\\/]sim[\\/](?!under[\\/](?!hook))/,
+              // The Unwritten's rules and its land maker come with it too (POW-M11-04), all but what a
+              // save, a trip and the map ask of it from anywhere.
+              test: /src[\\/]sim[\\/](?!(under|far)[\\/](?!hook))(?!world[\\/]far[\\/](?!(keep|outposts|edge|noise)\.))/,
             },
           ],
         },

@@ -9,6 +9,7 @@ import { addTrialStrings } from '../strings/skills';
 import { addTechniqueStrings } from '../strings/techniques';
 import { GRANDMASTER_TITLES, TECHNIQUE_100_STRINGS } from '../strings/techniques100';
 import { TRIAL_TEXT } from '../strings/trials';
+import { FAR_TEXTS } from '../world/unwritten/farTexts';
 import { TALLIES } from './lands';
 
 /**
@@ -29,5 +30,6 @@ export function bringLateText(): void {
   LATE.looks = LOOKS;
   LATE.letters = Object.fromEntries(LETTERS.map((l) => [l.id, l.text]));
   LATE.tallies = TALLIES;
+  LATE.far = FAR_TEXTS;
   LATE.rooms = { book: GUEST_BOOK, pillar: PILLAR_TEXT, keeper: KEEPER };
 }

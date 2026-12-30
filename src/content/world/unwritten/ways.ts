@@ -4,11 +4,9 @@ import type { FarLand } from './lands';
 
 /**
  * The four ways out of the Continent (POW-M11-02, design/17, Ways out). Each keeps its place on the map: it
- * comes out in the Unwritten right beside where it leaves. `POW-M11-04` opens them. Until then nothing
- * places them (`FAR_WAYS_OPEN`), and the walls they go through stand as they always have.
+ * comes out in the Unwritten right beside where it leaves. Each land's own map cuts its road through the
+ * wall round the Continent (`wayOut`).
  */
-export const FAR_WAYS_OPEN: boolean = false;
-
 export type FarWayId = 'peatcut' | 'last_posts' | 'salt_pan' | 'the_white';
 
 export interface FarWay {
@@ -59,6 +57,31 @@ export const FAR_WAYS: readonly FarWay[] = [
     track: Terrain.Court,
   },
 ];
+
+/** The road to a way out, for its land's map: from inside the wall to where it leaves. */
+export function wayOut(id: FarWayId, long: number): { in: Tile; out: Tile; land: Tile } {
+  const { at, dir } = FAR_WAYS.find((w) => w.id === id) as FarWay;
+  const back = (n: number): Tile => ({ x: at.x - dir.x * n, y: at.y - dir.y * n });
+  return { in: back(long), out: at, land: back(3) };
+}
+/**
+ * Whether a tile is on a road out through the wall round a land. Nothing past the Continent's edge counts
+ * toward anything, so the part of a road that is in the wall is no part of that land to uncover.
+ */
+export const onWayOut = (region: string, x: number, y: number): boolean =>
+  FAR_WAYS.some((w) => {
+    if (w.from.region !== region) return false;
+    const [dx, dy] = [x - w.at.x, y - w.at.y];
+    const inward = -(dx * w.dir.x + dy * w.dir.y);
+    return inward >= 0 && inward < WALL && Math.abs(dx * w.dir.y + dy * w.dir.x) <= 3;
+  });
+/** How thick the wall round a land is, tiles. */
+const WALL = 32;
+
+interface Tile {
+  x: number;
+  y: number;
+}
 
 /** How far past the wall a way comes out, tiles. */
 const PAST = 4;
