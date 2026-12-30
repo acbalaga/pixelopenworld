@@ -271,7 +271,7 @@ describe('sleds', () => {
     const rock = { x: top.x, y: top.y + 6 };
     s.world = {
       ...s.world!,
-      solidAt: (x: number, y: number) => (y === rock.y ? Solid.Full : Solid.None),
+      solidAt: (_x: number, y: number) => (y === rock.y ? Solid.Full : Solid.None),
     };
     useSled(s, me);
     expect(step(s, 60)).toContain('sled.spill');

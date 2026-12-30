@@ -4,7 +4,8 @@ import { byId, emptyPack, type RegionPack } from '../../registry';
 import type { BossDef } from '../../creatures/bosses/types';
 import { IRONVALE_BOSS_CREATURES, IRONVALE_BOSS_SPAWNERS, IRONVALE_BOSSES } from './bosses';
 import { IRONVALE_CREATURES } from './creatures';
-import { ivDungeonSpawners } from './dungeonSpawners';
+import { dungeonSpawners } from '../../creatures/dungeonSpawners';
+import { IV_DUNGEON_SPAWNS } from '../../world/dungeons/ironvaleSpawns';
 import { IRONVALE_ROAMER_SPAWNERS, IRONVALE_ROAMERS, ROOST_LEAVES } from './roamers';
 import { IRONVALE_PASS_SPAWNERS, IRONVALE_SHED_SPAWNERS } from './spawners';
 import { DIALOGUES, NPCS, SHOPS, STRINGS } from './dialogue';
@@ -54,7 +55,15 @@ export const PACK: RegionPack = {
     ...IRONVALE_SHED_SPAWNERS,
     ...IRONVALE_PASS_SPAWNERS,
     ...IRONVALE_ROAMER_SPAWNERS,
-    ...ivDungeonSpawners({ ...IRONVALE_CREATURES, ...IRONVALE_BOSS_CREATURES }),
+    // An `ivr_` spawner's creature rides the cart on its track, an `ivu_` one is a watching statue.
+    ...dungeonSpawners(
+      IV_DUNGEON_SPAWNS,
+      { ...IRONVALE_CREATURES, ...IRONVALE_BOSS_CREATURES },
+      (k) => ({
+        ...(k.startsWith('ivr_') ? { rides: true as const } : {}),
+        ...(k.startsWith('ivu_') ? { unseen: true as const } : {}),
+      }),
+    ),
     ...IRONVALE_BOSS_SPAWNERS,
   },
   requests: ivRequestDefs(),

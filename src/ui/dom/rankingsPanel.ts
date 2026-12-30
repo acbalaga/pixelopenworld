@@ -1,3 +1,4 @@
+import { fill } from '../../shared/text';
 import { PIT_HONOR_NAMES } from '../../content/strings/pit';
 import { RANKING_STRINGS as S } from '../../content/strings/rankings';
 import { boardPage, boardSummaries, type RankRow } from '../menu/rankingsModel';
@@ -9,9 +10,6 @@ export interface RankingsDeps {
   read: () => { state: SimState; who: number };
   mapPercent: () => number;
 }
-
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 function line(r: RankRow, unit: string, honor = ''): HTMLElement {
   const li = el('li', r.isYou ? 'pow-rank-row pow-rank-you' : 'pow-rank-row');

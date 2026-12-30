@@ -284,5 +284,3 @@ export const HALFWAY = defineDungeon({
 export const HALFWAY_STONE = HALFWAY.regionTile('s4', M.at('s4', 'w'));
 /** The way down to the sixth depth. */
 export const HALFWAY_STAIR = HALFWAY.regionTile('s4', M.at('s4', 'Z'));
-/** Where whoever jumps off the Crown comes down: the middle of the first stretch. */
-export const HALFWAY_FALL = HALFWAY.regionTile('s1', { x: 13, y: 4 });

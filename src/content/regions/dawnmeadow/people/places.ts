@@ -1,3 +1,4 @@
+import { place as at } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
 
@@ -12,11 +13,6 @@ const hearth = (id: string, part: string, indoors: boolean): PlaceDef => ({
   area: 'hearthford',
   indoors,
   part,
-});
-const at = (id: string, area: PlaceDef['area'], indoors: boolean): PlaceDef => ({
-  id,
-  area,
-  indoors,
 });
 
 export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(

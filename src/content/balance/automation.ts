@@ -124,9 +124,6 @@ export const AUTOMATION = {
   },
 } as const;
 
-/** Tick counts a rate or a span is divided by: 1000 hours of sim ticks. */
-export const KILOHOUR_TICKS = AUTOMATION.hourTicks * 1000;
-
 /** Workers (POW-M7-03). */
 export const WORKERS = {
   /** Worker slots: one at the start, one for a homestead store at tier 2, one at Renown 30. */

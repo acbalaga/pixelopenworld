@@ -1,3 +1,5 @@
+import { playedText as played } from '../../shared/text';
+import { put, el } from './parts/dom';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { download } from './backup';
@@ -10,27 +12,6 @@ export interface RetireInfo {
   playSeconds: number;
   exportCurrent: () => Promise<{ bytes: Uint8Array; fileName: string }>;
   onExported?: () => void;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function put<T extends HTMLElement>(parent: T, ...kids: HTMLElement[]): T {
-  for (const k of kids) parent.appendChild(k);
-  return parent;
-}
-
-function played(sec: number): string {
-  const m = Math.max(1, Math.round(sec / 60));
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 }
 
 /**

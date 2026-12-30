@@ -15,7 +15,7 @@ import { offerFromFixture } from './trials';
 import { WORLD_TUNABLES as W } from '../../content/balance/world';
 import { FIXTURES, type FixtureDef } from '../../content/world/fixtures';
 import { roomAt } from '../../content/world/rooms';
-import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
+import { getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { dirStep, px, SUBPX } from '../kernel/fixed';
 import { countItem, ensureStorage, give, removeItem } from '../items';
@@ -1154,11 +1154,6 @@ function fall(state: SimState, who: EntityId, pct: number): void {
   if (amount <= 0) return;
   pools.hp -= amount;
   emit(state.events, { type: 'fell', who, amount });
-}
-
-/** Removes every fixture. For reloading a map. */
-export function clearFixtures(state: SimState): void {
-  for (const id of query(state.entities, 'fixture')) destroy(state.entities, id);
 }
 
 /** Gives a place all it asks for at once, or says what is still missing. */

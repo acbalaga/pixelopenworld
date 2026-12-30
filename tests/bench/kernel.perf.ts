@@ -1,6 +1,6 @@
 import { it } from 'vitest';
 import { createDemoState } from '../../src/sim/state';
-import { step } from '../../src/sim/step';
+import { step } from '../support/drift';
 
 // Not part of `verify` (timing depends on the machine). Run with `npm run bench`.
 it('tick cost, 500 demo entities', () => {

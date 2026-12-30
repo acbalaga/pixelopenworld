@@ -1,3 +1,4 @@
+import { fill } from '../../shared/text';
 import { findCreature } from '../../content/registry';
 /**
  * What the Companions page shows (POW-M6-06): every companion with its hearts, its role, what the
@@ -36,9 +37,6 @@ export interface CompanionRow {
 export interface CompanionsView {
   rows: CompanionRow[];
 }
-
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 export function companionsView(state: SimState): CompanionsView {
   const tm = state.taming;

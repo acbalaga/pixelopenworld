@@ -1,17 +1,7 @@
+import { place as at } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
 
-/**
- * Where Ironvale's people spend their hours (POW-M8-08 part C1, regions/04-ironvale sections 4 and
- * 9). Anvil Rest's places are named for the parts of its stamp; Copperbottom, Cinderwell, Oathhold,
- * the Quarry Cut and the Fells have the few places their people need. Every workshop and home is a
- * roof for foul weather. Data only.
- */
-const at = (id: string, area: PlaceDef['area'], indoors: boolean): PlaceDef => ({
-  id,
-  area,
-  indoors,
-});
 const ar = (id: string, indoors: boolean): PlaceDef => at(`anvilrest.${id}`, 'anvilrest', indoors);
 
 export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(

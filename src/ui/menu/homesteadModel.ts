@@ -1,3 +1,5 @@
+import { itemName } from '../../content/items/name';
+import { fill } from '../../shared/text';
 /**
  * What the Homestead page shows (POW-M6-08): the kinds that can be built with what each costs and
  * whether the tile ahead would take it, and the structures standing with their upgrades. Pure.
@@ -9,8 +11,6 @@ import {
   type HomeKind,
 } from '../../content/balance/housing';
 import { HOMESTEAD_STRINGS as S } from '../../content/strings/homestead';
-import { ITEMS } from '../../content/items';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { tileAhead } from '../../sim/farming';
 import { costOf, whyNotBuild, whyNotUpgrade } from '../../sim/homestead';
 import type { SimEvent } from '../../sim/kernel/events';
@@ -44,14 +44,6 @@ export interface HomesteadView {
   options: BuildOption[];
   built: BuiltRow[];
 }
-
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
-
-const itemName = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? id;
-};
 
 export function costText(c: HomeCost): string {
   const items = Object.entries(c.items)

@@ -34,9 +34,6 @@ export const offerOf = (plot: number): { price: number; renown: number; region: 
 /** The interior id of house plot `plot` (1 or 2), or of the wagon. */
 export const houseRoom = (plot: number): string => SOLD[plot - 1]?.id ?? '';
 
-/** The house plot the player owns (1 or 2), or 0. */
-export const ownedHouse = (state: SimState): number => state.home.house;
-
 /** The index in `state.farm.plots` of kitchen garden plot `k` (0 or 1) of house plot `plot`. */
 export const gardenPlot = (plot: number, k: number): number =>
   F.garden.first + (plot - 1) * F.garden.perHouse + k;

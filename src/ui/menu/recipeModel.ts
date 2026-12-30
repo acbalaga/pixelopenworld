@@ -1,3 +1,4 @@
+import { itemName } from '../../content/items/name';
 /**
  * Recipe words shared by the crafting station and the Chronicle (POW-M4-22B): what a recipe is
  * called and its ingredient line. Words only.
@@ -10,9 +11,6 @@ import { RECIPES } from '../../content/items/recipes';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
-
-/** The display name of an item id. */
-export const itemName = (id: string): string => ITEM_STRINGS[ITEMS[id]?.nameKey ?? ''] ?? id;
 
 /** What a recipe is called: the item it makes, or for an enchant the affix it applies. */
 export const recipeName = (r: { result: string; enchant?: string }): string =>
@@ -59,3 +57,5 @@ export function canBeIngredient(id: string): boolean {
   const c = ITEMS[id]?.category;
   return c === 'material' || c === 'consumable' || INGREDIENT_ITEMS.has(id);
 }
+
+export { itemName };

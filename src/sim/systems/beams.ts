@@ -1,3 +1,4 @@
+import { fixtureOpen as kindOpen } from '../fixturePresent';
 /**
  * Light beams (POW-M8-12): a lamp throws a beam along the tiles it faces, a mirror turns it a
  * quarter, and a lens it reaches wakes and works like a pressed plate. Walls, shut gates, doors and
@@ -118,14 +119,6 @@ export function traceBeams(state: SimState): {
       runs.push({ x0: start.x, y0: start.y, x1: tx, y1: ty, ...burns });
   }
   return { runs, lit, hot };
-}
-
-function kindOpen(state: SimState, kind: string): boolean {
-  for (const id of query(state.entities, 'fixture')) {
-    const f = getComp(state.entities, id, 'fixture');
-    if (f?.kind === kind && f.open) return true;
-  }
-  return false;
 }
 
 /** What a burning beam does where it falls. */

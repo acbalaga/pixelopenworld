@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createDemoState, hashState, serializeState, deserializeState } from '../../src/sim/state';
-import { step } from '../../src/sim/step';
+import { step } from '../support/drift';
 
 describe('worldTick', () => {
   it('defaults to the sim tick, so a sim with no platform still has a clock', () => {

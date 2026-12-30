@@ -196,13 +196,3 @@ export function statusSystem(state: SimState): void {
     }
   }
 }
-
-/** True if the unit cannot walk (Rooted). */
-export function isRooted(state: SimState, who: EntityId): boolean {
-  return hasStatus(state, who, 'rooted');
-}
-
-/** True if the unit cannot start an attack or technique (Dazed). */
-export function isDazed(state: SimState, who: EntityId): boolean {
-  return hasStatus(state, who, 'dazed');
-}

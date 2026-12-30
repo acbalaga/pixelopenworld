@@ -1,5 +1,5 @@
+import { dots as at } from './draw';
 import type { SpriteDef } from '../types';
-import type { Img } from './img';
 import {
   CREAM,
   FIRE,
@@ -14,11 +14,6 @@ import {
   WATER,
   WOOD,
 } from './iconKit';
-
-/** Bag icons of what the Crown grows, and what swims in its ponds and its streets (POW-M9-08). */
-const at = (im: Img, c: number, pts: readonly (readonly [number, number])[]): void => {
-  for (const [x, y] of pts) im.set(x, y, c);
-};
 
 export const CROWN_ICONS: readonly SpriteDef[] = [
   icon('sky_pear', (im) => {

@@ -1,7 +1,8 @@
 /**
  * Production build checks (tech/02 "Client hardening", POW-M2-06), run after `npm run build`:
  * no source maps shipped or referenced, no development-only code, no inline script or style in
- * the page (the CSP forbids both), no eval-like calls, and no code that puts the game on `window`.
+ * the page (the CSP forbids both), no eval-like calls, no code that puts the game on `window`, and no
+ * option read from the page address but the control scheme.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
@@ -31,6 +32,11 @@ for (const f of files.filter((f) => /\.(js|css)$/.test(f))) {
       /(?:window|globalThis|self)\.(__\w+|pow\w*|game|sim\w*|state)\s*=/g,
     ))
       problems.push(`${f}: puts ${m[1]} on the global object`);
+    // The page address steers nothing but the control scheme (`?device=`). The test shortcuts could
+    // move a saved character, so a player's build must not read them (POW-M12-13).
+    for (const m of text.matchAll(/location\.(?:search|hash)(.{0,20})/g))
+      if (!/^\)\.get\(.device.\)/.test(m[1] as string))
+        problems.push(`${f}: reads the page address (${m[0]})`);
     if (/src\/dev\//.test(text)) problems.push(`${f}: mentions src/dev/`);
   }
 }
@@ -48,5 +54,5 @@ if (problems.length > 0) {
   process.exit(1);
 }
 console.log(
-  `check-prod: OK, ${files.length} files, no source maps, no eval, no inline code, no globals`,
+  `check-prod: OK, ${files.length} files, no source maps, no eval, no inline code, no globals, no address options`,
 );

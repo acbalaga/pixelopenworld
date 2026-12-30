@@ -20,8 +20,6 @@ export const CHAT = {
   exchangeChance: 0.02,
   /** Minutes between the lines of an exchange or a reply, as a range. */
   replyGapMin: [1, 2] as readonly [number, number],
-  /** Chance per minute of an unprompted line from someone idle, before the hour share. */
-  idleChance: 1,
   /** Most lines one channel emits in one minute. */
   burst: 2,
   /** Chance a question gets an answer, and that an answer is the wrong rumor is in the rumor table. */

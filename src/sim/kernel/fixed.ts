@@ -14,31 +14,6 @@ export function px(pixels: number): number {
   return Math.round(pixels * SUBPX);
 }
 
-/** Converts sub-pixel units to (possibly fractional) pixels. For rendering only. */
-export function toPx(fixed: number): number {
-  return fixed / SUBPX;
-}
-
-/** Component-wise sum. */
-export function vadd(a: Vec, b: Vec): Vec {
-  return { x: a.x + b.x, y: a.y + b.y };
-}
-
-/** Component-wise difference. */
-export function vsub(a: Vec, b: Vec): Vec {
-  return { x: a.x - b.x, y: a.y - b.y };
-}
-
-/** Multiplies by an integer factor. */
-export function vscale(a: Vec, k: number): Vec {
-  return { x: a.x * k, y: a.y * k };
-}
-
-/** Squared length. Integer in, integer out, so it is safe to compare across devices. */
-export function vlen2(a: Vec): number {
-  return a.x * a.x + a.y * a.y;
-}
-
 /** Eight compass directions, clockwise from north. */
 export const Dir = {
   N: 0,

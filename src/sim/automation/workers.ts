@@ -1,4 +1,4 @@
-import { DAY_TICKS } from '../time';
+import { DAY_TICKS, dayIndex } from '../time';
 import { WORKERS as W, AUTOMATION as A } from '../../content/balance/automation';
 import { ACTIVITIES } from '../../content/automation/activities';
 import { NODES } from '../../content/items/recipes';
@@ -8,7 +8,6 @@ import { spendCoin } from '../ledger';
 import { renownIn } from '../renown';
 import type { Routine, Worker } from '../automationState';
 import type { SimState } from '../state';
-import { dayIndex } from '../time';
 import { held, storeOf, take } from './places';
 import { canHire, clerkOf, hireHand, payHand } from './hands';
 
@@ -103,7 +102,7 @@ export function upgradeWorker(state: SimState, who: EntityId, id: number): boole
 }
 
 /** Can this worker do this activity? A companion by its node kinds, a golem on stone, ore and wood. */
-export function workerCanDo(state: SimState, w: Worker, activity: string): boolean {
+export function workerCanDo(w: Worker, activity: string): boolean {
   const def = ACTIVITIES[activity];
   if (!def || !def.workers.includes(w.kind)) return false;
   if (w.kind === 'companion' && def.subject) {

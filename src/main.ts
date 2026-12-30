@@ -37,25 +37,16 @@ function start(): void {
   }
   const el = document.getElementById('game');
   if (!(el instanceof HTMLCanvasElement)) throw new Error('canvas missing');
-  // `?scene=drift` is the M0-05 drift scene (many moving rects), `?scene=ui` the M0-09 UI demo.
-  // The default is the world demo.
-  const scene = new URLSearchParams(location.search).get('scene');
-  // The demo scenes have no title, so the splash goes when their code arrives. The world keeps it
-  // until its title is drawn: the game reports each stage and the splash fills its bar.
-  const arrived = <T>(m: T): T => {
-    dropSplash();
-    return m;
-  };
-  const failed = (): void => failSplash();
-  if (scene === 'drift')
-    void import('./demo/scene').then(arrived).then((m) => m.startScene(el), failed);
-  else if (scene === 'ui')
-    void import('./demo/ui').then(arrived).then((m) => m.startUiDemo(el), failed);
-  else
-    void import('./demo/world').then((m) => {
+  void import('./game/world')
+    .then((m) => {
       reportBoot('code');
-      return m.startWorldDemo(el);
-    }, failed);
+      return m.startGame(el);
+    })
+    .catch((e: unknown) => {
+      // A start that failed says so, with a reload button, and the error still reaches the console.
+      failSplash();
+      throw e;
+    });
 }
 
 start();

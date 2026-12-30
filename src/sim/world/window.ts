@@ -67,8 +67,3 @@ export function loadOrder(ax: number, ay: number, dx: number, dy: number): Chunk
     (a, b) => score(a) - score(b) || a.cy - b.cy || a.cx - b.cx,
   );
 }
-
-/** Direction of travel from one chunk to another, each axis -1, 0 or 1. */
-export function travelDir(from: ChunkRef, to: ChunkRef): { dx: number; dy: number } {
-  return { dx: Math.sign(to.cx - from.cx), dy: Math.sign(to.cy - from.cy) };
-}

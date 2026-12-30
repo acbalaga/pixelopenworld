@@ -1,3 +1,4 @@
+import { ring, line as seg } from './draw';
 import type { SpriteDef } from '../types';
 import { Img, outlined, rng, shadedEllipse, type Tones4, toSprite } from './img';
 
@@ -54,18 +55,6 @@ const two = (
   many(id, w, h, { [names[0]]: (im) => paint(im, false), [names[1]]: (im) => paint(im, true) });
 const DOOR = ['closed', 'open'] as const;
 
-const seg = (im: Img, x0: number, y0: number, x1: number, y1: number, c: number): void => {
-  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-  for (let i = 0; i <= n; i++)
-    im.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c);
-};
-const ring = (im: Img, cx: number, cy: number, r: number, wide: number, t: Tones4): void => {
-  for (let y = Math.floor(cy - r); y <= cy + r; y++)
-    for (let x = Math.floor(cx - r); x <= cx + r; x++) {
-      const d = Math.hypot(x - cx, y - cy);
-      if (d <= r && d > r - wide) im.set(x, y, x + y < cx + cy ? t[3] : t[1]);
-    }
-};
 const post = (im: Img, cx: number, y0: number, y1: number, t: Tones4): void => {
   im.rect(cx - 1, y0, cx, y1, t[1]);
   im.rect(cx - 1, y0, cx - 1, y1, t[2]);

@@ -131,6 +131,21 @@ Kept: the save's shape, and every character already made (the point and the line
 Acceptance: `tests/unit/origins.test.ts`: the subsets, and every point used. `tests/sim/starts.test.ts`: the sign, the bush and the hare are within reach of a new character, come once into a save made before them, and nobody saved on their tiles is stuck.
 Follow-ups: none of it has been tried on a phone.
 
+### POW-M12-13 Clean and secure before the public version
+
+Size: L Depends: M10 Status: IN PROGRESS
+Refs: tech/01-architecture, tech/02-save-security, ops/security-review.md
+
+Goal: the code holds nothing left over, and nothing a stranger can use against a player (owner request, 2026-12-29).
+Scope:
+
+- **Closed to strangers.** Test options in the page address are out of a player's build. A backup file the game could not start on is refused before it replaces a save. CI runs pinned actions.
+- **Left over.** Code, strings, styles and settings nothing uses go, the first demo's page among them. `src/demo` is `src/game`. Helpers copied from file to file become one. `tsc` fails on an unused local or parameter from here on.
+- **Unchanged.** Play, looks, prices and the save format.
+
+Out of scope: splitting `src/game/world.ts`, events nothing listens to yet, the origins and the wake code.
+Acceptance: every save fixture still loads and imports. The baked art and worlds are byte for byte what they were. `check:prod` fails on a build that reads the page address. A file with an unknown land or look is refused (unit). `npm audit` finds nothing.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

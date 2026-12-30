@@ -1,3 +1,4 @@
+import { drop } from '../../creatures/make';
 import type { BossDef } from '../../creatures/bosses/types';
 import type { CreatureDef, DropDef, SpawnerDef } from '../../creatures/types';
 
@@ -7,12 +8,6 @@ import type { CreatureDef, DropDef, SpawnerDef } from '../../creatures/types';
  * existing archetype and every attack an existing one, as for the roster (part A).
  */
 
-const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
-  item,
-  chance,
-  min,
-  max,
-});
 const coin = (chance: number, min: number, max = min): DropDef =>
   drop('item.coin', chance, min, max);
 

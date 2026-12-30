@@ -3,7 +3,7 @@
  * holds one creature on its tile, and `spawner.ivr_<name>` holds one that rides the cart on the
  * track it stands on from the moment it is made (the Switchyard's riders), and `spawner.ivu_<name>`
  * one that moves only while no one looks at it (the Stone Sentinels, part B2c). `<name>` is the creature
- * id without its `creature.`. The pack makes the spawners (`regions/ironvale/dungeonSpawners`).
+ * id without its `creature.`. The pack makes the spawners (`content/creatures/dungeonSpawners`).
  */
 export const IV_DUNGEON_SPAWNS: readonly string[] = [
   'ivd_tunnel_crawler',

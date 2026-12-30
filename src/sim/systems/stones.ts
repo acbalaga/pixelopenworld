@@ -27,7 +27,6 @@ import { movedRooms, roomOfPos } from './fixtures';
 
 const D = CROWN.drift;
 const S = CROWN.storm;
-const TILE = 16 * SUBPX;
 
 /** Before anybody walks: the stones move on, and carry whoever stands on one. */
 export function stonesSystem(state: SimState): void {
@@ -224,6 +223,3 @@ export const stonesNow = (
         return { id: s.id, look: s.look, w: s.w, h: s.h, x: at.x, y: at.y };
       })
     : [];
-
-/** Tiles to a sub-pixel, for tests. */
-export const STONE_TILE = TILE;

@@ -3,7 +3,8 @@ import { byId, emptyPack, type RegionPack } from '../../registry';
 import { zoneSpawners } from '../../world/zoneSpawners';
 import type { BossDef } from '../../creatures/bosses/types';
 import { SALTREACH_BOSS_CREATURES, SALTREACH_BOSS_SPAWNERS, SALTREACH_BOSSES } from './bosses';
-import { srDungeonSpawners } from './dungeonSpawners';
+import { dungeonSpawners } from '../../creatures/dungeonSpawners';
+import { SR_DUNGEON_SPAWNS } from '../../world/dungeons/saltreachSpawns';
 import { SALTREACH_LAND_CREATURES, SALTREACH_THIEVES } from './creatures';
 import { SALTREACH_ROAMER_SPAWNERS, SALTREACH_ROAMERS } from './roamers';
 import { SEA_CREATURES, SEA_SPAWNERS } from './seaCreatures';
@@ -43,7 +44,11 @@ export const PACK: RegionPack = {
     ...Object.fromEntries(SEA_SPAWNERS.map((s) => [s.kind, s])),
     ...zoneSpawners('roster.sr_', DEFS, SALTREACH_THIEVES),
     ...SALTREACH_ROAMER_SPAWNERS,
-    ...srDungeonSpawners({ ...DEFS, ...SALTREACH_BOSS_CREATURES }),
+    // A `sdw_` spawner stands in a room the tide floods, so it waits until the water is out.
+    ...dungeonSpawners(SR_DUNGEON_SPAWNS, { ...DEFS, ...SALTREACH_BOSS_CREATURES }, (k) => ({
+      ...(k.startsWith('sdw_') ? { tide: 'low' as const } : {}),
+      ...(k.endsWith('_gull_raider') ? { steals: true as const } : {}),
+    })),
     ...SALTREACH_BOSS_SPAWNERS,
   },
   requests: srRequestDefs(),

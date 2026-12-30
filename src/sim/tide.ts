@@ -105,14 +105,6 @@ export function isLowestTide(tick: number): boolean {
   return Math.abs(tick - low) <= T.lowestWindowMinutes * T.minuteTicks;
 }
 
-/** The tick a band first floods on the way up at or after `tick`, searched to the next high. */
-export function nextFloodTick(tick: number, band: number): number | null {
-  const stop = tick + TIDE_PERIOD_TICKS;
-  for (let t = tick; t <= stop; t++)
-    if (floodedAt(tideHeight(t), band) && !floodedAt(tideHeight(t - 1), band)) return t;
-  return null;
-}
-
 /** The tide band of a tile of the loaded world (0 when it never floods). */
 export function tideBandOf(state: SimState, tx: number, ty: number): number {
   return state.world?.tideBandAt?.(tx, ty) ?? 0;

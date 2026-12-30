@@ -24,12 +24,6 @@ export const uiPanel: SpriteDef = {
   },
 };
 
-/**
- * The sheet frame, 9 x 9 with a 3 px border: a wood frame with a brass peg in each corner, and the
- * shade the frame casts on the parchment along the top and left. Only DOM sheets use it.
- */
-export const FRAME_SLICE = 3;
-
 export const uiFrame: SpriteDef = {
   id: 'ui.frame',
   group: 'ui',

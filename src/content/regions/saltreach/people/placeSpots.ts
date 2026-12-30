@@ -1,3 +1,4 @@
+import { spot } from '../../../people/kit';
 import type { PlaceSpot } from '../../../people/placeTypes';
 
 /**
@@ -18,15 +19,6 @@ export const ORIGIN = {
   brinefield: { x: 64, y: 98 },
 } as const;
 
-type O = { x: number; y: number };
-type Rect = { x: number; y: number; w: number; h: number };
-type Slots = readonly (readonly [number, number])[];
-
-/** A place from a rectangle and slots in a stamp's own tiles. */
-const spot = (o: O, r: readonly [number, number, number, number], s: Slots): PlaceSpot => ({
-  rect: { x: o.x + r[0], y: o.y + r[1], w: r[2], h: r[3] } satisfies Rect,
-  slots: s.map(([x, y]) => [o.x + x, o.y + y] as const),
-});
 const PB = ORIGIN.portBrine;
 
 /** A Port Brine home: eight wide, five tall, its slots in front of the door. */

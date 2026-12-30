@@ -1,5 +1,4 @@
 import { modAdd, pathMods } from './mods';
-import { BOATS_BALANCE } from '../content/balance/boats';
 import { SEA } from '../content/balance/sea';
 import { hazardAt } from '../content/sea';
 import { DOCK_BY_ID, SEA_CROSSING } from '../content/boats';
@@ -90,20 +89,4 @@ export function seaSystem(state: SimState): void {
       }
     }
   }
-}
-
-/** True when a tier of boat may sail the tile (the sea zone and the hazards). For tools and tests. */
-export function boatMaySail(
-  state: SimState,
-  tier: keyof typeof BOATS_BALANCE,
-  tx: number,
-  ty: number,
-): boolean {
-  const w = state.world;
-  if (!w || state.region === undefined) return false;
-  return (
-    boatPassable(w, tx, ty) &&
-    !hazardStops(w, state.region, tx, ty) &&
-    !zoneRefuses(w, state.region, tier, tx, ty)
-  );
 }

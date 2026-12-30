@@ -1,12 +1,10 @@
+import { fill } from '../../shared/text';
 import { findCreature } from '../../content/registry';
 import { AUTOMATION } from '../../content/balance/automation';
 import { PATROL_STRINGS as PS } from '../../content/strings/patrol';
 import type { SimEvent } from '../../sim/kernel/events';
 import { handKills, patrolChecks, zoneHere } from '../../sim/patrol/requirements';
 import type { SimState } from '../../sim/state';
-
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 /** A zone's name in words. */
 export const zoneName = (zone: string): string => PS.zones[zone] ?? zone;

@@ -1,5 +1,3 @@
-import { SEA } from '../balance/sea';
-
 /**
  * Where the sea is deep, where it is rough and what lies in it (POW-M8-05 part C). Plain data the
  * client may import: it repeats Saltreach's region spec (a unit test holds the two together),
@@ -100,13 +98,6 @@ export function hazardBlocks(h: Hazard, tideHeight: number): boolean {
   if (h.kind === 'rock') return true;
   return !(h.band !== undefined && tideHeight >= h.band * 10);
 }
-
-/** True when the surf box of a region holds the tile. */
-export const inSurf = (tx: number, ty: number): boolean =>
-  tx >= SEA.surf.box.x &&
-  ty >= SEA.surf.box.y &&
-  tx < SEA.surf.box.x + SEA.surf.box.w &&
-  ty < SEA.surf.box.y + SEA.surf.box.h;
 
 /** A fishing shoal: a `node.fishing_sea` on a sea tile, in region tiles. */
 export interface Shoal {

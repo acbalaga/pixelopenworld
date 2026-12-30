@@ -1,5 +1,7 @@
-import type { DungeonTheme, FloorStyle, WallStyle } from '../../../world/dungeons/themes';
 import {
+  type DungeonTheme,
+  type FloorStyle,
+  type WallStyle,
   DUNGEON_THEMES,
   FACE_VARIANTS,
   FLOOR_FRAMES,
@@ -31,7 +33,6 @@ const seedOf = (s: string): number => {
 type FloorFn = (r: () => number, t: Tones4, a: Tones4, v: number) => Img;
 
 const marks = (
-  im: Img,
   r: () => number,
   cells: number,
   chance: number,
@@ -72,8 +73,8 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
     const im = fill(t[1]);
     for (let y = 0; y < 16; y++)
       for (let x = 0; x < 16; x++) if ((v % 2 ? x : y) % 3 === 0 && r() < 0.6) im.set(x, y, t[0]);
-    marks(im, r, 5, 0.5, (x, y) => wrap(im, x, y, a[1]));
-    if (v === 3) marks(im, r, 5, 0.8, (x, y) => wrap(im, x, y, t[2]));
+    marks(r, 5, 0.5, (x, y) => wrap(im, x, y, a[1]));
+    if (v === 3) marks(r, 5, 0.8, (x, y) => wrap(im, x, y, t[2]));
     return im;
   },
   sanded(r, t, a, v) {
@@ -85,7 +86,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
     im.rect(0, 0, 15, 0, t[3]);
     im.rect(0, 8, 15, 8, t[3]);
     for (let x = 0; x < 16; x++) if (r() < 0.7) wrap(im, x, 7, a[1]);
-    marks(im, r, 5, 0.35 + v * 0.1, (x, y) => {
+    marks(r, 5, 0.35 + v * 0.1, (x, y) => {
       wrap(im, x, y, a[2]);
       wrap(im, x + 1, y, a[1]);
       wrap(im, x + 2, y, a[2]);
@@ -115,7 +116,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
   packed(r, t, a, v) {
     // Snow trodden hard: a dull shine, boot prints on some, and a stone coming through on others.
     const im = fill(t[2]);
-    marks(im, r, 5, 0.6, (x, y) => {
+    marks(r, 5, 0.6, (x, y) => {
       wrap(im, x, y, t[3]);
       wrap(im, x + 1, y, t[3]);
       wrap(im, x + 1, y + 1, t[1]);
@@ -129,13 +130,13 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
         im.rect(x, y + 5, x + 1, y + 5, t[1]);
         im.set(x, y, t[0]);
       }
-    if (v === 2) marks(im, r, 2, 0.9, (x, y) => pebble(im, x, y, a));
+    if (v === 2) marks(r, 2, 0.9, (x, y) => pebble(im, x, y, a));
     return im;
   },
   rime(r, t, a, v) {
     // Ice over rock: a dark sheet with a frosted seam wandering across, and a crack or two.
     const im = fill(t[1]);
-    marks(im, r, 4, 0.5, (x, y) => {
+    marks(r, 4, 0.5, (x, y) => {
       wrap(im, x, y, t[2]);
       wrap(im, x + 1, y - 1, t[2]);
       wrap(im, x + 2, y - 2, t[2]);
@@ -148,7 +149,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
         if (r() < 0.45) y += r() < 0.5 ? -1 : 1;
       }
     }
-    if (v === 3) marks(im, r, 3, 0.8, (x, y) => wrap(im, x, y, a[3]));
+    if (v === 3) marks(r, 3, 0.8, (x, y) => wrap(im, x, y, a[3]));
     if (v === 2) for (let i = 0; i < 7; i++) wrap(im, 4 + i, 12 - i + Math.floor(r() * 2), t[0]);
     return im;
   },
@@ -162,7 +163,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
       im.rect(4, 7, 11, 9, a[0]);
       for (const x of [5, 7, 9]) im.rect(x, 7, x, 9, a[2]);
     }
-    if (v === 3) marks(im, r, 3, 0.6, (x, y) => wrap(im, x, y, t[1]));
+    if (v === 3) marks(r, 3, 0.6, (x, y) => wrap(im, x, y, t[1]));
     return im;
   },
   firebrick(r, t, a, v) {
@@ -175,14 +176,14 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
       for (let x = off; x < 16; x += 8) im.rect(x, y, x, y + 2, t[0]);
     }
     if (v !== 2) im.rect(5, 5, 10, 10, t[2]);
-    if (v === 1) marks(im, r, 3, 0.7, (x, y) => wrap(im, x, y, a[0]));
-    if (v === 3) marks(im, r, 2, 0.8, (x, y) => wrap(im, x, y, a[2]));
+    if (v === 1) marks(r, 3, 0.7, (x, y) => wrap(im, x, y, a[0]));
+    if (v === 3) marks(r, 2, 0.8, (x, y) => wrap(im, x, y, a[2]));
     return im;
   },
   tramway(r, t, a, v) {
     // Coal dust, then two iron plates down the middle with their joints, worn bright on top.
     const im = fill(t[1]);
-    marks(im, r, 5, 0.7, (x, y) => wrap(im, x, y, r() < 0.5 ? t[0] : t[2]));
+    marks(r, 5, 0.7, (x, y) => wrap(im, x, y, r() < 0.5 ? t[0] : t[2]));
     if (v !== 2) {
       im.rect(4, 0, 6, 15, a[1]);
       im.rect(9, 0, 11, 15, a[1]);
@@ -190,15 +191,15 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
       im.rect(9, 0, 9, 15, a[2]);
       im.rect(4, 7, 11, 7, t[0]);
     }
-    if (v === 1) marks(im, r, 2, 0.8, (x, y) => wrap(im, x, y, a[3]));
-    if (v === 3) marks(im, r, 3, 0.6, (x, y) => wrap(im, x, y, t[3]));
+    if (v === 1) marks(r, 2, 0.8, (x, y) => wrap(im, x, y, a[3]));
+    if (v === 3) marks(r, 3, 0.6, (x, y) => wrap(im, x, y, t[3]));
     return im;
   },
   ballast(r, t, a, v) {
     // Riveted plate; on some tiles the plate is gone and the ballast shows.
     const im = fill(t[1]);
     if (v === 2) {
-      marks(im, r, 6, 0.9, (x, y) => pebble(im, x, y, a));
+      marks(r, 6, 0.9, (x, y) => pebble(im, x, y, a));
       return im;
     }
     im.rect(0, 0, 15, 0, t[3]);
@@ -210,17 +211,17 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
       im.set(x, 13, t[3]);
     }
     if (v === 1) for (let x = 1; x < 15; x += 2) im.set(x, 8, t[2]);
-    if (v === 3) marks(im, r, 2, 0.7, (x, y) => wrap(im, x, y, a[1]));
+    if (v === 3) marks(r, 2, 0.7, (x, y) => wrap(im, x, y, a[1]));
     return im;
   },
   earth(r, t, a, v) {
     const im = fill(t[1]);
-    marks(im, r, 4, 0.34, (x, y) => {
+    marks(r, 4, 0.34, (x, y) => {
       wrap(im, x, y, t[2]);
       wrap(im, x + 1, y, t[2]);
       if (r() < 0.5) wrap(im, x + 2, y + 1, t[0]);
     });
-    if (v === 2) marks(im, r, 2, 0.8, (x, y) => pebble(im, x, y, t));
+    if (v === 2) marks(r, 2, 0.8, (x, y) => pebble(im, x, y, t));
     // A root breaking the surface, or a tuft where some light falls.
     if (v === 3) {
       let y = 4 + Math.floor(r() * 6);
@@ -237,16 +238,16 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
   },
   moss(r, t, a, v) {
     const im = fill(t[1]);
-    marks(im, r, 4, 0.4, (x, y) => {
+    marks(r, 4, 0.4, (x, y) => {
       wrap(im, x, y, t[2]);
       wrap(im, x + 1, y - 1, t[2]);
     });
-    marks(im, r, 3, 0.3, (x, y) => {
+    marks(r, 3, 0.3, (x, y) => {
       wrap(im, x, y, t[0]);
       wrap(im, x + 1, y, t[0]);
     });
     if (v >= 2)
-      marks(im, r, 2, 0.7, (x, y) => {
+      marks(r, 2, 0.7, (x, y) => {
         for (const [dx, dy] of [
           [0, 0],
           [1, 0],
@@ -263,7 +264,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
   },
   leaf(r, t, a, v) {
     const im = fill(t[1]);
-    marks(im, r, 4, v === 0 ? 0.35 : 0.6, (x, y) => {
+    marks(r, 4, v === 0 ? 0.35 : 0.6, (x, y) => {
       const c = r() < 0.35 + v * 0.1 ? a[r() < 0.5 ? 1 : 2] : t[2];
       wrap(im, x, y, c);
       wrap(im, x + 1, y, c);
@@ -283,7 +284,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
         wrap(im, x0 + i, y + 1, t[1]);
       }
     }
-    if (v === 2) marks(im, r, 2, 0.6, (x, y) => pebble(im, x, y, t));
+    if (v === 2) marks(r, 2, 0.6, (x, y) => pebble(im, x, y, t));
     // A skin of water left lying.
     if (v === 3) {
       for (let y = 5; y < 11; y++)
@@ -307,9 +308,9 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
     line(2, 5, 1, 0.3, 8);
     line(9, 7, 0.2, 1, 6);
     if (v >= 1) line(12, 2, -0.4, 1, 6);
-    if (v === 2) marks(im, r, 2, 0.6, (x, y) => pebble(im, x, y, t));
+    if (v === 2) marks(r, 2, 0.6, (x, y) => pebble(im, x, y, t));
     if (v === 3)
-      marks(im, r, 2, 0.8, (x, y) => {
+      marks(r, 2, 0.8, (x, y) => {
         wrap(im, x, y, a[3]);
         wrap(im, x + 1, y, a[2]);
         wrap(im, x + 1, y + 1, a[1]);
@@ -341,7 +342,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
       ] as const)
         im.set(x, y, t[0]);
     if (v === 3)
-      marks(im, r, 3, 0.5, (x, y) => {
+      marks(r, 3, 0.5, (x, y) => {
         wrap(im, x, 7, a[2]);
         wrap(im, x + 1, 7, a[1]);
         wrap(im, 7, y % 7, a[1]);
@@ -358,7 +359,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
     im.rect(1, 14, 14, 14, t[1]);
     im.rect(14, 1, 14, 14, t[1]);
     // Pick marks.
-    marks(im, r, 3, 0.35, (x, y) => {
+    marks(r, 3, 0.35, (x, y) => {
       if (x < 2 || y < 2 || x > 11 || y > 11) return;
       im.set(x, y, t[1]);
       im.set(x + 1, y + 1, t[1]);
@@ -394,7 +395,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
             for (const [x, y, w, h] of at.slice(3, 5))
               for (let i = 1; i < w - 1; i++) wrap(im, x + i, y + h - 2, t[2]);
         }
-    if (v >= 2) marks(im, r, 3, v === 3 ? 0.7 : 0.3, (x, y) => blade(im, x, y, a));
+    if (v >= 2) marks(r, 3, v === 3 ? 0.7 : 0.3, (x, y) => blade(im, x, y, a));
     return im;
   },
   boards(r, t, a, v) {
@@ -554,7 +555,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
     if (v === 1 || v === 2)
       for (let x = 4; x < 12; x += 3) im.rect(x, 4, x + 1, 11, v === 2 ? 0 : t[0]);
     if (v === 3)
-      marks(im, r, 2, 0.8, (x, y) => {
+      marks(r, 2, 0.8, (x, y) => {
         wrap(im, x, y, a[2]);
         wrap(im, x + 1, y, a[1]);
         wrap(im, x, y + 1, a[1]);
@@ -580,7 +581,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
   bone(r, t, a, v) {
     const im = FLOORS.earth(r, t, a, v === 3 ? 2 : Math.min(v, 1));
     if (v >= 2)
-      marks(im, r, 2, 0.6, (x, y) => {
+      marks(r, 2, 0.6, (x, y) => {
         wrap(im, x, y, a[2]);
         wrap(im, x + 1, y, a[2]);
         wrap(im, x + 2, y, a[2]);
@@ -600,7 +601,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
         for (let i = 0; i < 16; i++) wrap(im, i, Math.round(y0 + i * s), v === 3 ? t[3] : t[2]);
       }
     }
-    if (v === 2) marks(im, r, 2, 0.5, (x, y) => pebble(im, x, y, t));
+    if (v === 2) marks(r, 2, 0.5, (x, y) => pebble(im, x, y, t));
     return im;
   },
   steps(r, t, a, v) {
@@ -611,7 +612,7 @@ const FLOORS: Readonly<Record<FloorStyle, FloorFn>> = {
       im.rect(0, y + 6, 15, y + 6, t[1]);
       im.rect(0, y + 7, 15, y + 7, t[0]);
     }
-    marks(im, r, 3, 0.25, (x, y) => wrap(im, x, y, t[1]));
+    marks(r, 3, 0.25, (x, y) => wrap(im, x, y, t[1]));
     if (v === 2) im.rect(8, 0, 8, 7, t[0]);
     if (v === 3)
       for (const x of [2, 6, 10, 14]) {
@@ -879,7 +880,7 @@ const FACES: Readonly<Record<WallStyle, FaceFn>> = {
     if (v === 1) f.rect(6, 6, 9, 7, t[2]);
     below(im, f);
   },
-  arches(im, r, t, a, v) {
+  arches(im, _r, t, a, v) {
     // Brick in courses, an iron rib up the middle; the arch's spring shows on one face in three.
     const f = new Img(16, 16);
     for (let row = 0; row < 4; row++)
@@ -1322,7 +1323,7 @@ const FACES: Readonly<Record<WallStyle, FaceFn>> = {
         if (Math.abs(dx) ** 3 + Math.abs(dy) ** 3 > 1) continue;
         f.set(x, y, t[Math.max(1, toneStep(domeLight(dx * 0.9, dy * 0.7)))] as number);
       }
-    marks(f, r, 4, 0.2, (x, y) => f.set(x, y, t[1]));
+    marks(r, 4, 0.2, (x, y) => f.set(x, y, t[1]));
     if (v === 1) f.rect(3, 12, 12, 14, a[1]);
     if (v === 1) for (const x of [4, 7, 10]) f.set(x, 11, a[2]);
     if (v === 2) {
@@ -1494,7 +1495,7 @@ const FACES: Readonly<Record<WallStyle, FaceFn>> = {
       f.set(x, y, t[3]);
       f.set(x, y + 1, t[0]);
     }
-    marks(f, r, 3, 0.4, (x, y) => {
+    marks(r, 3, 0.4, (x, y) => {
       f.set(x, y, 21);
       f.set(x, y + 1, 5);
     });
@@ -1514,7 +1515,7 @@ const FACES: Readonly<Record<WallStyle, FaceFn>> = {
     f.rect(0, 12, 15, 15, a[1]);
     f.rect(0, 12, 15, 12, a[2]);
     f.rect(0, 15, 15, 15, a[0]);
-    marks(f, r, 3, 0.25, (x, y) => {
+    marks(r, 3, 0.25, (x, y) => {
       if (y < 10) f.rect(x, y, x + 2, y, t[1]);
     });
     if (v === 1) {
@@ -1537,7 +1538,7 @@ function topOf(theme: DungeonTheme, r: () => number, mask: number): Img {
   const t = theme.wallTones;
   const im = new Img(16, 16);
   im.rect(0, 0, 15, 15, t[0]);
-  marks(im, r, 4, 0.22, (x, y) => {
+  marks(r, 4, 0.22, (x, y) => {
     im.set(x, y, t[1]);
     im.set(x + 1, y, t[1]);
   });

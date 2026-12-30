@@ -15,9 +15,9 @@ import {
 } from '../content/festivals';
 import { DISHES } from '../content/items/dishes';
 import { ITEMS } from '../content/items';
-import { festivalAt, fairsThrough } from './fairDay';
+import { festivalAt } from './fairDay';
 import { giftKind, friendFair } from './friendship';
-import { canHold, countItem, give, removeItem } from './items';
+import { canHold, give, removeItem } from './items';
 import { getComp, type EntityId } from './kernel/entities';
 import type { Command } from './kernel/commands';
 import { emit } from './kernel/events';
@@ -477,16 +477,4 @@ function raceTick(state: SimState, who: EntityId): void {
     place(state, who, contest, Math.max(0, R.cap - ticks));
     emit(state.events, { type: 'fairRace', who, step: 'done', n: ticks });
   }
-}
-
-/** Fairs the world has had by now, for the integrity bound on tokens. */
-export const fairsSoFar = (state: SimState): number => fairsThrough(state.worldTick);
-
-/** Tokens in the bag of the player, for the menu. */
-export const tokensHeld = (state: SimState): number => state.festival.tokens;
-
-/** How many of a bag item the player holds, for the entry list. */
-export function held(state: SimState, who: EntityId, item: string): number {
-  const inv = getComp(state.entities, who, 'inventory');
-  return inv ? countItem(inv, item) : 0;
 }

@@ -1,3 +1,4 @@
+import { zonesOf, at, stamp } from '../kit';
 import { SM_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { SM_REQUEST_SITES } from '../../../pois/sunkenMireRequestSites';
 import { SM_PUZZLE_SITES, SM_RUBBING_AT, SM_YARD_AT } from '../../../pois/sunkenMireSecrets';
@@ -34,7 +35,7 @@ import {
   WEIR_HEIGHT,
   WEIR_STONE,
 } from '../../stamps/sunkenMire';
-import type { District, Placement, RegionSpec, SpawnZone, TilePoint } from '../types';
+import type { District, Placement, RegionSpec, TilePoint } from '../types';
 import { SUNKEN_MIRE_CLUSTERS } from './clusters';
 import { CHUNKS, ZONE_OF } from './zones';
 
@@ -165,11 +166,6 @@ const ROWS: readonly [string, number, number][] = [
   ['straight_rows_c', 98, 98],
 ];
 
-const at = (o: { x: number; y: number }, p: { x: number; y: number }): TilePoint => ({
-  x: o.x + p.x,
-  y: o.y + p.y,
-});
-
 /** Where the ways in come out (section 5). Not wake points (D19). */
 export const SUNKEN_MIRE_ARRIVALS = {
   causeway_end: { x: 377, y: 110 },
@@ -272,13 +268,6 @@ function lamps(): Placement[] {
   }
   return out;
 }
-
-const stamp = (id: string, o: { x: number; y: number }): Placement => ({
-  kind: id,
-  stamp: id,
-  x: o.x,
-  y: o.y,
-});
 
 /** The dungeons' fragment markers: a quiet corner of a far room in each. */
 const DUNGEON_FRAGMENTS: readonly Placement[] = [
@@ -400,41 +389,8 @@ const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
   { id: 'weir_loft', skill: 'skill.delving' },
 ];
 
-/** Stiltwater's four bridges, as an open tile of each. */
-export const STILTWATER_BRIDGES = {
-  north: at(T, { x: mid, y: 0 }),
-  south: at(T, { x: mid, y: STILTWATER_SIZE - 1 }),
-  west: at(T, { x: 0, y: mid }),
-  east: at(T, { x: STILTWATER_SIZE - 1, y: mid }),
-} as const;
-
 /** Land chunks with no discoverable yet. POW-M9-03's thirty places only shrink it. */
 export const SUNKEN_MIRE_PENDING_DISCOVERABLES: readonly string[] = [];
-
-/** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3). */
-function zones(): SpawnZone[] {
-  const out: SpawnZone[] = [];
-  const t = 32;
-  CHUNKS.forEach((row, cy) => {
-    for (let cx = 0; cx < row.length; cx++) {
-      const z = ZONE_OF[row[cx] as string];
-      if (!z) continue;
-      const x0 = cx * t;
-      const y0 = cy * t;
-      out.push({
-        id: `${z.id}_${cx}_${cy}`,
-        roster: z.roster,
-        polygon: [
-          { x: x0, y: y0 },
-          { x: x0 + t - 1, y: y0 },
-          { x: x0 + t - 1, y: y0 + t - 1 },
-          { x: x0, y: y0 + t - 1 },
-        ],
-      });
-    }
-  });
-  return out;
-}
 
 export const SUNKEN_MIRE: RegionSpec = {
   id: 'sunken_mire',
@@ -469,7 +425,7 @@ export const SUNKEN_MIRE: RegionSpec = {
   },
   rivers: [],
   placements,
-  zones: zones(),
+  zones: zonesOf(CHUNKS, ZONE_OF),
   interiors: [],
   landmarks: [
     { id: 'lamp_mast', x: T.x + LAMP_MAST.x, y: T.y + LAMP_MAST.y - LAMP_MAST_HEIGHT + 1 },

@@ -46,11 +46,6 @@ export const TACTIC_ACTIONS: readonly ActionDef[] = [
   { id: 'backOff', slot: false },
 ];
 
-/**
- * Technique slots a rule may name: 0 the weapon's signature move, then the three a loadout has
- * (`assign` takes 1 to 3). The owner picked the signature in (G7 design call 2).
- */
-export const TACTIC_TECHNIQUE_SLOTS = 3;
 export const TACTIC_SLOT_CHOICES: readonly number[] = [0, 1, 2, 3];
 
 export const conditionDef = (id: string): ConditionDef | undefined =>

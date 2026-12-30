@@ -344,7 +344,6 @@ function island(
 export const PALACE_AT = { x: 40, y: 36 } as const;
 export const PALACE_HEIGHT = 11;
 export const PALACE_STONE = { x: 48, y: 50 } as const;
-export const PALACE_BOOK = { x: 34, y: 39 } as const;
 
 /** The palace's island: the forecourt and its steps, a ballroom with no roof, a garden, and the back. */
 function palace(): StampV2 {

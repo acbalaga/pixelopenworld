@@ -22,10 +22,6 @@ export class PitSheet {
     },
   ) {}
 
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
-
   open(): void {
     this.close();
     const { state } = this.opts.read();

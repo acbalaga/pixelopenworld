@@ -3,6 +3,7 @@
  * is an annoyance, not data loss, so every failure here is swallowed and the defaults stay.
  */
 
+import { openStore } from './idb';
 import { MAX_KEPT, type Settings, type SettingsStore } from './settings';
 
 /** Where the settings record is kept. */
@@ -123,22 +124,12 @@ const DB_NAME = 'pow-settings';
 const STORE = 'kv';
 const KEY = 'settings';
 
-function open(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => req.result.createObjectStore(STORE);
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error ?? new Error('indexedDB open failed'));
-    req.onblocked = () => reject(new Error('indexedDB open blocked'));
-  });
-}
-
 /** IndexedDB, one record. */
 export class IdbSettingsBackend implements SettingsBackend {
   private db: Promise<IDBDatabase> | null = null;
 
   private conn(): Promise<IDBDatabase> {
-    this.db ??= open();
+    this.db ??= openStore(DB_NAME, STORE);
     return this.db;
   }
 

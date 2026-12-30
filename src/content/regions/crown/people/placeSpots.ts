@@ -1,3 +1,4 @@
+import { spot } from '../../../people/kit';
 import type { PlaceSpot } from '../../../people/placeTypes';
 
 /**
@@ -22,13 +23,6 @@ export const ORIGIN = {
   saddlers: { x: 213, y: 409 },
 } as const;
 
-type O = { x: number; y: number };
-type Slots = readonly (readonly [number, number])[];
-
-const spot = (o: O, r: readonly [number, number, number, number], s: Slots): PlaceSpot => ({
-  rect: { x: o.x + r[0], y: o.y + r[1], w: r[2], h: r[3] },
-  slots: s.map(([x, y]) => [o.x + x, o.y + y] as const),
-});
 const { westGate: WG, firstCamp: FC, coldForge: CF, lodge: LO } = ORIGIN;
 const { lightningHouse: LH, leaningWall: LW, hester: HE } = ORIGIN;
 

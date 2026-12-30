@@ -23,7 +23,6 @@ export const OTHER_BOARDS = [
   'festivals',
   'renown',
 ] as const;
-export type OtherBoard = (typeof OTHER_BOARDS)[number];
 /** A board id: a skill id (`skill.fishing`) or one of the others. */
 export type BoardId = string;
 
@@ -171,9 +170,6 @@ export function computeBoard(
   const me = rows.find((r) => r.slot === null);
   return { id: board, rows, playerRank: me?.rank ?? null, playerValue: mine };
 }
-
-/** A board has something to show: a Traveler or the player stands on it. */
-export const boardIsLive = (b: Board): boolean => b.rows.length > 0;
 
 /**
  * The Travelers the player has newly passed on a board: they stood above the player before (a

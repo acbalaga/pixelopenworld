@@ -1,7 +1,6 @@
+import { itemName as nameOf } from '../../content/items/name';
 import { BOATS_BALANCE, BOAT_TIERS } from '../../content/balance/boats';
-import { ITEMS } from '../../content/items';
 import { BOAT_STRINGS as S } from '../../content/strings/boats';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { boatOf, boatSheetMode, dockNear, type BoatSheetMode } from '../../sim/boats';
 import type { EntityId } from '../../sim/kernel/entities';
 import type { Command } from '../../sim/kernel/commands';
@@ -9,8 +8,6 @@ import { countItem } from '../../sim/items';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
 import { detailSheet, el, put } from './parts';
-
-const nameOf = (item: string): string => ITEM_STRINGS[ITEMS[item]?.nameKey ?? ''] ?? item;
 
 /**
  * The boat sheet: the shipwright's dry dock (build and repair), a dock (board a boat that lies or is
@@ -29,10 +26,6 @@ export class BoatSheet {
       onOpenChange: (open: boolean) => void;
     },
   ) {}
-
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
 
   /** Opens the sheet, or refreshes it (after a build, a repair or a hold move). */
   open(mode: BoatSheetMode = this.mode): void {

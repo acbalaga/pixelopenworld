@@ -1,18 +1,8 @@
+import { el } from './parts/dom';
 import { UI_STRINGS } from '../../content/strings/ui';
 import type { LoadReport } from '../../save';
 
 const S = UI_STRINGS.save;
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
 
 /** Plain words for why a snapshot was skipped. */
 export function reasonText(reason: string): string {

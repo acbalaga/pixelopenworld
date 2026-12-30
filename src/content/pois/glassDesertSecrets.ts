@@ -1,3 +1,4 @@
+import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { GD_POTTER_YARD } from './yards';
 
@@ -17,15 +18,6 @@ export const GD_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: GD_POTTER_YARD_AT.y + GD_POTTER_YARD.door.y,
   },
 ];
-
-const chest = (id: string, loot: NonNullable<FixtureDef['loot']>, flag?: string): FixtureDef => ({
-  kind: `fixture.sec_${id}_chest`,
-  type: 'chest',
-  sprite: 'prop.chest',
-  size: 12,
-  loot,
-  ...(flag ? { needsFlag: flag } : {}),
-});
 
 const vigil = (
   kind: string,

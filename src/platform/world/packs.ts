@@ -10,6 +10,7 @@ import { hasPack, registerPack, type RegionPack } from '../../content/registry';
  * false in a production build, which leaves its import out of the bundle (`tools/check-packs.ts`).
  */
 
+// Named here and not read from `shared/build`: the bundler drops an import only behind the literal.
 declare const __SLICE_PACK__: boolean;
 
 type PackModule = { PACK: RegionPack };

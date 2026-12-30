@@ -9,6 +9,8 @@ import { findAvatar } from '../shared/summary';
 import { deserializeState } from '../sim/state';
 import { mergeTrust, validateSave, type Trust } from './integrity';
 import { migrate } from './migrations';
+import { placeOf } from '../sim/regionCross';
+import { unplayable } from './playable';
 import { openSave, SealError, sealSave, type SealErrorCode } from './powsave';
 import type { SealSource } from './seal/source';
 import type { SavePlain } from './types';
@@ -44,6 +46,8 @@ export async function planImport(
   now: () => number = wallNow,
   /** As `SaveManagerDeps.ready`: registers the content the save is checked against. */
   ready?: (raw: SavePlain) => Promise<void>,
+  /** Whether this build has the land. A save standing in one it lacks could never be started. */
+  hasLand: (region: string) => boolean = () => true,
 ): Promise<ImportPlan> {
   let opened: SavePlain;
   try {
@@ -60,12 +64,15 @@ export async function planImport(
     const msg = e instanceof Error ? e.message : String(e);
     throw new ImportError(msg.includes('newer') ? 'too_new' : 'unplayable', msg);
   }
+  const why = unplayable(migrated);
+  if (why !== null) throw new ImportError('unplayable', why);
   const verdict = validateSave(migrated);
   // A file that opens but is not a game state cannot be played, flagged or not.
   if (verdict.reasons.some((r) => r.code === 'MALFORMED_STATE' || r.code === 'AVATAR_COUNT'))
     throw new ImportError('unplayable', verdict.reasons[0]?.detail ?? 'not a game state');
   const trust = mergeTrust(migrated.trust, verdict.reasons, now());
   const sim = deserializeState(migrated.sim);
+  if (!hasLand(placeOf(sim))) throw new ImportError('unplayable', 'no such land');
   const who = findAvatar(sim);
   const handle = (who !== null ? sim.entities.comps.avatar[who]?.handle : undefined) ?? 'Traveler';
   return {

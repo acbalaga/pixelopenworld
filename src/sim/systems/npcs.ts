@@ -8,7 +8,7 @@ import { countItem, give, learnRecipe, removeItem } from '../items';
 import { learnTechnique } from '../combat/techniques';
 import { hearRumor } from './map';
 import { holds } from '../journal';
-import { destroy, getComp, query, setComp, spawn, type EntityId } from '../kernel/entities';
+import { getComp, setComp, spawn, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { px } from '../kernel/fixed';
 import { offerTrial } from '../skills';
@@ -107,9 +107,4 @@ export function talk(
   const choice = node.choices?.[c.choice];
   if (!choice || !holds(state, who, choice.if)) return;
   for (const e of choice.do ?? []) applyEffect(state, who, e);
-}
-
-/** Removes every NPC. For reloading a map. */
-export function clearNpcs(state: SimState): void {
-  for (const id of query(state.entities, 'npc')) destroy(state.entities, id);
 }

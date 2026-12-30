@@ -1,3 +1,4 @@
+import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { CR_COOK_YARD } from './yards';
 
@@ -17,15 +18,6 @@ export const CR_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: CR_COOK_YARD_AT.y + CR_COOK_YARD.door.y,
   },
 ];
-
-const chest = (id: string, loot: NonNullable<FixtureDef['loot']>, flag?: string): FixtureDef => ({
-  kind: `fixture.sec_${id}_chest`,
-  type: 'chest',
-  sprite: 'prop.chest',
-  size: 12,
-  loot,
-  ...(flag ? { needsFlag: flag } : {}),
-});
 
 const vigil = (
   kind: string,

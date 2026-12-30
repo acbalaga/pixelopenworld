@@ -1,3 +1,4 @@
+import { itemName } from '../../content/items/name';
 import type { FormId } from '../../content/forms';
 import { FORM_S } from '../../content/strings/forms';
 import { formsKnown } from '../../sim/forms';
@@ -267,12 +268,6 @@ const FAMILY_ORDER: readonly SkillFamily[] = [
   'social',
   'exploration',
 ];
-
-/** Display name of an item. */
-export function itemName(id: string): string {
-  const d = ITEMS[id];
-  return (d && ITEM_STRINGS[d.nameKey]) || id;
-}
 
 /** Pool values for display. Stamina and Focus are stored in tenths. */
 function poolView(key: PoolView['key'], cur: number, max: number): PoolView {
@@ -937,3 +932,5 @@ export function calendarView(state: SimState): CalendarView {
     ahead,
   };
 }
+
+export { itemName };

@@ -21,7 +21,6 @@ const HS = FURNITURE_STRINGS.house;
  */
 export class PlotSheet {
   private wrap: HTMLElement | null = null;
-  private plot = -1;
 
   constructor(
     private readonly root: HTMLElement,
@@ -32,13 +31,8 @@ export class PlotSheet {
     },
   ) {}
 
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
-
   open(plot: number): void {
     this.close();
-    this.plot = plot;
     const { state, who } = this.opts.read();
     const p = state.farm.plots[plot];
     if (!p) return;
@@ -146,11 +140,6 @@ export class PlotSheet {
     this.wrap = wrap;
     sheet.title.focus();
     this.opts.onOpenChange(true);
-  }
-
-  /** Redraws the open sheet, for a plot that changed while it was open. */
-  refresh(): void {
-    if (this.wrap && this.plot >= 0) this.open(this.plot);
   }
 
   close(): void {

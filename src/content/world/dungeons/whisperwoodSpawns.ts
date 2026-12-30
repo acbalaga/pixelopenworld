@@ -2,7 +2,7 @@
  * The kinds of spawner Whisperwood's dungeon rooms place (POW-M8-03 part B): `spawner.wdg_<name>`
  * holds one creature on its tile. A room's group is two or three of them a few tiles apart. `<name>`
  * is the creature id without its `creature.`. Kept here, out of the region's pack, so the region's supply list can
- * name them. The pack makes the spawners (`regions/whisperwood/dungeonSpawners`).
+ * name them. The pack makes the spawners (`content/creatures/dungeonSpawners`).
  */
 export const WW_DUNGEON_SPAWNS: readonly string[] = [
   'wdg_barkback_beetle',

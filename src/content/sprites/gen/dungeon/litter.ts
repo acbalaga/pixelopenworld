@@ -1,3 +1,4 @@
+import { line } from '../draw';
 import type { SpriteDef } from '../../types';
 import { ball, sculpt, tube } from '../creatureKit';
 import { Img, outlined, toSprite, type Tones4 } from '../img';
@@ -21,11 +22,6 @@ const BONE: Tones4 = [1, 2, 19, 3];
 type Px = readonly (readonly [number, number])[];
 const dots = (im: Img, c: number, at: Px): void => {
   for (const [x, y] of at) im.set(x, y, c);
-};
-const line = (im: Img, x0: number, y0: number, x1: number, y1: number, c: number): void => {
-  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-  for (let i = 0; i <= n; i++)
-    im.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c);
 };
 /** A small capped mushroom: stem at (x, y), cap `w` wide. */
 const cap = (im: Img, x: number, y: number, w: number, t: Tones4, h = 2): void => {

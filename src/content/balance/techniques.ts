@@ -60,6 +60,4 @@ export const TECHNIQUE_BALANCE = {
    * town square tips when it ends. A tip is `tipCoin`, inside Performance's daily tip cap.
    */
   rally: { radius: 80, tipPct: 25, tipCoin: 3 },
-  /** Busker (M3-08) makes songs last this much longer. Reserved for that ticket's Path. */
-  buskerPct: 50,
 } as const;

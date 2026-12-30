@@ -1,3 +1,5 @@
+import { playedText as fmtPlayed } from '../../shared/text';
+import { put, el } from './parts/dom';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { ImportError, type ImportPlan } from '../../save/exportImport';
 import { MAX_FILE_BYTES } from '../../save/powsave';
@@ -19,22 +21,6 @@ export interface BackupDeps {
   onImported: () => void;
   /** Called after an export has been written, for the reminder. */
   onExported?: () => void;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function put<T extends HTMLElement>(parent: T, ...kids: HTMLElement[]): T {
-  for (const k of kids) parent.appendChild(k);
-  return parent;
 }
 
 /** The sentence for a failed import or export. */
@@ -60,11 +46,6 @@ export function download(bytes: Uint8Array, fileName: string): void {
 
 function fmtDate(ms: number): string {
   return new Date(ms).toLocaleString();
-}
-
-function fmtPlayed(sec: number): string {
-  const m = Math.max(1, Math.round(sec / 60));
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
 }
 
 /**

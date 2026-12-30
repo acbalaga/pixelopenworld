@@ -5,7 +5,6 @@ export const GUILD_STRINGS = {
   hallOf: '{guild} hall',
   backRoom: "The inn's back room",
   backRoomDesc: 'Guilds with no hall of their own meet here: their banner, stash and weekly board.',
-  notMember: 'You are not a member here.',
   members: '{n} members online',
   goals: 'This week',
   give: 'Give',

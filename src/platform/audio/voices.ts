@@ -41,12 +41,6 @@ export class VoicePool {
     return true;
   }
 
-  /** Stops everything. */
-  clear(): void {
-    for (const v of this.voices) v.stop();
-    this.voices = [];
-  }
-
   private prune(now: number): void {
     this.voices = this.voices.filter((v) => v.endTime > now);
   }

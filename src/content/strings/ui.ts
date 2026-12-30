@@ -7,8 +7,6 @@ export const UI_STRINGS = {
     Record<string, string>
   >,
   close: 'Close menu',
-  menuButton: 'Menu',
-  bagButton: 'Bag',
   tabs: {
     character: 'Character',
     skills: 'Skills',
@@ -90,7 +88,6 @@ export const UI_STRINGS = {
     partner: 'Shares your home',
     ready: 'Waiting to hear from you',
     asked: 'You are doing for them: {list}',
-    findOut: 'Talk to someone and they are listed here.',
   },
   /** The Bestiary section of the Chronicle (M4-05). Entries open on a first kill or a first friend. */
   bestiary: {
@@ -113,7 +110,6 @@ export const UI_STRINGS = {
   pathsTitle: 'Paths',
   pathsWorn: 'Worn',
   pathsShown: 'Shown as your title',
-  pathsNone: 'No Paths yet.',
   pathsHintLabel: 'A Path is taking shape:',
   rest: {
     title: 'Bedroll',
@@ -163,9 +159,7 @@ export const UI_STRINGS = {
     sort: 'Order',
     sorts: { family: 'By family', rank: 'Highest rank', next: 'Closest to next' },
     all: 'All',
-    toNext: '{pct}% to {n}',
   },
-  techniquesTitle: 'Techniques',
   techniquesLoadout: 'Loadout {n}',
   /** The choices two rank 75 techniques ask for (POW-M9-10B). */
   masteryPick: {
@@ -176,19 +170,15 @@ export const UI_STRINGS = {
   },
   techniquesHint: 'Tap a slot number to put a technique there. Slot 1 follows the weapon you hold.',
   techNeedSkill: 'Reach {skill} {n} to learn it.',
-  techNeedTeacher: 'Someone must teach you this one.',
   techInsight: 'Insight {n} of {count}',
   techTaught: 'Someone in Hearthford teaches this',
   techManual: 'Written down somewhere',
   techTrial: 'Comes with the rank {n} Trial',
   techInnate: 'Comes with the weapon you hold',
   techPassive: 'Always on',
-  techSlot: 'Slot {n}',
-  techInSlot: 'In slot {n}',
   techPut: 'Put {name} in slot {n}',
   techClear: 'Take {name} out of slot {n}',
   skillsEmpty: 'Skills awaken the first time you use them.',
-  tabUnavailable: '{tab}, not available yet',
   pools: { hp: 'Health', sta: 'Stamina', foc: 'Focus' },
   coin: 'Coin',
   slots: {
@@ -200,7 +190,6 @@ export const UI_STRINGS = {
     accessory: 'Accessory',
   },
   slotEmpty: 'Empty',
-  unequipHint: 'Take off',
   /** A gear slot's sheet and what goes with it (POW-M8-29). */
   gearSheet: {
     open: 'Change or take off',
@@ -215,7 +204,6 @@ export const UI_STRINGS = {
     wearNamed: 'Wear {name}. {versus}',
     takeOff: 'Take off',
     best: 'Wear best',
-    bestLine: 'Something stronger is in your bag.',
     totals: 'Power {power}, Defense {defense}',
     power: 'Power {n}',
     defense: 'Defense {n}',
@@ -242,8 +230,6 @@ export const UI_STRINGS = {
     exploration: 'Exploration',
   },
   skillRow: '{name}, {rank}, {points} of 100',
-  trialsTitle: 'Trials',
-  trialsNone: 'No Trial is set.',
   trialFrom: '{name}: {intro}',
   trialProgress: '{n} of {count}',
   trialPassed: 'Trial passed',
@@ -258,7 +244,6 @@ export const UI_STRINGS = {
   bagEmpty: 'Nothing here yet.',
   bagSlot: '{item}, {qty}',
   bagSlotEmptyLabel: 'Empty slot',
-  detailNone: 'Choose an item to see what it does.',
   detailValue: 'Worth {n} coin',
   detailStack: 'Carrying {n}',
   actions: {
@@ -326,7 +311,6 @@ export const UI_STRINGS = {
       'Skysteel',
     ],
     auto: 'Highest',
-    using: 'The bow shoots: {tier}',
     pin: 'Shoot {tier}',
   },
   detailStats: 'Power {power}. Defense {defense}',
@@ -683,7 +667,6 @@ export const UI_STRINGS = {
     name: 'Pixel Open World',
     logIn: 'Log In',
     logInAs: 'Log In as {name}',
-    newCharacter: 'New character',
     saveFound: 'Signed in as {name}. {time} played.',
     sealLabel: 'Save seal',
     noSave: 'No character on this device yet.',
@@ -694,7 +677,6 @@ export const UI_STRINGS = {
     moreTitle: 'More',
     moreClose: 'Close',
     connecting: 'Connecting',
-    skipHint: 'Tap to skip',
     version: 'Build {id}',
     updated: 'Updated to build {id}.',
     deleteCharacter: 'Delete character',
@@ -816,17 +798,12 @@ export const UI_STRINGS = {
   },
   parts: {
     closeSheet: 'Close details',
-    sectionToggle: '{title}, {count}',
     xpToNext: '{have} of {cost} XP to the next point',
     topRank: 'Top rank',
     techniques: 'Techniques',
     loadout: 'Loadout {n}',
-    loadoutActive: 'In use',
-    loadoutEmpty: 'Empty',
-    loadoutsTitle: 'Loadouts',
     equipment: 'Gear',
     badge: 'New',
-    bagEmptyFilter: 'Nothing of that kind in the bag.',
     requestsEmpty: 'Requests you take from the board show here.',
     pathsEmpty: 'Paths are earned by how you play.',
   },
@@ -1245,6 +1222,5 @@ export const UI_STRINGS = {
     gate: 'A gate rattles open.',
     waystone: 'The Waystone hums. You will wake here.',
     tabletLabel: 'Carved tablet',
-    tabletClose: 'Close',
   },
 } as const;

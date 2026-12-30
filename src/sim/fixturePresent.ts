@@ -1,7 +1,7 @@
 import type { FixtureDef } from '../content/world/fixtures';
 import { campOn } from '../content/world/camps';
 import { sandSet } from '../content/world/weather';
-import { getComp, type EntityId } from './kernel/entities';
+import { getComp, query, type EntityId } from './kernel/entities';
 import type { SimState } from './state';
 import { currentWeather, dayIndex, dayPhase, minuteOfDay } from './time';
 
@@ -28,4 +28,13 @@ export function isPresent(state: SimState, who: EntityId, def: FixtureDef): bool
   return (
     (from === undefined || flags.includes(from)) && !(until !== undefined && flags.includes(until))
   );
+}
+
+/** True if a fixture of this kind stands open (broken, switched on, pressed, filled). */
+export function fixtureOpen(state: SimState, kind: string): boolean {
+  for (const id of query(state.entities, 'fixture')) {
+    const f = getComp(state.entities, id, 'fixture');
+    if (f?.kind === kind && f.open) return true;
+  }
+  return false;
 }

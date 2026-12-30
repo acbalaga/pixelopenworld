@@ -1,5 +1,5 @@
 import { COMBAT as C } from '../../content/balance/combat';
-import { getComp, type EntityId } from '../kernel/entities';
+import { type EntityId } from '../kernel/entities';
 import type { SimState } from '../state';
 import { facingOf, hitAngle256 } from './guard';
 import type { Vec } from '../kernel/fixed';
@@ -58,9 +58,4 @@ export function chargePct(still: number): number {
   const a = C.weapons.archery;
   const t = Math.min(Math.max(still, 0), a.chargeTicks);
   return a.minPct + Math.floor(((a.maxPct - a.minPct) * t) / a.chargeTicks);
-}
-
-/** Ticks the fighter has stood still. */
-export function stillOf(state: SimState, id: EntityId): number {
-  return getComp(state.entities, id, 'fighter')?.still ?? 0;
 }

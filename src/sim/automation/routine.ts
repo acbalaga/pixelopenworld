@@ -47,9 +47,6 @@ export function routineTier(state: SimState, who: EntityId, activity: string): T
 
 export { workerOf };
 
-export const routineOf = (state: SimState, id: number): Routine | undefined =>
-  state.automation.routines.find((r) => r.id === id);
-
 /** The output rate share of a Routine, in percent: the tier's, plus worker upgrades at Expert only. */
 export function ratePct(state: SimState, who: EntityId, r: Routine): number {
   const t = routineTier(state, who, r.activity);
@@ -84,7 +81,7 @@ export function whyNotRoutine(
   if (proofOf(state, activity) < def.proof.count) return 'proof';
   if (rateOf(state, activity) <= 0) return 'rate';
   const w = workerOf(state, workerId);
-  if (!w || !workerCanDo(state, w, activity)) return 'worker';
+  if (!w || !workerCanDo(w, activity)) return 'worker';
   if (state.automation.routines.some((r) => r.worker === workerId)) return 'worker';
   if (placesUsed(state) >= workerSlots(state, who)) return 'slots';
   if (!placeFits(state, def, place)) return 'place';

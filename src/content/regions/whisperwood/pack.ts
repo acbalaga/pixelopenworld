@@ -7,7 +7,8 @@ import {
   WHISPERWOOD_BOSSES,
   WHISPERWOOD_BOSS_SPAWNERS,
 } from './bosses';
-import { wwDungeonSpawners } from './dungeonSpawners';
+import { dungeonSpawners } from '../../creatures/dungeonSpawners';
+import { WW_DUNGEON_SPAWNS } from '../../world/dungeons/whisperwoodSpawns';
 import { zoneSpawners } from '../../world/zoneSpawners';
 import { WHISPERWOOD_CREATURES, WHISPERWOOD_SPAWNERS } from './creatures';
 import { WHISPERWOOD_NEW_CREATURES, WHISPERWOOD_THIEVES } from './creaturesNew';
@@ -59,7 +60,9 @@ export const PACK: RegionPack = {
   spawners: {
     ...WHISPERWOOD_SPAWNERS,
     ...zoneSpawners('roster.ww_', DEFS, WHISPERWOOD_THIEVES),
-    ...wwDungeonSpawners(DEFS),
+    ...dungeonSpawners(WW_DUNGEON_SPAWNS, DEFS, (k) =>
+      k === 'wdg_nutcache_squirrel' ? { steals: true } : {},
+    ),
     ...WHISPERWOOD_BOSS_SPAWNERS,
     ...WHISPERWOOD_ROAMER_SPAWNERS,
     // Lantern Moths come to hung lanterns at night. The sim places one of these at each lantern.

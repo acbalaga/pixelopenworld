@@ -1,3 +1,4 @@
+import { zonesOf, stamp } from '../kit';
 import { GD_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { GD_REQUEST_SITES } from '../../../pois/glassDesertRequestSites';
 import { GD_POTTER_YARD_AT, GD_PUZZLE_SITES } from '../../../pois/glassDesertSecrets';
@@ -21,17 +22,12 @@ import { GLASS_DESERT_BUILT } from '../../dungeons/registry';
 import {
   BURNING_GLASS_AT,
   BURNING_GLASS_HEIGHT,
-  LANTERN_STEPS_STONE,
-  MAP_HALL_STONE,
-  MIRROR_STAIR_STONE,
-  SALTCAMP_STONE,
   TOWER_AT,
   TOWER_HEIGHT,
-  TOWER_STONE,
 } from '../../stamps/glassDesert';
-import { MIRAGE_PARTS, MIRAGE_STONE } from '../../stamps/mirage';
+import { MIRAGE_PARTS } from '../../stamps/mirage';
 import { WAYSTONES } from '../../waystones';
-import type { District, Placement, RegionSpec, SpawnZone, TilePoint } from '../types';
+import type { District, Placement, RegionSpec, TilePoint } from '../types';
 import { GLASS_DESERT_CLUSTERS } from './clusters';
 import { GLASS_DESERT_MIRAGES } from './mirages';
 import { CHUNKS, ZONE_OF } from './zones';
@@ -209,11 +205,6 @@ export const SAIL_RESTS: readonly TilePoint[] = [
   { x: 300, y: 133 },
 ];
 
-const at = (o: { x: number; y: number }, p: { x: number; y: number }): TilePoint => ({
-  x: o.x + p.x,
-  y: o.y + p.y,
-});
-
 /** Where the ways in come out. Not wake points (D19). */
 export const GLASS_DESERT_ARRIVALS = {
   weir_yard: { x: 175, y: 379 },
@@ -333,13 +324,6 @@ function poles(): Placement[] {
   }
   return out;
 }
-
-const stamp = (id: string, o: { x: number; y: number }): Placement => ({
-  kind: id,
-  stamp: id,
-  x: o.x,
-  y: o.y,
-});
 
 /** The dungeons' fragment markers: a quiet corner of a far room in each. */
 const DUNGEON_FRAGMENTS: readonly Placement[] = [
@@ -504,43 +488,8 @@ function keptCells(): Set<number> {
 
 const { biomes, elevation } = masks();
 
-/** The six Waystones' tiles, from the stamps that stand them (waystones.ts holds the same tiles). */
-export const GLASS_DESERT_STONES = {
-  mirage: at(AT.mirage, MIRAGE_STONE),
-  lantern_steps: at(AT.lanternSteps, LANTERN_STEPS_STONE),
-  saltcamp: at(AT.saltcamp, SALTCAMP_STONE),
-  map_hall: at(AT.mapHall, MAP_HALL_STONE),
-  mirror_stair: at(AT.mirrorStair, MIRROR_STAIR_STONE),
-  buried_tower: at(AT.tower, TOWER_STONE),
-} as const;
-
 /** Land chunks with no discoverable yet. POW-M9-07's thirty places only shrink it. */
 export const GLASS_DESERT_PENDING_DISCOVERABLES: readonly string[] = [];
-
-/** One spawn zone a chunk, for each chunk whose sketch letter has a zone. */
-function zones(): SpawnZone[] {
-  const out: SpawnZone[] = [];
-  const t = 32;
-  CHUNKS.forEach((row, cy) => {
-    for (let cx = 0; cx < row.length; cx++) {
-      const z = ZONE_OF[row[cx] as string];
-      if (!z) continue;
-      const x0 = cx * t;
-      const y0 = cy * t;
-      out.push({
-        id: `${z.id}_${cx}_${cy}`,
-        roster: z.roster,
-        polygon: [
-          { x: x0, y: y0 },
-          { x: x0 + t - 1, y: y0 },
-          { x: x0 + t - 1, y: y0 + t - 1 },
-          { x: x0, y: y0 + t - 1 },
-        ],
-      });
-    }
-  });
-  return out;
-}
 
 export const GLASS_DESERT: RegionSpec = {
   id: 'glass_desert',
@@ -573,7 +522,7 @@ export const GLASS_DESERT: RegionSpec = {
   },
   rivers: [],
   placements,
-  zones: zones(),
+  zones: zonesOf(CHUNKS, ZONE_OF),
   interiors: [],
   landmarks: [
     {

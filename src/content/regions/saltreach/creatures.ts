@@ -1,19 +1,6 @@
+import { drop } from '../../creatures/make';
 import type { CreatureDef, DropDef } from '../../creatures/types';
 
-/**
- * Saltreach's land and shore roster (POW-M8-06 part A, regions/03-saltreach section 3): fifteen tier
- * 3 creatures, the Slagback (a tier 4 visitor on the cliff top), the two creatures that live only in
- * dungeons (Coral Crawler, Cave Shrieker) and Kingclaw, the field boss. Stats are the step "a"
- * values; zones multiply them for steps b and c (`balance/world.ts`). Every body is one of the
- * existing archetypes and every attack an existing one, so the tells are ones the player has met,
- * now with tier 3 bite. The sea's four are in `seaCreatures.ts` (POW-M8-05 part C).
- */
-const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
-  item,
-  chance,
-  min,
-  max,
-});
 const coin = (chance: number, min: number, max = min): DropDef =>
   drop('item.coin', chance, min, max);
 

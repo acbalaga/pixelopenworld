@@ -161,7 +161,7 @@ export function marketDayAtHour(state: SimState, h: number): boolean {
 }
 
 /** Buyers an hour brings to a venue, on a market day or not. */
-export function trafficOf(state: SimState, venue: Venue, marketDay: boolean): number {
+export function trafficOf(venue: Venue, marketDay: boolean): number {
   const base = P.traffic[venue] + P.perOnline[venue] * P.onlineAvg;
   return marketDay ? base * P.marketDayTraffic : base;
 }
@@ -177,7 +177,7 @@ export function expectedPerHour(
   const fair = fairOf(state, line.item, line.q ?? 0);
   const boost = (line.mark ? P.markBoost : 1) * (P.qualityBoost[line.q ?? 0] ?? 1);
   return (
-    (trafficOf(state, venue, marketDay) / Math.max(1, lines)) *
+    (trafficOf(venue, marketDay) / Math.max(1, lines)) *
     demandOf(state, line.item, line.q ?? 0) *
     priceFactor(line.price, fair) *
     boost

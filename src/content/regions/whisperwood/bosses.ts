@@ -1,3 +1,4 @@
+import { drop } from '../../creatures/make';
 import type { BossDef } from '../../creatures/bosses/types';
 import type { CreatureDef, DropDef, SpawnerDef } from '../../creatures/types';
 import { LANTERN_ORDER } from '../../world/dungeons/whisperwood';
@@ -10,12 +11,6 @@ import { LANTERN_ORDER } from '../../world/dungeons/whisperwood';
  * Health gates and objective steps name fixtures of the dungeons (`world/dungeons/whisperwood`).
  */
 
-const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
-  item,
-  chance,
-  min,
-  max,
-});
 const coin = (chance: number, min: number, max = min): DropDef =>
   drop('item.coin', chance, min, max);
 

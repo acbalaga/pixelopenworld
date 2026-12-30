@@ -170,11 +170,6 @@ export class PatrolDriver {
     this.memory = newTacticsMemory(seed);
   }
 
-  /** True while Patrol is the one moving the avatar. */
-  get acting(): boolean {
-    return this.moving;
-  }
-
   /**
    * One tick. `input` is whether the player gave any input this tick. Returns the commands to send
    * ahead of the player's: `patrol off` on input, Patrol's own moves otherwise, none when it is off.

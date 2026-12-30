@@ -1,12 +1,10 @@
+import { fill } from '../../shared/text';
 import { ACTIVITIES } from '../../content/automation/activities';
 import { AUTOMATION as A } from '../../content/balance/automation';
 import { ITEMS } from '../../content/items';
 import { PATROL_STRINGS as PS } from '../../content/strings/patrol';
 import { WELCOME_STRINGS as W } from '../../content/strings/welcome';
 import type { SettleReport } from '../../sim/settle';
-
-const fill = (t: string, v: Record<string, string | number>): string =>
-  t.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
 
 /** "2 h 5 min" or "40 min". */
 export function awayText(ms: number): string {

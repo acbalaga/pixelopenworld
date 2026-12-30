@@ -7,7 +7,6 @@
  */
 import { AUTOMATION } from '../../content/balance/automation';
 import { commonDrops, killMix, killsPerHour } from '../../content/automation/patrol';
-import { ITEMS } from '../../content/items';
 import type { EntityId } from '../kernel/entities';
 import { createStream, weighted } from '../kernel/rng';
 import { earnCoin, madeItems } from '../ledger';
@@ -100,7 +99,3 @@ function fits(slots: readonly (ItemStack | null)[], item: string, qty: number): 
   const copy = slots.map((s) => (s ? { ...s } : null));
   return addStack(copy, newStack(item, qty)) === 0;
 }
-
-/** Coin value of a line's goods at their base value. */
-export const lineValue = (line: PatrolLine): number =>
-  line.coin + Object.entries(line.items).reduce((n, [i, q]) => n + (ITEMS[i]?.value ?? 0) * q, 0);

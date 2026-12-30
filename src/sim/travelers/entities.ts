@@ -40,6 +40,7 @@ import { recentMemory, tierNow } from './social';
 import { FLAG } from '../../content/travelers/types';
 import { findPath, type Tile } from './path';
 import type { TravelerIdentity } from './types';
+import { hash01 } from './dice';
 
 /**
  * Travelers near the player are real entities (POW-M5-04, tech/01 levels of detail). A Traveler
@@ -570,7 +571,6 @@ function walkTo(state: SimState, id: EntityId, ent: TravelerEnt, gx: number, gy:
 }
 
 export { hash01 } from './dice';
-import { hash01 } from './dice';
 
 const TIE_GROUP: readonly string[] = ['friend', 'sibling', 'mentor'];
 
@@ -1063,6 +1063,3 @@ export function profileOf(state: SimState, slot: number): ProfileCard {
     memory: recentMemory(life).map((m) => ({ ...m })),
   };
 }
-
-/** Entities the player can see right now, for the dev overlay. */
-export const promotedCount = (crowd: Crowd): number => crowd.ents.size;

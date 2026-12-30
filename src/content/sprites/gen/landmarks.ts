@@ -35,7 +35,6 @@ export const LANDMARK_IDS = [
   'glimmerpool_shine',
   'causeway_beacon',
 ] as const;
-export type LandmarkId = (typeof LANDMARK_IDS)[number];
 
 const one = (id: string, im: Img): SpriteDef =>
   toSprite(id, 'core', ORIGIN_TILE, { base: outlined(im) });

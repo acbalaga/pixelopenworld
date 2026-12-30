@@ -1,8 +1,7 @@
+import { itemName } from '../../content/items/name';
 import { findCreature } from '../../content/registry';
 import { indexed } from '../../content/regionIndex';
-import { ITEMS } from '../../content/items';
 import { GUILD_STRINGS as GS } from '../../content/strings/guild';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { GUILDS } from '../../content/travelers/guilds';
 import { currentGoals, hallOf, postDoor } from '../../sim/guild';
@@ -10,11 +9,6 @@ import { SUMMIT_CLUB, summitWall } from '../../sim/summitWall';
 import type { Command } from '../../sim/kernel/commands';
 import type { ItemStack, SimState } from '../../sim/state';
 import { detailSheet, el, put } from './parts';
-
-const itemName = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? id;
-};
 
 /**
  * The guild hall sheet (POW-M5-08): opened at a hall post. For the player's own guild it shows the

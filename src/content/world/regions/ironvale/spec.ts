@@ -1,3 +1,4 @@
+import { zonesOf, stamp } from '../kit';
 import { WAYSTONES } from '../../waystones';
 import { crossingsIn } from '../../crossings';
 import { SALT_DRIFT_IRONVALE } from '../../dungeons/saltreachMinis';
@@ -32,7 +33,7 @@ import { IRONVALE_BUILT } from '../../dungeons/registry';
 import { IV_MOUTHS } from '../../dungeons/ironvaleMinis';
 import { IRONVALE_RAIL_PLACEMENTS, IRONVALE_RAILS } from '../../rails/ironvale';
 import type { TownPart } from '../../stamps/hearthford';
-import type { District, Placement, RailCorridor, RegionSpec, River, SpawnZone } from '../types';
+import type { District, Placement, RailCorridor, RegionSpec, River } from '../types';
 import { IRONVALE_CLUSTERS } from './clusters';
 import { CHUNKS, ZONE_OF } from './zones';
 import { IRONVALE_ROOST } from '../../../regions/ironvale/roamers';
@@ -422,13 +423,6 @@ export const IRONVALE_RAIL_CORRIDORS: readonly RailCorridor[] = [
   },
 ];
 
-const stamp = (id: string, o: { x: number; y: number }): Placement => ({
-  kind: id,
-  stamp: id,
-  x: o.x,
-  y: o.y,
-});
-
 const placements: Placement[] = [
   // The ways to the other regions (POW-M8-10 part A).
   ...crossingsIn('ironvale'),
@@ -625,31 +619,6 @@ export const IRONVALE_PENDING_DISCOVERABLES: readonly string[] = [
   '8,10',
 ];
 
-/** One spawn zone a chunk, for each chunk whose sketch letter has a zone (section 3, POW-M8-08 part A). */
-function zones(): SpawnZone[] {
-  const out: SpawnZone[] = [];
-  const t = 32;
-  CHUNKS.forEach((row, cy) => {
-    for (let cx = 0; cx < row.length; cx++) {
-      const z = ZONE_OF[row[cx] as string];
-      if (!z) continue;
-      const x0 = cx * t;
-      const y0 = cy * t;
-      out.push({
-        id: `${z.id}_${cx}_${cy}`,
-        roster: z.roster,
-        polygon: [
-          { x: x0, y: y0 },
-          { x: x0 + t - 1, y: y0 },
-          { x: x0 + t - 1, y: y0 + t - 1 },
-          { x: x0, y: y0 + t - 1 },
-        ],
-      });
-    }
-  });
-  return out;
-}
-
 export const IRONVALE: RegionSpec = {
   id: 'ironvale',
   seed: 20260407,
@@ -682,7 +651,7 @@ export const IRONVALE: RegionSpec = {
   railCorridors: IRONVALE_RAIL_CORRIDORS,
   rails: IRONVALE_RAILS,
   placements,
-  zones: zones(),
+  zones: zonesOf(CHUNKS, ZONE_OF),
   interiors: [],
   mines: IRONVALE_MINES.map((m) => m.def),
   landmarks: [

@@ -26,10 +26,6 @@ export class HouseSheet {
     },
   ) {}
 
-  get isOpen(): boolean {
-    return this.wrap !== null;
-  }
-
   /**
    * Opens the offer for house plot `plot`. The door keeps offering while the player stands in it, so
    * an offer within `graceMs` of the last close is ignored: stepping back is how to say no.

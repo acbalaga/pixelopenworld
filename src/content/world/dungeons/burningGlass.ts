@@ -128,7 +128,6 @@ const M = roomMaps({
 
 const k = (n: string): string => `fixture.bg_${n}`;
 const SENTRY = 'spawner.gdd_glass_sentry';
-export const LENS_MIRRORS = ['1', '2', '3', '4'].map((n) => k(`turn_${n}`));
 
 const SPECS: readonly RoomSpec[] = [
   {

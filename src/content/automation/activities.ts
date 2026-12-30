@@ -83,9 +83,3 @@ for (const r of Object.values(RECIPES)) {
 export const ACTIVITIES: Readonly<Record<string, ActivityDef>> = Object.fromEntries(
   list.map((a) => [a.key, a]),
 );
-
-/** The activity table entry for a key, or undefined. */
-export const activityOf = (key: string): ActivityDef | undefined => ACTIVITIES[key];
-
-/** Words no activity key may contain: the things automation can never do (design/06). */
-export const FORBIDDEN_WORDS = ['dungeon', 'chest', 'request', 'trial', 'explore', 'boss'] as const;

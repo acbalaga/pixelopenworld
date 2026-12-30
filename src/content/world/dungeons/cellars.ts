@@ -317,8 +317,6 @@ const RING = [
 ] as const;
 export const UNDERWAY_ROOMS: readonly string[] = RING.map(([id]) => id);
 
-export const UNDERWAY_LAMPS: readonly string[] = UNDERWAY_ROOMS.map((r) => k(`lamp_${r}`));
-
 const FURNITURE: RoomKeys = {
   b: 'barrel',
   q: 'casks',

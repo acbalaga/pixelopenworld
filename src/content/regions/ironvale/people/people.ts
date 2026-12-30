@@ -1,5 +1,5 @@
-import type { DayPhase } from '../../../balance/time';
-import { FOUL, type PersonDef, type ScheduleSlot } from '../../../people';
+import { dayWorkerOf, stays } from '../../../people/kit';
+import { type PersonDef } from '../../../people';
 import { PLACES } from './places';
 
 /**
@@ -8,27 +8,8 @@ import { PLACES } from './places';
  * already under one. Hogg, Fen, Lark and Sabine may become partners (design/13's rule); the region
  * doc names Greta, Ada, Gunnhild and Jory in Threads and the pass, so they may not.
  */
-const ALL: readonly DayPhase[] = ['dawn', 'day', 'dusk', 'night'];
 
-/** Works at `work` through dawn and day, goes home at dusk and stays there. Indoors in foul weather. */
-function dayWorker(
-  work: string,
-  home: string,
-  o: { foul?: string; dusk?: string } = {},
-): ScheduleSlot[] {
-  return [
-    ...(o.foul ? [{ phases: ['dawn', 'day'] as const, weather: FOUL, place: o.foul }] : []),
-    { phases: ['dawn', 'day'], place: work },
-    ...(o.dusk && !PLACES[o.dusk]?.indoors
-      ? [{ phases: ['dusk'] as const, weather: FOUL, place: home }]
-      : []),
-    { phases: ['dusk'], place: o.dusk ?? home },
-    { phases: ['night'], place: home },
-  ];
-}
-
-/** Keeps to one roof at every hour. */
-const stays = (place: string): ScheduleSlot[] => [{ phases: ALL, place }];
+const dayWorker = dayWorkerOf(PLACES);
 
 const ar = (id: string): string => `anvilrest.${id}`;
 

@@ -1,3 +1,4 @@
+import { drop } from '../../../creatures/make';
 import type { CreatureDef, DropDef } from '../../../creatures/types';
 
 /**
@@ -9,12 +10,6 @@ import type { CreatureDef, DropDef } from '../../../creatures/types';
  * tier minimum. Temperament decides who starts a fight (design/04, D20).
  */
 
-export const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
-  item,
-  chance,
-  min,
-  max,
-});
 export const coin = (chance: number, min: number, max = min): DropDef =>
   drop('item.coin', chance, min, max);
 
@@ -425,3 +420,5 @@ const LIST: CreatureDef[] = [
 export const DAWNMEADOW_CREATURES: Readonly<Record<string, CreatureDef>> = Object.fromEntries(
   LIST.map((c) => [c.id, c]),
 );
+
+export { drop };

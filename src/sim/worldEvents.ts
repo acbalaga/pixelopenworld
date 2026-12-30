@@ -144,11 +144,6 @@ export function calendarOf(
 export const eventOn = (state: SimState, kind: EventKind): boolean =>
   (state.worldEvents?.active ?? []).some((a) => a.kind === kind);
 
-/** The "maintenance" announcement (M10 schedules it). Says so in the System channel, and that is all. */
-export function announceMaintenance(state: SimState, inMin: number): void {
-  emit(state.events, { type: 'worldEventSoon', kind: 'maintenance', inMin });
-}
-
 // ---- Raids ----
 
 /** Dawnmeadow's raid: the default for a region with none of its own. */

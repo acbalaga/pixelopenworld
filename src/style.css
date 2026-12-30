@@ -186,33 +186,6 @@ body {
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
     env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
-.dev-button {
-  position: fixed;
-  right: 8px;
-  top: 8px;
-  min-height: 44px;
-  padding: 0 12px;
-  font:
-    13px system-ui,
-    sans-serif;
-  color: #f1ebdf;
-  background: #3b2220;
-  border: 2px solid #f1ebdf;
-  border-radius: 0;
-}
-.dev-label {
-  position: fixed;
-  left: 4px;
-  bottom: 4px;
-  max-width: 70vw;
-  padding: 2px 6px;
-  font:
-    12px system-ui,
-    sans-serif;
-  color: #f1ebdf;
-  background: rgba(0, 0, 0, 0.6);
-  pointer-events: none;
-}
 
 /* ---- DOM UI layer (clear text, DOM buttons). Colors come from palette variables set in JS. ---- */
 /* Roles (D38). Sheets, cards and buttons are parchment with dark brown text. What floats straight
@@ -312,12 +285,6 @@ body {
   line-height: 1.25;
   color: var(--ui-accent);
 }
-.pow-clear-body p {
-  margin: 0 0 0.7em;
-}
-.pow-clear-body p:last-child {
-  margin-bottom: 0;
-}
 .pow-button {
   pointer-events: auto;
   box-sizing: border-box;
@@ -345,43 +312,6 @@ body {
 .pow-panel:focus-visible {
   outline: 2px solid var(--ui-focus);
   outline-offset: 2px;
-}
-.pow-dialogue {
-  margin-top: calc(var(--px) * 40);
-}
-.pow-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--px) * 3);
-}
-
-/* Subtle control scheme switch (demo): a small translucent icon button. */
-.scheme-icon {
-  position: fixed;
-  right: calc(env(safe-area-inset-right, 0px) + 8px);
-  top: calc(env(safe-area-inset-top, 0px) + 8px);
-  width: 44px;
-  height: 44px;
-  padding: 9px;
-  box-sizing: border-box;
-  color: #f1ebdf;
-  background: rgba(20, 18, 31, 0.45);
-  border: 1px solid rgba(241, 235, 223, 0.5);
-  border-radius: 0;
-  cursor: pointer;
-}
-.scheme-icon svg {
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-.scheme-icon:active {
-  background: rgba(20, 18, 31, 0.75);
 }
 
 /* ---- The Menu sheet and HUD-adjacent DOM. Palette colors only, via variables. ---- */
@@ -513,7 +443,6 @@ body {
 }
 .pow-tab:focus-visible,
 .pow-gear-btn:focus-visible,
-.pow-bag-slot:focus-visible,
 .pow-toggle:focus-visible,
 .pow-seg-btn:focus-visible,
 .pow-range:focus-visible {
@@ -562,11 +491,6 @@ body {
 }
 .pow-meter-foc .pow-meter-fill {
   background: var(--pal-14);
-}
-.pow-char-top {
-  display: flex;
-  gap: calc(var(--px) * 4);
-  align-items: flex-start;
 }
 .pow-avatar {
   width: calc(var(--px) * 48);
@@ -656,24 +580,6 @@ body {
 .pow-bag-cell.pow-empty {
   border: 1px dashed var(--ui-line-soft);
 }
-.pow-bag-slot {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: max(56px, calc(var(--px) * 24));
-  display: grid;
-  place-items: center;
-  font: inherit;
-  color: var(--ui-text);
-  background: var(--ui-paper);
-  border: 1px solid var(--ui-line);
-  border-radius: 0;
-  cursor: pointer;
-}
-.pow-bag-slot[aria-pressed='true'] {
-  border-color: var(--ui-mark);
-  background: var(--ui-held);
-}
 .pow-qty {
   position: absolute;
   right: 3px;
@@ -684,24 +590,6 @@ body {
     -1px -1px 0 var(--ui-halo),
     1px -1px 0 var(--ui-halo),
     -1px 1px 0 var(--ui-halo);
-}
-.pow-detail {
-  margin-top: calc(var(--px) * 3);
-  padding-top: calc(var(--px) * 2);
-  border-top: 1px solid var(--ui-line);
-}
-.pow-detail .pow-h {
-  margin-top: 0;
-}
-.pow-detail-desc,
-.pow-detail-meta {
-  margin: 0.3em 0;
-}
-.pow-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--px) * 2);
-  margin-top: calc(var(--px) * 2);
 }
 .pow-action {
   position: relative;
@@ -926,12 +814,6 @@ body {
   margin: 0 0 1em;
   padding: 0;
 }
-.pow-hearts-row {
-  display: grid;
-  gap: 0.15em;
-  padding: 0.4em 0;
-  border-bottom: 1px solid var(--ui-line-soft);
-}
 .pow-hearts-name {
   font-weight: 700;
 }
@@ -1014,12 +896,6 @@ body {
 }
 .pow-shop-row .pow-button {
   white-space: nowrap;
-}
-.pow-shop-actions {
-  flex: 1 1 100%;
-  display: flex;
-  justify-content: flex-end;
-  gap: calc(var(--px) * 2);
 }
 .pow-shop-name {
   flex: 1 1 8em;
@@ -2060,29 +1936,7 @@ body {
   justify-content: flex-end;
 }
 
-/* Bag filters, sort, quality glyph, broken items (M3-05). */
-.pow-bag-controls {
-  display: grid;
-  gap: calc(var(--px) * 2);
-  margin-bottom: calc(var(--px) * 2);
-}
-.pow-bag-controls .pow-seg {
-  flex-wrap: wrap;
-}
-.pow-bag-controls .pow-seg-btn {
-  padding: 0 calc(var(--px) * 3);
-}
-.pow-bag-controls .pow-seg-btn[aria-checked='true'] {
-  color: var(--ui-sel-text);
-  background: var(--ui-sel);
-}
-.pow-bag-controls .pow-field {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  color: var(--ui-accent);
-  font-size: 0.9em;
-}
+/* Quality glyph, broken items (M3-05). */
 .pow-select {
   min-height: 44px;
   padding: 0 0.6em;
@@ -2135,9 +1989,6 @@ body {
   margin: 0.2em 0 0;
   color: var(--ui-accent);
   letter-spacing: 0.3em;
-}
-.pow-trial-log {
-  margin-bottom: calc(var(--px) * 3);
 }
 
 /* The technique list in the Skills tab (M3-13). */
@@ -2196,12 +2047,6 @@ body {
 }
 .pow-journal-row .pow-tech-head {
   flex-wrap: wrap;
-}
-.pow-pin-small {
-  margin-left: auto;
-  min-height: 44px;
-  padding: 0 0.7em;
-  font-size: calc(0.8rem * var(--text-scale, 1));
 }
 .pow-recipe-craft {
   margin: calc(var(--px) * 2) 0 0;
@@ -2983,9 +2828,6 @@ body {
 /* The newest line is the one to read. */
 .pow-keeper .pow-lore-text:not(:last-child) {
   color: var(--ui-muted);
-}
-.pow-lore-heard {
-  font-style: italic;
 }
 .pow-tablet .pow-script {
   max-width: min(86vw, 640px);

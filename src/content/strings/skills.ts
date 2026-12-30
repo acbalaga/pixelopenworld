@@ -1,3 +1,4 @@
+import { fill } from '../../shared/text';
 /** Player-facing text for skills. No em dashes. */
 export const SKILL_STRINGS = {
   /** HUD tick after XP is earned. `{n}` is the amount, `{skill}` the skill name. */
@@ -24,7 +25,4 @@ export const addTrialStrings = (t: Readonly<Record<string, string>>): void =>
  */
 export const TRIAL_STRINGS: Readonly<Record<string, string>> = TRIALS;
 
-/** Fills `{key}` slots in a template. */
-export function fill(template: string, vars: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ''));
-}
+export { fill };

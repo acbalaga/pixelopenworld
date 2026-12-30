@@ -1,3 +1,4 @@
+import { fixtureOpen } from '../fixturePresent';
 import { findBoss } from '../../content/registry';
 /**
  * Boss runtime (M4-08): phases, scripted attack patterns, hazards, health gates and the
@@ -92,15 +93,6 @@ function eventKinds(state: SimState): string[] {
     if (kind) out.push(kind);
   }
   return out;
-}
-
-/** True if a fixture of this kind stands open (broken, switched on, pressed). */
-function fixtureOpen(state: SimState, kind: string): boolean {
-  for (const id of query(state.entities, 'fixture')) {
-    const f = getComp(state.entities, id, 'fixture');
-    if (f?.kind === kind && f.open) return true;
-  }
-  return false;
 }
 
 function stepDone(state: SimState, done: ObjectiveDone, who: EntityId | null): boolean {

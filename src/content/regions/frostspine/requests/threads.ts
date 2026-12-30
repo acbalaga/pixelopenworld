@@ -23,9 +23,6 @@ const stages = (thread: string, giver: string, list: Stage[]): AuthoredRequest[]
 
 const SECOND = 30;
 
-/** The stage that opens the inner court. */
-export const COURT_REQUEST = 'request.bells_last_three';
-
 export const FS_THREADS: readonly ThreadDef[] = [
   {
     id: 'thread.new_flame',

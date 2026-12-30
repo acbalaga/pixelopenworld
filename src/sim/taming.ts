@@ -783,7 +783,6 @@ export function tamingSystem(state: SimState): void {
  */
 export function gatherBonus(
   state: SimState,
-  who: EntityId,
   node: EntityId,
   tag: string,
   roll: (pct: number) => boolean,

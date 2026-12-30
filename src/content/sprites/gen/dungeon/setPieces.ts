@@ -1,3 +1,4 @@
+import { line } from '../draw';
 import type { SpriteDef } from '../../types';
 import { ball, sculpt, tube } from '../creatureKit';
 import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from '../img';
@@ -34,11 +35,6 @@ const box = (
   im.rect(x0, y0 + d, x1, y1, t[1]);
   im.rect(x1, y0 + d, x1, y1, t[0]);
   im.rect(x0, y1, x1, y1, t[0]);
-};
-const line = (im: Img, x0: number, y0: number, x1: number, y1: number, c: number): void => {
-  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-  for (let i = 0; i <= n; i++)
-    im.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c);
 };
 const wheel = (im: Img, cx: number, cy: number, R: number, t: Tones4, teeth = 0): void => {
   for (let y = Math.floor(cy - R - 1); y <= cy + R + 1; y++)

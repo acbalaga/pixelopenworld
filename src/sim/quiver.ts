@@ -23,12 +23,6 @@ export function quiverOf(state: SimState, who: EntityId): Quiver | undefined {
   return (a.quiver ??= newQuiver());
 }
 
-/** Arrows an item puts in the quiver: `qty` of it, `per` each. 0 for anything that is not ammunition. */
-export const arrowsIn = (item: string, qty: number): number => {
-  const ammo = ITEMS[item]?.ammo;
-  return ammo ? ammo.per * qty : 0;
-};
-
 /** Room left in a tier. */
 export function roomFor(state: SimState, who: EntityId, tier: number): number {
   const q = quiverOf(state, who);
@@ -41,9 +35,6 @@ export function tierInUse(q: Quiver): number {
   for (let t = ARROW_TIERS.length - 1; t >= 0; t--) if ((q.n[t] ?? 0) > 0) return t;
   return -1;
 }
-
-/** Total arrows held. */
-export const arrowsHeld = (q: Quiver): number => q.n.reduce((a, b) => a + b, 0);
 
 /**
  * Puts `qty` of an ammunition item in the quiver, up to the cap, and records them in the ledger.

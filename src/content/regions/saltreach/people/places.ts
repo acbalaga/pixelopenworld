@@ -1,17 +1,7 @@
+import { place as at } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
 
-/**
- * Where Saltreach's people spend their hours (POW-M8-06 part C1, regions/03-saltreach sections 4 and
- * 9). Port Brine's places are named for the parts of its stamp where one exists (a test holds the
- * rects to them). The shrine, Gullrock, Lampwick and Brinefield each have the few places their
- * people need. Every workshop and home is a roof for foul weather. Data only.
- */
-const at = (id: string, area: PlaceDef['area'], indoors: boolean): PlaceDef => ({
-  id,
-  area,
-  indoors,
-});
 const pb = (id: string, indoors: boolean): PlaceDef => at(`portbrine.${id}`, 'portbrine', indoors);
 
 export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(

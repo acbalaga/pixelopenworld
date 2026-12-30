@@ -1,3 +1,4 @@
+import { site } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 
 /**
@@ -106,12 +107,6 @@ export const SM_REQUEST_SITES: readonly { kind: string; x: number; y: number }[]
   // Knee-deep, out in the eel shallows (r4).
   { kind: 'fixture.sm_req_crossing', x: 330, y: 130 },
 ];
-
-const site = (kind: string, sprite?: string, size = 8): FixtureDef => ({
-  kind,
-  type: 'site',
-  ...(sprite ? { sprite, size } : {}),
-});
 
 export const SM_REQUEST_FIXTURES: readonly FixtureDef[] = [
   // The lamp and the peat stack are tiles of the stamps they stand by; the spot itself has no picture.

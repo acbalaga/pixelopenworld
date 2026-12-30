@@ -6,14 +6,12 @@ import { findMapRumor } from '../../content/registry';
  * a wake point is never marked.
  */
 import { FARMING } from '../../content/balance/farming';
-import { MAP_BALANCE } from '../../content/balance/map';
 import { MAP_STRINGS as S } from '../../content/strings/map';
 import { getComp, type EntityId } from '../../sim/kernel/entities';
 import { SUBPX } from '../../sim/kernel/fixed';
 import { mastered } from '../../sim/combat/knowledge';
 import { pointsOf } from '../../sim/skills';
 import type { SimState } from '../../sim/state';
-import { currentRegion } from '../../sim/region';
 import { CAMP_REGION, campGate, inMirage, onLand } from '../../content/world/camps';
 import { stoneKey } from '../../content/world/waystones';
 import { campNow } from '../../sim/desert';
@@ -349,14 +347,4 @@ function tideLine(state: SimState, who: EntityId, region: string): string {
   return nextTurns(state.worldTick, n)
     .map((t) => TIDE_STRINGS.board[t.kind].replace('{time}', clockView(t.tick).hhmm))
     .join(' ');
-}
-
-/** The region the sim is playing, for callers that have no manifest. */
-export function regionOf(state: SimState): string {
-  return currentRegion(state);
-}
-
-/** True if another note fits. */
-export function canAddNote(state: SimState): boolean {
-  return state.map.notes.length < MAP_BALANCE.notes.max;
 }

@@ -1,7 +1,7 @@
 /**
  * The kinds of spawner Frostspine's dungeon rooms place (POW-M9-05 part A): `spawner.fsd_<name>` holds
  * one creature on its tile, `<name>` being the creature's id without its `creature.`. The pack makes
- * the spawners (`regions/frostspine/dungeonSpawners`).
+ * the spawners (`content/creatures/dungeonSpawners`).
  */
 export const FS_DUNGEON_SPAWNS: readonly string[] = [
   'fsd_glacier_crab',

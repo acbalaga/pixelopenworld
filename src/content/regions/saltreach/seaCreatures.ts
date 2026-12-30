@@ -1,19 +1,5 @@
-import type { CreatureDef, DropDef, SpawnerDef } from '../../creatures/types';
-
-/**
- * The four creatures of the sea (POW-M8-05 part C, regions/03-saltreach section 3). Every body is an
- * existing archetype and every attack an existing one, so the tells are ones the player has met.
- * What they hit while the player is aboard lands on the hull, at `SEA.hullHitPct` of the damage it
- * would do to a person; the creature does not know the difference. They move on water only
- * (`habitat: 'sea'`). Drops are items that exist: the sea's own materials arrive with POW-M8-06.
- * Stats are the step "a" values at tier 3.
- */
-const drop = (item: string, chance: number, min = 1, max = min): DropDef => ({
-  item,
-  chance,
-  min,
-  max,
-});
+import { drop } from '../../creatures/make';
+import type { CreatureDef, SpawnerDef } from '../../creatures/types';
 
 type Entry = Omit<
   CreatureDef,

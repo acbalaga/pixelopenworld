@@ -1,3 +1,4 @@
+import { disc, box, line as seg } from './draw';
 import type { SpriteDef } from '../types';
 import { Img, outlined, shadedEllipse, type Tones4, toSprite } from './img';
 
@@ -47,24 +48,6 @@ const two = (
   const a = drawn(w, h, (im) => paint(im, false));
   const b = drawn(w, h, (im) => paint(im, true));
   return toSprite(id, GROUP, feet(a), { [names[0]]: outlined(a), [names[1]]: outlined(b) });
-};
-const seg = (im: Img, x0: number, y0: number, x1: number, y1: number, c: number): void => {
-  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-  for (let i = 0; i <= n; i++)
-    im.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c);
-};
-/** A box seen from a little above: a lit top `d` deep, a front and a shaded side. */
-const box = (im: Img, x: number, y: number, w: number, h: number, d: number, t: Tones4): void => {
-  im.rect(x, y, x + w - 1, y + d - 1, t[2]);
-  im.rect(x, y, x + w - 1, y, t[3]);
-  im.rect(x, y + d, x + w - 1, y + h - 1, t[1]);
-  im.rect(x + w - 1, y + d, x + w - 1, y + h - 1, t[0]);
-  im.rect(x, y + h - 1, x + w - 1, y + h - 1, t[0]);
-};
-const disc = (im: Img, cx: number, cy: number, r: number, c: number): void => {
-  for (let y = Math.floor(cy - r); y <= cy + r; y++)
-    for (let x = Math.floor(cx - r); x <= cx + r; x++)
-      if (Math.hypot(x - cx, y - cy) <= r) im.set(x, y, c);
 };
 
 // ---- The Burning Glass

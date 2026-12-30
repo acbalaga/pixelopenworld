@@ -1,9 +1,8 @@
-import { kill } from './combat/fighter';
+import { kill, centerPx } from './combat/fighter';
 import { STATUS_BALANCE as B } from '../content/balance/status';
 import { REACTIONS, type ReactionDef } from '../content/combat/reactions';
 import { ELEMENT_STATUS, isElement, type ElementId } from '../content/combat/statuses';
 import { FIXTURES, type ElementAction } from '../content/world/fixtures';
-import { centerPx } from './combat/fighter';
 import { len } from './combat/geometry';
 import { destroy, getComp, query, setComp, spawn, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -149,17 +148,6 @@ export function elementHitsWorld(state: SimState, element: string, at: Vec): num
 
 /** Clouds that nothing sees through: steam, and a smoke flask's (POW-M9-10A). */
 const HIDES: ReadonlySet<string> = new Set(['steam', 'smoke']);
-
-/** True if a steam or smoke cloud covers the point (px). */
-export function inSteam(state: SimState, at: Vec): boolean {
-  for (const id of query(state.entities, 'cloud', 'pos')) {
-    const c = getComp(state.entities, id, 'cloud');
-    const p = getComp(state.entities, id, 'pos');
-    if (!c || !HIDES.has(c.kind)) continue;
-    if (p && len({ x: p.x / SUBPX - at.x, y: p.y / SUBPX - at.y }) <= c.radius) return true;
-  }
-  return false;
-}
 
 /** True if steam or smoke stands between two points or on either (distance from a cloud to the segment). */
 export function sightBlocked(state: SimState, a: Vec, b: Vec): boolean {

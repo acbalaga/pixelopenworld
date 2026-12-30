@@ -1,3 +1,14 @@
+import {
+  itemWord,
+  boardIds,
+  memoryText,
+  nearSlots,
+  offerKey,
+  offerWith,
+  pickReply,
+  putOffer,
+  type Offer,
+} from './common';
 import { CLOCK_LINES, ODD } from '../../content/lore/oddities';
 import { halfSee } from '../lore';
 import { dayIndexOf, MIN_PER_DAY, sessionAt } from '../travelers/schedule';
@@ -22,8 +33,6 @@ import {
 import { TEMPLATES } from '../../content/chat/templates';
 import type { Category, ChipIntent } from '../../content/chat/types';
 import { SKILLS, TRIALS } from '../../content/skills';
-import { ITEMS } from '../../content/items';
-import { ITEM_STRINGS } from '../../content/strings/items';
 import { PARTY_LINES } from '../../content/chat/party';
 import { DUELIST_LINES, PIT_LINES } from '../../content/chat/pit';
 import { PIT_HONOR_NAMES } from '../../content/strings/pit';
@@ -52,16 +61,6 @@ import { DUELS } from '../../content/balance/mail';
 import { PIT } from '../../content/balance/travelers';
 import { DUNGEON_NAMES } from '../../content/chat/names';
 import { acceptsDuel, startDuel } from '../duel';
-import {
-  boardIds,
-  memoryText,
-  nearSlots,
-  offerKey,
-  offerWith,
-  pickReply,
-  putOffer,
-  type Offer,
-} from './common';
 import type { Ctx, Helpers } from './engine';
 import { answerChip, deafTo, missed, startTalk } from './talk';
 import { guildAsk, guildChip } from './guild';
@@ -792,11 +791,6 @@ function activityWord(id: string): string {
   if (t) return `the ${SKILLS[t.skill]?.name ?? ''} Trial`.replace('  ', ' ');
   return ACTIVITY_WORD[id] ?? 'a run';
 }
-
-const itemWord = (id: string): string => {
-  const def = ITEMS[id];
-  return (def ? ITEM_STRINGS[def.nameKey] : undefined) ?? 'something';
-};
 
 /**
  * Party chat (POW-M5-07). Every line follows a party event of this tick: a member joined or

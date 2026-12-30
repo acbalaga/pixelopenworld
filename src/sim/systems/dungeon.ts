@@ -1,3 +1,4 @@
+import { fixtureOpen as anyOpen } from '../fixturePresent';
 import { doorFlag } from '../../content/lore/theory';
 import { currentRegion } from '../region';
 /**
@@ -356,15 +357,6 @@ function sluices(state: SimState): void {
       delete f.until;
     }
   }
-}
-
-/** True if any fixture of this kind is open (a switch on, a basin filled). */
-function anyOpen(state: SimState, kind: string): boolean {
-  for (const id of query(state.entities, 'fixture')) {
-    const f = getComp(state.entities, id, 'fixture');
-    if (f?.kind === kind && f.open) return true;
-  }
-  return false;
 }
 
 /** True while a living avatar stands in the space a fixture's body fills when it is shut. */

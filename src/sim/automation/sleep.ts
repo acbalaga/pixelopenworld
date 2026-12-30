@@ -67,7 +67,3 @@ export function wake(state: SimState, who: EntityId): boolean {
   emit(state.events, { type: 'woke', who, report });
   return true;
 }
-
-/** The ms a sleep still has to run, or 0. */
-export const sleepLeft = (state: SimState): number =>
-  Math.max(0, (state.automation.sleep?.until ?? 0) - (state.clock?.nowMs ?? 0));

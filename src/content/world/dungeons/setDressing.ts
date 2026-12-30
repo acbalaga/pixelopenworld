@@ -112,7 +112,6 @@ export const PIECES = [
   'still',
   'fallenstone',
 ] as const;
-export type PieceName = (typeof PIECES)[number];
 
 export const POOLS = ['water', 'fen', 'brine', 'mud', 'honey', 'chasm'] as const;
 export type PoolName = (typeof POOLS)[number];
