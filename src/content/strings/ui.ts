@@ -550,7 +550,7 @@ export const UI_STRINGS = {
       hold: 'Hold to heat. Let go inside the gold.',
       simmer: 'Hold to heat, let go to cool. Follow the gold as it moves.',
       trace: 'Drag anywhere to sew along the seam, to the gold end.',
-      rune: 'Watch the rune, then drag through its points in the same order.',
+      rune: 'Drag anywhere to follow the rune, from each light to the next.',
     } as Readonly<Record<string, string>>,
     /** The same in a few letters, under the step until the first touch. Pixel text: keep them short. */
     cues: {
@@ -563,11 +563,15 @@ export const UI_STRINGS = {
       hold: 'Hold, then let go',
       simmer: 'Hold to heat',
       trace: 'Drag to sew',
-      rune: 'Watch, then join',
+      rune: 'Follow the light',
     } as Readonly<Record<string, string>>,
     /** The same place before the press that starts the step, and the steps whose first press already counts. */
     start: 'Tap to start',
-    starts: { hold: 'Hold to start', trace: 'Drag to start' } as Readonly<Record<string, string>>,
+    starts: {
+      hold: 'Hold to start',
+      trace: 'Drag to start',
+      rune: 'Drag to start',
+    } as Readonly<Record<string, string>>,
     /** The word for one stroke, by how it went. */
     marks: ['Miss', 'Good', 'Perfect'] as readonly string[],
     /** How the whole step went. */

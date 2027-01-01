@@ -102,10 +102,8 @@ export type StepView = Common &
         /** How many of the route's points are joined. */
         got: number;
         slips: number;
-        /** The point to light after a slip, or null. */
+        /** The right point after a slip, until it is joined, or null. */
         hint: number | null;
-        /** How much of the rune is showing, 0 to 1 while it draws itself, then null. */
-        shown: number | null;
         needle: StepPoint;
         left: number;
       }
@@ -680,7 +678,6 @@ function rune(s: StepInput, t: number): StepView {
     got,
     slips,
     hint,
-    shown: got > 0 || t >= R.show ? null : t / R.show,
     needle: lastSample(s, RUNE_POINTS[route[0] as number] as StepPoint),
     left: Math.max(0, 1 - t / R.window),
     marks: [],

@@ -22,7 +22,8 @@ const DULL = '#8a7a3a';
 
 /**
  * Draws one craft step in `r`. `t` drives flicker only, and stands still under reduced motion. While it
- * `waits` for the press that starts it, the scene lies in shade.
+ * `waits` for the press that starts it, the scene is still and lies in shade. What is there to be
+ * followed is not: the seam lies in full light, and a light runs along the rune.
  */
 export function drawCraftStep(
   renderer: Draws,
@@ -43,13 +44,16 @@ export function drawCraftStep(
     if (x1 > x0 && y1 > y0)
       renderer.drawRect(Layer.Hud, r.x + x0, r.y + y0, x1 - x0, y1 - y0, c, a);
   };
-  const p: Pen = { box, w: r.w, h: r.h, t: still ? 0 : t };
+  const rests = still || (waits && view.kind !== 'rune');
+  const p: Pen = { box, w: r.w, h: r.h, t: rests ? 0 : t };
   box(0, 0, r.w, r.h, FLOOR);
-  scene(p, view);
-  if (waits && view.kind !== 'hold' && view.kind !== 'trace') box(0, 0, r.w, r.h, DARK, 0.5);
+  if (view.kind === 'rune') rune(p, view, waits && !still);
+  else scene(p, view);
+  if (waits && view.kind !== 'hold' && view.kind !== 'trace' && view.kind !== 'rune')
+    box(0, 0, r.w, r.h, DARK, 0.5);
 }
 
-function scene(p: Pen, view: StepView): void {
+function scene(p: Pen, view: Exclude<StepView, { kind: 'rune' }>): void {
   switch (view.kind) {
     case 'strike':
       return strike(p, view);
@@ -68,8 +72,6 @@ function scene(p: Pen, view: StepView): void {
       return keep(p, view);
     case 'trace':
       return trace(p, view);
-    case 'rune':
-      return rune(p, view);
   }
 }
 
@@ -466,39 +468,44 @@ function trace(p: Pen, v: Of<'trace'>): void {
   timeBar(p, v.left);
 }
 
-/** The rune stone: five points, the rune while it shows itself, and the lines joined so far. */
-function rune(p: Pen, v: Of<'rune'>): void {
+/**
+ * The rune stone: five points and the whole rune between them, the lines joined so far in gold, and the
+ * next one bright with its end lit. While `runs`, a light goes along all of it to show the way.
+ */
+function rune(p: Pen, v: Of<'rune'>, runs: boolean): void {
   const k = p.w / 1000;
   p.box(0, 0, p.w, p.h, pal(17));
   p.box(3, 3, p.w - 6, p.h - 6, pal(16));
   const point = (i: number): StepPoint => RUNE_POINTS[v.route[i] as number] as StepPoint;
-  if (v.shown !== null) {
-    const upto = v.shown * v.route.length * 1.25;
-    for (let i = 1; i < v.route.length && i <= upto; i++)
-      along(point(i - 1), point(i), k, 2, (x, y, j) => {
-        const n = Math.max(
-          1,
-          Math.round(
-            (Math.hypot(point(i)[0] - point(i - 1)[0], point(i)[1] - point(i - 1)[1]) * k) / 2,
-          ),
-        );
-        if (i - 1 + j / n <= upto) p.box(x - 1, y - 1, 2, 2, pal(26));
-      });
+  const legs = v.route.length - 1;
+  const leg = (i: number, step: number, size: number, c: string): void =>
+    along(point(i), point(i + 1), k, step, (x, y) => p.box(x - 1, y - 1, size, size, c));
+  for (let i = Math.max(0, v.got - 1); i < legs; i++) leg(i, 1, 2, pal(26));
+  for (let i = 0; i < v.got - 1; i++) leg(i, 1, 3, GOLD);
+  if (v.got > 0 && !v.over) leg(v.got - 1, 1, 2, INK);
+  if (runs) {
+    const R = C.rune;
+    const upto = Math.min(1, (p.t % (R.show + R.rest)) / R.show) * legs;
+    for (let i = 0; i < upto; i++) {
+      const a = point(i);
+      const b = point(i + 1);
+      const u = Math.min(1, upto - i);
+      const head: StepPoint = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+      along(a, head, k, 1, (x, y) => p.box(x - 1, y - 1, 3, 3, INK));
+      if (i + 1 >= upto) p.box(head[0] * k - 3, head[1] * k - 3, 7, 7, GOLD);
+    }
   }
-  for (let i = 1; i < v.got; i++)
-    along(point(i - 1), point(i), k, 1, (x, y) => p.box(x - 1, y - 1, 3, 3, GOLD));
-  if (v.got > 0 && !v.over)
-    along(point(v.got - 1), v.needle, k, 3, (x, y) => p.box(x, y, 1, 1, INK));
   RUNE_POINTS.forEach((pt, i) => {
     const x = pt[0] * k;
     const y = pt[1] * k;
     const lit = v.route.slice(0, v.got).includes(i);
-    const next = v.hint === i || (v.got === 0 && v.route[0] === i);
+    const next = !v.over && v.route[v.got] === i;
     const beat = next && Math.floor(p.t / 6) % 2 === 0 ? 1 : 0;
     p.box(x - 5 - beat, y - 3, 11 + beat * 2, 7, next ? INK : DARK);
     p.box(x - 3, y - 5 - beat, 7, 11 + beat * 2, next ? INK : DARK);
-    p.box(x - 3, y - 3, 7, 7, lit ? GOLD : next ? pal(27) : pal(25));
+    p.box(x - 3, y - 3, 7, 7, next ? pal(23) : lit ? GOLD : pal(25));
   });
-  p.box(v.needle[0] * k - 1, v.needle[1] * k - 1, 3, 3, INK);
+  p.box(v.needle[0] * k - 3, v.needle[1] * k - 3, 7, 7, DARK);
+  p.box(v.needle[0] * k - 2, v.needle[1] * k - 2, 5, 5, INK);
   timeBar(p, v.left);
 }

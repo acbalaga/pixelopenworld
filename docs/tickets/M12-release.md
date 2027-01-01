@@ -181,6 +181,7 @@ Changed with it: a failed mix leaves no slag, scraps or burnt mess, so compost t
 Integrity: no new rule. A recipe found is a craft in the ledger like any other.
 Acceptance: `tests/unit/experimenting.test.ts`: recipes of every craft and tier are found by making them, and a rune; a bench refuses what is past it; a wrong mix takes nothing; each hint, and that none names the thing; every step waits and starts on a press. `tests/unit/stepPointer.test.ts`: the presses. `tests/unit/honestPurchases.test.ts`: recipes found, bought and failed leave a save sealed. `tests/e2e/stationSheet.spec.ts` and `actionMeter.spec.ts`: both at phone size.
 Follow-ups: none of it has been tried on a phone.
+Fixed after it (owner playtest, 2027-01-01: "The enchanting minigame is broken, i dont see anything to follow"): the rune used to draw itself once and fade before it was joined. With the step waiting for its first press, its clock stood still until that press, which also joined the first point and hid the rune, so it never showed at all. Now the whole rune stays on the stone, a light runs along it until the first press, and the next point is always lit. It is followed and no longer remembered. What it is worth is unchanged.
 
 ### POW-M12-16 Every land lived in
 

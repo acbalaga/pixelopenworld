@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PNG } from 'pngjs';
 import { RECIPES } from '../../src/content/items/recipes';
 import { shot } from './helpers';
 
@@ -163,4 +164,44 @@ test('a try that makes nothing keeps the bag as it was and says how near it came
   await expect(page.locator('.pow-station-line')).toContainText('You keep it all.');
   await expect(page.locator('[data-key="picked-0"]')).toBeVisible();
   await shot(page, 'station-tried');
+});
+
+test('the rune stays on the stone to be followed, before the first press and after it', async ({
+  page,
+}) => {
+  /** Pixels in the violet the rune's lines are drawn in, which the page shows as it is. */
+  const violet = (png: Buffer): number => {
+    const { data } = PNG.sync.read(png);
+    let n = 0;
+    for (let i = 0; i < data.length; i += 4)
+      if (data[i] === 0xa5 && data[i + 1] === 0x6b && data[i + 2] === 0xdb) n++;
+    return n;
+  };
+  await page.goto('/?region=slice&foes=0&at=49,41');
+  await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+  await page.waitForTimeout(500);
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(60);
+  await page.keyboard.up('KeyW');
+  await page.evaluate(() => {
+    const p = (window as unknown as { __pow: Pow }).__pow;
+    for (const i of ['item.sword_iron', 'item.essence_ember', 'item.spark_dust']) p.giveItem(i, 1);
+    p.learnRecipe('recipe.enchant_power_1');
+  });
+  await page.waitForTimeout(300);
+  const before = violet(await shot(page, 'rune-before'));
+  await page.keyboard.press('KeyE');
+  await page.locator('[data-key="recipe-recipe.enchant_power_1"]').click();
+  await page.locator('[data-key="piece-item.sword_iron"]').click();
+  await page.locator('[data-key="craft-go"]').click();
+  await expect(page.locator('.pow-station')).toHaveCount(0);
+  await page.waitForTimeout(300);
+  expect(violet(await shot(page, 'rune-waits'))).toBeGreaterThan(before + 500);
+  // A thumb low on the screen starts it, and three of the four lines are still ahead.
+  await page.mouse.move(180, 600);
+  await page.mouse.down();
+  await page.waitForTimeout(300);
+  expect(violet(await shot(page, 'rune-starts'))).toBeGreaterThan(before + 500);
+  await page.mouse.up();
+  await expect(page.locator('.pow-craft-result')).toBeVisible({ timeout: 20_000 });
 });
