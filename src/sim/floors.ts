@@ -9,8 +9,11 @@ import { blocks, moveBoxSolid, TILE_FX, type Box, type CollisionGrid } from './s
 
 const NO_DROPS = new WeakMap<object, CollisionGrid>();
 
-/** The world with every drop and every pool filled in. What holds a body up is asked for by itself. */
-function noDrops(w: CollisionGrid): CollisionGrid {
+/**
+ * The world with every drop and every pool filled in, and only its walls left. What holds a body up is
+ * asked for by itself.
+ */
+export function noDrops(w: CollisionGrid): CollisionGrid {
   let g = NO_DROPS.get(w);
   if (!g) {
     g = {

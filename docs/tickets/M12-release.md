@@ -215,6 +215,20 @@ Out of scope: a set bonus, a leather line for fighters, a collar for a companion
 Acceptance: `tests/sim/accessories.test.ts`: every kind at every tier, one mix each, the two slots, what each kind does, growing burns, poisons and the gift. `tests/unit/accessoryModel.test.ts`: the gear screen. `tests/unit/schema78.test.ts`: an older save. `npm run fight-sim -- --accessories` writes `reports/fight-sim-accessories.md`. All five balance checks pass.
 Follow-ups: every number is a first guess until played. Not tried on a phone.
 
+### POW-M12-22 Walls that hold what lives behind them
+
+Size: S Depends: M8-22 Status: DONE
+Refs: design/04-combat (Archetypes)
+
+Goal: owner, 2027-01-01: "Creatures clip through dungeon walls especially birds, fix that please".
+Found: a flyer, and a burrower under ground, met no tiles at all, indoors or out. In a run through every dungeon room, 27 of the 32 kinds of flyer and burrower there spent time inside walls, in 66 rooms. Creatures that appear at a random spot could also come up half inside one, and a companion that catches up could land in one.
+Under a roof (`sim/roof.ts`): in a dungeon, a mine, a house and the rooms under the far lands, walls stop flyers and burrowers, whether they walk, lunge or are knocked back. They still cross water and drops. In the open nothing changed.
+Also: a creature that appears in a wall's edge is stood clear of it, and that is its home. One that an older save holds inside a wall goes home. A companion that catches up beside a wall lands by the player.
+Changed with it: a shy bird with a wall at its back turns and fights, as shy ground creatures always did.
+Kept: every number, and the save's shape.
+Acceptance: `tests/sim/dungeonWalls.test.ts`: flyers and burrowers against a wall, water, a pit and a shove; a saved one in a wall; spawns at a wall's edge; and every dungeon room that has a flyer or a burrower, with nothing in a wall.
+Follow-ups: pictures are a little wider than bodies, so a wing tip can show over a wall's edge. Not tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

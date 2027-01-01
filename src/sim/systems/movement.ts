@@ -21,7 +21,8 @@ import { climbPct, hasSpikes, isClimbing } from '../climb';
 import { slideMoved, slideVelocity } from '../slide';
 import { dunePct } from '../desert';
 import { moveWithOther } from '../mirrorRoom';
-import { floorMove } from '../floors';
+import { floorMove, noDrops } from '../floors';
+import { underRoof } from '../roof';
 import { driftMove } from '../stones';
 import { isSledding, sledMoved, sledVelocity, snowPct } from '../sled';
 import { boatGrid, seaCreatureGrid } from '../boatMoor';
@@ -164,7 +165,7 @@ export function nudge(
   const b = getComp(state.entities, id, 'body');
   if (!p || !b || (dx === 0 && dy === 0)) return { x: 0, y: 0 };
   const from: Box = { x: p.x - (b.w >> 1), y: p.y - b.h, w: b.w, h: b.h };
-  // Bodies that pass (flyers, a burrower underground) ignore tiles but still push on bodies.
+  // Bodies that pass (flyers, a burrower underground) ignore tiles out of doors, but still push on bodies.
   // Land creatures never wade into the shallows; the avatar and fellow walkers (who swim) may.
   const world =
     state.world && b.sea
@@ -197,7 +198,12 @@ export function nudge(
       : form?.passesThin
         ? thinGrid(swum!, state.world!)
         : swum;
-  const grid = b.pass ? NO_TILES : met;
+  // Under a roof there is no going over a wall or under one: only water and drops are crossed there.
+  const grid = b.pass
+    ? state.world && underRoof(state, id)
+      ? noDrops(state.world)
+      : NO_TILES
+    : met;
   const others = grid ? solidBoxes(state, id) : [];
   // Where another of you walks behind the glass, neither goes where the other cannot (POW-M9-07).
   const both =

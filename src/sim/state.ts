@@ -57,7 +57,7 @@ export interface Body {
   h: number;
   /** Blocks other bodies. Avatars and creatures check against solid bodies. */
   solid: boolean;
-  /** Passes over or under tiles: flyers, and burrowers while they tunnel. */
+  /** Passes over or under tiles, but for walls under a roof: flyers, and burrowers while they tunnel. */
   pass?: boolean;
   /** A sea creature: it moves on water and in the shallows only (POW-M8-05 part C). */
   sea?: boolean;
