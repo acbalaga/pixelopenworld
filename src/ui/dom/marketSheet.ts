@@ -826,20 +826,23 @@ export class MarketSheet {
         0,
       );
       const give = Math.min(o.qty, have);
+      const premium = premiumFor(o.price, o.qty);
       const li = el('li', 'pow-market-row');
       put(
         li,
         this.icon(o.item),
-        el(
-          'span',
-          'pow-market-text pow-market-grow',
-          fill(M.wants, {
-            who: ids[o.slot]?.handle ?? '',
-            qty: o.qty,
-            item: nameOf(o.item),
-            price: o.price,
-            premium: premiumFor(o.price, o.qty),
-          }),
+        put(
+          el('span', 'pow-market-text pow-market-grow'),
+          el('span', 'pow-market-name', fill(M.wants, { qty: o.qty, item: nameOf(o.item) })),
+          el(
+            'span',
+            'pow-market-meta',
+            fill(M.pays, {
+              who: ids[o.slot]?.handle ?? '',
+              coin: o.price * o.qty + premium,
+              premium,
+            }),
+          ),
         ),
         give > 0
           ? this.button(fill(M.fillN, { qty: give }), () =>

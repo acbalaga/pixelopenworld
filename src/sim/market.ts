@@ -181,8 +181,8 @@ export const saleChanceAt = (now: number, price: number): number =>
 
 /**
  * What to expect of `qty` listed at `price` now: the mean in-game hours to the sale, and the chance
- * that it sells before it comes back. `fresh` units are still to be put up, so they weigh on the
- * price first, as they will. A guess for the seller: nothing in the sim reads it.
+ * that it sells before it comes back. What was traded this hour weighs on the price first, and so do
+ * `fresh` units still to be put up, as they will. A guess for the seller: nothing in the sim reads it.
  */
 export function saleOutlook(
   state: SimState,
@@ -195,7 +195,9 @@ export function saleOutlook(
   if (!b || price <= 0) return { hours: left, sells: 0 };
   const rest = targetOf(state, item, b, Math.max(0, state.market.hour) * TIME.hourTicks);
   let p = state.market.prices[item] ?? rest;
-  let push = Math.max(-MARKET.pressureCap, -fresh * MARKET.pressurePerUnit);
+  const units = (state.market.pressure[item] ?? 0) - fresh;
+  const most = MARKET.pressureCap;
+  let push = Math.max(-most, Math.min(most, units * MARKET.pressurePerUnit));
   let still = 1;
   let hours = 0;
   for (let h = 1; h <= left; h++) {
