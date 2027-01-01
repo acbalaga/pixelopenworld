@@ -387,7 +387,7 @@ describe('the request API for the interface returns text only', () => {
     journal(r).pinned = 'request.clear_pests';
     const out = [
       requestLog(r.s, r.me),
-      boardPosted(r.s, 'board.square'),
+      boardPosted(r.s, r.me, 'board.square'),
       boardReady(r.s, r.me, 'board.square'),
       pinnedLine(r.s, r.me),
     ];

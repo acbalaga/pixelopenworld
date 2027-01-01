@@ -138,7 +138,7 @@ import { activeStep, craftMeter } from '../sim/crafting';
 import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, needleStart } from '../sim/craftSteps';
 import type { SaveTime } from '../save/types';
 import { attachAudioLifecycle, createGameAudio } from '../platform/audio';
-import { browserSettingsEnv, MAX_KEPT, SettingsStore } from '../platform/settings';
+import { browserSettingsEnv, MAX_KEPT, MAX_WATCHED, SettingsStore } from '../platform/settings';
 import {
   createSettingsBackend,
   persistSettings,
@@ -2123,6 +2123,15 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         keepItems: had.includes(id) ? had.filter((x) => x !== id) : [...had, id].slice(-MAX_KEPT),
       });
     },
+    watched: () => settings.get().watchItems,
+    toggleWatch: (item) => {
+      const had = settings.get().watchItems;
+      settings.set({
+        watchItems: had.includes(item)
+          ? had.filter((x) => x !== item)
+          : [...had, item].slice(-MAX_WATCHED),
+      });
+    },
   };
   const marketSheet = sheets.make(
     (l) =>
@@ -2286,6 +2295,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     (l) =>
       new l.MailSheet(root, {
         read: () => ({ state, who }),
+        drawIcon,
         send: (c) => pendingCommands.push(c),
         onOpenChange: (open) => {
           mailOpen = open;
@@ -2314,6 +2324,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     (l) =>
       new l.BoardSheet(root, {
         read: () => ({ state, who }),
+        drawIcon,
         mapPercent: () =>
           mapPercentOf(state, {
             region: regionId,

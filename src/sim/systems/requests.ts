@@ -74,10 +74,15 @@ function freshProg(def: RequestDef): RequestRecord['prog'] {
 const standingCount = (j: Journal): number =>
   Object.values(j.requests).filter((r) => r.state !== 'done' && r.gen).length;
 
+/** Board jobs under way, of the `maxActive` that can be held. */
+export function jobsInHand(state: SimState, who: EntityId): number {
+  const j = getComp(state.entities, who, 'journal');
+  return j ? standingCount(j) : 0;
+}
+
 /** Whether the board would refuse another job because as many as can be held are under way. */
 export function boardFull(state: SimState, who: EntityId): boolean {
-  const j = getComp(state.entities, who, 'journal');
-  return !!j && standingCount(j) >= RB.maxActive;
+  return jobsInHand(state, who) >= RB.maxActive;
 }
 
 /**

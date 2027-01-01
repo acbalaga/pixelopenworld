@@ -49,6 +49,14 @@ export const REQUEST_BALANCE = {
     /** A board rerolls a job naming an item or creature already posted that day, this many times. */
     dedupeTries: 6,
   },
+  /**
+   * Boards in a land whose goods are worth more: the dearest item a job there asks for, and the most
+   * its goods are worth together. Under the two caps below Mirage had one thing to ask for
+   * (quest audit, bug 24). A job's pay stays under what a hunt there pays.
+   */
+  dearBoards: {
+    'board.mirage': { ask: 160, job: 200 },
+  } as Readonly<Record<string, { ask: number; job: number }>>,
   /** The dearest item a standing request will ask for, by value, so a request stays a small job. */
   maxAskValue: 60,
   /**

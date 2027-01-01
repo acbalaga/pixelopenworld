@@ -36,6 +36,11 @@ export const UI_BALANCE = {
    */
   trade: { holdMs: 350, repeatMs: 90, fastAfter: 10, fastStep: 5, listTools: 7, answerMs: 600 },
   /**
+   * The market's long lists: rows drawn before Show more, names a search matches at most `searchChars`
+   * long, and how far under or over today's price the two quick prices ask, in percent.
+   */
+  market: { page: 40, searchChars: 24, quickPct: 10 },
+  /**
    * Message lanes (design/09, D21). Times are ms. Sizes are CSS px, so they follow the clear text
    * rather than the logical pixel grid.
    */

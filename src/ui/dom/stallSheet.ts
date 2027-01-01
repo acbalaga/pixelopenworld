@@ -8,13 +8,13 @@ import type { Quality } from '../../content/items/types';
 import type { Command } from '../../sim/kernel/commands';
 import { travelerOffers, TRADEABLE } from '../../sim/market';
 import {
-  ceilOf,
   expectedPerDay,
   fairOf,
   inHub,
   stallSeller,
   stallTaken,
   today,
+  topPrice,
   whyNotVenue,
   type Venue,
 } from '../../sim/shop';
@@ -107,7 +107,7 @@ export class StallSheet {
   /** Stocks part or all of one bag stack at a price: the same form as a market listing. */
   private stockForm(state: SimState, who: number, venue: Venue, st: ItemStack): HTMLElement[] {
     const q = (st.q ?? 0) as Quality;
-    const top = ceilOf(st.item, q);
+    const top = topPrice(state, st.item, q);
     const fair = fairOf(state, st.item, q);
     const wanted = wantedItems(state, who).get(st.item) ?? 0;
     if (this.price < 1 || this.price > top) this.price = Math.min(top, fair);
@@ -220,7 +220,7 @@ export class StallSheet {
     const ul = el('ul', 'pow-market-list');
     lines.forEach((l, i) => {
       const li = el('li', 'pow-market-row pow-stall-line');
-      const max = ceilOf(l.item, (l.q ?? 0) as Quality);
+      const max = Math.max(l.price, topPrice(state, l.item, (l.q ?? 0) as Quality));
       put(
         li,
         this.icon(l.item),

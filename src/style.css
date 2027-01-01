@@ -2029,13 +2029,46 @@ body {
   max-height: 80%;
   overflow-y: auto;
 }
+.pow-board-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: calc(var(--px) * 2);
+}
+.pow-board-head {
+  margin: 0;
+}
+.pow-board-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 1);
+}
+.pow-board-main p {
+  margin: 0;
+}
+.pow-board-have {
+  color: var(--ui-name);
+}
+.pow-board-reward {
+  font-weight: 700;
+}
+.pow-board-row .pow-ui-icon,
+.pow-board-mine .pow-ui-icon,
+.pow-mail-letter > .pow-ui-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
 .pow-board-row,
 .pow-board-mine {
   display: flex;
-  flex-direction: column;
+  align-items: flex-start;
   /* The sheet scrolls. A row never shrinks and clips its button. */
   flex-shrink: 0;
-  gap: calc(var(--px) * 1);
+  gap: calc(var(--px) * 3);
   padding: calc(var(--px) * 2) 0;
   border-top: 1px solid var(--ui-line);
 }
@@ -3317,19 +3350,54 @@ body {
   padding: 0;
 }
 .pow-mail-letter {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid var(--ui-line);
 }
+.pow-mail-letter.is-sale {
+  align-items: center;
+}
+.pow-mail-main {
+  flex: 1;
+  min-width: 0;
+}
+.pow-mail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+}
 .pow-mail-from {
-  margin: 0 0 4px;
+  margin: 0;
   font-weight: 600;
 }
-.pow-mail-text {
-  margin: 0 0 6px;
+.pow-mail-new {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 0.8em;
+  color: var(--ui-sel-text);
+  background: var(--ui-sel);
+}
+.pow-mail-when {
+  font-size: 0.85em;
+  opacity: 0.85;
+}
+.pow-mail-text,
+.pow-mail-attached {
+  margin: 2px 0 0;
 }
 .pow-mail-attached {
-  margin: 0 0 6px;
-  opacity: 0.9;
+  font-weight: 600;
+}
+.pow-mail-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
 }
 .pow-mail-claim {
   min-height: 48px;
@@ -3614,6 +3682,7 @@ body {
 .pow-party,
 .pow-guild,
 .pow-pit,
+.pow-mail,
 .pow-market {
   position: fixed;
   inset: 0;
@@ -3821,13 +3890,57 @@ body {
   flex: 1 1 auto;
   min-width: 0;
 }
+.pow-mail .pow-part-sheet,
 .pow-market .pow-part-sheet {
   height: 78%;
   max-width: 34rem;
   margin-inline: auto;
 }
+/* The long list's tools: two to a row, the search beside the tier (POW-M12-14). */
+.pow-market-tools {
+  flex-wrap: wrap;
+}
+.pow-market-tools .pow-part-select {
+  flex: 1 1 40%;
+}
+.pow-market-find {
+  flex: 2 1 50%;
+  min-height: 48px;
+}
+.pow-market-more {
+  width: 100%;
+  min-height: 48px;
+}
+.pow-market-quicks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.pow-market-quick {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 calc(var(--px) * 2);
+}
+.pow-market-quick[aria-pressed='true'] {
+  outline: 2px solid var(--ui-mark);
+}
+.pow-market-watch[aria-pressed='true'] {
+  outline: 2px solid var(--ui-mark);
+}
+.pow-market-watch {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+}
 .pow-market .pow-market-row .pow-stepper {
   flex: none;
+}
+.pow-market-acts {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
 }
 /* A name keeps its own room: on a narrow phone the last button drops to a second line. */
 .pow-stall-line {
