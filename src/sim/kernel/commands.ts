@@ -1,5 +1,6 @@
 import { FORM_IDS, type FormId } from '../../content/forms';
 import { SCRIPT_CHARS } from '../../content/lore/glyphs';
+import { CARAVANS } from '../../content/balance/caravans';
 import { CRAFTING } from '../../content/balance/crafting';
 import { MAP_BALANCE } from '../../content/balance/map';
 import { ARROW_TIERS } from '../../content/items/ammo';
@@ -9,6 +10,7 @@ import { validName } from '../penState';
 import { validCompanionName } from '../tamingState';
 
 /** Commands are the only way the outside changes the sim. */
+import type { CaravanLoad } from '../automation/caravan';
 import type { WorkCommand } from '../automation/commands';
 import type { TacticRule } from '../automationState';
 import { AUTOMATION } from '../../content/balance/automation';
@@ -171,7 +173,7 @@ export type Command =
   /** The homestead (M6-08): build a structure at a tile, or raise one a tier. A workshop names its station. */
   | {
       type: 'homestead';
-      op: 'build' | 'upgrade';
+      op: 'build' | 'upgrade' | 'claim' | 'giveUp';
       kind?: string;
       x?: number;
       y?: number;
@@ -670,6 +672,8 @@ export function validateCommand(raw: unknown): Validated {
       return { ok: true, command: out as unknown as Command };
     }
     case 'homestead': {
+      if (r.op === 'claim' || r.op === 'giveUp')
+        return { ok: true, command: { type: 'homestead', op: r.op } };
       if (r.op !== 'build' && r.op !== 'upgrade') return { ok: false, reason: 'bad homestead op' };
       const out: Record<string, unknown> = { type: 'homestead', op: r.op };
       if (r.op === 'build') {
@@ -678,7 +682,7 @@ export function validateCommand(raw: unknown): Validated {
         out.kind = r.kind;
         for (const k of ['x', 'y'] as const) {
           const v = r[k];
-          if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 100_000)
+          if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 2 ** 31)
             return { ok: false, reason: 'bad homestead tile' };
           out[k] = v;
         }
@@ -695,7 +699,17 @@ export function validateCommand(raw: unknown): Validated {
       return { ok: true, command: out as unknown as Command };
     }
     case 'work': {
-      const ops = ['pay', 'enlist', 'golem', 'upgrade', 'dismiss', 'assign', 'unassign', 'crate'];
+      const ops = [
+        'pay',
+        'enlist',
+        'golem',
+        'upgrade',
+        'dismiss',
+        'assign',
+        'unassign',
+        'crate',
+        'caravan',
+      ];
       if (typeof r.op !== 'string' || !ops.includes(r.op))
         return { ok: false, reason: 'bad work op' };
       const out: Record<string, unknown> = { type: 'work', op: r.op };
@@ -705,7 +719,7 @@ export function validateCommand(raw: unknown): Validated {
           return { ok: false, reason: 'bad work number' };
         out[k] = r[k];
       }
-      for (const k of ['activity', 'place'] as const) {
+      for (const k of ['activity', 'place', 'from', 'to'] as const) {
         if (r[k] === undefined) continue;
         if (typeof r[k] !== 'string' || (r[k] as string).length > 48)
           return { ok: false, reason: 'bad work name' };
@@ -719,6 +733,24 @@ export function validateCommand(raw: unknown): Validated {
         if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 255)
           return { ok: false, reason: 'bad work slot' };
         out.slot = r.slot;
+      }
+      if (r.load !== undefined) {
+        if (!Array.isArray(r.load) || r.load.length > CARAVANS.slots)
+          return { ok: false, reason: 'bad work load' };
+        const load: CaravanLoad = [];
+        for (const l of r.load as Record<string, unknown>[]) {
+          const ok =
+            l !== null &&
+            typeof l === 'object' &&
+            typeof l.item === 'string' &&
+            l.item.length <= 48 &&
+            Number.isInteger(l.qty) &&
+            (l.qty as number) >= 0 &&
+            (l.qty as number) <= 10_000;
+          if (!ok) return { ok: false, reason: 'bad work load' };
+          load.push({ item: l.item as string, qty: l.qty as number });
+        }
+        out.load = load;
       }
       return { ok: true, command: out as unknown as Command };
     }

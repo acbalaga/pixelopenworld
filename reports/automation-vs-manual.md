@@ -2,7 +2,7 @@
 
 Written by `npm run automation-report`. Do not edit by hand. Every figure is per real hour.
 
-**Verdict:** automation is below play by hand in all 39 rows, Patrol included.
+**Verdict:** automation is below play by hand in all 41 rows, Patrol included.
 
 ## Routines
 
@@ -49,20 +49,31 @@ From `reports/patrol-rates.json`. By hand is the scripted fight-sim policy at th
 
 | Activity | Tier | By hand coin | By hand XP | Online coin | Online XP | Offline coin | Offline XP | Online coin of by hand | Below |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| commons | region tier 1 | 910 | 20771 | 807 | 0 | 404 | 0 | 89% | yes |
-| millbrook_fields | region tier 1 | 624 | 19269 | 606 | 0 | 303 | 0 | 97% | yes |
-| hollow_downs | region tier 1 | 540 | 12431 | 399 | 0 | 199 | 0 | 74% | yes |
-| reedmouth | region tier 1 | 553 | 20758 | 527 | 0 | 264 | 0 | 95% | yes |
-| stonecrop | region tier 1 | 537 | 15441 | 470 | 0 | 235 | 0 | 88% | yes |
-| fernside | region tier 1 | 510 | 20058 | 476 | 0 | 238 | 0 | 93% | yes |
-| cairnmoor | region tier 1 | 419 | 12842 | 405 | 0 | 202 | 0 | 97% | yes |
+| commons | region tier 1 | 913 | 14637 | 807 | 0 | 404 | 0 | 88% | yes |
+| millbrook_fields | region tier 1 | 630 | 17509 | 606 | 0 | 303 | 0 | 96% | yes |
+| hollow_downs | region tier 1 | 526 | 11227 | 399 | 0 | 199 | 0 | 76% | yes |
+| reedmouth | region tier 1 | 555 | 16419 | 527 | 0 | 264 | 0 | 95% | yes |
+| stonecrop | region tier 1 | 533 | 13373 | 470 | 0 | 235 | 0 | 88% | yes |
+| fernside | region tier 1 | 528 | 19140 | 476 | 0 | 238 | 0 | 90% | yes |
+| cairnmoor | region tier 1 | 420 | 12136 | 405 | 0 | 202 | 0 | 96% | yes |
 
 | Zone | By hand time to kill (s) | Walk (s) | By hand kills an hour | Patrol kills an hour | Coin a kill by hand | Coin a Patrol kill |
 | --- | --- | --- | --- | --- | --- | --- |
-| commons | 2.9 | 7.6 | 342 | 303 | 2.7 | 2.7 |
-| millbrook_fields | 6.2 | 11.9 | 199 | 193 | 3.1 | 3.1 |
-| hollow_downs | 6.0 | 20.8 | 134 | 99 | 4.0 | 4.0 |
-| reedmouth | 4.9 | 10.5 | 234 | 224 | 2.4 | 2.4 |
-| stonecrop | 6.6 | 17.8 | 147 | 129 | 3.6 | 3.6 |
-| fernside | 5.7 | 11.2 | 214 | 199 | 2.4 | 2.4 |
-| cairnmoor | 5.6 | 20.6 | 137 | 133 | 3.0 | 3.0 |
+| commons | 2.9 | 7.6 | 343 | 303 | 2.7 | 2.7 |
+| millbrook_fields | 6.0 | 11.9 | 201 | 193 | 3.1 | 3.1 |
+| hollow_downs | 6.7 | 20.8 | 131 | 99 | 4.0 | 4.0 |
+| reedmouth | 4.8 | 10.5 | 235 | 224 | 2.4 | 2.4 |
+| stonecrop | 6.8 | 17.8 | 146 | 129 | 3.6 | 3.6 |
+| fernside | 5.1 | 11.2 | 221 | 199 | 2.4 | 2.4 |
+| cairnmoor | 5.6 | 20.6 | 138 | 133 | 3.0 | 3.0 |
+
+## Caravans
+
+Every road between two towns, run for four seasons (28 in-game days) from a store that always holds what the town is short of, and net of the hand's wage. By hand is the stall, the best way to sell goods by hand. Both are the coin for goods already made or gathered, so neither counts the work of making them. A caravan keeps the same pace away as at play, within the offline limit, and pays no XP.
+
+| Activity | Tier | By hand coin | By hand XP | Online coin | Online XP | Offline coin | Offline XP | Online coin of by hand | Below |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| caravan, sunken_mire to glass_desert | the best road | 898 | 0 | 796 | 0 | 796 | 0 | 89% | yes |
+| caravan, frostspine to sunken_mire | the middle road | 898 | 0 | 461 | 0 | 461 | 0 | 51% | yes |
+
+The 42 roads pay from 291 to 796 coin an hour.

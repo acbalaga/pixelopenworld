@@ -5,15 +5,20 @@ import type { EntityId } from '../kernel/entities';
 import { getComp } from '../kernel/entities';
 import { addStack, countItem, removeItem, stackSize } from '../items';
 import type { Inventory, ItemStack, SimState } from '../state';
+import { siteOfPlace } from '../sites';
 import { fitStorage, putAway, roomFor } from '../storage';
 
 /**
  * The store of a place (POW-M7-02). A claim keeps a crate of its own. The homestead's plots, pens
- * and workshops, and the stall, draw on the storehouse the avatar already owns. A Routine takes its
+ * and workshops, and the stall, draw on the storehouse the avatar already owns; an outpost's on the
+ * storehouse built there (POW-M11-06B). A Routine takes its
  * inputs from the store and puts its output in it.
  */
 
 export type Slots = (ItemStack | null)[];
+
+/** A claim's crate and an outpost's storehouse stand apart from the chest the homestead shares. */
+const ownStore = (place: string): boolean => /^(claim:|o\.)/.test(place);
 
 /** The slots of a place's store, or null if there is no such place. */
 export function storeOf(state: SimState, who: EntityId, place: string): Slots | null {
@@ -27,6 +32,8 @@ export function storeOf(state: SimState, who: EntityId, place: string): Slots | 
     while (c.crate.length > cap && c.crate[c.crate.length - 1] === null) c.crate.pop();
     return c.crate as Slots;
   }
+  const on = siteOfPlace(state, place)?.site;
+  if (on?.claim) return on.claim.store.length > 0 ? on.claim.store : null;
   const store = getComp(state.entities, who, 'storage');
   return store ? store.slots : null;
 }
@@ -71,7 +78,7 @@ export function roomAt(
   slots: Slots,
   item: string,
 ): number {
-  const store = place.startsWith('claim:') ? null : getComp(state.entities, who, 'storage');
+  const store = ownStore(place) ? null : getComp(state.entities, who, 'storage');
   return store ? roomFor(store, fitStorage(state, store), item) : room(slots, item);
 }
 
@@ -85,7 +92,7 @@ export function putAt(
   qty: number,
   q = 0,
 ): number {
-  const store = place.startsWith('claim:') ? null : getComp(state.entities, who, 'storage');
+  const store = ownStore(place) ? null : getComp(state.entities, who, 'storage');
   if (!store) return put(slots, item, qty, q);
   const stack: ItemStack = { item, qty };
   if (q > 0 && ITEMS[item]?.quality) stack.q = q as 1 | 2 | 3;

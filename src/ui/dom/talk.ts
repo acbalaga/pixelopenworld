@@ -1,6 +1,8 @@
 import { put, el } from './parts/dom';
 import { findDialogue, findFriend, findNpc, findPerson, findShop } from '../../content/registry';
 import { COMPARTMENTS } from '../../content/furniture/storage';
+import { HOMESTEAD_STRINGS as HOME_S } from '../../content/strings/homestead';
+import { outpostStore } from '../../sim/items';
 import { slotsOf, storageCaps } from '../../sim/storage';
 import { SLEEP_STRINGS } from '../../content/strings/sleep';
 import type { DialogueNode } from '../../content/dialogue/types';
@@ -633,6 +635,7 @@ export class TalkSheet {
     const { state, who } = this.deps.read();
     const inv = state.entities.comps.inventory[who];
     const store = state.entities.comps.storage[who];
+    const own = outpostStore(state, who);
     s.textContent = '';
     const head = el('header', 'pow-shop-head');
     put(head, el('h2', 'pow-talk-name', S.storage.title));
@@ -683,8 +686,10 @@ export class TalkSheet {
     };
     // One section per compartment the player owns, or that still holds items (POW-M7-15).
     const chest = el('section', 'pow-storage-col pow-storage-parts');
-    put(chest, el('h3', 'pow-h', S.storage.chest));
-    if (store) {
+    put(chest, el('h3', 'pow-h', own ? HOME_S.kinds.store : S.storage.chest));
+    // An outpost's storehouse holds anything, in one list (POW-M11-06B).
+    if (own) chest.appendChild(column(S.storage.inStore, own, 'out'));
+    else if (store) {
       const caps = storageCaps(state);
       for (const c of COMPARTMENTS) {
         const idx = slotsOf(store, c);

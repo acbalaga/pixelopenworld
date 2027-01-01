@@ -1,8 +1,10 @@
 import { WORKERS as W } from '../../content/balance/automation';
 import { getComp, type EntityId } from '../kernel/entities';
+import { emit } from '../kernel/events';
 import type { SimState } from '../state';
 import { stationOf } from '../crafting';
 import { pointsOf } from '../skills';
+import { startCaravan, type CaravanLoad } from './caravan';
 import { moveCrate } from './crate';
 import { held, take } from './places';
 import { startRoutine, stopRoutine } from './routine';
@@ -14,7 +16,16 @@ import { addGolem, enlistCompanion, payHand, upgradeWorker, workerOf } from './w
  */
 export interface WorkCommand {
   type: 'work';
-  op: 'pay' | 'enlist' | 'golem' | 'upgrade' | 'dismiss' | 'assign' | 'unassign' | 'crate';
+  op:
+    | 'pay'
+    | 'enlist'
+    | 'golem'
+    | 'upgrade'
+    | 'dismiss'
+    | 'assign'
+    | 'unassign'
+    | 'crate'
+    | 'caravan';
   worker?: number;
   companion?: number;
   days?: number;
@@ -24,6 +35,10 @@ export interface WorkCommand {
   /** `crate` (M7-20): the claim's place name, which way the stack goes, and its slot. */
   dir?: 'in' | 'out';
   slot?: number;
+  /** `caravan` (POW-M11-09): the two ends, and what to take along. */
+  from?: string;
+  to?: string;
+  load?: CaravanLoad;
 }
 
 /** Applies a work command for `who`. Anything not allowed does nothing. */
@@ -53,6 +68,12 @@ export function workCommand(state: SimState, who: EntityId, c: WorkCommand): voi
       if (c.worker !== undefined && c.activity && c.place)
         startRoutine(state, who, c.worker, c.activity, c.place);
       return;
+    case 'caravan': {
+      if (c.worker === undefined || !c.from || !c.to) return;
+      const r = startCaravan(state, who, c.worker, c.from, c.to, c.load ?? []);
+      if (typeof r === 'string') emit(state.events, { type: 'caravanDenied', who, why: r });
+      return;
+    }
     case 'crate':
       if (c.place?.startsWith('claim:') && c.dir && c.slot !== undefined)
         moveCrate(state, who, c.place.slice(6), c.dir, c.slot);
@@ -60,7 +81,7 @@ export function workCommand(state: SimState, who: EntityId, c: WorkCommand): voi
     case 'unassign': {
       const r = state.automation.routines.find((x) => x.id === c.routine);
       const w = r ? workerOf(state, r.worker) : undefined;
-      if (r && w?.role !== 'clerk') stopRoutine(state, r.id);
+      if (r && w?.role !== 'clerk') stopRoutine(state, who, r.id);
       return;
     }
   }

@@ -6,6 +6,7 @@ import { SKILLS } from '../../content/skills';
 import { TAMEABLES } from '../../content/taming';
 import { CLAIMS } from '../../content/world/claims';
 import { CLAIM_STRINGS } from '../../content/strings/claims';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
 import { proofOf, recOf } from '../../sim/automation/rate';
 import { placesUsed, ratePct, whyNotRoutine, type Refusal } from '../../sim/automation/routine';
 import { capTicks } from '../../sim/settle';
@@ -17,6 +18,8 @@ import { held, storeOf } from '../../sim/automation/places';
 import { stationOf } from '../../sim/crafting';
 import { getComp } from '../../sim/kernel/entities';
 import { pointsOf } from '../../sim/skills';
+import { stoneName } from '../../sim/waystoneAt';
+import { caravanFix, routeText } from './caravanWords';
 import { itemName } from './recipeModel';
 import type { SimState } from '../../sim/state';
 
@@ -43,6 +46,8 @@ export interface WorkerCard {
     id: number;
     what: string;
     where: string;
+    /** A caravan's route, in place of what and where. */
+    road?: string;
     perHour: string;
     status: string;
     /** How to get it going again, or null. */
@@ -61,8 +66,15 @@ export interface WorkerCard {
 }
 
 /** A place in words: a claim by the name it is sold under, or the part of the homestead. */
-const where = (place: string): string =>
-  place.startsWith('claim:') ? claimName(place.slice(6)) : (R.places[place] ?? place);
+const where = (place: string): string => {
+  if (place.startsWith('claim:')) return claimName(place.slice(6));
+  const at = place.lastIndexOf(':');
+  const stone = stoneName(UNWRITTEN, place.slice(0, Math.max(0, at)));
+  // A part of an outpost (POW-M11-06B): its plots, its pen or its workshop.
+  return stone
+    ? (R.atOutpost[place.slice(at + 1)] ?? '{name}').replace('{name}', stone)
+    : (R.places[place] ?? place);
+};
 
 /** In-game days as real hours, for wages. */
 const dayHours = DAY_TICKS / A.hourTicks;
@@ -85,16 +97,19 @@ function payOf(state: SimState, who: number, w: Worker): WorkerCard['pay'] {
 
 /** What gets a stopped worker going again, in words, or null while nothing is wrong. */
 function fixOf(r: Routine): string | null {
+  if (r.trip) return r.state === 'unpaid' ? R.fix.pay : caravanFix(r.trip, r.reason);
   const claim = r.place.startsWith('claim:');
+  const far = r.place.startsWith('o.');
+  const store = far ? R.fix.farStore : R.fix.store;
   const say = (t: string, what = ''): string =>
     t.replace('{what}', what).replace('{place}', where(r.place));
   switch (r.state) {
     case 'waitingInputs':
-      return say(claim ? R.fix.crate : R.fix.store, reasonText(r.reason));
+      return say(claim ? R.fix.crate : store, reasonText(r.reason));
     case 'noFuel':
-      return say(claim ? R.fix.crate : R.fix.store, itemName(W.golem.fuelItem));
+      return say(claim ? R.fix.crate : store, itemName(W.golem.fuelItem));
     case 'storageFull':
-      return say(claim ? R.fix.crateFull : R.fix.storeFull);
+      return say(claim ? R.fix.crateFull : far ? R.fix.farFull : R.fix.storeFull);
     case 'unpaid':
       return R.fix.pay;
     default:
@@ -239,8 +254,12 @@ export function routinesView(
         id: r.id,
         what: activityLabel(r.activity),
         where: where(r.place),
-        perHour: R.perHour.replace('{n}', String(per)),
-        status: stat.replace('{why}', reasonText(r.reason)),
+        ...(r.trip ? { road: routeText(r.trip) } : {}),
+        perHour: r.trip ? R.caravanNote : R.perHour.replace('{n}', String(per)),
+        status:
+          r.trip && r.state === 'waitingInputs'
+            ? R.caravanWaits
+            : stat.replace('{why}', reasonText(r.reason)),
         fix: fixOf(r),
         holds: holdsOf(state, who, r.place),
       };
@@ -327,7 +346,14 @@ export function choicesFor(state: SimState, who: number, workerId: number): Choi
     if (def.place === 'claim')
       for (const id of Object.keys(state.automation.claims))
         places.push({ place: `claim:${id}`, label: where(`claim:${id}`) });
-    else places.push({ place: def.place, label: where(def.place) });
+    else
+      for (const place of [
+        def.place,
+        ...(def.place.startsWith('homestead:')
+          ? state.homestead.claims.map((c) => def.place.replace('homestead', c.id))
+          : []),
+      ])
+        places.push({ place, label: where(place) });
     const why = (p: string): Refusal | null => whyNotRoutine(state, who, def.key, workerId, p);
     const fits = places.filter((p) => why(p.place) === null);
     const label = jobLabel(def.key);

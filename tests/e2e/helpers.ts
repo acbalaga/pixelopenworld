@@ -89,3 +89,24 @@ export function diffFraction(a: Buffer, b: Buffer, tolerance = 0): number {
   }
   return diff / (pa.data.length / 4);
 }
+
+/** What sticks out of a sheet sideways or is cut off in its own box. Empty when it all fits. */
+export const cutOff = (page: Page, sel: string): Promise<string[]> =>
+  page.locator(sel).evaluate((sheet) => {
+    const out: string[] = [];
+    const sr = sheet.getBoundingClientRect();
+    for (const n of sheet.querySelectorAll<HTMLElement>('*')) {
+      const r = n.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0 || n.classList.contains('pow-sr')) continue;
+      if (r.right > sr.right + 1 || r.left < sr.left - 1)
+        out.push(`${n.tagName}.${n.className} sticks out sideways`);
+      if (
+        n.children.length === 0 &&
+        n.scrollWidth > n.clientWidth + 1 &&
+        getComputedStyle(n).display !== 'inline' &&
+        getComputedStyle(n).textOverflow !== 'ellipsis'
+      )
+        out.push(`${n.tagName}.${n.className} "${n.textContent}" is wider than its box`);
+    }
+    return out;
+  });

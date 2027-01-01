@@ -47,6 +47,9 @@ export const ROUTINES_STRINGS = {
     store: 'Put {what} in your storehouse.',
     crateFull: 'Take things out of the crate at {place}. Stand there and open this tab.',
     storeFull: 'Make room in your storehouse.',
+    /** At an outpost (POW-M11-06B). */
+    farStore: 'Put {what} in the storehouse at {place}.',
+    farFull: 'Make room in the storehouse at {place}.',
     pay: 'Pay the wages below and they start again.',
   },
   crateHolds: 'In the crate: {list}.',
@@ -72,6 +75,15 @@ export const ROUTINES_STRINGS = {
     'homestead:workshop': 'Homestead workshop',
     stall: 'Your stall',
   } as Record<string, string>,
+  /** The parts of an outpost (POW-M11-06B). */
+  atOutpost: {
+    plot: '{name}, the plots',
+    pen: '{name}, the pen',
+    workshop: '{name}, the workshop',
+  } as Record<string, string>,
+  /** A caravan (POW-M11-09), on its hand's card. */
+  caravanNote: 'The Caravans page says where it is.',
+  caravanWaits: 'Waiting: nothing to take.',
   paidTo: 'Wages paid for about {h} more hours.',
   unpaidNow: 'Wages not paid.',
   level: 'Level {n}',

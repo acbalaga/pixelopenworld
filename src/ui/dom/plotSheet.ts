@@ -1,4 +1,5 @@
 import { HOMESTEAD_STRINGS as HOME_S } from '../../content/strings/homestead';
+import { plotName } from '../menu/homesteadModel';
 import { FARMING } from '../../content/balance/farming';
 import { CROPS, CROP_BY_SEED, CROP_NAMES } from '../../content/farming/crops';
 import { ITEMS } from '../../content/items';
@@ -126,7 +127,7 @@ export class PlotSheet {
 
     const sheet = detailSheet({
       title: home
-        ? HOME_S.plotTitle.replace('{n}', String(plot - FARMING.homestead.first + 1))
+        ? plotName(state, plot)
         : garden
           ? HS.gardenTitle
           : S.title.replace('{n}', String(plot + 1)),

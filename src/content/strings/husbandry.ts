@@ -75,7 +75,6 @@ export const HUSBANDRY_DIALOGUE_STRINGS: Readonly<Record<string, string>> = {
 
 /** The pen sheet and the pens' messages. `{x}` marks are filled in by the sheet. */
 export const PEN_STRINGS = {
-  title: 'Pen {n}',
   unleased: 'Not leased. Edda, the reeve, leases these pens by the week.',
   leasedFor: 'Leased for {d} more days.',
   leasedHours: 'Leased for less than a day more.',
@@ -102,7 +101,8 @@ export const PEN_STRINGS = {
   rename: 'Name',
   renameLabel: 'A new name',
   card: '{name} the {kind}. {hearts}. {mood}.',
-  bought: '{name} the {kind} is in pen {n}.',
+  bought: '{name} the {kind} is in {pen}.',
+  pen: 'pen {n}',
   collected: 'Collected {n} from the pen.',
   refused: {
     lease: 'The pen lease has run out. Edda leases it again.',

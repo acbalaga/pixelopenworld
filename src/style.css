@@ -4424,6 +4424,24 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   width: 100%;
   text-align: left;
 }
+/* What a caravan takes (POW-M11-09): what is picked shows, and a count has its two buttons beside it. */
+.pow-work-list .pow-button[aria-pressed='true'] {
+  color: var(--ui-sel-text);
+  background-color: var(--ui-sel);
+  border-image-source: none;
+  border-color: var(--ui-mark);
+}
+.pow-work-list .pow-load {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+  padding: calc(var(--px) * 1) 0;
+}
+.pow-load .pow-button {
+  width: auto;
+  text-align: center;
+}
 .pow-work-later li {
   display: flex;
   flex-direction: column;

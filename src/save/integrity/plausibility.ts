@@ -8,7 +8,10 @@ import { fairsThrough } from '../../sim/fairDay';
 import { dayIndex, worldTickAt } from '../../sim/time';
 import { HOUSING } from '../../content/balance/housing';
 import { TRAIL_ITEMS } from '../../content/items/unwritten';
-import { FARMING } from '../../content/balance/farming';
+import { CARAVANS, CARAVAN_TOWNS } from '../../content/balance/caravans';
+import { payMost } from '../../sim/automation/caravan';
+import { TOTAL_PLOTS } from '../../sim/farmState';
+import { TOTAL_PENS } from '../../sim/penState';
 import { HUSBANDRY } from '../../content/balance/husbandry';
 import { ANIMALS } from '../../content/husbandry/animals';
 import { MAIL } from '../../content/balance/mail';
@@ -223,9 +226,7 @@ export function plausibility(v: View): Reason[] {
   // the world time the save has lived. No harvest gives more than a giant.
   const harvests = ledger.harvests ?? 0;
   const worldDays = Math.max(elapsed, seconds) / HARVEST_BOUND.realSecondsPerDay;
-  const most =
-    (FARMING.plots + FARMING.millbrook.plots + FARMING.garden.plots) *
-    (Math.ceil(worldDays / HARVEST_BOUND.fastestDays) + 1);
+  const most = TOTAL_PLOTS * (Math.ceil(worldDays / HARVEST_BOUND.fastestDays) + 1);
   if (harvests > most) fail('HARVEST_IMPLAUSIBLE', `${harvests} harvests in ${worldDays} days`);
   const units = sum(ledger.itemsMade.harvest ?? {});
   if (units > harvests * HARVEST_BOUND.perHarvest)
@@ -236,6 +237,20 @@ export function plausibility(v: View): Reason[] {
   const shopHours = Math.ceil(Math.max(elapsed, seconds) / SHOP_BOUND.realSecondsPerHour) + 1;
   if (shopUnits > shopHours * SHOP_BOUND.perHour)
     fail('SHOP_INCOME', `${shopUnits} units sold in ${shopHours} hours`);
+  // CARAVANS (M11-09). Each thing sold fetched at most the best price a town ever gives for it, and what the
+  // towns buy in all is held to so much a day for each thing they are short of. An animal that went back with
+  // a claim fetches no more than animals cost.
+  // Half as much again leaves room for prices to be retuned under a save that sold at the old ones.
+  const carted = Object.entries(ledger.carted ?? {}).reduce(
+    (n, [i, q]) => n + (q * payMost(i) * 3) / 2,
+    0,
+  );
+  const roads = CARAVAN_TOWNS.length * (CARAVANS.short.material + CARAVANS.short.consumable);
+  const bought = roads * CARAVANS.price[1] * (Math.ceil(worldDays) + 1 + CARAVANS.waits);
+  if ((e.caravan ?? 0) > Math.min(carted, bought))
+    fail('COIN_IMPLAUSIBLE', `caravans ${e.caravan}, goods worth ${carted}, towns buy ${bought}`);
+  if ((e.animal ?? 0) > (c.animal ?? 0))
+    fail('COIN_IMPLAUSIBLE', `animals back for ${e.animal}, bought for ${c.animal ?? 0}`);
   // POTTED HERBS (M6-13). A pot gives one herb every `potHerbDays` of world time, and a room holds
   // at most `interior.w * interior.h` of them, so no save can have more than that many pots growing.
   const pots = sum(ledger.itemsMade.pot ?? {});
@@ -249,7 +264,7 @@ export function plausibility(v: View): Reason[] {
   const penDays = Math.ceil(worldDays) + 1;
   const goods = ledger.animalGoods ?? 0;
   const cleans = ledger.penCleans ?? 0;
-  const allPens = HUSBANDRY.pens + HUSBANDRY.homestead.count;
+  const allPens = TOTAL_PENS;
   if (goods > allPens * HUSBANDRY.perPen * 2 * Math.max(...ANIMALS.map((a) => a.batch)) * penDays)
     fail('ANIMAL_IMPLAUSIBLE', `${goods} animal goods in ${worldDays} days`);
   if (cleans > allPens * penDays)

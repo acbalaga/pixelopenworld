@@ -18,6 +18,7 @@ import { isBelow } from '../../content/world/unwritten/slot';
 import { outpostIn } from '../world/far/outposts';
 import { farDistance, farTier, landAt } from '../world/far/place';
 import { dress, holds, noticed, sightPct, takes, turn } from './creatures';
+import { claim, claimCoin, clears, giveUp, outpostHere, whyNotClaim, whyNotGiveUp } from './claims';
 import type { FarSim } from './hook';
 
 /** The rules of the Unwritten's lands (POW-M11-02, design/17), built on the ones the Continent has. */
@@ -155,6 +156,8 @@ export function find(state: SimState, who: EntityId, place: string): void {
 }
 
 export const FAR_SIM: FarSim = {
+  clears,
+  claims: { here: outpostHere, coin: claimCoin, whyNotClaim, claim, whyNotGiveUp, giveUp },
   tells,
   through: throughStair,
   system: (state) => {

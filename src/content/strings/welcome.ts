@@ -6,6 +6,10 @@ export const WELCOME_STRINGS = {
   none: 'No one was at work while you were gone.',
   row: '{name}: {what}, {units} made.',
   rowNone: '{name}: {what}, nothing made.',
+  /** A caravan (POW-M11-09). */
+  caravan: '{name}: caravan, {units} sold for {coin} coin.',
+  caravanNone: '{name}: caravan, nothing sold.',
+  noLoad: 'Nothing to take.',
   ripe: '{n} crops are ripe.',
   pens: '{n} goods are waiting in the pens.',
   mail: '{n} letters are waiting.',

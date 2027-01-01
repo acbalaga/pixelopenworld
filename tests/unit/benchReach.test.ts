@@ -13,6 +13,7 @@ import { landFor, pastBench, reachOf } from '../../src/sim/benchReach';
 import { craftable, crafting, recipeAt, startCraft, stationOf } from '../../src/sim/crafting';
 import { applyItemCommand, countItem, give, learnRecipe } from '../../src/sim/items';
 import { workshopMakes } from '../../src/sim/automation/impls';
+import { homeSite } from '../../src/sim/sites';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { CHUNK_TILES, decodeChunk } from '../../src/sim/world/chunk';
@@ -134,8 +135,8 @@ describe('what a land can make (POW-M9-23)', () => {
     } as (typeof s.homestead.built)[number]);
     const of = (tier: number): RecipeDef =>
       ALL.find((x) => x.station === 'fixture.anvil' && x.tier === tier)!;
-    expect(workshopMakes(s, of(3))).toBe(true);
-    expect(workshopMakes(s, of(4))).toBe(false);
+    expect(workshopMakes(homeSite(s), of(3))).toBe(true);
+    expect(workshopMakes(homeSite(s), of(4))).toBe(false);
   });
 });
 

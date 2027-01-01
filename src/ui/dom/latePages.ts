@@ -1,3 +1,5 @@
+import type { SimState } from '../../sim/state';
+import type { CaravanPageDeps } from './caravanPage';
 import type { MenuHost, SheetSpec } from './menuHost';
 
 /**
@@ -10,5 +12,16 @@ export const LATE_PAGES: {
     sheet: (h: MenuHost, id: string) => SheetSpec | null;
   } | null;
   /** The page of the Unwritten (POW-M11-04). */
-  far: ((h: MenuHost, body: HTMLElement) => void) | null;
-} = { tally: null, far: null };
+  far: {
+    page: (h: MenuHost, body: HTMLElement) => void;
+    /** What its outposts show, for the Menu's redraw check (POW-M11-06B). */
+    signature: (state: SimState, who: number) => unknown;
+  } | null;
+  /** The Caravans page of the Routines tab (POW-M11-09). */
+  caravans: {
+    page: (d: CaravanPageDeps, body: HTMLElement) => void;
+    signature: (state: SimState, who: number) => unknown;
+    shown: (state: SimState) => boolean;
+    reset: () => void;
+  } | null;
+} = { tally: null, far: null, caravans: null };

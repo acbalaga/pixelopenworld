@@ -75,6 +75,8 @@ export interface Ledger {
    * so it bounds the coin and items made by `pickpocket` as kills bound loot.
    */
   picks?: Tally;
+  /** Goods caravans sold, by item (POW-M11-09). Bounds the coin they earned. */
+  carted?: Tally;
 }
 
 /** Sources of coin and items. Named so the validator can refer to them. */
@@ -105,7 +107,11 @@ export type CoinSource =
   /** The Iron Oath's muster share on top of a raid's pay (POW-M8-08 part C1). */
   | 'musterShare'
   /** Ore sold to the Ironvale assay office, paid by grade (POW-M8-08 part C2). */
-  | 'assay';
+  | 'assay'
+  /** Goods a caravan sold in a town that was short of them (POW-M11-09). */
+  | 'caravan'
+  /** An animal that went back to who sold it, as its outpost was given up (POW-M11-06B). */
+  | 'animal';
 export type CoinSink =
   | 'purchase'
   | 'echo'

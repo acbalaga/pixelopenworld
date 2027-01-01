@@ -1,6 +1,6 @@
 import { MARKET, SEASON_FACTOR, WEATHER_FACTOR } from '../content/balance/market';
 import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
-import { TIME } from '../content/balance/time';
+import { TIME, type Season } from '../content/balance/time';
 import { ITEMS } from '../content/items';
 import { NOT_YET } from '../content/items/tier56';
 import { RECIPES } from '../content/items/recipes';
@@ -389,6 +389,27 @@ export function cancelListing(state: SimState, who: EntityId, id: number): boole
   return true;
 }
 
+/** What the seller who has undercut `k` others asks, when the market stands at `now`. */
+function askAt(now: number, b: Bounds, k: number): number {
+  const top = Math.round((now * (100 + 3 * MARKET.undercutPct)) / 100);
+  const step = Math.max(1, Math.round((now * MARKET.undercutPct) / 100));
+  return Math.max(b.floor, Math.min(b.ceil, top - k * step));
+}
+
+/** The least a Traveler asks for an item on a day when the market stands at `now`, or null for no trade in it. */
+export function cheapestAsk(item: string, now: number, wide = false): number | null {
+  const b = TRADEABLE.get(item);
+  const n = wide ? MARKET.marketDayListings : MARKET.travelerListings;
+  return b ? askAt(now, b, n - 1) : null;
+}
+
+/** The price an item is drawn to in a season of fair weather. */
+export function seasonPrice(item: string, season: Season): number {
+  const b = TRADEABLE.get(item);
+  const cat = ITEMS[item]?.category === 'material' ? 'material' : 'consumable';
+  return b ? Math.round(clamp(b.base * SEASON_FACTOR[season][cat], b)) : 0;
+}
+
 /** A Traveler's listing on the terminal: who, how many, and the price for one. */
 export interface TravelerOffer {
   slot: number;
@@ -425,9 +446,7 @@ export function travelerOffers(state: SimState, item: string, wide = false): Tra
     )
       continue;
     // Each seller undercuts the one before by a few percent, and by at least a coin.
-    const top = Math.round((now * (100 + 3 * MARKET.undercutPct)) / 100);
-    const step = Math.max(1, Math.round((now * MARKET.undercutPct) / 100));
-    const price = Math.max(b.floor, Math.min(b.ceil, top - out.length * step));
+    const price = askAt(now, b, out.length);
     const [lo, hi] = MARKET.travelerQty;
     const qty =
       lo +

@@ -1,4 +1,5 @@
 import type { Tally } from './ledger';
+import type { ItemStack } from './state';
 
 /**
  * The saved shape of automation (POW-M7-02, design/06). Kept apart from the rules in
@@ -75,6 +76,25 @@ export interface Routine {
   reason?: string;
   /** The tick it stopped, when it is not running. */
   stoppedAt?: number;
+  /** A caravan's road, and what is on it (POW-M11-09). */
+  trip?: Trip;
+}
+
+/** A caravan's route and where it is on it. An end is `town:<region>`, or the id of a claimed outpost. */
+export interface Trip {
+  from: string;
+  to: string;
+  /** What it takes along each time, and how many. To a town `qty` is 0: as many as it is short of. */
+  load: { item: string; qty: number }[];
+  /** What is in the cart. */
+  cart: ItemStack[];
+  /** On the way out, on the way back, or at home and about to load. */
+  leg: 'home' | 'out' | 'back';
+  /** Ticks of the leg left. */
+  left: number;
+  /** Trips made there and back, and coin earned, since it was started. */
+  trips: number;
+  earned: number;
 }
 
 /**
@@ -149,6 +169,11 @@ export interface AutomationState {
   tactics: { rules: TacticRule[] };
   /** Patrol (POW-M7-06). */
   patrol: PatrolState;
+  /**
+   * What towns still want of what they are short of, by `region|item` (POW-M11-09): units, as of an in-game
+   * day. Only what a caravan sold some of, and only this season's.
+   */
+  wants: Record<string, { n: number; day: number }>;
 }
 
 export function newAutomation(): AutomationState {
@@ -164,6 +189,7 @@ export function newAutomation(): AutomationState {
     sleep: null,
     tactics: { rules: [] },
     patrol: newPatrol(),
+    wants: {},
   };
 }
 
@@ -227,5 +253,8 @@ export function normalAutomation(raw: AutomationState | undefined): AutomationSt
     a.patrol.rolled = whole(pt.rolled);
     a.patrol.guard = whole(pt.guard);
   }
+  if (raw.wants && typeof raw.wants === 'object')
+    for (const [k, v] of Object.entries(raw.wants))
+      if (v && typeof v === 'object') a.wants[k] = { n: whole(v.n), day: whole(v.day) };
   return a;
 }

@@ -11,7 +11,9 @@ import { IMPLS, workshopMakes } from './impls';
 import { CLAIMS, claimKinds, claimRegion } from '../../content/world/claims';
 import { RECIPES } from '../../content/items/recipes';
 import { workerCanDo, workerGate, workerOf, workerSlots } from './workers';
+import { siteOfPlace } from '../sites';
 import { held, putAt, roomAt, storeOf, take } from './places';
+import { advanceCaravan, callOff } from './caravan';
 import { proofOf, rateOf, recOf, typicalQuality } from './rate';
 import type { UnitPlan } from './types';
 
@@ -89,9 +91,9 @@ export function whyNotRoutine(
   return null;
 }
 
-/** Plots the homestead has built. */
-const plotsBuilt = (state: SimState): number =>
-  state.homestead.built.filter((b) => b.kind === 'plot').length;
+/** Plots built where a Routine works. */
+const plotsBuilt = (state: SimState, place: string): number =>
+  siteOfPlace(state, place)?.site.built.filter((b) => b.kind === 'plot').length ?? 0;
 
 /** Does the place name suit the activity, and does it exist? */
 export function placeFits(state: SimState, def: ActivityDef, place: string): boolean {
@@ -107,11 +109,14 @@ export function placeFits(state: SimState, def: ActivityDef, place: string): boo
     );
   }
   if (def.place === 'stall') return place === 'stall' && state.shop.license;
+  const at = siteOfPlace(state, place);
   const kind = def.place.slice('homestead:'.length);
-  if (place !== def.place || !state.homestead.built.some((b) => b.kind === kind)) return false;
+  if (at?.kind !== kind || !at.site.built.some((b) => b.kind === kind)) return false;
+  // At an outpost the work draws on a storehouse of its own (POW-M11-06B).
+  if (at.site.claim && !at.site.built.some((b) => b.kind === 'store')) return false;
   // A craft needs the workshop that holds the recipe's station, in a land whose benches can make it.
   const rec = def.key.startsWith('craft:') ? RECIPES[def.key.slice(6)] : undefined;
-  return !rec || workshopMakes(state, rec);
+  return !rec || workshopMakes(at.site, rec);
 }
 
 /** The region boss is settled (the Hedge Warden, by a fight or any other route). */
@@ -147,13 +152,21 @@ export function startRoutine(
   return r;
 }
 
-/** Stops a Routine. The worker is free again. */
-export function stopRoutine(state: SimState, id: number): boolean {
+/** Stops a Routine. The worker is free again, and what was in a caravan's cart comes back. */
+export function stopRoutine(state: SimState, who: EntityId, id: number): boolean {
   const a = state.automation;
   const i = a.routines.findIndex((r) => r.id === id);
   if (i < 0) return false;
-  a.routines.splice(i, 1);
+  const [r] = a.routines.splice(i, 1);
+  callOff(state, who, r!);
   return true;
+}
+
+/** Stops everything that works at an outpost, or goes there: it is being given up. */
+export function stopAt(state: SimState, who: EntityId, site: string): void {
+  for (const r of [...state.automation.routines])
+    if (r.place.startsWith(`${site}:`) || r.trip?.from === site || r.trip?.to === site)
+      stopRoutine(state, who, r.id);
 }
 
 /** The units a Routine makes in `span` ticks, with the fraction carried. Exact in integers. */
@@ -184,6 +197,8 @@ export interface Advance {
   units: number;
   items: Record<string, number>;
   xp: number;
+  /** Coin a caravan brought in. */
+  coin?: number;
 }
 
 /**
@@ -200,9 +215,10 @@ export function advanceRoutine(
   eff: number = A.onlinePermille,
 ): Advance {
   const out: Advance = { units: 0, items: {}, xp: 0 };
-  const def = ACTIVITIES[r.activity];
   const span = to - from;
   r.at = to;
+  if (r.trip) return span > 0 ? advanceRoad(state, who, r, from, span) : out;
+  const def = ACTIVITIES[r.activity];
   if (!def || span <= 0) return out;
   const stopped = (s: RoutineStop, reason?: string): Advance => {
     if (r.state !== s || r.reason !== reason) r.stoppedAt = from;
@@ -233,7 +249,8 @@ export function advanceRoutine(
   const rec = recOf(state, r.activity);
   const q = routineQuality(state, r.activity, tier.cap);
   // One hand tends a set number of plots: fewer built plots, a smaller share of the rate.
-  const tended = r.activity === 'farm' ? Math.min(plotsBuilt(state), A.farm.plotsPerWorker) : 0;
+  const tended =
+    r.activity === 'farm' ? Math.min(plotsBuilt(state, r.place), A.farm.plotsPerWorker) : 0;
   const share = r.activity === 'farm' ? Math.floor((eff * tended) / A.farm.plotsPerWorker) : eff;
   let due = dueUnits(r, rec.rate, pct, worked, share);
   // A Routine blocked from the start says why at once, even when no unit is due.
@@ -264,6 +281,34 @@ export function advanceRoutine(
   if (r.state !== 'running') r.banked = 0;
   if (out.units > 0) out.xp = payXp(state, who, r, out.units, tier.xp, rec.xpPerKilo, def);
   return out;
+}
+
+/** A caravan's span (POW-M11-09): as far as its hand is paid for, at the same pace whether anybody plays. */
+function advanceRoad(
+  state: SimState,
+  who: EntityId,
+  r: Routine,
+  from: number,
+  span: number,
+): Advance {
+  const gate = workerGate(state, who, r, span);
+  const { items, coin } = advanceCaravan(
+    state,
+    who,
+    r,
+    from,
+    from + (gate ? (gate.work ?? 0) : span),
+  );
+  if (gate) {
+    const { stop, reason } = gate;
+    if (r.state !== stop) r.stoppedAt = from + (gate.work ?? 0);
+    r.state = stop;
+    if (reason === undefined) delete r.reason;
+    else r.reason = reason;
+  }
+  const units = Object.values(items).reduce((n, q) => n + q, 0);
+  r.made += units;
+  return { units, items, xp: 0, coin };
 }
 
 /** Takes a unit's inputs and wear, puts its outputs in the store. Null on success, a stop if not. */

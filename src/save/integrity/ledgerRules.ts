@@ -5,9 +5,12 @@ import { COOKING } from '../../content/balance/cooking';
 import { CRAFTING } from '../../content/balance/crafting';
 import { FARMING } from '../../content/balance/farming';
 import { HUSBANDRY } from '../../content/balance/husbandry';
-import { HOMESTEAD, HOUSING, type HomeKind } from '../../content/balance/housing';
+import { HOMESTEAD, HOUSING, OUTPOST, type HomeKind } from '../../content/balance/housing';
 import { footprint, totalCoin } from '../../sim/homestead';
 import { HOUSES, MIRAGE_WAGON } from '../../content/world/interiors';
+import { UNWRITTEN } from '../../content/world/unwritten/region';
+import { stoneKey } from '../../content/world/waystones';
+import { claimSite, homeSite } from '../../sim/sites';
 import { ITEMS_BALANCE } from '../../content/balance/items';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { ARROW_TIERS } from '../../content/items/ammo';
@@ -68,6 +71,12 @@ export function ledgerRules(v: View): Reason[] {
       const item = PIECE_BY_ID[o.piece]?.item;
       if (item) held[item] = (held[item] ?? 0) + 1;
     }
+  // So is what an outpost's storehouse keeps, and what a caravan carries; what caravans sold is gone for good.
+  for (const c of v.sim.homestead.claims)
+    for (const s of c.store) if (s) held[s.item] = (held[s.item] ?? 0) + s.qty;
+  for (const r of v.sim.automation.routines)
+    for (const s of r.trip?.cart ?? []) held[s.item] = (held[s.item] ?? 0) + s.qty;
+  for (const [item, n] of Object.entries(ledger.carted ?? {})) held[item] = (held[item] ?? 0) + n;
   const made: Record<string, number> = {};
   for (const id of STARTER_PIECES) {
     const item = PIECE_BY_ID[id]?.item;
@@ -143,46 +152,65 @@ export function ledgerRules(v: View): Reason[] {
     if (p.paidUntil > 0 && !mine) fail('HOUSE_UNPAID', `garden plot ${i} is leased and not yours`);
   });
 
-  // The homestead (M6-08): every structure was paid for at its tiers, stands on the land, inside the
-  // caps, apart from the others, and the plots and pens it owns are the ones it built.
+  // The homestead and the outposts (M6-08, M11-06B): every claim and structure was paid for, stands on its
+  // own land, inside the caps, apart from the others, and the plots and pens in use are the ones it built.
   const hs = v.sim.homestead;
-  const hsPaid = ledger.coinSpent.homestead ?? 0;
-  const hsOwed = hs.built.reduce((a, b) => a + totalCoin(b), 0);
-  if (hsPaid !== hsOwed) fail('HOMESTEAD_UNPAID', `${hsPaid} coin paid, ${hsOwed} owed`);
-  if (!hs.deed && hs.built.length > 0) fail('HOMESTEAD_UNPAID', 'built without the deed');
-  const counts: Partial<Record<HomeKind, number>> = {};
-  const refs = new Set<number>();
-  hs.built.forEach((b, i) => {
-    const def = HOMESTEAD.kinds[b.kind];
-    counts[b.kind] = (counts[b.kind] ?? 0) + 1;
-    const f = footprint(b);
-    const s = HOMESTEAD.site;
-    if (b.tier < 1 || b.tier > def.tiers.length)
-      fail('HOMESTEAD_UNPAID', `${b.kind} at tier ${b.tier}`);
-    if (f.x < s.x || f.y < s.y || f.x + f.w > s.x + s.w || f.y + f.h > s.y + s.h)
-      fail('HOMESTEAD_UNPAID', `${b.kind} ${b.id} stands off the land`);
-    for (const o of hs.built.slice(0, i)) {
-      const g = footprint(o);
-      if (f.x < g.x + g.w && g.x < f.x + f.w && f.y < g.y + g.h && g.y < f.y + f.h)
-        fail('HOMESTEAD_UNPAID', `${b.kind} ${b.id} overlaps ${o.id}`);
-    }
-    if (b.kind === 'plot' || b.kind === 'pen') {
-      const first = b.kind === 'plot' ? FARMING.homestead.first : HUSBANDRY.homestead.first;
-      const n = b.kind === 'plot' ? FARMING.homestead.plots : HUSBANDRY.homestead.count;
-      if (b.ref < first || b.ref >= first + n || refs.has(b.ref + (b.kind === 'pen' ? 1000 : 0)))
-        fail('HOMESTEAD_UNPAID', `${b.kind} ${b.id} has the place ${b.ref}`);
-      refs.add(b.ref + (b.kind === 'pen' ? 1000 : 0));
-    }
-  });
-  for (const [k, n] of Object.entries(counts))
-    if (n > HOMESTEAD.kinds[k as HomeKind].max) fail('HOMESTEAD_UNPAID', `${n} of ${k}`);
+  const off = (detail: string): void => fail('HOMESTEAD_UNPAID', detail);
+  const claims = hs.claims.flatMap((c) => claimSite(c) ?? []);
+  const sites = [homeSite(v.sim), ...claims];
+  const sunk =
+    hs.gone +
+    hs.claims.reduce((a, c) => a + c.coin, 0) +
+    sites.flatMap((on) => on.built).reduce((a, b) => a + totalCoin(b), 0);
+  const putIn = ledger.coinSpent.homestead ?? 0;
+  if (putIn !== sunk) off(`${putIn} coin paid, ${sunk} owed`);
+  if (!hs.deed && hs.built.length > 0) off('built without the deed');
+  // Claims are paid for at the price of their turn. One given up leaves its turn to the next, so a price is
+  // only known to be one on the list.
+  if (claims.length !== hs.claims.length) off('a claim on no outpost');
+  if (claims.length > OUTPOST.claim.length) off(`${claims.length} claims`);
+  for (const c of hs.claims) {
+    if (!OUTPOST.claim.includes(c.coin)) off(`${c.id} claimed for ${c.coin}`);
+    if (!v.sim.map.waystones.includes(stoneKey(UNWRITTEN, c.id)))
+      off(`${c.id} claimed with its Waystone broken`);
+    const store = c.built.find((b) => b.kind === 'store');
+    const room = store ? (HOMESTEAD.tierStoreSlots[store.tier - 1] ?? 0) : 0;
+    if (c.store.length > room) off(`${c.id} stores ${c.store.length} of ${room}`);
+  }
+  const refs = new Set<string>();
+  for (const on of sites) {
+    const counts: Partial<Record<HomeKind, number>> = {};
+    on.built.forEach((b, i) => {
+      const name = `${on.id} ${b.kind} ${b.id}`;
+      counts[b.kind] = (counts[b.kind] ?? 0) + 1;
+      const f = footprint(b);
+      const s = on.area;
+      if (b.tier < 1 || b.tier > HOMESTEAD.kinds[b.kind].tiers.length)
+        off(`${name} tier ${b.tier}`);
+      if (f.x < s.x || f.y < s.y || f.x + f.w > s.x + s.w || f.y + f.h > s.y + s.h)
+        off(`${name} stands off the land`);
+      for (const o of on.built.slice(0, i)) {
+        const g = footprint(o);
+        if (f.x < g.x + g.w && g.x < f.x + f.w && f.y < g.y + g.h && g.y < f.y + f.h)
+          off(`${name} overlaps ${o.id}`);
+      }
+      if (b.kind !== 'plot' && b.kind !== 'pen') return;
+      const { first, n } = b.kind === 'plot' ? on.plots : on.pens;
+      const ref = `${b.kind} ${b.ref}`;
+      if (b.ref < first || b.ref >= first + n || refs.has(ref))
+        off(`${name} has the place ${b.ref}`);
+      refs.add(ref);
+    });
+    for (const [k, n] of Object.entries(counts))
+      if (n > on.most[k as HomeKind]) off(`${on.id}: ${n} of ${k}`);
+  }
   v.sim.farm.plots.forEach((p, i) => {
-    if (i >= FARMING.homestead.first && p.paidUntil > 0 && !refs.has(i))
-      fail('HOMESTEAD_UNPAID', `plot ${i} is worked and not built`);
+    if (i >= FARMING.homestead.first && p.paidUntil > 0 && !refs.has(`plot ${i}`))
+      off(`plot ${i} is worked and not built`);
   });
   v.sim.husbandry.pens.forEach((p, i) => {
-    if (i >= HUSBANDRY.homestead.first && p.paidUntil > 0 && !refs.has(i + 1000))
-      fail('HOMESTEAD_UNPAID', `pen ${i} is kept and not built`);
+    if (i >= HUSBANDRY.homestead.first && p.paidUntil > 0 && !refs.has(`pen ${i}`))
+      off(`pen ${i} is kept and not built`);
   });
 
   // The fair (M6-10). Tokens held are tokens earned less tokens spent; what was spent is exactly

@@ -29,6 +29,7 @@ import { CREATURES } from '../../tests/support/content';
 import type { DropDef } from '../../src/content/creatures/types';
 import { ITEMS } from '../../src/content/items';
 import { BUILDS } from '../fight-sim/builds';
+import { caravanRoutes } from './caravans';
 import { fight, MAX_SECONDS, runScript } from '../fight-sim/harness';
 import { STEP_OF } from '../fight-sim/targets';
 
@@ -209,7 +210,22 @@ const table = (rows: Row[]): string =>
     ),
   ].join('\n');
 
-const all = [...routineRows, ...patrolRows];
+// Caravans (POW-M11-09): the best and the middle road, against selling by hand at the stall. A caravan runs
+// at the same pace whether anybody plays.
+const roads = caravanRoutes().sort((a, b) => b.coin - a.coin);
+const byStall = manual.loops.stall!.points['30']!.coinPerHour;
+const caravanRows: Row[] = [
+  ['the best road', roads[0]!] as const,
+  ['the middle road', roads[Math.floor(roads.length / 2)]!] as const,
+].map(([tier, r]) => ({
+  name: `caravan, ${r.from} to ${r.to}`,
+  tier,
+  hand: { coin: byStall, xp: 0 },
+  online: { coin: r.coin, xp: 0 },
+  offline: { coin: r.coin, xp: 0 },
+}));
+
+const all = [...routineRows, ...patrolRows, ...caravanRows];
 const failing = all.filter((r) => !below(r));
 const md = `# Automation against play by hand (POW-M7-17)
 
@@ -232,6 +248,14 @@ ${table(patrolRows)}
 | Zone | By hand time to kill (s) | Walk (s) | By hand kills an hour | Patrol kills an hour | Coin a kill by hand | Coin a Patrol kill |
 | --- | --- | --- | --- | --- | --- | --- |
 ${patrolDetail.join('\n')}
+
+## Caravans
+
+Every road between two towns, run for four seasons (28 in-game days) from a store that always holds what the town is short of, and net of the hand's wage. By hand is the stall, the best way to sell goods by hand. Both are the coin for goods already made or gathered, so neither counts the work of making them. A caravan keeps the same pace away as at play, within the offline limit, and pays no XP.
+
+${table(caravanRows)}
+
+The ${roads.length} roads pay from ${r0(roads[roads.length - 1]!.coin)} to ${r0(roads[0]!.coin)} coin an hour.
 `;
 
 if (!process.argv.includes('--no-write')) writeFileSync(OUT, md);
