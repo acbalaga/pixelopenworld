@@ -87,7 +87,7 @@ A schedule shape is a list of sessions per day of the week: start minute, length
 | nightowl   | 23:00 to 03:00                      | 00:00 to 05:00                 | 7%    |
 | always     | three long sessions, short gaps     | the same                       | 3%    |
 
-Some sessions are skipped: each weekday session has a 12% skip chance (25% for `parent`), which is how "they did not show up today" happens. The shares are tuned so the online count follows the target curve in 07: on weekdays about 28 online on average from 03:00 to 07:00 (the single lowest hour reaches about 20) and about 41 from 20:00 to 23:00, peaking near 45; weekends are flatter (about 26 and 38). Measured with `npm run crowd-report` (seed 1), 2026-11-27, and accepted by the owner. Shapes and shares live in `src/content/balance/travelers.ts`.
+Some sessions are skipped: each weekday session has a 12% skip chance (25% for `parent`), which is how "they did not show up today" happens. The shares are tuned so the online count follows the target curve in 07: on weekdays about 36 online on average from 03:00 to 07:00 (the single lowest hour reaches about 26) and about 66 from 20:00 to 23:00, peaking near 76; weekends are much the same (about 32 and 69). Measured with `npm run crowd-report` (seed 1), 2027-01-01 (POW-M12-16). It was 28 and 41 while Dawnmeadow was the only land: eight lands need more people to feel lived in. Shapes and shares live in `src/content/balance/travelers.ts`.
 
 The schedule system also supports a session with zero jitter and a fixed first line per week. M5 builds the support. Which Travelers use it is set in M10.
 
@@ -109,7 +109,9 @@ An online Traveler is always doing one thing, at one place:
 
 The next activity is chosen when the current one ends, by archetype weights, focus, time of day, weather, world events, and what their stock and coin need (a crafter low on ore goes mining or buys ore). Weights live in `src/content/balance/travelers.ts`.
 
-Places come from the baked people places table (`src/content/people/places.ts`) and the dungeon and node tables. A Traveler's region of play is Dawnmeadow until their home region is baked (D25). When it is, a migration moves them home on their next login. About three days in eight a Traveler from another region plays in Dawnmeadow (`TOWN_VISIT`), so Hearthford's evenings stay busy as the regions fill up. The keepers of the lost camps never leave.
+Places come from the baked people places table (`src/content/people/places.ts`) and the dungeon and node tables. A Traveler's region of play is Dawnmeadow until their home region is baked (D25). When it is, a migration moves them home on their next login. Some days they play in another land (`VISIT`): a new or casual player stays in the lands that suit their level. Of an evening about 20 are in Dawnmeadow and 5 to 8 in each other land, and a land rarely has nobody. The keepers of the lost camps never leave.
+
+An online Traveler may also set out for a wayside: a camp, hut, bridge or lookout on the land's roads (`RegionCrowd.abroad`, `OUTING`), to hunt, gather or rest by a fire, sometimes with company. Waysides and towns near the player draw more of them (`TOWN_PULL`, `OUTING.near`). Trips between places follow the land's real roads, which `npm run crowd-ways` finds in the baked ground and writes to each land's `people/ways.ts`. Run it again when a land's map changes.
 
 ### 3.3 The tick
 

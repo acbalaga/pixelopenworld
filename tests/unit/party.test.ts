@@ -113,10 +113,12 @@ describe('the party finder', () => {
     const s = world(7);
     run(s, 60);
     const answered: number[] = [];
-    run(s, 1, () => [{ type: 'party', op: 'post', activity: 'dungeon.rootway' }]);
-    run(s, ABSTRACT_TICKS * PARTY.listingMinutes, undefined, (e) => {
+    const seen = (e: SimEvent): void => {
       if (e.type === 'partyAnswered') answered.push(e.slot);
-    });
+    };
+    // The first answers can come in the tick it goes up.
+    run(s, 1, () => [{ type: 'party', op: 'post', activity: 'dungeon.rootway' }], seen);
+    run(s, ABSTRACT_TICKS * PARTY.listingMinutes, undefined, seen);
     expect(answered.length).toBeGreaterThan(0);
     expect(s.party!.members.length).toBeLessThanOrEqual(PARTY.max);
     // They come to the player.
@@ -242,7 +244,9 @@ describe('a party in a fight', () => {
     // to 70, seven clear it (30, 31, 46, 49, 51, 57, 61).
     // Seed 46 became 41 in POW-M10-06, when one of them began to be always on and three to keep their
     // own hours. Of seeds 19 to 70, five clear it (19, 24, 35, 41, 66).
-    const s = world(41);
+    // Seed 41 became 49 in POW-M12-16, when Travelers spread over the lands and more of them came on.
+    // Of seeds 19 to 70, seven clear it (20, 26, 27, 31, 49, 50, 66).
+    const s = world(49);
     run(s, 60);
     const me = findAvatar(s)!;
     // The target loadout of the Rootway scenarios (M4-21): a sword at rank 8, leather, dishes.

@@ -11,6 +11,7 @@ import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
+import { WAYS, WAYSIDE_SPOTS } from './people/ways';
 import { FROSTSPINE_POIS } from './pois/pois';
 import { FS_REGION_SECRETS } from './pois/secrets';
 import { fsRequestDefs, fsRequestStrings } from './requests/authored';
@@ -59,7 +60,7 @@ export const PACK: RegionPack = {
   threads: FS_THREADS,
   pois: { defs: byId(FROSTSPINE_POIS), secrets: FS_REGION_SECRETS },
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
-  places: { defs: PLACES, spots: PLACE_SPOTS },
+  places: { defs: PLACES, spots: { ...PLACE_SPOTS, ...WAYSIDE_SPOTS }, ways: WAYS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
   strings: {
     requests: fsRequestStrings(),

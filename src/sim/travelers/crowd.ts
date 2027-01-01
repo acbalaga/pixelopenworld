@@ -6,6 +6,7 @@ import { crowdPlaces, placeIfLoaded, placeRegion, regionOn, campKept } from './r
 import {
   LOST_CAMPS,
   TRAVEL_REGION_MINUTES,
+  TRAVEL_STONE_MINUTES,
   CAMP,
   ABSTRACT_TICKS,
   ACTIVITY_MINUTES,
@@ -15,11 +16,13 @@ import {
   FIGHT_AREAS,
   GATHER_PLACES,
   OUTCOME,
+  OUTING,
   PHASE_FACTORS,
   PIT,
   PROGRESS,
   SOCIAL_PLACES,
   STATION_PLACES,
+  TOWN_PULL,
   TRADE_PLACE,
   TRAVEL_DEFAULT_MINUTES,
   TRAVEL_MIN_MINUTES,
@@ -54,6 +57,7 @@ import type { SimState } from '../state';
 import { dayPhase, weatherOn } from '../time';
 import { identitiesOf } from './generate';
 import { placeIdx, skillIdx } from './lists';
+import { outingPull, outingShare, playerInTown, townPull } from './near';
 import { pitOpen } from './pit';
 import { memberOf, partyHoldsOnline } from '../party';
 import { GUILD } from '../../content/balance/guilds';
@@ -62,6 +66,7 @@ import { hash01 } from './dice';
 
 import { catchUp, expectedPoints, playHoursOf, type AwayEvent } from './progress';
 import { dayIndexOf, localMinute, MIN_PER_DAY, sessionsFor, type Session } from './schedule';
+import { tripBetween, wayMinutes } from './ways';
 import type { TravelerIdentity, TravelerLife } from './types';
 import {
   entityTick,
@@ -95,6 +100,8 @@ export interface Doing {
   skill: number;
   /** Already sent indoors by the weather, so it is not sent again. */
   sheltered?: true;
+  /** An outing (POW-M12-16): out at one of the land's `abroad` places. */
+  out?: true;
   /** Node id, creature id or recipe id, or `buy:<item>:<qty>` or `sell` for trade. */
   thing: string;
 }
@@ -197,6 +204,9 @@ export function routeMinutes(from: number, to: number): number {
   const ra = placeRegion(from);
   const rb = placeRegion(to);
   if (ra && rb && ra !== rb) return TRAVEL_REGION_MINUTES;
+  const trip = tripBetween(from, to);
+  if (trip === 'stone') return TRAVEL_STONE_MINUTES;
+  if (trip && trip !== 'near') return Math.max(TRAVEL_MIN_MINUTES, wayMinutes(trip));
   const a = centerOf(from);
   const b = centerOf(to);
   if (!a || !b) return TRAVEL_DEFAULT_MINUTES;
@@ -261,7 +271,8 @@ for (const i of AMMO_ITEMS) if (i.tier >= 5) NEWER.add(i.id);
 for (const i of OFF_HAND_ITEMS) NEWER.add(i.id);
 // Nor accessories and poisons (POW-M12-20), which run to tier 8 too.
 for (const r of [...ACCESSORY_RECIPES, ...VENOM_RECIPES]) NEWER.add(r.result);
-const craftRecipes = Object.values(RECIPES).filter(
+/** What Travelers craft. */
+export const craftRecipes = Object.values(RECIPES).filter(
   (r) => !r.enchant && r.result !== '' && !NEWER.has(r.result),
 );
 const ARMS = new Set(
@@ -320,7 +331,86 @@ function campFor(state: SimState, crowd: Crowd, t: TravelerIdentity): string | n
       if (i !== t.slot && crowd.online[i] && crowd.doing[i]?.place === at) n++;
     return n < CAMP.max;
   });
-  return open.length > 0 ? pick(r, open) : null;
+  if (open.length === 0) return null;
+  // The one the player is by draws most of them.
+  return weighted(
+    r,
+    open.map((id) => [id, outingPull(state, 'dawnmeadow', placeIdx(id))] as const),
+  );
+}
+
+/**
+ * An outing in place of what was chosen (POW-M12-16), or null: the same kind of thing, out at one of
+ * the land's `abroad` places. Its dice are a hash, so the travelers stream is as it was without one.
+ */
+function outing(
+  state: SimState,
+  crowd: Crowd,
+  t: TravelerIdentity,
+  region: string,
+  choice: Choice,
+  tier: number,
+): Doing | null {
+  const at = crowdPlaces(region).abroad;
+  if (at.length === 0) return null;
+  // Whoever keeps a lost traveler's camp rests there.
+  if ((choice === 'social' || choice === 'afk') && campKept(t)) return null;
+  const wet = BEHAVIOR.shelterWeather.includes(weatherOn(state, state.worldTick)) ? OUTING.wet : 1;
+  const odds =
+    OUTING.chance[t.archetype] * OUTING.choice[choice] * wet * outingShare(state, region);
+  if (hash01(crowd.seed, t.slot, 813, state.tick) >= odds) return null;
+  const mine = (id: string): boolean =>
+    NODES[id]!.tier <= tier && t.focus.includes(`skill.${NODES[id]!.tag}`);
+  const bound = new Map<number, number>();
+  crowd.doing.forEach((d, i) => {
+    if (d && crowd.online[i] && i !== t.slot) bound.set(d.place, (bound.get(d.place) ?? 0) + 1);
+  });
+  const open = at.flatMap((a) => {
+    const place = placeIdx(a.place);
+    if ((bound.get(place) ?? 0) >= OUTING.max) return [];
+    const node = choice === 'gather' ? a.nodes?.find(mine) : undefined;
+    if (choice === 'fight' ? !a.creature : choice === 'gather' && !node) return [];
+    return [{ place, creature: a.creature, node, odds: outingPull(state, region, place) }];
+  });
+  let x = hash01(crowd.seed, t.slot, 814, state.tick) * open.reduce((n, o) => n + o.odds, 0);
+  const to = open.find((o) => (x -= o.odds) < 0);
+  if (!to) return null;
+  const [lo, hi] = OUTING.minutes;
+  const arms = t.focus.map((f) => skillIdx(f)).filter((i) => ARMS.has(i));
+  return {
+    kind: choice as 'fight' | 'gather' | 'social' | 'afk',
+    place: to.place,
+    left: lo + Math.floor(hash01(crowd.seed, t.slot, 815, state.tick) * (hi - lo + 1)),
+    eta: 0,
+    from: 0,
+    total: 0,
+    skill: to.node ? nodeSkill(to.node) : choice === 'fight' ? (arms[0] ?? -1) : -1,
+    out: true,
+    thing: to.node ?? (choice === 'fight' ? to.creature! : ''),
+  };
+}
+
+/** Company for an outing: up to two who are free and stand at the same place set out together. */
+function bringCompany(state: SimState, crowd: Crowd, t: TravelerIdentity, d: Doing): void {
+  if (hash01(crowd.seed, t.slot, 816, state.tick) >= OUTING.band) return;
+  const here = state.travelers[t.slot]!.place;
+  let room: number = OUTING.bandMax;
+  for (const o of identitiesOf(crowd.seed)) {
+    if (room === 0) return;
+    const now = crowd.doing[o.slot];
+    if (o.slot === t.slot || !crowd.online[o.slot] || !now || now.eta > 0) continue;
+    if ((now.kind !== 'social' && now.kind !== 'afk') || now.out || now.place !== here) continue;
+    if (memberOf(state, o.slot) || campKept(o) || o.slot === ODD.mira.slot) continue;
+    const fights = d.kind === 'fight';
+    crowd.doing[o.slot] = {
+      ...d,
+      kind: fights ? 'fight' : 'social',
+      skill: fights ? (o.focus.map((f) => skillIdx(f)).find((i) => ARMS.has(i)) ?? -1) : -1,
+      thing: fights ? d.thing : '',
+    };
+    state.travelers[o.slot]!.activity = actIdx(d.eta > 0 ? 'travel' : fights ? 'fight' : 'social');
+    room--;
+  }
 }
 
 /** Where one of them is at dusk, whatever else there was to do. */
@@ -344,6 +434,15 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
   const places = crowdPlaces(region);
   const home = region === 'dawnmeadow';
 
+  const trip = outing(state, crowd, t, region, choice, tier);
+  if (trip) return trip;
+  // With the player in town, part of those who would leave it for work stay for the company.
+  if (
+    (choice === 'gather' || choice === 'fight') &&
+    playerInTown(state, region) &&
+    hash01(crowd.seed, t.slot, 818, state.tick) < TOWN_PULL.stay
+  )
+    choice = 'social';
   if (choice === 'craft') {
     const stations = home ? STATION_PLACES : places.station;
     const craftable = craftRecipes.filter(
@@ -612,6 +711,7 @@ export function chooseNext(state: SimState, crowd: Crowd, t: TravelerIdentity): 
           pl,
           w *
             (night ? nightFactor(pl) : 1) *
+            townPull(state, region, pl) *
             // A guild has a corner it favors, so guildmates tend to be found together.
             (life.guild !== 0 && life.guild % social.length === k ? BEHAVIOR.guildPlaceBias : 1),
         ] as const,
@@ -831,10 +931,14 @@ function login(state: SimState, crowd: Crowd, t: TravelerIdentity): void {
     }
   }
   // A Traveler who plays in another region today logs in at its square (POW-M8-10 part B: the move
-  // home, and a day away). Dawnmeadow's crowd keeps where it logged out, as before.
+  // home, and a day away), or out in it, as one who logged out there would (POW-M12-16). Those who were
+  // in it last time come back where they left.
   const region = regionOn(crowd.seed, t, crowd.day);
-  if (region !== 'dawnmeadow' && placeRegion(life.place) !== region)
-    life.place = placeIdx(crowdPlaces(region).square);
+  if (placeRegion(life.place) !== region) {
+    const { square, abroad } = crowdPlaces(region);
+    const away = hash01(crowd.seed, t.slot, 817, crowd.day) / OUTING.start;
+    life.place = placeIdx(abroad[Math.floor(away * abroad.length)]?.place ?? square);
+  }
   crowd.online[t.slot] = 1;
   crowd.justIn.add(t.slot);
   crowd.doing[t.slot] = null;
@@ -873,10 +977,12 @@ function stepTraveler(
     crowd.doing[t.slot] = d;
     life.activity = actIdx(d.eta > 0 ? 'travel' : d.kind);
     life.subject = d.skill < 0 ? 0 : d.skill;
+    if (d.out && d.eta > 0) bringCompany(state, crowd, t, d);
   }
-  // Rain, a storm or snow sends anyone who is only idling indoors.
+  // Rain, a storm or snow sends anyone who is only idling indoors. Out in the land a fire will do.
   if (
     d.eta === 0 &&
+    !(d.out && placeIfLoaded(d.place)?.spot?.focus) &&
     (d.kind === 'social' || d.kind === 'afk') &&
     !d.sheltered &&
     BEHAVIOR.shelterWeather.includes(weatherOn(state, state.worldTick)) &&

@@ -61,8 +61,10 @@ describe('what promoted Travelers do', () => {
     // Crown's home and brought visitors in more often: a group is missing on 1, 4, 5, 6, 8 to 14, 21, 22,
     // 24, 28, 29 and 31, and an AFK player on 12 and 29. POW-M9-27 sends more of them to the Crown: a
     // sweep of 1 to 36 misses a group on 1, 4, 6, 8, 10, 12, 14, 18, 21, 22, 24, 27, 28, 29, 32, 33 and
-    // 35, and an AFK player on 13, so seed 25 stands in for 18. The ten below all pass.
-    for (const seed of [2, 3, 7, 15, 16, 17, 19, 20, 23, 25]) {
+    // 35, and an AFK player on 13, so seed 25 stands in for 18. POW-M12-16 brings more of them on, and
+    // the same sweep misses a group on 6, 12, 17, 22 and 26 only, so seed 18 stands in for 17. The ten
+    // below all pass.
+    for (const seed of [2, 3, 7, 15, 16, 18, 19, 20, 23, 25]) {
       const s = world(seed);
       const seen = new Set<string>();
       run(s, 600);

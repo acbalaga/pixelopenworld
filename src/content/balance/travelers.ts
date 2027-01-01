@@ -450,8 +450,10 @@ export interface ScheduleShape {
   /**
    * Chance the Traveler logs in at all on a weekday and on a weekend day. With 240 Travelers and
    * every shape playing every day the evening would hold over 100 online, so each shape has an
-   * attendance that brings the count to the curve in design/07 (about 20 at the trough, about 45
-   * at the weekday peak). A balance knob, tuned with `npm run crowd-report`.
+   * attendance that brings the count to a curve: about 32 at the trough and about 65 at the weekday
+   * peak. It was about 20 and 45 (design/07) until the crowd was spread over every land (POW-M12-16),
+   * which took the company out of Hearthford that the other lands were short of. A balance knob, tuned
+   * with `npm run crowd-report`.
    */
   attend: readonly [weekday: number, weekend: number];
   /** `weekend` shape: its one weekday session falls on a single weekday chosen per Traveler. */
@@ -471,63 +473,63 @@ export const SCHEDULE_SHAPES: Record<ScheduleId, ScheduleShape> = {
     weekday: [SS(h(15), h(19)), SS(h(19, 30), h(23, 30))],
     weekend: [SS(h(11), h(15)), SS(h(18), h(25))],
     skip: 0.12,
-    attend: [0.2, 0.15],
+    attend: [0.5, 0.4],
   },
   office: {
     weekday: [SS(h(18, 30), h(23))],
     weekend: [SS(h(14), h(18)), SS(h(20), h(24))],
     skip: 0.12,
-    attend: [0.3, 0.15],
+    attend: [0.6, 0.42],
   },
   early: {
     weekday: [SS(h(4, 30), h(9))],
     weekend: [SS(h(5, 30), h(11))],
     skip: 0.12,
-    attend: [0.45, 0.4],
+    attend: [0.85, 0.7],
   },
   nightshift: {
     weekday: [SS(h(7, 30), h(14, 30))],
     weekend: [SS(h(9), h(13))],
     skip: 0.12,
-    attend: [0.35, 0.05],
+    attend: [0.85, 0.45],
   },
   parent: {
     weekday: [SS(h(13, 30), h(16)), SS(h(21, 30), h(23, 15))],
     weekend: [SS(h(13), h(15)), SS(h(21), h(23, 30))],
     skip: 0.25,
-    attend: [0.05, 0.05],
+    attend: [0.5, 0.5],
   },
   lunch: {
     weekday: [SS(h(12, 10), h(12, 55)), SS(h(20), h(21, 30))],
     weekend: [SS(h(10), h(12))],
     skip: 0.12,
-    attend: [0.65, 0.05],
+    attend: [0.9, 0.4],
   },
   retiree: {
     weekday: [SS(h(9), h(12)), SS(h(12, 30), h(18, 30))],
     weekend: [SS(h(10), h(16))],
     skip: 0.12,
-    attend: [0.55, 0.05],
+    attend: [0.95, 0.5],
   },
   weekend: {
     weekday: [SS(h(21), h(22))],
     weekend: [SS(h(10), h(13)), SS(h(14), h(19)), SS(h(19), h(26))],
     skip: 0.12,
-    attend: [0.25, 0.4],
+    attend: [0.45, 0.55],
     oneWeekday: true,
   },
   nightowl: {
     weekday: [SS(h(22, 30), h(28, 45))],
     weekend: [SS(h(24), h(30))],
     skip: 0.12,
-    attend: [0.82, 0.15],
+    attend: [1, 0.5],
   },
   always: {
     // Three long sessions with short overlaps, so the Traveler is never seen to blink out.
     weekday: [SS(h(0), h(8), 10), SS(h(7, 30), h(16), 10), SS(h(15, 30), h(24, 30), 10)],
     weekend: [SS(h(0), h(8), 10), SS(h(7, 30), h(16), 10), SS(h(15, 30), h(24, 30), 10)],
     skip: 0.05,
-    attend: [0.95, 1],
+    attend: [1, 1],
   },
 };
 
@@ -810,7 +812,21 @@ export interface RegionCrowd {
   inn: string;
   /** The guilds whose hall is in this region, and the hall of each (design/12 section 7). */
   halls: Readonly<Record<number, string>>;
+  /** Where a Traveler goes on an outing (POW-M12-16): waysides, camps and work sites out in the land. */
+  abroad: readonly Abroad[];
 }
+
+/** A place out in the land, a creature that lives round it to hunt, and the nodes that grow there. */
+export interface Abroad {
+  place: string;
+  creature?: string;
+  nodes?: readonly string[];
+}
+const out = (place: string, creature?: string, ...nodes: string[]): Abroad => ({
+  place,
+  ...(creature ? { creature: `creature.${creature}` } : {}),
+  ...(nodes.length > 0 ? { nodes: nodes.map((n) => `node.${n}`) } : {}),
+});
 
 const DAWNMEADOW_CROWD: RegionCrowd = {
   tier: 1,
@@ -826,6 +842,16 @@ const DAWNMEADOW_CROWD: RegionCrowd = {
   ],
   inn: 'hearthford.inn',
   halls: { 4: 'hearthford.hall_lantern', 7: 'hearthford.hall_hearth' },
+  abroad: [
+    out('wayside.cairn_camp', 'fox', 'berry_bush'),
+    out('wayside.south_camp', 'burrow_mole', 'herb_patch'),
+    out('wayside.coast_camp', 'bramble_boar', 'fishing_estuary'),
+    out('wayside.quarry_camp', 'crag_hawk', 'berry_bush', 'herb_patch'),
+    out('wayside.woods_camp'),
+    out('cairnmoor.well', 'moorhound'),
+    out('reedmouth.jetty', 'reed_crab'),
+    out('millbrook.fields', 'mossling'),
+  ],
 };
 
 export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
@@ -871,6 +897,17 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     ],
     inn: 'mossgate.inn',
     halls: { 10: 'lodge.hall' },
+    abroad: [
+      out('whisperwood.west_camp', 'mire_toad'),
+      out('whisperwood.sinks_camp', 'mire_toad', 'briar_tuft', 'nightshade_bush'),
+      out('whisperwood.north_camp', 'nutcache_squirrel', 'briar_tuft'),
+      out('whisperwood.fog_ring'),
+      out('whisperwood.eaves', 'fogcap'),
+      out('whisperwood.root_walk', 'cinderback_boar'),
+      out('barkhollow.range', 'barkback_beetle'),
+      out('glimmerpool.jetty', 'pale_crayfish'),
+      out('lodge.lookout'),
+    ],
   },
   saltreach: {
     tier: 3,
@@ -913,6 +950,16 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     ],
     inn: 'portbrine.inn',
     halls: { 5: 'piers.quiet_hooks', 6: 'portbrine.ledger_house' },
+    abroad: [
+      out('saltreach.weigh_house', 'saltcrab'),
+      out('saltreach.cliff_camp'),
+      out('saltreach.pan_road', 'dune_jackal'),
+      out('saltreach.north_road', 'gull_raider'),
+      out('saltreach.brine_road', 'dune_jackal'),
+      out('gullrock.ledge', 'cliff_goat'),
+      out('brinefield.yard', 'gull_raider'),
+      out('piers.long_pier', 'brine_slug'),
+    ],
   },
   ironvale: {
     tier: 4,
@@ -955,6 +1002,16 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     ],
     inn: 'anvilrest.inn',
     halls: { 1: 'oathhold.hall', 2: 'anvilrest.brass_union_hall' },
+    abroad: [
+      out('ironvale.south_camp', 'rock_beetle'),
+      out('ironvale.pony_camp', 'fell_ibex'),
+      out('ironvale.far_camp'),
+      out('ironvale.cart_road', 'scree_snake'),
+      out('quarry.cut', 'gravel_golem'),
+      out('fells.pony_pens', 'fell_wolf'),
+      out('oathhold.yard'),
+      out('copperbottom.yard', 'tunnel_rat'),
+    ],
   },
   // Sunken Mire (POW-M9-03 part B).
   sunken_mire: {
@@ -997,6 +1054,16 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     ],
     inn: 'stiltwater.inn',
     halls: { 11: 'halfway.hall' },
+    abroad: [
+      out('sunken_mire.east_camp', undefined, 'reed_bed'),
+      out('sunken_mire.reed_camp', 'stilt_crane', 'fishing_mire'),
+      out('sunken_mire.duckwalk_camp', 'snapback', 'fishing_mire_deep'),
+      out('sunken_mire.peat_road', 'mire_hound'),
+      out('lowlight.boards', 'stilt_crane'),
+      out('halfway.deck'),
+      out('weir.steps', 'murk_eel'),
+      out('last_posts.planks', 'hexcap'),
+    ],
   },
   // Frostspine (POW-M9-05 part B).
   frostspine: {
@@ -1039,6 +1106,17 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     ],
     inn: 'highhearth.guesthouse',
     halls: { 9: 'bell_court.hall', 12: 'base_camp.hall' },
+    abroad: [
+      out('frostspine.valley_hut', 'rime_wolf', 'blue_coal_seam'),
+      out('frostspine.west_hut', 'pine_marten'),
+      out('frostspine.lantern_hut', undefined, 'blue_coal_seam'),
+      out('frostspine.pasture_hut', 'frost_fox', 'snow_wool_tufts'),
+      out('frostspine.bell_hut', 'cairnling', 'edelweiss', 'rime_vein'),
+      out('snowline.fire', 'frost_fox'),
+      out('base_camp.flagpole', 'snow_ape'),
+      out('glacier.front', 'glacier_crab'),
+      out('pass.gate', 'frozen_pilgrim'),
+    ],
   },
   // The Glass Desert (POW-M9-07 part B). Mirage's places go with it from well to well.
   glass_desert: {
@@ -1080,6 +1158,18 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     ],
     inn: 'mirage.inn',
     halls: { 3: 'map_hall.hall' },
+    abroad: [
+      out('glass_desert.pan_camp', 'salt_golem', 'salt_coal_seam'),
+      out('glass_desert.west_well', 'sand_skink', 'fishing_well', 'cactus_fig'),
+      out('glass_desert.south_well', undefined, 'fishing_well'),
+      out('glass_desert.gate_well', undefined, 'date_palm', 'fishing_well', 'ironpalm'),
+      out('glass_desert.drove_camp', undefined, 'silk_grass'),
+      out('glass_desert.flats_camp', 'mirrorfly', 'star_iron_fall'),
+      out('oasis.gardens', 'dune_hopper'),
+      out('buried_city.court', 'jar_lurker'),
+      out('lantern_steps.terrace'),
+      out('saltcamp.pens', 'moon_jackal'),
+    ],
   },
   // The Crown (POW-M9-08). There is no town: Travelers sleep at First Camp and work at the Cold Forge.
   crown: {
@@ -1120,6 +1210,17 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     shelter: [['first_camp.tents', 1]],
     inn: 'first_camp.tents',
     halls: {},
+    abroad: [
+      out('crown.lower_camp', 'gargoyle', 'cloudflax'),
+      out('crown.wood_camp', 'cloudling', 'crownwood', 'silver_sap'),
+      out('crown.south_camp'),
+      out('crown.east_gate', 'gilt_pheasant', 'cloudcress'),
+      out('crown.courts_camp', 'footman'),
+      out('woodwards_lodge.stacks', 'bark_drake'),
+      out('garrison.court', 'footman'),
+      out('crown_arcade.stalls'),
+      out('west_gate.post', 'gargoyle'),
+    ],
   },
   // The Undercroft (POW-M9-09). Nobody's home, so whoever is here is only passing through: they sleep and
   // eat at the Halfway Houses, fish the shelf and dig at the seam.
@@ -1143,6 +1244,7 @@ export const REGION_CROWD: Readonly<Record<string, RegionCrowd>> = {
     shelter: [['halfway_houses.camp', 1]],
     inn: 'halfway_houses.camp',
     halls: {},
+    abroad: [],
   },
 };
 
@@ -1161,11 +1263,7 @@ export const HOME_REGIONS: Readonly<Record<number, string>> = {
   8: 'crown',
 };
 
-/**
- * Travelers who travel (POW-M8-10 part B): on each real day an Explorer, a Completionist or a
- * Veteran may spend the day in another built region, by dice on the seed, the slot and the day.
- * The odds are per real day, by archetype; others stay home.
- */
+/** The lost travelers' camps, by region. */
 export const LOST_CAMPS: Readonly<
   Record<string, { handle: string; place: string; chance: number }>
 > = {
@@ -1179,35 +1277,100 @@ export const LOST_CAMPS: Readonly<
   crown: { handle: 'Skarrow', place: 'first_camp.fire', chance: 0.6 },
 };
 
-export const ROAM_CHANCE: Partial<Record<Archetype, number>> = {
-  Explorer: 0.5,
-  Completionist: 0.3,
-  Veteran: 0.2,
-};
+/**
+ * Where Travelers go when they are not at home (POW-M12-16). On each real day a Traveler may play in
+ * another land, by dice on the seed, the slot and the day. Until this, three days in eight of everyone
+ * from the other lands went to Dawnmeadow, so it held half of all who were online and the rest had two
+ * or three each, and nobody at all one evening in ten (the owner's playtest, January 1, 2027).
+ */
+export const VISIT = {
+  /** Odds of a day away from home, by archetype. */
+  away: {
+    Grinder: 0.25,
+    Explorer: 0.5,
+    Socializer: 0.25,
+    Crafter: 0.15,
+    Trader: 0.3,
+    Roleplayer: 0.2,
+    Completionist: 0.35,
+    Casual: 0.15,
+    Newbie: 0.1,
+    Veteran: 0.35,
+  } as Record<Archetype, number>,
+  /** Relative odds of each land as the one visited: the lands fewest call home draw the most. */
+  to: {
+    dawnmeadow: 5,
+    whisperwood: 2,
+    saltreach: 1,
+    ironvale: 2,
+    sunken_mire: 3,
+    frostspine: 3,
+    glass_desert: 3,
+    crown: 4,
+    undercroft: 1,
+  } as Readonly<Record<string, number>>,
+  /**
+   * The highest land tier an archetype is at ease in. A beginner whose home is further up spends the
+   * days in a land of this tier or under, so nobody new to the game stands about in the Crown.
+   */
+  reach: { Newbie: 2, Casual: 5 } as Partial<Record<Archetype, number>>,
+} as const;
 
 /**
- * Odds that a Traveler whose home is another region spends a real day in Dawnmeadow (POW-M9-05
- * part B). Hearthford is the first town and the busiest one, and every region that gets built takes
- * its own Travelers home. Without this its weekday evenings fell from about 21 Travelers online to
- * 18 when Frostspine's moved out, and the square held 13. With it there are about 23 online and
- * 18 in the square, and no other region goes more than about one evening in twelve without anyone.
- * `tests/sim/crowdRegions.test.ts` checks the evenings. It was 0.25 until the Glass Desert's moved
- * out (POW-M9-07 part B), which left 21.6 online, and 0.28 until the Crown's did (POW-M9-08), which
- * left 20. Every region is built now, so nothing more should pull this up.
+ * Outings (POW-M12-16): a Traveler who would fight, gather, sit or idle may do it out in the land, at
+ * one of the region's `abroad` places, and walks there by the road.
  */
-export const TOWN_VISIT = 0.37;
+export const OUTING = {
+  /** Odds by archetype, times the factor of the choice it takes the place of. */
+  chance: {
+    Grinder: 0.6,
+    Explorer: 0.75,
+    Socializer: 0.35,
+    Crafter: 0.35,
+    Trader: 0.35,
+    Roleplayer: 0.5,
+    Completionist: 0.65,
+    Casual: 0.5,
+    Newbie: 0.4,
+    Veteran: 0.55,
+  } as Record<Archetype, number>,
+  choice: { fight: 1, gather: 0.8, social: 0.8, afk: 0.4, craft: 0, trade: 0 } as Record<
+    Choice,
+    number
+  >,
+  /** Odds in rain, a storm or snow are this much of the usual. */
+  wet: 0.5,
+  /** Minutes spent there. */
+  minutes: [12, 36] as readonly [number, number],
+  /** The most Travelers bound for or at one place, so an outing never empties the town. */
+  max: 4,
+  /**
+   * Where the player is in the same land, a place within `nearTiles` of them draws this many times the
+   * odds, so the roads and camps round them have people on them.
+   */
+  near: 8,
+  nearTiles: 72,
+  /** The odds of an outing against the usual in the player's land, with the player in its town or out of it. */
+  playerInTown: 0.5,
+  playerOut: 1.5,
+  /** Odds that company comes along, and the most who do. They are free and at the same place. */
+  band: 0.5,
+  bandMax: 2,
+  /** Odds that a Traveler new to a land today starts out in it, and not at its square. */
+  start: 0.5,
+} as const;
 
 /**
- * Odds that a Traveler from one of these lands goes up to the Crown for a real day (POW-M9-27), on the
- * same roll as `TOWN_VISIT`. Fifteen call it home, so with nobody visiting there were about two online in
- * the whole of it of an evening, and it felt empty (the owner's playtest, December 28, 2026). Now there
- * are about four. They come from the lands with Travelers to spare: the ones next door have hardly more
- * than the Crown had.
+ * The player's town (POW-M12-16), `townTiles` round its square. With them in it, a Traveler who would
+ * have gone to work out in the land stays for company this often, and the places to sit and talk within
+ * `tiles` of the player draw `near` times the odds.
  */
-export const CROWN_VISIT: Readonly<Record<string, number>> = {
-  saltreach: 0.15,
-  whisperwood: 0.12,
-};
+export const TOWN_PULL = { near: 6, tiles: 32, townTiles: 48, stay: 0.6 } as const;
+
+/** Minutes a trip takes by Waystone, where there is no way to walk (POW-M12-16). */
+export const TRAVEL_STONE_MINUTES = 4;
+/** A place this near a way's end, in tiles, is walked to from it. Further off there is no way. */
+export const WAY_REACH = 60;
 
 /** Travelers as entities near the player (POW-M5-04). Speeds are sub-pixels per tick unless noted. */
 export const ENTITY = {
@@ -1237,6 +1400,14 @@ export const ENTITY = {
   etaSlackMinutes: 2,
   /** Ticks without progress before a walker gives up and stands. */
   stuckTicks: 90,
+  /** On a way: ticks without progress before a walker looks for a path round what stands in it. */
+  wayStuckTicks: 15,
+  /** On a way: ticks of a step to one side, round somebody who stands in it. */
+  asideTicks: 12,
+  /** On a way: this many tiles behind the clock, a walker makes for the bend they should be at. */
+  wayLagTiles: 24,
+  /** Within this many px of the player nobody is let go for having walked on past the loaded ground. */
+  sightPx: 260,
   /** A fighting Traveler looks for a creature within this many px, and swings inside `engagePx`. */
   seekPx: 220,
   /** Stats from the build (design/12: their build sets their numbers). */

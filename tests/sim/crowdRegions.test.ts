@@ -12,7 +12,7 @@ import {
 } from '../support/packs';
 import { registerPack, resetRegistry, type RegionPack } from '../../src/content/registry';
 import { indexedRegion } from '../../src/content/regionIndex';
-import { CROWN_VISIT, ENTITY, LOST_CAMPS, REGION_CROWD } from '../../src/content/balance/travelers';
+import { ENTITY, LOST_CAMPS, REGION_CROWD, VISIT } from '../../src/content/balance/travelers';
 import { PLACE_NAMES } from '../../src/content/chat/names';
 import { createAvatar } from '../../src/sim/avatar';
 import { chatSystem } from '../../src/sim/chat/engine';
@@ -100,7 +100,7 @@ describe('the crowd across eight regions', () => {
     }
   });
 
-  it('lives in its home region, visits Dawnmeadow now and then, and only a few go anywhere else', () => {
+  it('lives in its home region, and now and then plays in another it is at ease in', () => {
     const ids = identitiesOf(5);
     const homes = new Map<string, number>();
     for (const t of ids) homes.set(homeRegion(t), (homes.get(homeRegion(t)) ?? 0) + 1);
@@ -112,17 +112,16 @@ describe('the crowd across eight regions', () => {
       const days = Array.from({ length: 30 }, (_, d) => regionOn(5, t, 19_000 + d));
       const away = days.filter((r) => r !== homeRegion(t));
       if (campKept(t)) expect(away, t.handle).toEqual([]);
-      else if (!['Explorer', 'Completionist', 'Veteran'].includes(t.archetype))
-        expect(
-          away.every((r) => r === 'dawnmeadow' || (r === 'crown' && homeRegion(t) in CROWN_VISIT)),
-          t.handle,
-        ).toBe(true);
+      for (const r of away)
+        expect(REGION_CROWD[r]!.tier, t.handle).toBeLessThanOrEqual(
+          VISIT.reach[t.archetype] ?? Infinity,
+        );
       for (const r of days) expect(Object.keys(REGION_CROWD)).toContain(r);
     }
   });
 
   // Each region that is built takes its Travelers home. The first town has to stay busy (design/07):
-  // raise `TOWN_VISIT` when this falls.
+  // raise its share of `VISIT.to` when this falls.
   it('keeps Hearthford busy on weekday evenings, and leaves some Travelers in every other region', () => {
     const total = new Map<string, number>();
     let evenings = 0;
@@ -139,11 +138,9 @@ describe('the crowd across eight regions', () => {
         }
       }
     }
-    // 22 until three of them began to go by the clock, and one to stay on the coast (POW-M10-06).
-    expect(total.get('dawnmeadow')! / evenings).toBeGreaterThan(21.5);
-    for (const r of REGIONS) expect(total.get(r)! / evenings, r).toBeGreaterThan(2);
-    // The Crown has few of its own, and gets as many again from two others (POW-M9-27).
-    expect(total.get('crown')! / evenings).toBeGreaterThan(3.5);
+    // It had half of everyone, and the rest two or three each, until POW-M12-16 (`busyLands.test.ts`).
+    expect(total.get('dawnmeadow')! / evenings).toBeGreaterThan(19.5);
+    for (const r of REGIONS) expect(total.get(r)! / evenings, r).toBeGreaterThan(4.5);
   });
 
   it('keeps each lost traveler camp: its keeper spends most idle and social stretches there', () => {

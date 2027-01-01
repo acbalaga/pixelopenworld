@@ -8,8 +8,13 @@ import {
 import { COMBAT } from '../../src/content/balance/combat';
 import { STATUS_BALANCE } from '../../src/content/balance/status';
 import { ITEMS } from '../../src/content/items';
-import { ACCESSORY_ITEMS, accessoryMods } from '../../src/content/items/accessories';
+import {
+  ACCESSORY_ITEMS,
+  ACCESSORY_RECIPES,
+  accessoryMods,
+} from '../../src/content/items/accessories';
 import { RECIPES, expand, ingredientKey } from '../../src/content/items/recipes';
+import { VENOM_RECIPES } from '../../src/content/items/venoms';
 import { ITEM_STRINGS } from '../../src/content/strings/items';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { slotFor, wearsAccessory } from '../../src/sim/accessories';
@@ -23,6 +28,7 @@ import { createDemoState, type SimState } from '../../src/sim/state';
 import { applyStatus, hasStatus } from '../../src/sim/statuses';
 import { stepWorld } from '../../src/sim/step';
 import { thirdBandSystem } from '../../src/sim/combat/thirdBand';
+import { craftRecipes } from '../../src/sim/travelers/crowd';
 import { useGadget } from '../../src/sim/gadgets';
 
 const KINDS: AccessoryKind[] = ['ring', 'belt', 'charm', ...NEW_ACCESSORY_KINDS];
@@ -106,6 +112,15 @@ describe('accessory content', () => {
       expect(ITEM_STRINGS[d.nameKey]!.length, d.id).toBeLessThanOrEqual(28);
       expect(ITEM_STRINGS[d.descKey], d.id).not.toMatch(/[—–%]|\d/);
     }
+  });
+});
+
+describe('Travelers', () => {
+  it('make none of the new pieces, whose tiers they have not reached', () => {
+    const made = new Set(craftRecipes.map((r) => r.result));
+    expect(made.size).toBeGreaterThan(20);
+    for (const r of [...ACCESSORY_RECIPES, ...VENOM_RECIPES])
+      expect(made.has(r.result), r.id).toBe(false);
   });
 });
 

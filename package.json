@@ -37,6 +37,7 @@
     "automation-report": "tsx tools/automation-report/index.ts",
     "traveler-gallery": "tsx tools/traveler-gallery.ts",
     "crowd-report": "tsx tools/crowd-report/index.ts",
+    "crowd-ways": "tsx tools/crowd-ways/index.ts",
     "fight-sim": "tsx tools/fight-sim/index.ts",
     "skill-sheet": "tsx tools/skill-sheet/index.ts",
     "doll-sheet": "tsx tools/doll-sheet/index.ts",
