@@ -4,6 +4,11 @@
  * Everything here is optional. A browser without a piece of it just plays.
  */
 
+import type { AppIcon } from '../../content/ui/appIcons';
+import { keepIcon, showIcon } from './icon';
+
+export { chosenIcon } from './icon';
+
 const VERSION_KEY = 'pow.version';
 const PERSIST_KEY = 'pow.persistAsked';
 
@@ -241,6 +246,28 @@ export function captureInstallPrompt(): void {
   });
 }
 
+/**
+ * Sets the icon the game is installed with. A browser with an install dialog looks at the page
+ * again when its manifest changes and offers the dialog anew, so the offer it made before is let go.
+ * Where the game is installed already, Chrome asks the player before it changes the icon.
+ */
+export function chooseIcon(id: AppIcon): void {
+  keepIcon(id);
+  deferred = null;
+  showIcon(id);
+  installListeners.forEach((f) => f());
+}
+
+const isIos = (): boolean => {
+  const ua = navigator.userAgent;
+  return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+};
+
+/** An iPhone or iPad keeps the icon the game was added with, so there is nothing to choose there. */
+export function iconIsFixed(): boolean {
+  return installHint() === 'installed' && isIos();
+}
+
 export type InstallHint = 'installed' | 'prompt' | 'ios' | 'other';
 
 /** What to tell the player about installing, for this browser. iOS has no prompt API. */
@@ -250,9 +277,7 @@ export function installHint(): InstallHint {
     (navigator as Navigator & { standalone?: boolean }).standalone === true;
   if (standalone) return 'installed';
   if (deferred) return 'prompt';
-  const ua = navigator.userAgent;
-  const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  return ios ? 'ios' : 'other';
+  return isIos() ? 'ios' : 'other';
 }
 
 /** Shows the browser's install dialog, if it gave us one. */
