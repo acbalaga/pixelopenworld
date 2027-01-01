@@ -50,6 +50,16 @@ describe('two accessories on the gear screen', () => {
     expect(bestGear(r.s, r.me)).toEqual([]);
   });
 
+  it('calls neither of two kinds the better one', () => {
+    const r = rig('item.ring_copper', 'item.belt_leather');
+    equip(r.s, r.me, r.at('item.ring_copper'));
+    const belt = gearSheetView(r.s, r.me, 'accessory').fits[0]!;
+    expect(belt.versus).toContain('another kind, for another way to play');
+    expect(belt.versus).not.toMatch(/stronger|weaker/);
+    expect(belt.sign).toBe(0);
+    expect(gearSheetView(r.s, r.me, 'accessory2').fits[0]!.versus).toContain('a stronger effect');
+  });
+
   it('marks a better ring as an upgrade whichever slot the ring is in', () => {
     const r = rig('item.belt_leather', 'item.ring_copper', 'item.ring_silver');
     equip(r.s, r.me, r.at('item.belt_leather'));

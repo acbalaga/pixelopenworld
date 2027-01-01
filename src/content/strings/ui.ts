@@ -190,8 +190,8 @@ export const UI_STRINGS = {
     head: 'Head',
     body: 'Body',
     legs: 'Legs',
-    accessory: 'Accessory 1',
-    accessory2: 'Accessory 2',
+    accessory: 'Trinket 1',
+    accessory2: 'Trinket 2',
   },
   slotEmpty: 'Empty',
   /** A gear slot's sheet and what goes with it (POW-M8-29). */
@@ -205,7 +205,7 @@ export const UI_STRINGS = {
     fits: 'From your bag',
     noFits: 'Nothing in your bag fits here.',
     /** On the two accessory slots (POW-M12-20). */
-    pair: 'You wear two accessories, never two of a kind. Make more at the tinker bench.',
+    pair: 'You wear two trinkets, never two of a kind. Make more at the tinker bench.',
     wear: 'Wear',
     wearNamed: 'Wear {name}. {versus}',
     takeOff: 'Take off',
@@ -219,6 +219,8 @@ export const UI_STRINGS = {
     effectUp: 'a stronger effect',
     effectDown: 'a weaker effect',
     other: 'but another kind',
+    /** Two accessories of different kinds are for different ways to play: neither is better. */
+    otherAccessory: 'another kind, for another way to play',
     plain: 'No numbers of its own',
     /** On the item sheet in the Bag. */
     against: 'Against your {name}: {versus}',
@@ -445,7 +447,7 @@ export const UI_STRINGS = {
       sold: 'Not learned yet',
       weapon: 'Weapons',
       armor: 'Armor',
-      accessory: 'Accessories',
+      accessory: 'Trinkets',
       tool: 'Tools',
       material: 'Materials',
       food: 'Food',
@@ -497,8 +499,8 @@ export const UI_STRINGS = {
       defense: 'armor or a shield',
       stamina: 'any gear you wear',
       focus: 'any gear you wear',
-      crit: 'a weapon or an accessory',
-      gather: 'body or leg armor, or an accessory',
+      crit: 'a weapon or a trinket',
+      gather: 'body or leg armor, or a trinket',
     } as Readonly<Record<string, string>>,
     choosePiece: 'Choose the piece to enchant.',
     noPiece: 'No gear in your bag can take it. Take worn gear off first.',

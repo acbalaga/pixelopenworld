@@ -179,13 +179,19 @@ export function versus(
     dp !== 0 ? fill(S.power, { n: signed(dp) }) : '',
     dd !== 0 ? fill(S.defense, { n: signed(dd) }) : '',
   ].filter((x) => x !== '');
+  const other = !!worn && kindOf(worn) !== kindOf(s);
+  if (other && slotOf(s) === 'accessory')
+    return { text: [...parts, S.otherAccessory].join(', '), sign: 0 };
   const dm = effectOf(s) - effectOf(worn);
   if (dm !== 0) {
-    const fights = fightOf(innateMods(s)) + fightOf(innateMods(worn)) > 0;
+    // Of the accessories only a charm is a mage's: a belt gives Health to anyone.
+    const fights =
+      fightOf(innateMods(s)) + fightOf(innateMods(worn)) > 0 ||
+      (slotOf(s) === 'accessory' && kindOf(s) !== 'charm');
     parts.push(dm > 0 ? (fights ? S.effectUp : S.magicUp) : fights ? S.effectDown : S.magicDown);
   }
   const text = parts.length > 0 ? parts.join(', ') : S.same;
-  if (worn && kindOf(worn) !== kindOf(s)) return { text: `${text}, ${S.other}`, sign: 0 };
+  if (other) return { text: `${text}, ${S.other}`, sign: 0 };
   return { text, sign: Math.sign(dp + dd + dm) as 1 | 0 | -1 };
 }
 

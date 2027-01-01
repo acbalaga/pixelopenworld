@@ -83,9 +83,9 @@ test('two accessories are worn, and a second ring takes the place of the first',
   const wear = async (n: '' | '2', name: string): Promise<void> => {
     await slot(n).click();
     await page.getByRole('button', { name: new RegExp(`^Wear ${name}`) }).click();
-    await page.waitForTimeout(300);
-    if (!(await slot(n).isVisible())) await page.keyboard.press('Escape');
-    await expect(slot(n)).toBeVisible();
+    await expect(page.locator('[data-key="gear-take-off"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-key="gear-take-off"]')).toHaveCount(0);
   };
   await slot('').click();
   await page.waitForTimeout(300);
