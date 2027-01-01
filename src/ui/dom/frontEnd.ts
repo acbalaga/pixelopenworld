@@ -16,6 +16,7 @@ import {
   updateSupported,
 } from '../../platform/pwa';
 import { normalizeDoll, randomDoll, type DollSpec } from '../../content/dolls/parts';
+import { createIconPicker } from './iconPicker';
 import { createLookEditor, type Facing } from './lookEditor';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS as S } from '../../content/strings/ui';
@@ -278,10 +279,11 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
     };
 
     /**
-     * Install, on the title itself (POW-M12-11). Where the browser has an install dialog the button
-     * opens it. An iPhone or iPad has none, so the button opens the steps, and says what the player
-     * would otherwise find out too late: the installed game there keeps saves of its own, and starts
-     * with no character. The button is not there once the game is installed, nor in a browser that
+     * Install, on the title itself (POW-M12-11). The button opens a sheet to choose the app icon in,
+     * which has to come first. Where the browser has an install dialog, the sheet's own button opens
+     * that. An iPhone or iPad has none, so the sheet has the steps, and says what the player would
+     * otherwise find out too late: the installed game there keeps saves of its own, and starts with
+     * no character. The button is not there once the game is installed, nor in a browser that
      * offers no way to do it.
      */
     const installBlock = (
@@ -294,9 +296,17 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
       const { sheet, open } = bottomSheet(T.heading, scrim, button);
       const steps = el('ol', 'pow-install-steps');
       put(steps, ...T.steps.map((t) => el('li', undefined, t)));
-      put(sheet, el('p', 'pow-install-line', T.why), steps);
+      const iconNote = el('p', 'pow-install-line');
+      const go = el('button', 'pow-button pow-primary', T.button);
+      go.type = 'button';
+      go.addEventListener('click', () => void promptInstall().catch(() => say(T.failed)));
+      // For a browser whose dialog is not to be had again after the icon changed.
+      const byHand = el('p', 'pow-install-line', S.device.install.other);
+      const ownSave = el('div', 'pow-install-own');
+      put(sheet, el('p', 'pow-install-line', T.why), iconNote, createIconPicker());
+      put(sheet, go, byHand, steps, ownSave);
       if (save) {
-        put(sheet, el('p', 'pow-install-save', T.ownSave));
+        put(ownSave, el('p', 'pow-install-save', T.ownSave));
         const out = el('button', 'pow-button', S.backup.export);
         out.type = 'button';
         const told = el('p', 'pow-front-version');
@@ -313,16 +323,18 @@ export function runFrontEnd(deps: FrontEndDeps): Promise<FrontEndResult> {
             .catch(() => (told.textContent = S.backup.errors.failed))
             .finally(() => (out.disabled = false));
         });
-        put(sheet, out, told);
-      } else put(sheet, el('p', 'pow-install-save', T.noSave));
+        put(ownSave, out, told);
+      } else put(ownSave, el('p', 'pow-install-save', T.noSave));
       const show = (): void => {
         const h = installHint();
-        button.hidden = h !== 'prompt' && h !== 'ios';
+        // The offer can come and go while the sheet is open, and the sheet then says what is left.
+        button.hidden = h !== 'prompt' && h !== 'ios' && sheet.hidden;
+        iconNote.textContent = h === 'ios' ? S.appIcon.beforeIos : S.appIcon.before;
+        go.hidden = h !== 'prompt';
+        byHand.hidden = h !== 'other';
+        steps.hidden = ownSave.hidden = h !== 'ios';
       };
-      button.addEventListener('click', () => {
-        if (installHint() === 'prompt') void promptInstall().catch(() => say(T.failed));
-        else open();
-      });
+      button.addEventListener('click', open);
       show();
       offInstall = onInstallChange(show);
       return { button, sheet };

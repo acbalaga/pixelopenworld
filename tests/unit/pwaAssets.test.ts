@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PALETTE } from '../../src/content/sprites/palette';
+import { LIT } from '../../src/content/sprites/storybook';
+import { APP_ICONS, iconPath, manifestPath } from '../../src/content/ui/appIcons';
 import { decodePng } from '../../tools/bake-assets/png';
 
 const pub = (p: string): Buffer => readFileSync(join(process.cwd(), 'public', p));
@@ -36,23 +38,49 @@ describe('web app manifest (installability checklist)', () => {
       expect(`${img.width}x${img.height}`).toBe(i.sizes);
     }
   });
-  it('keeps the maskable emblem inside the safe zone, a circle of 40% of the side', () => {
+  it('fills every icon to its edges, because phones cut the corners themselves', () => {
+    for (const id of APP_ICONS)
+      for (const file of ['192', '512', 'maskable-512', 'apple-180'] as const) {
+        const img = decodePng(pub(iconPath(id, file).slice(1)));
+        expect(img.data.every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
+      }
+  });
+  it('gives each icon to choose a manifest that differs in nothing but the icon', () => {
+    for (const id of APP_ICONS) {
+      const m = JSON.parse(pub(manifestPath(id).slice(1)).toString('utf8')) as typeof manifest;
+      expect({ ...m, icons: [] }).toEqual({ ...manifest, icons: [] });
+      expect(m.icons.map((i) => i.src)).toEqual(
+        manifest.icons.map((i) => i.src.replace('gate', id)),
+      );
+      for (const i of m.icons) {
+        const img = decodePng(pub(i.src.slice(1)));
+        expect(`${img.width}x${img.height}`).toBe(i.sizes);
+      }
+    }
+  });
+  it('keeps the maskable gate inside the safe zone, a circle of 40% of the side', () => {
     const maskable = manifest.icons.find((i) => i.purpose === 'maskable');
     const img = decodePng(pub((maskable as { src: string }).src.slice(1)));
-    const bg = [...img.data.slice(0, 3)];
+    const stone = new Set([16, 17, 18, 19].map((i) => LIT[i]));
     const c = img.width / 2;
-    const limit = img.width * 0.4 + 1;
+    let seen = 0;
+    let far = 0;
     for (let y = 0; y < img.height; y++)
       for (let x = 0; x < img.width; x++) {
         const i = (y * img.width + x) * 4;
-        if (img.data[i] === bg[0] && img.data[i + 1] === bg[1] && img.data[i + 2] === bg[2])
-          continue;
-        expect(Math.hypot(x + 0.5 - c, y + 0.5 - c)).toBeLessThanOrEqual(limit);
+        const color = `#${Buffer.from(img.data.slice(i, i + 3)).toString('hex')}`;
+        if (!stone.has(color)) continue;
+        seen++;
+        far = Math.max(far, Math.hypot(x + 0.5 - c, y + 0.5 - c));
       }
+    expect(seen).toBeGreaterThan(10_000);
+    expect(far).toBeLessThanOrEqual(img.width * 0.4);
   });
   it('is linked from the page, with an apple touch icon', () => {
     const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
-    expect(html).toContain('rel="apple-touch-icon"');
+    const touch = /rel="apple-touch-icon" sizes="180x180" href="([^"]+)"/.exec(html)?.[1];
+    const img = decodePng(pub((touch as string).slice(1)));
+    expect([img.width, img.height]).toEqual([180, 180]);
   });
 });

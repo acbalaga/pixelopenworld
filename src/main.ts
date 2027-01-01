@@ -1,10 +1,13 @@
 import './style.css';
 import { commitDevice } from './platform/device';
+import { chosenIcon, showIcon } from './platform/pwa/icon';
 import { reportBoot } from './shared/boot';
 import { dropSplash, failSplash, preloadArt, startSplash } from './shell/splash';
 
 // The page commits to one device class before anything paints (design/09, D35).
 commitDevice();
+// Before the page has loaded, so a browser that installs the game takes the icon the player chose.
+showIcon(chosenIcon());
 // The splash fills by real stages, and the art downloads beside the game code (POW-M7-12). A dev page
 // asks for its art its own way, so a hint there is never used and the browser complains of it.
 startSplash();

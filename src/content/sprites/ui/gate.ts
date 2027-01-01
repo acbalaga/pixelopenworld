@@ -1,5 +1,5 @@
 /**
- * The gate (POW-M12-07C): the stone portal with the daylight world inside it, the emblem's drawing
+ * The gate (POW-M12-07C): the stone portal with the daylight world inside it, the app icon's gate
  * at the size the opening screens use. The loading splash shows it as a still picture in the page's
  * HTML, and the title draws the same stones and the same world in the same place, moving.
  */

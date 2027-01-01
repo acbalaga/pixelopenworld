@@ -7,25 +7,32 @@ describe('the shell', () => {
   const main = readFileSync(join(__dirname, '..', '..', 'src', 'main.ts'), 'utf8');
 
   it('statically imports only the stylesheet and the small shell modules, never the game', () => {
-    // POW-M7-10 and 12 add the device class and the splash to the shell. Nothing from the game,
-    // the sim or the content tree may come along.
+    // POW-M7-10 and 12 add the device class and the splash to the shell, and the chosen app icon has
+    // to be in the page before it has loaded. Nothing from the game, the sim or the content tree may
+    // come along, but for the device rule and the short list of icon names.
     const statics = [...main.matchAll(/^import\s.*$/gm)].map((m) => m[0]);
     expect(statics).toEqual([
       "import './style.css';",
       "import { commitDevice } from './platform/device';",
+      "import { chosenIcon, showIcon } from './platform/pwa/icon';",
       "import { reportBoot } from './shared/boot';",
       "import { dropSplash, failSplash, preloadArt, startSplash } from './shell/splash';",
     ]);
-    const shellFiles = ['platform/device.ts', 'shared/boot.ts', 'shell/splash.ts'].map((f) =>
-      readFileSync(join(__dirname, '..', '..', 'src', f), 'utf8'),
-    );
+    const shellFiles = [
+      'platform/device.ts',
+      'platform/pwa/icon.ts',
+      'shared/boot.ts',
+      'shell/splash.ts',
+    ].map((f) => readFileSync(join(__dirname, '..', '..', 'src', f), 'utf8'));
     for (const src of shellFiles) {
       const from = [...src.matchAll(/^import\s[\s\S]*?from '([^']+)';/gm)].map((m) => m[1]);
       for (const f of from)
         expect(f, f).toMatch(
-          /^(\.\.\/content\/balance\/device|\.\.\/shared\/boot|\.\.\/\.\.\/baked\/.*\?url)$/,
+          /^(\.\.\/content\/balance\/device|\.\.\/\.\.\/content\/ui\/appIcons|\.\.\/shared\/boot|\.\.\/\.\.\/baked\/.*\?url)$/,
         );
     }
+    const icons = readFileSync(join(__dirname, '..', '..', 'src/content/ui/appIcons.ts'), 'utf8');
+    expect(icons).not.toMatch(/^import\s/m);
   });
 
   it('loads the game with a dynamic import', () => {

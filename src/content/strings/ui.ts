@@ -953,6 +953,17 @@ export const UI_STRINGS = {
     title: 'Turn your phone upright',
     body: 'This game plays in portrait on a phone. Turn it upright to keep playing. The world waits.',
   },
+  /** The home screen icon, in the install sheet and System. */
+  appIcon: {
+    heading: 'App icon',
+    names: { gate: 'Gate', mossling: 'Mossling', traveler: 'Traveler', mill: 'Mill' },
+    before: 'Pick the icon you want before you install the game.',
+    beforeIos:
+      'Pick your icon first. The game keeps the one you add it with, so check the picture before you tap Add.',
+    installed: 'Your browser may ask you to confirm a new icon.',
+    fixed:
+      'This device keeps the icon the game was added with. To change it: export your save, open the game in your browser and pick an icon there, add it to your home screen again, and import your save in the new copy. Remove the old copy last, because its save goes with it.',
+  },
   device: {
     heading: 'This device',
     storage: {
