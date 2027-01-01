@@ -39,6 +39,8 @@ import { TIER34_ITEMS } from '../../content/items/tier34';
 import { TIER56_ITEMS } from '../../content/items/tier56';
 import { TIER78_ITEMS } from '../../content/items/tier78';
 import { OFF_HAND_ITEMS } from '../../content/items/offHand';
+import { ACCESSORY_RECIPES } from '../../content/items/accessories';
+import { VENOM_RECIPES } from '../../content/items/venoms';
 import { AMMO_ITEMS } from '../../content/items/ammo';
 import { FURNITURE_ITEMS, PATTERN_BOOK_ITEMS } from '../../content/items/furniture';
 import { FARMING_ITEMS } from '../../content/items/farming';
@@ -257,6 +259,8 @@ for (const i of [...TIER56_ITEMS, ...TIER78_ITEMS]) NEWER.add(i.id);
 for (const i of AMMO_ITEMS) if (i.tier >= 5) NEWER.add(i.id);
 // Nor do they make the off-hand pieces (POW-M9-22), which run to tier 8.
 for (const i of OFF_HAND_ITEMS) NEWER.add(i.id);
+// Nor accessories and poisons (POW-M12-20), which run to tier 8 too.
+for (const r of [...ACCESSORY_RECIPES, ...VENOM_RECIPES]) NEWER.add(r.result);
 const craftRecipes = Object.values(RECIPES).filter(
   (r) => !r.enchant && r.result !== '' && !NEWER.has(r.result),
 );
