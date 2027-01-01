@@ -121,10 +121,11 @@ export const CRAFTING = {
      */
     trace: { window: 130, width: 60, minSamples: 24, minCoverage: 90, atEnd: 970 },
     /**
-     * Rune stone: the rune draws itself once in `show` ticks and fades. Join its points in order.
-     * A point joined out of turn is a slip, which costs `slip` of the grade and lights the right one.
+     * Rune stone: join the rune's points in order, along its lines. A point joined out of turn is a
+     * slip, which costs `slip` of the grade. Until the first press a light runs along the whole rune
+     * in `show` ticks, rests for `rest` and runs again.
      */
-    rune: { window: 170, show: 40, reach: 110, slip: 5 },
+    rune: { window: 170, show: 50, rest: 15, reach: 110, slip: 5 },
   },
   /** Enchanting: how many affixes a piece may carry for each Enchanting band reached (0, 15). */
   enchantSlots: { 0: 1, 15: 2 } as Readonly<Record<number, number>>,

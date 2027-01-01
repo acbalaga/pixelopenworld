@@ -4851,7 +4851,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             stepGeom = { ...r, k: v.dpr / v.scale };
             const t = state.tick - cs.start;
             const still = settings.get().reducedMotion;
-            draw = (rr) => drawCraftStep(rr, r, view, waits ? 0 : t, still, waits);
+            draw = (rr) => drawCraftStep(rr, r, view, t, still, waits);
             // One short line in the strip under it: how it is played, then how each stroke went.
             const waits = stepWaits(cs);
             // How it is played, from the press that starts it until the first stroke is judged.

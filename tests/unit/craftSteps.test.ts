@@ -272,6 +272,54 @@ describe('the bake', () => {
   });
 });
 
+describe('the rune to follow (owner, 2027-01-01)', () => {
+  const runes = [
+    ...new Map(
+      Object.values(RECIPES)
+        .filter((r) => r.enchant)
+        .map((r) => [runeOf(r.id).join(), r.id]),
+    ).values(),
+  ];
+  const rect = { x: 0, y: 0, w: 100, h: 100 };
+  /** The colors on top at the middle of each line of the rune, and at the points of it. */
+  const seen = (s: StepInput, t: number, waits: boolean, still = false) => {
+    const top = new Map<string, string>();
+    drawCraftStep(
+      {
+        drawRect: (_l, x, y, w, h, c) => {
+          for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) top.set(`${i},${j}`, c);
+        },
+      },
+      rect,
+      stepView('rune', s, waits ? 0 : t),
+      t,
+      still,
+      waits,
+    );
+    const at = (x: number, y: number) => top.get(`${Math.round(x / 10)},${Math.round(y / 10)}`);
+    const pts = runeOf(s.recipe).map((i) => RUNE_POINTS[i]!);
+    return {
+      stone: at(500, 920),
+      lines: pts.slice(1).map((b, i) => at((pts[i]![0] + b[0]) / 2, (pts[i]![1] + b[1]) / 2)),
+    };
+  };
+  it('every line of every rune shows before the first press, and after it until it is joined', () => {
+    expect(runes.length).toBeGreaterThan(20);
+    for (const recipe of runes) {
+      const s: StepInput = { recipe, start: 9, taps: [] };
+      for (const still of [false, true])
+        for (const t of [0, 7, C.rune.show, C.rune.show + C.rune.rest, 200]) {
+          const v = seen(s, t, true, still);
+          for (const c of v.lines) expect(c, `${recipe} waits at ${t}`).not.toBe(v.stone);
+        }
+      const path = walk(runeOf(recipe).map((i) => RUNE_POINTS[i]!));
+      for (let n = 1; n <= path.length; n += 6) {
+        const v = seen({ ...s, samples: path.slice(0, n).flat() }, n, false);
+        for (const c of v.lines) expect(c, `${recipe} after ${n}`).not.toBe(v.stone);
+      }
+    }
+  });
+});
 describe('strokes and slips', () => {
   it('a beat takes the nearest tap, a missed one does not spoil the rest, and extra taps cost', () => {
     const id = 'recipe.herb_tea';
@@ -282,7 +330,7 @@ describe('strokes and slips', () => {
     expect(at(b.slice(1)).marks).toEqual([0, 2, 2, 2]);
     expect(at([3, ...b]).grade).toBe(C.grade - C.rhythm.stray);
   });
-  it('a rune joined out of turn costs a slip, lights the right point and can still be finished', () => {
+  it('a rune joined out of turn costs a slip, names the right point and can still be finished', () => {
     const id = 'recipe.enchant_power_1';
     const r = runeOf(id);
     const wrong = [0, 1, 2, 3, 4].find((i) => i !== r[0] && i !== r[1])!;
