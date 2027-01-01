@@ -240,7 +240,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.kestrel.tell':
     'North east, white stones standing in the fog. South, an oak so big a family could live in it. I will mark both on your map.',
   'dlg.tansy.greet':
-    'Welcome to the Lantern Hollow. Warm by the hearth, cold at the door, and soup always on.',
+    'Welcome to the Lantern Hollow. Warm by the hearth, soup always on, and no nuts. Something carries them off behind the yard.',
   'dlg.osric.greet':
     'Silk, salt, lamp oil, and a fair price for all three. What can the counter do for you?',
   'dlg.osric.c_shop': 'Show me the counter.',

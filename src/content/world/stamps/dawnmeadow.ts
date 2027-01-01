@@ -128,11 +128,14 @@ function stonecrop(): StampV2 {
   return b.toStamp('stonecrop');
 }
 
-/** Fernside: a broken arch at the forest edge, with the Waystone beside it. */
+/**
+ * Fernside: a broken arch at the forest edge, with the Waystone beside it. It was drawn with the same dark
+ * doorway as a dungeon's mouth, and people tried to go in (playtest 2027-01-01). You can walk through it.
+ */
 function fernsideArch(): StampV2 {
   const b = new StampBuilder(9, 6);
   b.rect(0, 2, 9, 4, Terrain.Dirt);
-  b.object(2, 2, 'tile.cave_arch');
+  b.object(1, 2, 'tile.way_side').object(2, 2, 'tile.arch_broken').object(3, 2, 'tile.way_side');
   b.object(1, 3, 'tile.rock');
   b.object(4, 4, 'tile.rock');
   b.place('fixture.waystone', 6, 4);
@@ -241,7 +244,7 @@ function farDen(): StampV2 {
   const b = new StampBuilder(14, 10);
   b.rect(0, 0, 14, 10, Terrain.Water);
   b.rect(3, 2, 9, 7, Terrain.Dirt);
-  b.object(7, 2, 'tile.cave_arch');
+  b.object(7, 2, 'tile.den_fallen');
   b.object(4, 3, 'tile.tree_dead_0_trunk');
   b.overhead(4, 3, 'tile.tree_dead_0_canopy');
   b.object(10, 4, 'tile.rock');

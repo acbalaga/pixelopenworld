@@ -33,7 +33,7 @@ const FLAT = [
   /^prop\.(mirage_(well|chest|traveler|palms)|salt_hole|sand_hatch)$/,
   /^tile\.(gd_solid|sand_bank|burrow|cliff_|mirror_gate|read_gate|rules_hall)/,
   // The Crown (POW-M9-08): the drift has no shadow, and stairs and gates lie in the ground.
-  /^prop\.(drift_stone_|cr_stair_|iron_door_back)/,
+  /^prop\.(way_|drift_stone_|cr_stair_|iron_door_back)/,
   /^tile\.(cr_solid|sky_|crown_cliff|kingroad_|whitepave_|undercobble_|giltfloor_|goldlitter_|pave_|carpet_court|stone_landing|storm_scorch|gold_leaves)/,
   // Dungeons: a wall face casts a band, furniture and litter an oval, and the rest lies flat.
   /^tile\.dg_(?!p_|l_|\w+_(face_\d|pillar)$)/,

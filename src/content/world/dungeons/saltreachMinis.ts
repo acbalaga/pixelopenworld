@@ -26,6 +26,7 @@ import {
   tablet,
   vent,
 } from './parts';
+import { LOOKS } from './looks';
 
 export const SR_MINI_CELL = 16;
 /** The first chunk row of the minis' rock. */
@@ -37,18 +38,18 @@ export const SR_MINI_ROW = 21;
  * as data. sm3 is Old Salt Mine's own stamp; sm10 is the Bell Buoy's islet, reached by boat.
  */
 export const SR_MINI_MOUTHS: Readonly<Record<string, { stamp?: string; x: number; y: number }>> = {
-  sm1: { stamp: 'dg_mouth_hatch', x: 135, y: 204 },
-  sm2: { stamp: 'dg_mouth_tower', x: 160, y: 204 },
+  sm1: { stamp: 'way_sm1', x: 135, y: 204 },
+  sm2: { stamp: 'way_sm2', x: 160, y: 204 },
   sm3: { x: 59, y: 173 },
-  sm4: { stamp: 'dg_mouth_arch', x: 85, y: 259 },
-  sm5: { stamp: 'dg_mouth_tower', x: 220, y: 44 },
-  sm6: { stamp: 'dg_mouth_arch', x: 205, y: 215 },
-  sm7: { stamp: 'dg_mouth_tomb', x: 210, y: 220 },
+  sm4: { stamp: 'way_sm4', x: 85, y: 259 },
+  sm5: { stamp: 'way_sm5', x: 220, y: 44 },
+  sm6: { stamp: 'way_sm6', x: 205, y: 215 },
+  sm7: { stamp: 'way_sm7', x: 210, y: 220 },
   sm8: { x: 264, y: 264 },
-  sm9: { stamp: 'dg_mouth_tower', x: 185, y: 204 },
+  sm9: { stamp: 'way_sm9', x: 185, y: 204 },
   sm10: { x: 0, y: 0 },
-  sm11: { stamp: 'dg_mouth_arch', x: 220, y: 53 },
-  sm12: { stamp: 'dg_mouth_tower', x: 232, y: 80 },
+  sm11: { stamp: 'way_sm11', x: 220, y: 53 },
+  sm12: { stamp: 'way_sm12', x: 232, y: 80 },
 };
 
 /** The Bell Buoy's islet: its stamp's top left, the hatch tile and the beach landing, in region tiles. */
@@ -214,6 +215,7 @@ export const SALT_DRIFT_LANDING = { x: 38, y: 693 } as const;
 // ---- sm3 Old Salt Mine: light sent round a hall of salt, over brine that stings. ----
 const sm3 = mini({
   n: 'sm3',
+  mouth: LOOKS.ladder,
   maps: {
     s1: [
       '#############',
@@ -569,6 +571,7 @@ const den = (n: 1 | 2): FixtureDef[] => [
 ];
 const sm8 = mini({
   n: 'sm8',
+  mouth: LOOKS.burrow,
   maps: {
     w1: [
       '#############',
@@ -684,6 +687,7 @@ const sm9 = mini({
 // ---- sm10 The Bell Buoy: boat only. A cask on the leak, and the hold below pumps itself dry. ----
 const sm10 = mini({
   n: 'sm10',
+  mouth: LOOKS.hold,
   maps: {
     b1: [
       '###########',

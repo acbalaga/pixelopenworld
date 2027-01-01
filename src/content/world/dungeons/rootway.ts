@@ -13,6 +13,7 @@ import type { FixtureDef, RoomDef } from '../fixtures';
 import { CELL, defineDungeon, type RoomSpec } from './build';
 import { roomMaps, type RoomKeys } from './draw';
 import type { DungeonDef, DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 /** Where the Rootway's grid starts in the region (tiles). */
 export const ROOTWAY_ORIGIN = { x: 4 * CELL, y: 12 * CELL } as const;
@@ -422,6 +423,7 @@ const D = defineDungeon({
     exit: M.at('r1', 'X'),
     kind: 'fixture.rootway_mouth',
     exitKind: 'fixture.rootway_exit',
+    more: LOOKS.roots,
   },
   def: {
     // Skills a character at this cave's tier has. Heavy Arms is for the secret only.

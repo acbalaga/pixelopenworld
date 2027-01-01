@@ -31,21 +31,21 @@ export const WW_MINI_ORIGIN = { x: 7 * 32, y: 14 * 32 } as const;
 /**
  * Where each mini-dungeon opens in the world: the stamp that marks it and its top left. The portal
  * is the stamp's bottom middle. Found once on the baked map (open ground with a free ring) and kept
- * as data. The cellar's hatch has no stamp: it is in the inn yard, inside Mossgate's own stamp.
+ * as data. The cellar's door has no stamp: it is part of Mossgate's own, under the roots behind the inn yard.
  */
 export const WW_MOUTHS: Readonly<Record<string, { stamp?: string; x: number; y: number }>> = {
-  wm1: { x: 178, y: 218 },
-  wm2: { stamp: 'dg_mouth_arch', x: 78, y: 189 },
-  wm3: { stamp: 'dg_mouth_tower', x: 49, y: 48 },
-  wm4: { stamp: 'dg_mouth_arch', x: 128, y: 117 },
-  wm5: { stamp: 'dg_mouth_hatch', x: 228, y: 276 },
-  wm6: { stamp: 'dg_mouth_arch', x: 47, y: 214 },
-  wm7: { stamp: 'dg_mouth_arch', x: 340, y: 181 },
-  wm8: { stamp: 'dg_mouth_arch', x: 150, y: 330 },
-  wm9: { stamp: 'dg_mouth_hatch', x: 300, y: 57 },
-  wm10: { stamp: 'dg_mouth_tomb', x: 110, y: 300 },
-  wm11: { stamp: 'dg_mouth_arch', x: 245, y: 41 },
-  wm12: { stamp: 'dg_mouth_tower', x: 141, y: 52 },
+  wm1: { x: 169, y: 218 },
+  wm2: { stamp: 'way_wm2', x: 78, y: 189 },
+  wm3: { stamp: 'way_wm3', x: 49, y: 48 },
+  wm4: { stamp: 'way_wm4', x: 128, y: 117 },
+  wm5: { stamp: 'way_wm5', x: 228, y: 276 },
+  wm6: { stamp: 'way_wm6', x: 47, y: 214 },
+  wm7: { stamp: 'way_wm7', x: 340, y: 181 },
+  wm8: { stamp: 'way_wm8', x: 150, y: 330 },
+  wm9: { stamp: 'way_wm9', x: 300, y: 57 },
+  wm10: { stamp: 'way_wm10', x: 110, y: 300 },
+  wm11: { stamp: 'way_wm11', x: 245, y: 41 },
+  wm12: { stamp: 'way_wm12', x: 141, y: 52 },
 };
 
 /** The portal of a mouth: the open middle of the stamp's bottom row. */

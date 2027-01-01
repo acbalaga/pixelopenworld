@@ -19,7 +19,7 @@ import { WAYS_WEST } from './west';
 const ID = 'dungeon.thornwall';
 export const THORNWALL_ORIGIN = { x: 0, y: 14 * 32 } as const;
 /** The gorge mouth, at the west end of the road. */
-export const THORNWALL_MOUTH = { stamp: 'dg_mouth_arch', x: 26, y: 152 } as const;
+export const THORNWALL_MOUTH = { stamp: 'way_tw', x: 26, y: 152 } as const;
 /** What is left of the keep, out in the open above the gorge (`stamps/dawnmeadow`), region tiles. */
 export const THORNWALL_KEEP = { stamp: 'thornwall_keep', x: 41, y: 104 } as const;
 /** The foot of the tower's door, into the keep's upper room. */

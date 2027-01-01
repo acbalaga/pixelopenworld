@@ -18,6 +18,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
 import { chest, diveHole, flood, gate, lever, reading, skilled } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.the_still';
 export const STILL_ORIGIN = { x: 0, y: 12 * 32 } as const;
@@ -286,6 +287,7 @@ export function stillAt(mouth: { x: number; y: number }) {
       exit: M.at('t1', 'X'),
       kind: 'fixture.st_mouth',
       exitKind: 'fixture.st_exit',
+      more: LOOKS.opening,
     },
     def: {
       skills: ['skill.alchemy'],

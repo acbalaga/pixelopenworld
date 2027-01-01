@@ -10,4 +10,6 @@ export const MOVED_OBJECTS: readonly { region: string; kind: string; x: number; 
   { region: 'frostspine', kind: 'fixture.fs_clock_post', x: 147, y: 75 },
   { region: 'saltreach', kind: 'fixture.sr_req_pier_song', x: 241, y: 153 },
   { region: 'ironvale', kind: 'fixture.iv_req_inn_song', x: 142, y: 185 },
+  // The Lantern Hollow's cellar opened in the gate of the inn yard (playtest 2027-01-01).
+  { region: 'whisperwood', kind: 'fixture.wm1_mouth', x: 179, y: 219 },
 ];

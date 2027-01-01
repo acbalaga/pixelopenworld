@@ -23,6 +23,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
 import { chest, diveHole, flood, gate, lever, reading, skilled } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.the_weir';
 /** The loft's floor, two tiles below the way out to the Glass Desert, in region tiles. */
@@ -350,6 +351,7 @@ export function weirAt(
       exit: M.at('w1', 'X'),
       kind: 'fixture.wr_mouth',
       exitKind: 'fixture.wr_exit',
+      more: LOOKS.opening,
     },
     def: {
       skills: ['skill.alchemy', 'skill.stealth'],
@@ -365,6 +367,7 @@ export function weirAt(
         at: out.yard,
         kind: 'fixture.wr_yard',
         outKind: 'fixture.wr_yard_out',
+        look: LOOKS.opening,
       },
       {
         room: 'w7',
@@ -372,6 +375,7 @@ export function weirAt(
         at: out.culvert,
         kind: 'fixture.wr_culvert_door',
         outKind: 'fixture.wr_culvert_mouth',
+        look: LOOKS.opening,
       },
     ],
     parts: PARTS,

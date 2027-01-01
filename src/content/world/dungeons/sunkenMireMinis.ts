@@ -7,6 +7,7 @@ import type { FixtureDef } from '../fixtures';
 import { addRounds } from '../rounds';
 import { miniMaker } from './miniKit';
 import { chest, diveHole, flood, gate, lever, reading, rung, target, thrower, vent } from './parts';
+import { LOOKS } from './looks';
 
 export const SM_MINI_ORIGIN = { x: 0, y: 16 * 32 } as const;
 
@@ -18,20 +19,20 @@ export const SM_MINI_ORIGIN = { x: 0, y: 16 * 32 } as const;
 export const SM_MOUTHS: Readonly<Record<string, { stamp?: string; x: number; y: number }>> = {
   // A hatch in the boards of the Dry Boot's walk, between two casks.
   mm1: { x: 157, y: 193 },
-  mm2: { stamp: 'dg_mouth_hatch', x: 150, y: 48 },
-  mm3: { stamp: 'dg_mouth_arch', x: 70, y: 179 },
-  mm4: { stamp: 'dg_mouth_tower', x: 242, y: 54 },
+  mm2: { stamp: 'way_mm2', x: 150, y: 48 },
+  mm3: { stamp: 'way_mm3', x: 70, y: 179 },
+  mm4: { stamp: 'way_mm4', x: 242, y: 54 },
   // The foot of the drowned bell tower, on its island.
   mm5: { x: 270, y: 80 },
-  mm6: { stamp: 'dg_mouth_arch', x: 285, y: 173 },
-  mm7: { stamp: 'dg_mouth_arch', x: 141, y: 275 },
+  mm6: { stamp: 'way_mm6', x: 285, y: 173 },
+  mm7: { stamp: 'way_mm7', x: 141, y: 275 },
   // A hatch by the eel loft's door in Lowlight.
   mm8: { x: 265, y: 235 },
-  mm9: { stamp: 'dg_mouth_tomb', x: 61, y: 240 },
+  mm9: { stamp: 'way_mm9', x: 61, y: 240 },
   // Under the boat landing's boards.
   mm10: { x: 330, y: 263 },
-  mm11: { stamp: 'dg_mouth_tomb', x: 91, y: 60 },
-  mm12: { stamp: 'dg_mouth_hatch', x: 46, y: 330 },
+  mm11: { stamp: 'way_mm11', x: 91, y: 60 },
+  mm12: { stamp: 'way_mm12', x: 46, y: 330 },
 };
 
 export const smMouthPortal = (n: string): { x: number; y: number } => {
@@ -48,6 +49,7 @@ const FLUE = { radius: 22, telegraph: 36, active: 14, period: 110, damage: 34 } 
 // ---- mm1 Dry Boot Cellar: Blackleeches in the flooded beer cellar. A tub of salt, tipped in, clears them out. ----
 const mm1 = mini({
   n: 'mm1',
+  mouth: LOOKS.trapdoor,
   maps: {
     c1: [
       '#############',
@@ -221,6 +223,7 @@ const mm4 = mini({
 // ---- mm5 Bell Tower Stair: down through the flooded floors, one breath each. The small bell lies at the bottom. ----
 const mm5 = mini({
   n: 'mm5',
+  mouth: LOOKS.steps,
   maps: {
     b1: [
       '###########',
@@ -374,6 +377,7 @@ const mm7 = mini({
 // ---- mm8 Eel Works: sluices that move the eels, and you. Drain the lower race, then fill the upper one from the middle. ----
 const mm8 = mini({
   n: 'mm8',
+  mouth: LOOKS.sluice,
   maps: {
     e1: [
       '##############',
@@ -483,6 +487,7 @@ const floatRaft = (
 // ---- mm10 Smugglers' Float: rafts that drift apart on the tide under the landing. Mind which one you are on. ----
 const mm10 = mini({
   n: 'mm10',
+  mouth: LOOKS.hold,
   maps: {
     f1: [
       '#############',
