@@ -40,6 +40,10 @@ export const place = (id: string, area: PlaceDef['area'], indoors: boolean): Pla
   indoors,
 });
 
+/** The waysides of a land as places, in the order of their spots. */
+export const waysidePlaces = (spots: Readonly<Record<string, PlaceSpot>>): PlaceDef[] =>
+  Object.keys(spots).map((id) => place(id, 'wayside', false));
+
 /** A place from a rectangle and slots in a stamp's own tiles. */
 export const spot = (
   o: { x: number; y: number },

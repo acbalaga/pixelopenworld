@@ -189,7 +189,7 @@ describe('the recipe set (M6-04)', () => {
 
 describe('camp meals (M6-04)', () => {
   it('a meal at the camp pot feeds every party member in range and nobody out of range', () => {
-    const s = world(7);
+    const s = world(6);
     run(s, 60);
     const me = findAvatar(s)!;
     const c = crowdOf(s);

@@ -105,13 +105,13 @@ describe('online count over a simulated real week', () => {
     return out;
   };
 
-  // One of them is always on and three keep their own hours (POW-M10-06): 50 at the very most, not 48.
-  it('stays between 18 and 50, peaks 20:00 to 23:00 on weekdays and troughs 03:00 to 07:00', () => {
+  // Half as many again are online since the crowd was spread over every land (POW-M12-16).
+  it('stays between 22 and 86, peaks 20:00 to 23:00 on weekdays and troughs 03:00 to 07:00', () => {
     for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
       const w = week(seed, 0);
       const ns = w.map((s) => s.n);
-      expect(Math.min(...ns), `seed ${seed} min`).toBeGreaterThanOrEqual(18);
-      expect(Math.max(...ns), `seed ${seed} max`).toBeLessThanOrEqual(50);
+      expect(Math.min(...ns), `seed ${seed} min`).toBeGreaterThanOrEqual(22);
+      expect(Math.max(...ns), `seed ${seed} max`).toBeLessThanOrEqual(86);
       const hourly = (weekday: boolean): number[] =>
         Array.from({ length: 24 }, (_, hr) => {
           const xs = w.filter(

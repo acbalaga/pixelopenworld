@@ -3,8 +3,11 @@
  * seconds, so 0.3 lines a minute is about one line every seven seconds.
  */
 export const CHAT = {
-  /** Lines of budget a channel earns per online (or nearby) Traveler per in-game minute, at full hour. */
-  tokensPerSpeaker: { world: 0.0075, local: 0.012 },
+  /**
+   * Lines of budget a channel earns per online (or nearby) Traveler per in-game minute, at full hour.
+   * World's was 0.0075 until half as many again were online (POW-M12-16): chat is no faster for it.
+   */
+  tokensPerSpeaker: { world: 0.005, local: 0.012 },
   /** The most unspent budget a channel keeps, so a quiet spell does not store up a flood. */
   tokenCap: 3,
   /** The share of the budget by real local hour. Quiet hours are quiet: 04:00 is a fifth of 21:00. */

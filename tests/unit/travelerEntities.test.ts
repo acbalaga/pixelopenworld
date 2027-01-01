@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OUTCOME, PROGRESS } from '../../src/content/balance/travelers';
+import { OUTCOME, PROGRESS, OUTING, TOWN_PULL } from '../../src/content/balance/travelers';
 import { createAvatar } from '../../src/sim/avatar';
 import { spawnCreature } from '../../src/sim/combat/enemy';
 import { stepWorld } from '../../src/sim/step';
@@ -132,10 +132,19 @@ describe('the round trip', () => {
     const outcome = OUTCOME as { deathChance: number };
     const kept = outcome.deathChance;
     outcome.deathChance = 0;
+    // The two runs have the player in different places, and the crowd leans toward the player
+    // (POW-M12-16). It does not for this comparison.
+    const out = OUTING as { near: number; playerInTown: number; playerOut: number };
+    const town = TOWN_PULL as { near: number; stay: number };
+    const leans = [{ ...out }, { ...town }] as const;
+    Object.assign(out, { near: 1, playerInTown: 1, playerOut: 1 });
+    Object.assign(town, { near: 1, stay: 0 });
     try {
       roundTrips();
     } finally {
       outcome.deathChance = kept;
+      Object.assign(out, leans[0]);
+      Object.assign(town, leans[1]);
     }
   }, 120_000);
 

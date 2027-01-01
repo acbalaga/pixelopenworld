@@ -12,6 +12,7 @@ import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
+import { WAYS, WAYSIDE_SPOTS } from './people/ways';
 import { SUNKEN_MIRE_POIS } from './pois/pois';
 import { SM_REGION_SECRETS } from './pois/secrets';
 import { smRequestDefs, smRequestStrings } from './requests/authored';
@@ -70,7 +71,7 @@ export const PACK: RegionPack = {
   threads: SM_THREADS,
   pois: { defs: byId(SUNKEN_MIRE_POIS), secrets: SM_REGION_SECRETS },
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
-  places: { defs: PLACES, spots: PLACE_SPOTS },
+  places: { defs: PLACES, spots: { ...PLACE_SPOTS, ...WAYSIDE_SPOTS }, ways: WAYS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
   strings: {
     requests: smRequestStrings(),

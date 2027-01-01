@@ -22,6 +22,7 @@ import { FRIEND_LIST, PARTNER_GIFTS } from './people/friendship';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
+import { WAYS, WAYSIDE_SPOTS } from './people/ways';
 import { DAWNMEADOW_POIS } from './pois/pois';
 import { REGION_SECRETS } from './pois/secrets';
 import { authoredDefs, authoredStrings } from './requests/authored';
@@ -61,7 +62,7 @@ export const PACK: RegionPack = {
   requests: { ...FIRST_MAP_REQUESTS, ...authoredDefs() },
   threads: THREADS,
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
-  places: { defs: PLACES, spots: PLACE_SPOTS },
+  places: { defs: PLACES, spots: { ...PLACE_SPOTS, ...WAYSIDE_SPOTS }, ways: WAYS },
   pois: { defs: byId(DAWNMEADOW_POIS), secrets: REGION_SECRETS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
   chat: { rumors: CHAT_RUMORS, mapRumors: MAP_RUMORS },

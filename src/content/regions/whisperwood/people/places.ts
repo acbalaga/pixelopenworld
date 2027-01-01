@@ -1,6 +1,7 @@
-import { place as at } from '../../../people/kit';
+import { place as at, waysidePlaces } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
+import { WAYSIDE_SPOTS } from './ways';
 
 const moss = (id: string, indoors: boolean): PlaceDef => at(`mossgate.${id}`, 'mossgate', indoors);
 
@@ -38,8 +39,10 @@ export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(
     at('whisperwood.root_walk', 'whisperwood', false),
     at('whisperwood.hermit_stump', 'whisperwood', true),
     at('whisperwood.eaves', 'whisperwood', false),
+    // The waysides out in the land (POW-M12-16), last so the saved place indices hold.
+    ...waysidePlaces(WAYSIDE_SPOTS),
   ].map((p) => {
-    const spot = PLACE_SPOTS[p.id];
+    const spot = PLACE_SPOTS[p.id] ?? WAYSIDE_SPOTS[p.id];
     return [p.id, spot ? { ...p, spot } : p];
   }),
 );

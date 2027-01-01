@@ -24,7 +24,7 @@ Travelers progress at roughly the pace of a moderately active player, keyed to t
 
 ### Presence
 
-- About 20 to 45 are online at a time depending on real time of day. Evenings are busy.
+- About 25 to 75 are online at a time depending on real time of day, spread over every land (about 20 in Dawnmeadow and 5 to 8 in each other land of an evening). Evenings are busy.
 - Online Travelers exist somewhere in the world doing something appropriate. Those near the player are simulated as full entities. Those elsewhere are simulated abstractly (location, activity, outcomes) at a coarse tick.
 - They gather, fight, craft, sell, idle in town squares, sit at the inn, go AFK at the fountain, dance at festivals.
 - They are seen arriving and leaving by Waystone, and logging out (a brief shimmer).
