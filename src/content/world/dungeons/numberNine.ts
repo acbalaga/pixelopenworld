@@ -23,6 +23,7 @@ import { roomMaps, type RoomKeys } from './draw';
 import { basket, chest, gate, reading, skilled, torch } from './parts';
 import type { DungeonEdge } from './types';
 import type { FixtureDef } from '../fixtures';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.number_nine';
 export const NUMBER_NINE_ORIGIN = { x: 0, y: 14 * 32 } as const;
@@ -354,6 +355,7 @@ export function numberNineAt(
       exit: M.at('n1', 'X'),
       kind: 'fixture.nn_mouth',
       exitKind: 'fixture.nn_exit',
+      more: LOOKS.opening,
     },
     def: {
       // A guarded lantern lies in the office; Delving and Ember help, and are not needed.

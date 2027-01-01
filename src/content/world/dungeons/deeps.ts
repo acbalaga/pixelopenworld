@@ -13,7 +13,7 @@ import type { DungeonEdge } from './types';
 const ID = 'dungeon.deeps';
 export const DEEPS_ORIGIN = { x: 0, y: 12 * 32 } as const;
 /** The way down: a mine mouth south of the quarry camp. */
-export const DEEPS_MOUTH = { stamp: 'dg_mouth_arch', x: 175, y: 63 } as const;
+export const DEEPS_MOUTH = { stamp: 'way_sd', x: 175, y: 63 } as const;
 
 /** The rooms as they lie. Capitals are the two ends of a way between rooms. */
 const M = roomMaps({

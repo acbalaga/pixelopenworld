@@ -12,6 +12,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
 import { block, chest, gate, target, thrower } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.hollow_oak';
 export const HOLLOW_OAK_ORIGIN = { x: 7 * 32, y: 12 * 32 } as const;
@@ -200,6 +201,7 @@ export const hollowOakAt = (mouth: { x: number; y: number }) =>
       exit: M.at('h1', 'X'),
       kind: 'fixture.ho_mouth',
       exitKind: 'fixture.ho_exit',
+      more: LOOKS.opening,
     },
     def: {
       // Targets answer to any shot, arrow or bolt. The heartwood drop is Athletics.

@@ -32,9 +32,9 @@ export { WENDING_ORIGIN } from './wending';
 /** Mouths in the open world, region tiles of the portal, and the stamp that marks each. */
 export const WW_DUNGEON_MOUTHS = {
   // Under the Wending's wood, north of Mossgate.
-  wending: { stamp: 'dg_mouth_arch', x: 220, y: 99 },
+  wending: { stamp: 'way_wd', x: 220, y: 99 },
   // Under the Hollow Oak's south roots.
-  spinners: { stamp: 'dg_mouth_arch', x: 289, y: 226 },
+  spinners: { stamp: 'way_sp', x: 289, y: 226 },
 } as const;
 /**
  * The causeway's way in: midway along its stones, where they go down into a drowned gatehouse.

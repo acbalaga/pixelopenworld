@@ -359,11 +359,16 @@ export const WHISPERWOOD_FISHING_SPOTS = {
 const placements: Placement[] = [
   // The ways to the other regions (POW-M8-10 part A).
   ...crossingsIn('whisperwood'),
-  // The far ends of Thornwall Pass and the badger tunnels: an arch each, so a way back down is seen
-  // before it is stepped into (POW-M8-35).
-  ...Object.values(WAYS_WEST).flatMap((w) => [
+  // The far ends of Thornwall Pass and the badger tunnels: each looks as its near end does, so a way back
+  // down is seen before it is stepped into (POW-M8-35).
+  ...(
+    [
+      [WAYS_WEST.thornwall, 'way_tw'],
+      [WAYS_WEST.sett, 'way_m2'],
+    ] as const
+  ).flatMap(([w, look]) => [
     at(w.kind, w.wood.x, w.wood.y),
-    stamp('dg_mouth_arch', w.wood.x - 1, w.wood.y - 1),
+    stamp(look, w.wood.x - 1, w.wood.y - 1),
   ]),
   // A trail camp where the Fernside climb came out (POW-M8-38), so the path still leads somewhere.
   stamp('lean_to', 345, 109),

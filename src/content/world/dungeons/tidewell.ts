@@ -14,6 +14,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
 import { chest, gate, lever, reading } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.tidewell';
 export const TIDEWELL_ORIGIN = { x: 0, y: 12 * 32 } as const;
@@ -238,6 +239,7 @@ export const tidewellAt = (mouth: { x: number; y: number }) =>
       exit: M.at('t1', 'X'),
       kind: 'fixture.tdw_mouth',
       exitKind: 'fixture.tdw_exit',
+      more: LOOKS.tidewell,
     },
     def: {
       skills: [],

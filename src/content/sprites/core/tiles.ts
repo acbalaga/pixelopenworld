@@ -712,6 +712,21 @@ const shutRooms: readonly TileDef[] = [
   ].map((n) => solidTile(`tile.sr_${n}`)),
 ];
 
+/**
+ * The ways into the dungeons (POW-M9-35, `gen/entrances`), a picture each. The first lot took the place of a
+ * plain arch whose tile was open ground, and a save may have been made on it, so theirs stays open.
+ */
+const entrances: readonly TileDef[] = [
+  ...['m2', 'm6', 'm7', 'm4', 'm8', 'm9', 'm11', 'wm2', 'wm4', 'wm6', 'wm7', 'wm8', 'wm11', 'sm4', 'sm6', 'sm11', 'im2', 'im5', 'im8', 'im10', 'mm3', 'mm6', 'mm7', 'fm3', 'fm4', 'fm6', 'fm8', 'gm2', 'gm3', 'gm6', 'gm7', 'gm8', 'gm12', 'cm4', 'cm5', 'cm6', 'cm7', 'cm10', 'um', 'sd', 'tw', 'wd', 'sp'].map((n) =>
+    solidTile(`tile.way_${n}`, { collision: 'none' }),
+  ),
+  ...['m3', 'm5', 'm10', 'm12', 'wm3', 'wm5', 'wm9', 'wm10', 'wm12', 'sm1', 'sm2', 'sm5', 'sm7', 'sm9', 'sm12', 'im4', 'im6', 'im7', 'im11', 'im12', 'mm2', 'mm4', 'mm9', 'mm11', 'mm12', 'fm2', 'fm5', 'fm7', 'fm9', 'fm10', 'fm11', 'gm1', 'gm4', 'gm5', 'gm9', 'gm10', 'cm1', 'cm2', 'cm3', 'cm8', 'cm9', 'cm12', 'wm1', 'side'].map((n) => solidTile(`tile.way_${n}`)),
+  // Ruins, and no way in: the arch at Fernside, and a den across the water.
+  solidTile('tile.arch_broken', { collision: 'none' }),
+  solidTile('tile.den_fallen'),
+  { ...detailTile('tile.nutshells'), tags: [] },
+];
+
 export const CORE_TILES: readonly TileDef[] = [
   ...terrain,
   ...generated,
@@ -727,4 +742,5 @@ export const CORE_TILES: readonly TileDef[] = [
   ...crown,
   ...unwritten,
   ...shutRooms,
+  ...entrances,
 ];

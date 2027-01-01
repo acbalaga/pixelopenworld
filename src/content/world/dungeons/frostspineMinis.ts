@@ -23,6 +23,7 @@ import {
   wind,
   windbreak,
 } from './parts';
+import { LOOKS } from './looks';
 
 export const FS_MINI_ORIGIN = { x: 0, y: 16 * 32 } as const;
 
@@ -34,16 +35,16 @@ export const FS_MINI_ORIGIN = { x: 0, y: 16 * 32 } as const;
 export const FS_MOUTHS: Readonly<Record<string, { stamp?: string; x: number; y: number }>> = {
   // A hatch in the guesthouse's yard.
   fm1: { x: 241, y: 236 },
-  fm2: { stamp: 'dg_mouth_hatch', x: 230, y: 339 },
-  fm3: { stamp: 'fs_mouth_tree', x: 157, y: 309 },
-  fm4: { stamp: 'fs_mouth_ice', x: 98, y: 205 },
-  fm5: { stamp: 'dg_mouth_hatch', x: 335, y: 312 },
-  fm6: { stamp: 'fs_mouth_arch', x: 111, y: 286 },
-  fm7: { stamp: 'fs_mouth_cairn', x: 61, y: 96 },
-  fm8: { stamp: 'fs_mouth_ice', x: 222, y: 96 },
-  fm9: { stamp: 'dg_mouth_tower', x: 304, y: 128 },
-  fm10: { stamp: 'dg_mouth_hatch', x: 250, y: 96 },
-  fm11: { stamp: 'fs_mouth_cairn', x: 163, y: 32 },
+  fm2: { stamp: 'way_fm2', x: 230, y: 339 },
+  fm3: { stamp: 'way_fm3', x: 157, y: 309 },
+  fm4: { stamp: 'way_fm4', x: 98, y: 205 },
+  fm5: { stamp: 'way_fm5', x: 335, y: 312 },
+  fm6: { stamp: 'way_fm6', x: 111, y: 286 },
+  fm7: { stamp: 'way_fm7', x: 61, y: 96 },
+  fm8: { stamp: 'way_fm8', x: 222, y: 96 },
+  fm9: { stamp: 'way_fm9', x: 304, y: 128 },
+  fm10: { stamp: 'way_fm10', x: 250, y: 96 },
+  fm11: { stamp: 'way_fm11', x: 163, y: 32 },
   // The door at the foot of the frozen beacon.
   fm12: { x: 271, y: 76 },
 };
@@ -62,6 +63,7 @@ const CHILL = 40;
 // ---- fm1 Guesthouse Cellar: Pine Martens in the cheese. Chase them, or bait the box and let them come. ----
 const fm1 = mini({
   n: 'fm1',
+  mouth: LOOKS.trapdoor,
   maps: {
     c1: [
       '#############',

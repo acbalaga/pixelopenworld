@@ -16,19 +16,19 @@ export const GD_MINI_ORIGIN = { x: 0, y: 15 * 32 } as const;
  * bottom middle.
  */
 export const GD_MOUTHS: Readonly<Record<string, { stamp?: string; x: number; y: number }>> = {
-  gm1: { stamp: 'gd_mouth_well', x: 188, y: 318 },
-  gm2: { stamp: 'gd_mouth_den', x: 120, y: 192 },
-  gm3: { stamp: 'gd_mouth_den', x: 254, y: 290 },
-  gm4: { stamp: 'gd_mouth_city', x: 246, y: 220 },
-  gm5: { stamp: 'gd_mouth_city', x: 180, y: 222 },
-  gm6: { stamp: 'gd_mouth_slot', x: 130, y: 97 },
-  gm7: { stamp: 'gd_mouth_slot', x: 166, y: 66 },
-  gm8: { stamp: 'gd_mouth_salt', x: 62, y: 245 },
-  gm9: { stamp: 'gd_mouth_glass', x: 307, y: 152 },
-  gm10: { stamp: 'gd_mouth_glass', x: 343, y: 39 },
+  gm1: { stamp: 'way_gm1', x: 188, y: 318 },
+  gm2: { stamp: 'way_gm2', x: 120, y: 192 },
+  gm3: { stamp: 'way_gm3', x: 254, y: 290 },
+  gm4: { stamp: 'way_gm4', x: 246, y: 220 },
+  gm5: { stamp: 'way_gm5', x: 180, y: 222 },
+  gm6: { stamp: 'way_gm6', x: 130, y: 97 },
+  gm7: { stamp: 'way_gm7', x: 166, y: 66 },
+  gm8: { stamp: 'way_gm8', x: 62, y: 245 },
+  gm9: { stamp: 'way_gm9', x: 307, y: 152 },
+  gm10: { stamp: 'way_gm10', x: 343, y: 39 },
   // The sand has it, two days in three.
   gm11: { x: 223, y: 60 },
-  gm12: { stamp: 'gd_mouth_slot', x: 328, y: 203 },
+  gm12: { stamp: 'way_gm12', x: 328, y: 203 },
 };
 
 export const gdMouthPortal = (n: string): { x: number; y: number } => {

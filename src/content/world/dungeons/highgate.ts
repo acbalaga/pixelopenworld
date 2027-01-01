@@ -25,6 +25,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
 import { chest, gate, lever, reading, skilled } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.highgate';
 export const HIGHGATE_ORIGIN = { x: 128, y: 16 * 32 } as const;
@@ -365,6 +366,7 @@ export function highgateAt(mouth: { x: number; y: number }) {
       exit: M.at('h1', 'X'),
       kind: 'fixture.hg_mouth',
       exitKind: 'fixture.hg_exit',
+      more: LOOKS.opening,
     },
     def: {
       // The fight or the Master Key; the key asks Smithing and Tinkering.
@@ -381,6 +383,7 @@ export function highgateAt(mouth: { x: number; y: number }) {
         at: HIGHGATE_YARD_DOOR,
         kind: 'fixture.hg_yard',
         outKind: 'fixture.hg_yard_out',
+        look: LOOKS.steps,
       },
       {
         room: 'h8',
@@ -388,6 +391,7 @@ export function highgateAt(mouth: { x: number; y: number }) {
         at: HIGHGATE_CHIMNEY_DOOR,
         kind: 'fixture.hg_hatch',
         outKind: 'fixture.hg_hatch_out',
+        look: LOOKS.opening,
       },
     ],
     parts: PARTS,

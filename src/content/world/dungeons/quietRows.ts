@@ -19,6 +19,7 @@ import { roomMaps } from './draw';
 import { addRounds, type RoundPoint } from '../rounds';
 import { chest, gate, lever, reading } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.quiet_rows';
 export const QUIET_ROWS_ORIGIN = { x: 7 * 32, y: 12 * 32 } as const;
@@ -258,6 +259,7 @@ export function quietRowsAt(mouth: { x: number; y: number }) {
       exit: M.at('r1', 'X'),
       kind: 'fixture.qr_mouth',
       exitKind: 'fixture.qr_exit',
+      more: LOOKS.opening,
     },
     def: {
       skills: ['skill.stealth'],

@@ -23,6 +23,7 @@ import {
   vent,
   waylight,
 } from './parts';
+import { LOOKS } from './looks';
 
 export const IV_MINI_ORIGIN = { x: 0, y: 18 * 32 } as const;
 
@@ -35,20 +36,20 @@ export const IV_MINI_ORIGIN = { x: 0, y: 18 * 32 } as const;
 export const IV_MOUTHS: Readonly<Record<string, { stamp?: string; x: number; y: number }>> = {
   // A hatch in the lane south of the Broken Pick's yard.
   im1: { x: 144, y: 193 },
-  im2: { stamp: 'dg_mouth_arch', x: 104, y: 218 },
+  im2: { stamp: 'way_im2', x: 104, y: 218 },
   // A trap in the cobbles past the stamp mill's race, off the square.
   im3: { x: 198, y: 162 },
-  im4: { stamp: 'dg_mouth_tower', x: 46, y: 114 },
-  im5: { stamp: 'dg_mouth_arch', x: 216, y: 305 },
-  im6: { stamp: 'dg_mouth_hatch', x: 318, y: 107 },
-  im7: { stamp: 'dg_mouth_tomb', x: 85, y: 54 },
-  im8: { stamp: 'dg_mouth_arch', x: 294, y: 76 },
+  im4: { stamp: 'way_im4', x: 46, y: 114 },
+  im5: { stamp: 'way_im5', x: 216, y: 305 },
+  im6: { stamp: 'way_im6', x: 318, y: 107 },
+  im7: { stamp: 'way_im7', x: 85, y: 54 },
+  im8: { stamp: 'way_im8', x: 294, y: 76 },
   // The assay office's back steps.
   im9: { x: 185, y: 195 },
-  im10: { stamp: 'dg_mouth_arch', x: 86, y: 277 },
-  im11: { stamp: 'dg_mouth_hatch', x: 138, y: 234 },
+  im10: { stamp: 'way_im10', x: 86, y: 277 },
+  im11: { stamp: 'way_im11', x: 138, y: 234 },
   // The storm hut's cellar, a few steps below the pass shelter.
-  im12: { stamp: 'dg_mouth_hatch', x: 206, y: 50 },
+  im12: { stamp: 'way_im12', x: 206, y: 50 },
 };
 
 /** The portal of a mouth: the open middle of the stamp's bottom row. */
@@ -63,6 +64,7 @@ const mini = miniMaker({ id: 'ironvale', origin: () => IV_MINI_ORIGIN, mouth: iv
 // ---- im1 Broken Pick Cellar: Tunnel Rats in the ale stores; a cask rolled down the cellar holds the trap door open. ----
 const im1 = mini({
   n: 'im1',
+  mouth: LOOKS.trapdoor,
   maps: {
     c1: [
       '#############',
@@ -156,6 +158,7 @@ const im2 = mini({
 // ---- im3 Stamp Mill: the stamps still fall in their rows, each on its beat; walk the gaps between them. ----
 const im3 = mini({
   n: 'im3',
+  mouth: LOOKS.plate,
   maps: {
     h1: [
       '#############',
@@ -399,6 +402,7 @@ const im8 = mini({
 // ---- im9 Assay Vault: the old ledgers (Deciphering) and a tally give the order of three bells. ----
 const im9 = mini({
   n: 'im9',
+  mouth: LOOKS.vault,
   maps: {
     v1: [
       '#############',
