@@ -190,7 +190,8 @@ export const UI_STRINGS = {
     head: 'Head',
     body: 'Body',
     legs: 'Legs',
-    accessory: 'Accessory',
+    accessory: 'Accessory 1',
+    accessory2: 'Accessory 2',
   },
   slotEmpty: 'Empty',
   /** A gear slot's sheet and what goes with it (POW-M8-29). */
@@ -203,6 +204,8 @@ export const UI_STRINGS = {
     nothing: 'Nothing worn here.',
     fits: 'From your bag',
     noFits: 'Nothing in your bag fits here.',
+    /** On the two accessory slots (POW-M12-20). */
+    pair: 'You wear two accessories, never two of a kind. Make more at the tinker bench.',
     wear: 'Wear',
     wearNamed: 'Wear {name}. {versus}',
     takeOff: 'Take off',
@@ -333,6 +336,17 @@ export const UI_STRINGS = {
     arrowPct: 'Arrows hit {n}% harder',
     arrowSavePct: '{n}% of arrows are not used up',
     staggerPct: 'Blows stagger {n}% faster',
+    // What the accessories add (POW-M12-20).
+    blockStaPct: 'A block costs {n}% less Stamina',
+    dodgeHp: 'A perfect dodge gives {n} Health back',
+    dotPct: 'Your burns, bleeding and poison do {n}% more',
+    songTicksPct: 'Songs last {n}% longer',
+    healPct: 'Your Mending heals {n}% more',
+    companionPct: 'Your companion hits {n}% harder',
+    noticedPct: 'Creatures notice you from {n}% less far',
+    sweetOne: 'A slightly wider sweet spot when gathering',
+    sweetWindowTicks: 'A wider sweet spot when gathering (+{n})',
+    fineScore: 'Crafts come out Fine more often (+{n})',
   },
   // How fast a weapon swings, as a word (POW-M6-31). Never a number.
   detailSpeed: { quick: 'Quick', steady: 'Steady', heavy: 'Heavy' },
@@ -354,6 +368,9 @@ export const UI_STRINGS = {
     fallProof: 'a slip or a fall costs you nothing',
     sureCraft: 'your next craft cannot go wrong, and uses this up',
   } as Readonly<Record<string, string>>,
+  /** A poison for a weapon (POW-M12-20). */
+  detailCoat: 'For {min} min, every blow or arrow poisons. It bites as hard as your weapon',
+  detailCoatMore: 'For {min} min, every blow or arrow poisons, {n}% harder than the plainest oil',
   detailBomb: {
     fire: 'Thrown at the foe ahead. The ground burns for {sec} s, and burns you too if you stand in it',
     smoke:
@@ -393,6 +410,8 @@ export const UI_STRINGS = {
     viewRecipes: 'Recipes',
     viewTry: 'Try',
     viewRepair: 'Repair',
+    /** Every accessory, on a tab of its own at the tinker bench (POW-M12-20). */
+    viewTrinkets: 'Trinkets',
     none: 'Nothing in your bag can go in.',
     noRecipes: 'Nothing is made here.',
     /** A recipe past what this land's stations make, and one that only a certain forge does. */
@@ -632,6 +651,7 @@ export const UI_STRINGS = {
     planted: 'Hold the Line',
     second_breath: 'Second Breath',
     encore: 'The Whole Room',
+    envenomed: 'Poisoned weapon',
   },
   statusRules: {
     burning: 'Takes fire damage over time.',
@@ -664,6 +684,7 @@ export const UI_STRINGS = {
     planted: 'Standing firm: a melee blow is turned back on whoever strikes it.',
     second_breath: 'One blow that would fell you leaves 1 Health.',
     encore: 'Stamina and Focus come back faster, and more hits are critical.',
+    envenomed: 'Every blow of your weapon poisons.',
   },
   statusWinded: 'Out of breath',
   bagFull: 'Bag is full',

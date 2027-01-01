@@ -149,7 +149,9 @@ describe('caster cloth and charms (POW-M9-18)', () => {
   });
 
   it('every tier of caster cloth and every charm carries magic, and no iron does', () => {
-    const has = (id: string): boolean => (ITEMS[id]?.equip?.mods?.length ?? 0) > 0;
+    const magic = ['focMax', 'focRegen', 'spellPct', 'focCostPct'];
+    const has = (id: string): boolean =>
+      (ITEMS[id]?.equip?.mods ?? []).some((m) => magic.includes(m.stat));
     for (const w of ['silk', 'sailcloth', 'heat', 'waxed', 'snowfelt'])
       for (const p of ['hood', 'robe', 'skirt'])
         expect(has(`item.${p}_${w}`), `${p} ${w}`).toBe(true);

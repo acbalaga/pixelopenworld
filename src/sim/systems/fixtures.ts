@@ -22,6 +22,7 @@ import { dirStep, px, SUBPX } from '../kernel/fixed';
 import { countItem, ensureStorage, give, removeItem } from '../items';
 import { DESERT } from '../../content/balance/desert';
 import { STATIONS } from '../../content/items/stations';
+import { wearsAccessory } from '../accessories';
 import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
 import { overlapsSolid, type Box, type CollisionGrid } from './collision';
@@ -714,8 +715,7 @@ export function canSleepOutdoors(state: SimState, who: EntityId): boolean {
 
 function sleepOutdoors(state: SimState, who: EntityId): boolean {
   if (!canSleepOutdoors(state, who)) return false;
-  const inv = getComp(state.entities, who, 'inventory');
-  if (inv?.equipment.accessory?.item === 'item.wayfarers_cloak')
+  if (wearsAccessory(state, who, 'item.wayfarers_cloak'))
     applyStatus(state, who, 'rested', -1, { ticks: Math.floor(STATUSES.rested.ticks / 2) });
   emit(state.events, { type: 'sleptOutdoors', who, wake: wakePointAt(state, who) });
   return true;

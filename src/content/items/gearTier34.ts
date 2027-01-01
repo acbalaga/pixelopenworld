@@ -167,7 +167,7 @@ export const TIER34_GEAR_RECIPES: readonly RecipeDef[] = [
   make('smithing', ANVIL, 4, 'item.axe_deepiron', [[DI, 2], ['item.larch_log']]),
   make('smithing', ANVIL, 4, 'item.hammer_deepiron', [[DI, 2], ['item.rivets'], [LP]]),
   make('smithing', ANVIL, 4, 'item.climbing_pick', [[DI], ['item.rivets'], ['item.rope', 2]]),
-  make('smithing', ANVIL, 4, 'item.band_rivet', [['item.rivets', 3], [HL]]),
+  make('tinkering', TINK, 4, 'item.band_rivet', [['item.rivets', 3], [HL]]),
   // Woodworking.
   make('woodworking', BENCH, 3, 'item.bow_black_pine', [[BP, 2], ['item.hemp']]),
   make('woodworking', BENCH, 3, 'item.bow_recurve', [[BP, 2], [SL], ['item.hemp']]),
@@ -194,7 +194,7 @@ export const TIER34_GEAR_RECIPES: readonly RecipeDef[] = [
   make('tailoring', LOOM, 3, 'item.cap_sharkskin', [[SL], ['item.leather_strip']]),
   make('tailoring', LOOM, 3, 'item.jerkin_sharkskin', [[SL, 3], ['item.hemp']]),
   make('tailoring', LOOM, 3, 'item.chaps_sharkskin', [[SL, 2]]),
-  make('tailoring', LOOM, 3, 'item.belt_rope', [['item.rope', 2], [SL]]),
+  make('tinkering', TINK, 3, 'item.belt_rope', [['item.rope', 2], [SL]]),
   make('tailoring', LOOM, 4, 'item.wraps_heavy', [[HL], ['item.spring_wool']]),
   make('tailoring', LOOM, 4, 'item.hood_heat', [['item.heat_cloth'], ['item.spring_wool']]),
   make('tailoring', LOOM, 4, 'item.robe_heat', [['item.heat_cloth', 3], ['item.spring_wool']]),

@@ -953,7 +953,8 @@ function flush(c: Ctx): void {
       continue;
     }
     // A line that is not a reply waits its speaker's gap: if they spoke meanwhile, it is dropped.
-    if (!item.reply && !canSpeak(c, item.slot)) {
+    // A friend request is never dropped: it is already on the player's list, waiting for an answer.
+    if (!item.reply && item.template !== 'whisper.request' && !canSpeak(c, item.slot)) {
       drop();
       continue;
     }

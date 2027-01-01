@@ -168,6 +168,23 @@ Out of scope: prices that differ by land (after caravans), boards for Ironvale a
 Acceptance: `tests/unit/market.test.ts`: the cap follows the lower price and never falls under the floor, buying and relisting loses, and a dearer listing from before is not flagged. `tests/unit/buyOrders.test.ts`: every town's orders, their keys and tiers. `tests/unit/marketSheets.test.ts`: the search, the cheapest first, a lot over several stacks costs what it says, the time shown is within a fifth of the time played out, take all pays once, clear keeps what is unclaimed, and the three sheets send what they should. The save checks pass after each.
 Follow-ups: none of it has been tried on a phone.
 
+### POW-M12-20 Accessories for every build
+
+Size: L Depends: M9-22 Status: DONE
+Refs: design/04-combat (Weapons, Statuses), design/09-ui-ux (Character tab, Crafting station)
+
+Goal: owner, 2027-01-01: "More accessory options, maybe the trinket station comes here for better support on the player's development and build", then "Yes to all four" to the plan, and "Build the accessories on the same bench where the equipment can be broken down".
+Scope:
+
+- **Two slots.** Two accessories at once, never two of a kind: a second ring takes the place of the first, whichever slot is tapped. Save schema 79 adds the slot, empty, and works the pools out again, since a belt now gives Health.
+- **Ten kinds, eight tiers.** Ring, belt and charm, and seven new ones: clasp, feather, thorn, bell, whistle, veil pin and loupe. 55 new items. Everything is made at the tinker bench, in a Trinkets tab. The seven belts and bands that were made at the loom and the anvil moved there, and the five first pieces nothing could make have a recipe.
+- **Burning, bleeding and poison** grow with the weapon and the rank, as a blow does. Three poisons for a weapon.
+- **A gift that did nothing.** The Path gift that shows a boss's attack sooner was never read. Now it is.
+
+Out of scope: a set bonus, a leather line for fighters, a collar for a companion.
+Acceptance: `tests/sim/accessories.test.ts`: every kind at every tier, one mix each, the two slots, what each kind does, growing burns, poisons and the gift. `tests/unit/accessoryModel.test.ts`: the gear screen. `tests/unit/schema78.test.ts`: an older save. `npm run fight-sim -- --accessories` writes `reports/fight-sim-accessories.md`. All five balance checks pass.
+Follow-ups: every number is a first guess until played. Not tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

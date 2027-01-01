@@ -10,6 +10,7 @@
  *   --no-write    print only
  *   --tactics     the default Tactics set against the scripted policy (POW-M7-05)
  *   --playstyles  every weapon and school against every boss, off hand empty and full (POW-M9-22)
+ *   --accessories two accessories on every weapon and school against every boss (POW-M12-20)
  *   --undercroft  the Undercroft's roster, each at the par of its own tier (POW-M9-09)
  *   --unwritten   every build in tier 8 gear against the endless land, by band (POW-M11-03)
  *   --tier78      the tier 7 and 8 builds against Frostspine's roster (POW-M9-10B)
@@ -42,6 +43,7 @@ import {
   UNWRITTEN_OWN,
 } from './targets';
 import { runPatrol } from './patrol';
+import { runAccessories, runAccessoriesPart } from './accessories';
 import { runPlaystyles } from './playstyles';
 import { runTactics } from './tactics';
 import { runTier34 } from './tier34';
@@ -112,6 +114,17 @@ if (process.argv.includes('--playstyles')) {
     arg('--out') ?? 'reports/fight-sim-playstyles.md',
     !process.argv.includes('--no-write'),
   );
+  process.exit(0);
+}
+if (process.argv.includes('--accessories')) {
+  const part = arg('--part');
+  if (part) await runAccessoriesPart(Number(arg('--seeds')), part);
+  else
+    await runAccessories(
+      Number(arg('--seeds') ?? 8),
+      arg('--out') ?? 'reports/fight-sim-accessories.md',
+      !process.argv.includes('--no-write'),
+    );
   process.exit(0);
 }
 if (process.argv.includes('--unwritten')) {

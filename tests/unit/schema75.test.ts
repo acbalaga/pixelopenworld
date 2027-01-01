@@ -5,6 +5,7 @@ import { validateSave } from '../../src/save/integrity';
 import { migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { deserializeState, serializeState } from '../../src/sim/state';
+import { withPairSlot } from '../support/saves';
 
 /** Schema 74 to 75 (POW-M10-09): the shape the player has on. */
 describe('schema 74 to 75', () => {
@@ -17,7 +18,7 @@ describe('schema 74 to 75', () => {
     const before = old();
     expect(before.schema).toBe(74);
     const up = migrate(before);
-    expect(up).toEqual({ ...before, schema: CURRENT_SCHEMA });
+    expect(up).toEqual({ ...before, schema: CURRENT_SCHEMA, sim: withPairSlot(before.sim) });
     expect(validateSave(up).reasons).toEqual([]);
     const s = deserializeState(up.sim);
     expect(s.form).toBeUndefined();

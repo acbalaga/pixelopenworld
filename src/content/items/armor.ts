@@ -1,6 +1,8 @@
 import type { DollGear, EquipSlot, ItemDef } from './types';
 import type { Mod } from './affixes';
-import { casterMods, charmMods } from './casterMods';
+import type { AccessoryKind } from '../balance/accessories';
+import { accessoryMods } from './accessories';
+import { casterMods } from './casterMods';
 import { item } from './define';
 
 /** Shields, cloth, leather and mail for head, body and legs at two tiers, and accessories. */
@@ -22,6 +24,19 @@ const piece = (
     affixSlots: slot === 'body' || slot === 'off' ? 2 : 1,
     equip: { slot, defense, ...(mods ? { mods } : {}), ...(doll ? { doll } : {}) },
   });
+
+/** An accessory of the two first tiers: it guards, and does what its kind does (POW-M12-20). */
+const worn = (
+  id: string,
+  kind: AccessoryKind,
+  tier: 1 | 2,
+  defense: number,
+  value: number,
+  dur: number,
+): ItemDef => {
+  const p = piece(id, 'accessory', tier, defense, value, dur, undefined, accessoryMods(kind, tier));
+  return { ...p, equip: { ...p.equip!, kind } };
+};
 
 /**
  * Ragged clothes: what a new character wakes in (M4-14). No defense, no wear, worth nothing. The
@@ -90,10 +105,10 @@ export const ARMOR_ITEMS: readonly ItemDef[] = [
   piece('item.cuirass_iron', 'body', 2, 7, 140, 110, { top: 'tunic', topColor: 'slate' }),
   piece('item.greaves_iron', 'legs', 2, 5, 80, 90, { bottom: 'trousers', bottomColor: 'slate' }),
   // Accessories.
-  piece('item.ring_copper', 'accessory', 1, 1, 20, 30),
-  piece('item.ring_silver', 'accessory', 2, 2, 70, 50),
-  piece('item.amulet_bone', 'accessory', 1, 1, 26, 30, undefined, charmMods(1)),
-  piece('item.charm_sun', 'accessory', 2, 2, 90, 50, undefined, charmMods(2)),
-  piece('item.belt_leather', 'accessory', 1, 1, 22, 40),
-  piece('item.band_iron', 'accessory', 2, 3, 80, 60),
+  worn('item.ring_copper', 'ring', 1, 1, 20, 30),
+  worn('item.ring_silver', 'ring', 2, 2, 70, 50),
+  worn('item.amulet_bone', 'charm', 1, 1, 26, 30),
+  worn('item.charm_sun', 'charm', 2, 2, 90, 50),
+  worn('item.belt_leather', 'belt', 1, 1, 22, 40),
+  worn('item.band_iron', 'belt', 2, 3, 80, 60),
 ];

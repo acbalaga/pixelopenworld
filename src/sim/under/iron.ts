@@ -26,7 +26,7 @@ export function ironOn(state: SimState, who: EntityId, armorOnly = false): numbe
   if (!eq) return 0;
   return Object.entries(eq).reduce(
     (n, [slot, s]) =>
-      n + (armorOnly && (slot === 'main' || slot === 'accessory') ? 0 : ironIn(s?.item)),
+      n + (armorOnly && (slot === 'main' || slot.startsWith('accessory')) ? 0 : ironIn(s?.item)),
     0,
   );
 }

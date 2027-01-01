@@ -11,7 +11,8 @@ import type { SimState } from './state';
 import { applyStatus } from './statuses';
 import { restOf } from './combat/knowledge';
 import { hasStatus } from './mods';
-import { isGreatFoe, loseTrack, scare } from './systems/ai';
+import { isGreatFoe } from './greatFoe';
+import { loseTrack, scare } from './systems/ai';
 import { spawnFixture } from './systems/fixtures';
 import { hangLantern } from './lanterns';
 import { cleansePool, useStilts } from './mire';
@@ -252,6 +253,8 @@ export function useGadget(state: SimState, who: EntityId, slot: number): boolean
       if (len({ x: c.x - at.x, y: c.y - at.y }) <= GADGET.strikeRadius)
         elementHitsUnit(state, id, element, who, true);
     }
+  } else if (kind === 'coat') {
+    applyStatus(state, who, 'envenomed', who, { ticks: ITEMS[item]?.coat?.ticks ?? 0, item });
   } else if (kind === 'smoke') {
     applyStatus(state, who, 'hidden', who, { ticks: GADGET.smokeTicks });
   } else if (kind === 'bell') {

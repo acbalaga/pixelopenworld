@@ -6,6 +6,7 @@ import { migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { newFarState } from '../../src/sim/farState';
 import { deserializeState, serializeState } from '../../src/sim/state';
+import { withPairSlot } from '../support/saves';
 
 /** Schema 76 to 77 (POW-M11-04): what is remembered of the Unwritten. */
 describe('schema 76 to 77', () => {
@@ -20,7 +21,7 @@ describe('schema 76 to 77', () => {
     const before = old();
     expect(before.schema).toBe(76);
     const up = migrate(before);
-    expect(up).toEqual({ ...before, schema: CURRENT_SCHEMA });
+    expect(up).toEqual({ ...before, schema: CURRENT_SCHEMA, sim: withPairSlot(before.sim) });
     expect(validateSave(up).reasons).toEqual([]);
     expect(deserializeState(up.sim).far).toBeUndefined();
   });
