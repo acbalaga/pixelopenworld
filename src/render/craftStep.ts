@@ -20,13 +20,17 @@ const WOOD_DARK = pal(5);
 /** The band of a meter: wide and dull for good, narrow and bright for perfect. */
 const DULL = '#8a7a3a';
 
-/** Draws one craft step in `r`. `t` drives flicker only, and stands still under reduced motion. */
+/**
+ * Draws one craft step in `r`. `t` drives flicker only, and stands still under reduced motion. While it
+ * `waits` for the press that starts it, the scene lies in shade.
+ */
 export function drawCraftStep(
   renderer: Draws,
   r: MeterRect,
   view: StepView,
   t: number,
   still = false,
+  waits = false,
 ): void {
   renderer.drawRect(Layer.Hud, r.x - 2, r.y - 2, r.w + 4, r.h + 4, DARK);
   renderer.drawRect(Layer.Hud, r.x - 1, r.y - 1, r.w + 2, r.h + 2, pal(4));
@@ -41,6 +45,11 @@ export function drawCraftStep(
   };
   const p: Pen = { box, w: r.w, h: r.h, t: still ? 0 : t };
   box(0, 0, r.w, r.h, FLOOR);
+  scene(p, view);
+  if (waits && view.kind !== 'hold' && view.kind !== 'trace') box(0, 0, r.w, r.h, DARK, 0.5);
+}
+
+function scene(p: Pen, view: StepView): void {
   switch (view.kind) {
     case 'strike':
       return strike(p, view);

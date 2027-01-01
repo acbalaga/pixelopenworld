@@ -279,9 +279,12 @@ function makeGoal(
   item: string,
 ): Found | null {
   const all = Object.values(RECIPES).filter((r) => r.result === item);
-  const made = all.filter((r) => knowsRecipe(state, who, r.id));
-  // None of its recipes is learned: whoever sells one comes first (POW-M9-23).
-  if (made.length === 0) return learnGoal(state, ctx, all);
+  const known = all.filter((r) => knowsRecipe(state, who, r.id));
+  // None of its recipes is learned: a bench of this land that can make it, to find it there by trying
+  // (POW-M12-15), or else whoever sells one.
+  const made = known.length > 0 ? known : all;
+  if (known.length === 0 && !nearest(ctx, benchesFor(ctx, all), from))
+    return learnGoal(state, ctx, all);
   const g = nearest(ctx, benchesFor(ctx, made), from);
   return at(
     g
@@ -562,7 +565,9 @@ export function stepGoal(
     case 'craft': {
       const r = RECIPES[o.recipe];
       if (!r) return null;
-      if (!knowsRecipe(state, who, r.id)) return learnGoal(state, ctx, [r]);
+      // Not learned: found at a bench of this land (POW-M12-15), or bought when it has none for it.
+      if (!knowsRecipe(state, who, r.id) && !nearest(ctx, benchesFor(ctx, [r]), from))
+        return learnGoal(state, ctx, [r]);
       // Past this region's benches: the first land that has one for it.
       if (pastBench(ctx.region, r)) return { region: regionName(landFor(r)) };
       if (r.result) return makeGoal(state, who, ctx, from, r.result);

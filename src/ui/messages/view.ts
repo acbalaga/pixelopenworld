@@ -48,6 +48,7 @@ export class MessageView {
   /** Who the player is talking to in each tab: their chips stay on show while others wait. */
   private readonly partner = new Map<ReplyTab, number>();
   /** The player has spoken and the answer is on its way. */
+  private playing = false;
   private typing: { slot: number; from: string; channel: ReplyTab; until: number } | null = null;
   private near: readonly NearbyPerson[] = [];
   private nearAt = -Infinity;
@@ -93,7 +94,7 @@ export class MessageView {
     // A touch that starts on them and lifts quickly without moving is a tap: it opens the sheet.
     const taps = new Map<number, { x: number; y: number; t: number }>();
     const onLines = (x: number, y: number): boolean => {
-      if (this.lane.hidden || this.sheetOpen) return false;
+      if (this.lane.hidden || this.sheetOpen || this.playing) return false;
       const r = this.laneLines.getBoundingClientRect();
       return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
     };
@@ -263,8 +264,13 @@ export class MessageView {
     this.router.setChatSeen(!c);
   }
 
-  /** A trace or hold panel is up: the lanes that share its part of the screen step aside. */
-  setBusy(b: boolean): void {
+  /**
+   * A trace or hold panel is up: the lanes that share its part of the screen step aside.
+   * `playing`: a minigame takes a press anywhere, so a tap on the lines is its press and opens no chat
+   * (POW-M12-15).
+   */
+  setBusy(b: boolean, playing: boolean): void {
+    this.playing = playing;
     for (const e of [this.stack, this.banner, this.lane, this.unread])
       e.classList.toggle('pow-busy', b);
   }

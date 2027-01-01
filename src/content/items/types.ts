@@ -173,8 +173,8 @@ export function taughtBy(def: { teaches?: string | readonly string[] } | undefin
 
 /**
  * How a recipe comes to be known. `start` is known from the first day and `teach` is a cook's to give.
- * The rest are bought (POW-M9-23, `recipeSellers.ts`): `experiment` ones were found by trying until
- * then, and a `buy` or `find` one is in a book or scroll as well.
+ * Every recipe is also found by trying it at a station that can make it (POW-M12-15, `sim/tryOut.ts`), and
+ * all but those two kinds are sold (`recipeSellers.ts`). A `buy` or `find` one is in a book or scroll too.
  */
 export type RecipeLearn = 'start' | 'teach' | 'buy' | 'find' | 'experiment';
 

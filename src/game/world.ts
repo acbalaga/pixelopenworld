@@ -82,7 +82,8 @@ import { BUILD_LABEL, BUILD_ID } from '../shared/version';
 import { attachInput } from '../platform/input/dom';
 import { sfxFor, hapticFor, vibrate } from '../platform/combatFx';
 import { CommandMapper } from '../platform/input/sampler';
-import { computeLayout, contextNear, type Rect } from '../platform/input/layout';
+import { buttonAt, computeLayout, contextNear, inRect, type Rect } from '../platform/input/layout';
+import { StepPointer } from '../platform/input/stepPointer';
 import { type ButtonId, emptyRecord, anyInput, takesOver } from '../platform/input/actions';
 import { startBrowserLoop } from '../platform/loop';
 import {
@@ -135,7 +136,8 @@ import { FRIEND_STRINGS } from '../content/strings/friends';
 import { MAIL_STRINGS } from '../content/strings/mail';
 import { STATIONS } from '../content/items/stations';
 import { activeStep, craftMeter } from '../sim/crafting';
-import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, needleStart } from '../sim/craftSteps';
+import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, needleStart, stepWaits } from '../sim/craftSteps';
+import { pressPlays } from '../sim/pressPlays';
 import type { SaveTime } from '../save/types';
 import { attachAudioLifecycle, createGameAudio } from '../platform/audio';
 import { browserSettingsEnv, MAX_KEPT, SettingsStore } from '../platform/settings';
@@ -1386,9 +1388,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     return h;
   };
   /** When each door, gate or chest opened this session, for its opening frames. */
-  // The trace and hold steps read the pointer directly: where it is, in the step's 1000 by 1000 space.
-  // `downs`, `ups` and the travel (`dx`, `dy`) gather between samples, so a quick tap is never lost.
-  const stepPtr = { down: false, x: 0, y: 0, downs: 0, ups: 0, dx: 0, dy: 0, onPanel: false };
+  // The minigames read the fingers directly: a press anywhere plays them.
+  const stepPtr = new StepPointer();
   let stepGeom: { x: number; y: number; w: number; h: number; k: number } | null = null;
   /** The avatar's column in CSS px, which the context button centers on; null before the first frame. */
   let contextUnder: { x: number } | null = null;
@@ -1401,29 +1402,36 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   let needle = { x: 500, y: 500, craft: -1 };
   /** The last stroke's word over the scene, and when it was judged. */
   let craftWord: { how: 0 | 1 | 2; at: number } | null = null;
-  const setPtr = (e: PointerEvent, down: boolean): void => {
+  /** The buttons drawn in the last frame. A slot with nothing in it is not one. */
+  const shownButtons = new Set<ButtonId>();
+  /** The next tap on the world was a minigame's press, so it picks no target. */
+  let pressSpent = false;
+  const local = (e: PointerEvent): { x: number; y: number } => {
     const css = canvas.getBoundingClientRect();
-    const x = e.clientX - css.left;
-    const y = e.clientY - css.top;
-    if (down && stepPtr.down) {
-      stepPtr.dx += x - stepPtr.x;
-      stepPtr.dy += y - stepPtr.y;
-    } else if (down) {
-      stepPtr.downs++;
-      const g = stepGeom;
-      stepPtr.onPanel =
-        !!g && x * g.k >= g.x && x * g.k <= g.x + g.w && y * g.k >= g.y && y * g.k <= g.y + g.h;
-    } else if (stepPtr.down) stepPtr.ups++;
-    stepPtr.down = down;
-    stepPtr.x = x;
-    stepPtr.y = y;
+    return { x: e.clientX - css.left, y: e.clientY - css.top };
   };
-  canvas.addEventListener('pointerdown', (e) => setPtr(e, true));
-  canvas.addEventListener('pointermove', (e) => {
-    if (stepPtr.down) setPtr(e, true);
+  canvas.addEventListener('pointerdown', (e) => {
+    const p = local(e);
+    const g = stepGeom;
+    const onPanel =
+      !!g &&
+      p.x * g.k >= g.x &&
+      p.x * g.k <= g.x + g.w &&
+      p.y * g.k >= g.y &&
+      p.y * g.k <= g.y + g.h;
+    const hit =
+      shownContext && inRect(shownContext, p)
+        ? 'context'
+        : buttonAt(input.layout(), p, CONTEXT_HIDDEN);
+    stepPtr.land(e.pointerId, p.x, p.y, hit && shownButtons.has(hit) ? hit : null, onPanel);
   });
-  canvas.addEventListener('pointerup', (e) => setPtr(e, false));
-  canvas.addEventListener('pointercancel', (e) => setPtr(e, false));
+  canvas.addEventListener('pointermove', (e) => {
+    const p = local(e);
+    stepPtr.move(e.pointerId, p.x, p.y);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+    canvas.addEventListener(type, (e) => stepPtr.lift(e.pointerId));
+  window.addEventListener('blur', () => stepPtr.drop());
   const openedAt = new Map<number, number>();
   const OPENING_STEP_MS = 90;
   /**
@@ -3029,6 +3037,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             // The context button fires as the finger lifts: that press was already counted.
             const context = rec.context && stepPtr.ups === 0;
             Object.assign(rec, { ...emptyRecord(), menu: rec.menu, bag: rec.bag, context });
+            const waits = stepWaits(craft0);
             if (TAP_STEPS.has(step0)) {
               if (stepPtr.downs > 0) pendingCommands.push({ type: 'craftStep' });
             } else if (PRESS_STEPS.has(step0)) {
@@ -3038,8 +3047,12 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
                 pendingCommands.push({ type: 'craftHold', on: want });
               }
             } else if (stepGeom) {
+              // The first press moves the craft's start to its own tick, and the needle goes on from there.
               if (needle.craft !== craft0.start) {
-                const [x, y] = needleStart(step0, craft0.recipe);
+                const [x, y] =
+                  waits || needle.craft < 0
+                    ? needleStart(step0, craft0.recipe)
+                    : [needle.x, needle.y];
                 needle = { x, y, craft: craft0.start };
               }
               // The needle goes the way the thumb goes, wherever the thumb is, so it never hides it.
@@ -3048,11 +3061,24 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
               const keys = (UI_BALANCE.meter.needleKeys * g.w) / (1000 * g.k * gain);
               const travel = { x: stepPtr.dx + kb.x * keys, y: stepPtr.dy + kb.y * keys };
               Object.assign(needle, moveNeedle(needle, travel, g, g.k, gain));
-              if (stepPtr.down || stepPtr.downs > 0 || kb.x !== 0 || kb.y !== 0)
+              const moved = stepPtr.down || stepPtr.downs > 0 || kb.x !== 0 || kb.y !== 0;
+              if (moved || (waits && context))
                 pendingCommands.push({ type: 'craftPoint', x: needle.x, y: needle.y });
             }
-          } else holdSent = false;
-          Object.assign(stepPtr, { downs: 0, ups: 0, dx: 0, dy: 0 });
+          } else {
+            holdSent = false;
+            // A swing, a bite, a held out hand and a song: a press on open ground is the context button's,
+            // as the finger lands (POW-M12-15). The same tap picks no target when it lifts.
+            if (stepPtr.free > 0 && pressPlays(state, who)) {
+              rec.context = true;
+              pressSpent = true;
+            }
+          }
+          if (pressSpent && !stepPtr.down) {
+            rec.targetTap = null;
+            pressSpent = false;
+          }
+          stepPtr.clear();
           // A fish on the line (M6-05): the pointer anywhere, or the context key, holds the line.
           // The walk, the flick and the lock are off while it fights, so a thumb on the screen only reels.
           const fish0 = state.entities.comps.gather[who]?.fish;
@@ -3761,7 +3787,6 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
                   ammo: W_STR.deniedAmmo,
                   meal: W_STR.deniedMeal,
                   bench: W_STR.deniedBench,
-                  unlearned: W_STR.deniedUnlearned,
                 }[e.reason],
                 `denied.${e.reason}`,
               );
@@ -4679,7 +4704,10 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           now,
           menuOpen || talkOpen || mirrorOpen || notices.tabletOpen || messageView.open || panelStep,
         );
-        messageView.setBusy(panelStep);
+        messageView.setBusy(
+          panelStep,
+          panelStep || !!state.entities.comps.gather[who] || pressPlays(state, who),
+        );
         messageView.setFighting(playerFighting(state));
         partyFrames.update(state, now);
         lockNote.update(state, who);
@@ -4700,7 +4728,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           settings.get().reducedMotion,
         );
         // The pinned request is clear text in the DOM (design/09), under the bars and status icons.
-        const pin = menuOpen || talkOpen ? null : pinnedLine(state, who);
+        const pin = menuOpen || talkOpen || panelStep ? null : pinnedLine(state, who);
         pinned.set(pin, lanes.pin);
         partyFrames.under(pin ? lanes.pin.y + lanes.pin.h + UI_BALANCE.messages.laneGap : null);
         // The action meter (design/09): over the avatar while it works, faded out over fadeMs after.
@@ -4802,16 +4830,20 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             stepGeom = { ...r, k: v.dpr / v.scale };
             const t = state.tick - cs.start;
             const still = settings.get().reducedMotion;
-            draw = (rr) => drawCraftStep(rr, r, view, t, still);
+            draw = (rr) => drawCraftStep(rr, r, view, waits ? 0 : t, still, waits);
             // One short line in the strip under it: how it is played, then how each stroke went.
-            const fresh = cs.taps.length === 0 && !cs.samples && cs.holdFrom === undefined;
+            const waits = stepWaits(cs);
+            // How it is played, from the press that starts it until the first stroke is judged.
+            const fresh = view.marks.length === 0 && t < UI_BALANCE.meter.cueTicks;
             const word =
               craftWord && now - craftWord.at < UI_BALANCE.meter.wordMs ? craftWord : null;
             const text = word
               ? (UI_STRINGS.craft.marks[word.how] ?? '')
-              : fresh
-                ? UI_STRINGS.craft.cues[view.kind]
-                : '';
+              : waits
+                ? (UI_STRINGS.craft.starts[view.kind] ?? UI_STRINGS.craft.start)
+                : fresh
+                  ? UI_STRINGS.craft.cues[view.kind]
+                  : '';
             if (text)
               craftText = () =>
                 fonts.small.draw(
@@ -4884,7 +4916,9 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             // Under the top row, beside the loadout swap button (away from the screen edge), so it
             // never covers the clock. Only when it is wanted.
             const bag = layout.buttons.swap;
-            minimap.hidden = !settings.get().minimap || menuOpen || talkOpen || mirrorOpen;
+            // A craft's step takes a press anywhere, so nothing else there may take it.
+            minimap.hidden =
+              !settings.get().minimap || menuOpen || talkOpen || mirrorOpen || panelStep;
             if (!minimap.button.hidden && bag) {
               const at = minimapRect(
                 bag,
@@ -4952,8 +4986,10 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           // A hidden context button takes no touch: the stick can start where it would be.
           input.sampler.touch.setHidden(hasTarget ? NO_HIDDEN : CONTEXT_HIDDEN);
           // Dodge, attack and any technique with nothing to aim fire as the finger lands (POW-M8-21).
+          // So does the context button while it is a minigame's: its timing is the press, not the release.
+          const instant = instantButtons(state.entities.comps.fighter[who]?.slots ?? []);
           input.sampler.touch.setInstant(
-            instantButtons(state.entities.comps.fighter[who]?.slots ?? []),
+            pressPlays(state, who) ? new Set([...instant, 'context' as const]) : instant,
           );
           // It hangs under the avatar while shown (owner, 2026-12-13), in the drawing and for touch.
           const contextRect = contextUnder
@@ -4972,6 +5008,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             quick: quickItem(quickInv, settings.get()),
             quick2: quickSecond(quickInv, settings.get()),
           };
+          shownButtons.clear();
           for (const [id, laid] of Object.entries(layout.buttons)) {
             const r = id === 'context' ? contextRect : laid;
             // Slots with no technique and a context button with nothing to use are not shown.
@@ -4981,6 +5018,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             // The quick slot shows while the Bag holds something it can use.
             const quickNow = quickOf[id] ?? null;
             if (id in quickOf && !quickNow) continue;
+            shownButtons.add(id as ButtonId);
             const rect = {
               x: Math.round(r.x * k),
               y: Math.round(r.y * k),

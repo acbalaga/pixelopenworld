@@ -15,6 +15,7 @@ import { countItem } from '../../sim/items';
 import { recipePrice } from '../../sim/recipeShop';
 import { knowsRecipe } from '../../sim/recipesKnown';
 import { currentRegion } from '../../sim/region';
+import type { TryHint } from '../../sim/tryOut';
 import type { SimState } from '../../sim/state';
 import { itemName, recipeName } from './recipeModel';
 
@@ -54,6 +55,12 @@ export interface RecipeNeed {
   qty: number;
   held: number;
 }
+/** What a recipe still to be found tells of itself: one of its things, how many go in, and if the bag holds them all. */
+export interface RecipeFind {
+  first: string;
+  n: number;
+  all: boolean;
+}
 export interface RecipeRow {
   recipe: RecipeDef;
   /** One piece's ingredient units, as the command wants them. */
@@ -65,6 +72,8 @@ export interface RecipeRow {
   can: number;
   /** Not learned yet: who has it, where, and for how much, in words. What goes into it stays hidden. */
   sold: { who: string; why: string } | null;
+  /** Not learned yet and made here, so it can be found by trying: what is told of it (POW-M12-15). */
+  find: RecipeFind | null;
   /** Not made at this station: the first land it can be made in, and why not here, in words. */
   far: { land: string; why: string } | null;
 }
@@ -115,9 +124,8 @@ const listed = (station: string, r: RecipeDef): boolean => {
 };
 
 /**
- * Every recipe of the station's craft (POW-M9-23, owner decisions of 2026-12-26). What it cannot make
- * comes after what it can, with the land that does, and what is not learned yet comes last, with
- * who sells it.
+ * Every recipe of the station's craft (POW-M9-23, owner decisions of 2026-12-26). What is known and made
+ * here comes first, then what can be found here by trying (POW-M12-15), then what other lands make.
  */
 export function recipeRows(
   state: SimState,
@@ -133,6 +141,7 @@ export function recipeRows(
       const units = expand(recipe.ingredients);
       const far = farOf(state, station, recipe);
       const sold = soldOf(state, who, recipe);
+      const first = recipe.ingredients[0]?.item;
       return {
         recipe,
         units,
@@ -142,6 +151,8 @@ export function recipeRows(
         can: far || sold ? 0 : craftable(inv, units),
         far,
         sold,
+        find:
+          sold && !far && first ? { first, n: units.length, all: craftable(inv, units) > 0 } : null,
       };
     });
   const show = o.show ?? 'all';
@@ -158,7 +169,7 @@ export function recipeRows(
     name,
   };
   const order = by[o.sort ?? 'ready'];
-  const place = (r: RecipeRow): number => (r.sold ? 2 : r.far ? 1 : 0);
+  const place = (r: RecipeRow): number => (r.far ? (r.sold ? 3 : 2) : r.find ? 1 : 0);
   return rows
     .filter((r) =>
       show === 'all'
@@ -166,15 +177,16 @@ export function recipeRows(
         : show === 'ready'
           ? r.can > 0
           : show === 'far'
-            ? r.far !== null && !r.sold
+            ? r.far !== null
             : show === 'sold'
-              ? r.sold !== null
+              ? r.find !== null
               : r.kind === show,
     )
     .sort(
       (a, b) =>
         place(a) - place(b) ||
-        // The nearest land first, among those that are far or still to learn.
+        // What the bag already holds first, among those to find. Then the nearest land.
+        Number(b.find?.all ?? false) - Number(a.find?.all ?? false) ||
         (place(a) > 0 ? a.recipe.tier - b.recipe.tier || name(a, b) : order(a, b)),
     );
 }
@@ -185,6 +197,16 @@ export const missingLine = (needs: readonly RecipeNeed[]): string =>
     .filter((n) => n.held < n.qty)
     .map((n) => `${n.qty - n.held} ${itemName(n.item)}`)
     .join(', ');
+
+/** How near a try came, in words: what sort of thing it nearly was, and never which (POW-M12-15). */
+export function hintWords(h: TryHint): string {
+  const H = S.craft.hints;
+  if (h.how === 'none') return H.none;
+  const kind = S.craft.kinds[kindOf(h.recipe)];
+  return h.how === 'more' && h.n > 1
+    ? fill(H.moreN, { kind, n: String(h.n) })
+    : fill(H[h.how], { kind });
+}
 
 /** The recipe a try would be, or null when the things in the tray make nothing. */
 export function tryOf(station: string, units: readonly string[]): RecipeDef | null {

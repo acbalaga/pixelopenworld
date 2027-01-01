@@ -108,12 +108,16 @@ describe('the manual step is graded by the sim from its own record of the taps',
     const r = rig('anvil');
     const start = r.s.tick + 1;
     expect(craft(r, 'recipe.copper_ingot', 'none').grade).toBe(0);
-    expect(r.s.tick - start).toBeLessThanOrEqual(C.step.idle + 2);
+    expect(r.s.tick - start).toBeLessThanOrEqual(C.step.wait + 2);
   });
   it('the context key is the tap during a craft, and a key and a button for one press are one tap', () => {
     const r = rig('anvil');
     for (const u of unitsOf(RECIPES['recipe.copper_ingot']!)) stash(r, u);
     r.tick({ type: 'craft', items: unitsOf(RECIPES['recipe.copper_ingot']!) });
+    // The press that starts it is no blow.
+    r.tick({ type: 'interact' }, { type: 'craftStep' });
+    expect(r.s.entities.comps.craft[r.me]!.taps).toEqual([0]);
+    r.run(5);
     r.tick({ type: 'interact' }, { type: 'craftStep' });
     r.tick({ type: 'craftStep' });
     expect(ofType(r.events, 'craftTap')).toHaveLength(1);
@@ -131,7 +135,7 @@ describe('the manual step is graded by the sim from its own record of the taps',
     // The context key is held for the saw. Its press is not a tap of its own.
     b.tick({ type: 'interact' }, { type: 'craftHold', on: true }, { type: 'craftHold', on: true });
     b.tick({ type: 'craftHold', on: false });
-    expect(b.s.entities.comps.craft[b.me]!.taps).toEqual([1, 2]);
+    expect(b.s.entities.comps.craft[b.me]!.taps).toEqual([0, 1]);
   });
   it('the commands validate', () => {
     const one = { type: 'craft', items: ['item.copper_ore', 'item.coal'] };
@@ -365,21 +369,19 @@ describe('quality roll', () => {
 });
 
 describe('trying a mix', () => {
-  it('a recipe not learned is refused with nothing spent, and made once it is learned (POW-M9-23)', () => {
+  it('a recipe not learned is made, and learned by making it (POW-M12-15)', () => {
     const r = rig('anvil');
     const id = 'recipe.sword_steel';
     const units = unitsOf(RECIPES[id]!);
     for (const u of units) stash(r, u);
     r.tick({ type: 'craft', items: units });
-    expect(ofType(r.events, 'denied')).toEqual([{ type: 'denied', id: r.me, reason: 'unlearned' }]);
-    expect(r.s.entities.comps.craft[r.me]).toBeNull();
-    for (const u of new Set(units)) expect(count(r, u)).toBe(units.filter((x) => x === u).length);
-    learnRecipe(r.s, r.me, id);
-    r.tick({ type: 'craft', items: units });
-    while (r.s.entities.comps.craft[r.me]) r.tick();
+    expect(bag(r).recipes).not.toContain(id);
+    playCraft(r.s, r.me, r.tick);
     expect(count(r, 'item.sword_steel')).toBe(1);
+    expect(bag(r).recipes).toContain(id);
+    expect(ofType(r.events, 'recipeDiscovered')).toHaveLength(1);
   });
-  it("no match gives the craft's fail item and takes the ingredients: slag, wood scraps, burnt mess", () => {
+  it('a mix that makes nothing leaves everything in the bag, at every station (POW-M12-15)', () => {
     for (const [kind, fail] of [
       ['anvil', 'item.slag'],
       ['bench', 'item.wood_scraps'],
@@ -390,8 +392,9 @@ describe('trying a mix', () => {
       stash(r, 'item.coal', 1);
       r.tick({ type: 'craft', items: ['item.clay', 'item.coal'] });
       expect(ofType(r.events, 'craftFailed'), kind).toHaveLength(1);
-      expect(count(r, fail), kind).toBe(1);
-      expect(count(r, 'item.clay'), kind).toBe(0);
+      expect([count(r, fail), count(r, 'item.clay'), count(r, 'item.coal')], kind).toEqual([
+        0, 1, 1,
+      ]);
       expect(r.s.entities.comps.craft[r.me]).toBeNull();
     }
   });
@@ -401,7 +404,7 @@ describe('trying a mix', () => {
     for (const u of units) stash(r, u);
     r.tick({ type: 'craft', items: units });
     expect(count(r, 'item.sword_iron')).toBe(0);
-    expect(count(r, 'item.burnt_mess')).toBe(1);
+    expect(ofType(r.events, 'craftFailed')).toHaveLength(1);
   });
   it('needs a station in front and the ingredients, and takes nothing otherwise', () => {
     const r = rig('anvil');

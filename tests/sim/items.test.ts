@@ -483,26 +483,21 @@ describe('cooking and experiments', () => {
     return r;
   }
 
-  it('cooks a dish only once it is learned (POW-M9-23)', () => {
+  it('cooks a dish from the right things, and it is learned (POW-M12-15)', () => {
     const r = atPot();
     stash(r, 'item.sunwort', 2);
     stash(r, 'item.dewmint', 2);
     // A new avatar knows the start recipes, and none of the cooking ones.
     expect(inv(r).recipes.filter((id) => RECIPES[id]?.craft === 'cooking')).toEqual([]);
     r.tick({ type: 'cook', items: ['item.dewmint', 'item.sunwort'] });
-    expect(ofType(r.events, 'denied')).toHaveLength(1);
-    expect(countItem(inv(r), 'item.sunwort')).toBe(2);
-    learnRecipe(r.s, r.me, 'recipe.herb_tea');
-    r.tick({ type: 'cook', items: ['item.sunwort', 'item.dewmint'] });
     expect(countItem(inv(r), 'item.herb_tea')).toBe(1);
     expect(countItem(inv(r), 'item.sunwort')).toBe(1);
     expect(ofType(r.events, 'crafted')).toHaveLength(1);
+    expect(inv(r).recipes).toContain('recipe.herb_tea');
   });
-  it('a burnt mess is still edible, but weak, and gives no Fed buff', () => {
+  it('a burnt mess from before is still edible, but weak, and gives no Fed buff', () => {
     const r = atPot();
-    stash(r, 'item.sunwort');
-    stash(r, 'item.clay');
-    r.tick({ type: 'cook', items: ['item.sunwort', 'item.clay'] });
+    const slot = stash(r, 'item.burnt_mess');
     const mess = ITEMS['item.burnt_mess']!.food!;
     const best = Math.max(...Object.values(ITEMS).map((i) => i.food?.hp ?? 0));
     expect(mess.hp).toBeGreaterThan(0);
@@ -510,19 +505,19 @@ describe('cooking and experiments', () => {
     expect(mess.hp).toBeLessThan(best / 4);
     expect(mess.fed).toBeUndefined();
     pools(r).hp = 10;
-    r.tick({ type: 'use', slot: inv(r).slots.findIndex((x) => x?.item === 'item.burnt_mess') });
+    r.tick({ type: 'use', slot });
     expect(pools(r).hp).toBe(10 + mess.hp);
     expect(countItem(inv(r), 'item.burnt_mess')).toBe(0);
     expect(fedOf(r)).toBeUndefined();
   });
-  it('a combination with no recipe burns the ingredients and teaches nothing', () => {
+  it('a combination with no recipe costs nothing and teaches nothing (POW-M12-15)', () => {
     const r = atPot();
     stash(r, 'item.sunwort');
     stash(r, 'item.clay');
     r.tick({ type: 'cook', items: ['item.sunwort', 'item.clay'] });
     expect(ofType(r.events, 'craftFailed')).toHaveLength(1);
-    expect(countItem(inv(r), 'item.burnt_mess')).toBe(1);
-    expect(countItem(inv(r), 'item.sunwort')).toBe(0);
+    expect(countItem(inv(r), 'item.burnt_mess')).toBe(0);
+    expect(countItem(inv(r), 'item.sunwort')).toBe(1);
     expect(inv(r).recipes.filter((id) => RECIPES[id]?.craft === 'cooking')).toEqual([]);
   });
   it('needs a pot in front and the ingredients in the bag, and takes nothing otherwise', () => {

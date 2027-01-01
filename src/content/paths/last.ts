@@ -172,7 +172,12 @@ export const LAST_PATHS = [
   ...HIDDEN.flatMap(([a, b]) => [pathOf(true, a, b), pathOf(true, b, a)]),
 ];
 
-const count = (name: string, type: string, by = 'who', is?: Record<string, string>): DeedDef => ({
+const count = (
+  name: string,
+  type: string,
+  by = 'who',
+  is?: Record<string, string | boolean>,
+): DeedDef => ({
   id: `deed.${name}`,
   kind: 'count',
   on: { type, by, ...(is ? { is } : {}) },
@@ -218,7 +223,8 @@ export const LAST_DEEDS: readonly DeedDef[] = [
   },
   count('kills_any', 'killed', 'src'),
   count('falls', 'died', 'id'),
-  count('failed_crafts', 'craftFailed', 'id'),
+  // Each wrong mix once: a try costs nothing since POW-M12-15.
+  count('failed_crafts', 'craftFailed', 'id', { fresh: true }),
   { id: 'deed.masterworks', kind: 'count', on: { type: 'crafted', by: 'id', is: { quality: 3 } } },
   count('chests', 'chestOpened'),
   count('bought_back', 'boughtBack'),

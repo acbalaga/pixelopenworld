@@ -989,6 +989,8 @@ export interface SimState {
   farMet?: Record<number, number[]> | undefined;
   /** Transient: many of one thing being made (POW-M9-12). A load finds the piece in hand, and the rest in the bag. */
   craftRun?: CraftRun | undefined;
+  /** Transient. The mixes that made nothing this session (POW-M12-15), so the same one counts once. */
+  tried?: Set<string> | undefined;
   /** Transient. A taming try in progress (M6-06): who, the creature, the food and the tick the sweep began. */
   tameTry?: { who: number; id: number; item: string; start: number } | undefined;
   /** Transient. The companion's body and what it is doing (M6-06). Made on first use. */

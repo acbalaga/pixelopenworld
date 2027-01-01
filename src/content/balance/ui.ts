@@ -128,6 +128,8 @@ export const UI_BALANCE = {
     needleKeys: 26,
     /** How long the word for a stroke ("Perfect") shows. */
     wordMs: 650,
+    /** How long a craft's step says how it is played, in ticks, if no stroke is judged first. */
+    cueTicks: 60,
     /** Trace and rune panel, at most this wide and tall. */
     panelMax: 120,
     /** A panel shrinks to fit between the status row and the thumb zone, down to this. */

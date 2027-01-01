@@ -146,6 +146,20 @@ Scope:
 Out of scope: splitting `src/game/world.ts`, events nothing listens to yet, the origins and the wake code.
 Acceptance: every save fixture still loads and imports. The baked art and worlds are byte for byte what they were. `check:prod` fails on a build that reads the page address. A file with an unknown land or look is refused (unit). `npm audit` finds nothing.
 
+### POW-M12-15 Recipes found by trying, and a press anywhere
+
+Size: L Depends: M9-23, M8-34 Status: DONE
+Refs: design/05-life-systems (Crafting), design/09-ui-ux (Action meters, Crafting station)
+
+Goal: owner playtest, 2027-01-01: "When it comes to crafting mini games I liked the one that doesn't need the action button, pressing anywhere can start or act or execute the minigame", and "Crafting is now recipe-heavy not experiment-heavy, we can encourage experimenting but limit players on the kind of items they create in the workstation Tier the player is in...no need to buy a recipe as long as it can be experimented and it is in the workstation tier that can make it". On the sellers, the same day: "Keep selling recipes".
+Trying: every recipe a station can make (`sim/benchReach.ts`, two tiers above its land, unchanged) is found by putting its things together there, and known from then on, runes and taught dishes among them. The Try tab no longer tells what a mix would be before it is tried. One past the bench says so and names the land. One that makes nothing stays in the bag whole, and says how near it came (`sim/tryOut.ts`). The list shows one thing of each recipe still to be found, how many go in and who sells it. A first try makes one. Recipes come from the table, so new ones at any station are found the same way.
+Presses: gathering, a fishing bite, a hand held out to a creature and a song take a press anywhere, as the finger lands. Every craft step waits for the first press, up to eight seconds, and starts with it. A tap over the chat lines or the small map in the middle of one used to open them, and is now a press. The Menu and the Bag still open, and a finger on them is not a press.
+Kept: the sellers, their prices and the coin already spent. Every recipe known. What a station can make, what things cost, their quality, and how each step is judged. The save's shape.
+Changed with it: a failed mix leaves no slag, scraps or burnt mess, so compost takes an oak log where it took wood scraps, and the Path for failed crafts counts each wrong mix once. Sure Hand is no longer needed to save a wrong mix. A request or Trial that needs a recipe not known points to a bench that can make it, or to its seller where the land has none.
+Integrity: no new rule. A recipe found is a craft in the ledger like any other.
+Acceptance: `tests/unit/experimenting.test.ts`: recipes of every craft and tier are found by making them, and a rune; a bench refuses what is past it; a wrong mix takes nothing; each hint, and that none names the thing; every step waits and starts on a press. `tests/unit/stepPointer.test.ts`: the presses. `tests/unit/honestPurchases.test.ts`: recipes found, bought and failed leave a save sealed. `tests/e2e/stationSheet.spec.ts` and `actionMeter.spec.ts`: both at phone size.
+Follow-ups: none of it has been tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

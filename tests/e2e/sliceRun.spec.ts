@@ -114,15 +114,14 @@ test('slice run: create, take the request, fight, turn in, cook, reload', async 
   await page.evaluate(() => {
     const pow = (
       window as unknown as {
-        __pow: { giveItem(item: string, qty: number): void; learnRecipe(recipe: string): void };
+        __pow: { giveItem(item: string, qty: number): void };
       }
     ).__pow;
-    // As the cook teaches it (POW-M9-23: a mix not learned is not made).
-    pow.learnRecipe('recipe.herb_tea');
     pow.giveItem('item.sunwort', 1);
     pow.giveItem('item.dewmint', 1);
   });
-  // The context key opens the pot's panel. Pick the two herbs, craft, and tap the rhythm step.
+  // The context key opens the pot's panel. Nobody taught this tea: the two herbs are tried, and the
+  // rhythm step starts with the first press (POW-M12-15).
   await page.keyboard.press('KeyE');
   await page.locator('[data-key="view-bag"]').click();
   await page.locator('[data-key="add-item.sunwort"]').click();
