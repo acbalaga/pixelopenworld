@@ -173,7 +173,7 @@ The game does not pause when the Menu is open in the open world (it is an online
 - The Menu reopens on the last tab and scroll position.
 - Gear, technique and loadout changes made in the Menu show at once on the doll and the HUD behind the sheet.
 
-**Character tab layout.** The doll at the center, drawn at 2x, with its gear slots around it (head, body, legs, main, off, two trinkets later). Under it, the three pools with their numbers, then worn Paths. A tap on a slot opens its sheet with what is worn and what in the bag fits, each compared with it (POW-M8-29).
+**Character tab layout.** The doll at the center, drawn at 2x, with its gear slots around it (head, body, legs, main, off, two accessories). Under it, the three pools with their numbers, then worn Paths. A tap on a slot opens its sheet with what is worn and what in the bag fits, each compared with it (POW-M8-29).
 
 **What a tab puts first (POW-M8-29).** The thing that needs the player, then the common job, then the rest. A list that grows long gets chips with counts, not a longer scroll. A line in a list says what to do next. A button that cannot act says why, and a change keeps itself, so no tab has a Save button. How a tab is arranged is remembered on the device.
 
@@ -187,7 +187,7 @@ The game does not pause when the Menu is open in the open world (it is an online
 
 **Skills tab layout.** The four action buttons in use at the top, as the HUD shows them. A tap on one lists the known techniques, those usable now first.
 
-**Crafting station.** The skill's rank and a close button at the top. Icon tabs under it: Recipes with its count, Try (put things together without a recipe), and Repair at the anvil. Seven recipes or more get Show and Sort. Each recipe says what it needs, its tier and how many can be made, and opens in place: what it is, how it compares with what is worn, the odds with a flawless hand, and for an enchant the pieces it can go on. The foot never scrolls away: the step in one line, how many, Max, and Craft in gold. After crafting the panel comes back as it was, with what was made and how the hand did.
+**Crafting station.** The skill's rank and a close button at the top. Icon tabs under it: Recipes with its count, Try (put things together without a recipe), and Repair at the anvil. The tinker bench has Trinkets beside Recipes and Break down: every accessory is made there, where gear is taken apart (POW-M12-20, owner 2027-01-01). Seven recipes or more get Show and Sort. Each recipe says what it needs, its tier and how many can be made, and opens in place: what it is, how it compares with what is worn, the odds with a flawless hand, and for an enchant the pieces it can go on. The foot never scrolls away: the step in one line, how many, Max, and Craft in gold. After crafting the panel comes back as it was, with what was made and how the hand did.
 
 **Skills tab layout.** Awakened skills only, by family, each family a section. A row shows name, rank name and a progress bar. The detail sheet shows the XP to next point, the Trial hint or progress, and that skill's techniques with their source state ("Known", "Insight 18 of 30", "Someone in Hearthford teaches this"). Assigning a technique to a slot happens from the detail sheet.
 

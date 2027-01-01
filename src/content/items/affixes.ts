@@ -116,7 +116,14 @@ export type ModStat =
   /** How long a fish takes to bite, percent. */
   | 'bitePct'
   /** Stamina a sprint costs, percent. */
-  | 'sprintPct';
+  | 'sprintPct'
+  // Accessories (POW-M12-20).
+  /** Health a perfect dodge gives back. */
+  | 'dodgeHp'
+  /** What this unit's burns, bleeding and poison do, percent. */
+  | 'dotPct'
+  /** What this unit heals with Mending, percent. */
+  | 'healPct';
 
 /** One change to a stat: a flat `add`, a `pct` of the base, or both. Stamina and Focus in tenths. */
 export interface Mod {

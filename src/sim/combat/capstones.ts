@@ -4,7 +4,7 @@ import { getComp, type EntityId } from '../kernel/entities';
 import { isPartyEnt } from '../party';
 import type { SimState } from '../state';
 import { applyStatus, hasStatus } from '../statuses';
-import { isGreatFoe } from '../systems/ai';
+import { isGreatFoe } from '../greatFoe';
 import { centerPx, foes } from './fighter';
 import { len } from './geometry';
 import { crowned } from './knowledge';

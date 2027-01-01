@@ -233,8 +233,9 @@ describe('status framework: the same rules for the avatar and for creatures', ()
     // POW-M9-10B added six for the rank 75 techniques and the new flasks.
     // POW-M9-10A added Elixir.
     // POW-M9-23 added Baked.
+    // POW-M12-20 added Envenomed.
     // POW-M8-09B added Bleeding and five timed effects of the third technique band (15 before).
-    expect(new Set(IDS.filter((i) => i !== 'fed').map((i) => STATUSES[i].iconKey)).size).toBe(29);
+    expect(new Set(IDS.filter((i) => i !== 'fed').map((i) => STATUSES[i].iconKey)).size).toBe(30);
     for (const id of IDS) expect(STATUS_PRIORITY).toContain(id);
   });
 });

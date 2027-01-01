@@ -3,7 +3,7 @@ import { SCRIPT_CHARS } from '../../content/lore/glyphs';
 import { CRAFTING } from '../../content/balance/crafting';
 import { MAP_BALANCE } from '../../content/balance/map';
 import { ARROW_TIERS } from '../../content/items/ammo';
-import { EQUIP_SLOTS } from '../../content/items/types';
+import { ACCESSORY_SLOTS, EQUIP_SLOTS, type AccessorySlot } from '../../content/items/types';
 import { isDirection, type Direction } from './fixed';
 import { validName } from '../penState';
 import { validCompanionName } from '../tamingState';
@@ -53,7 +53,8 @@ export type Command =
   /** The context button: work the node in front, or take the second press of a gather. */
   | { type: 'interact' }
   /** Wear the gear in bag slot `slot`. */
-  | { type: 'equip'; slot: number }
+  /** `to`: which of the two accessory slots, when the player picked one (POW-M12-20). */
+  | { type: 'equip'; slot: number; to?: AccessorySlot }
   /** Take off worn gear. */
   | { type: 'unequip'; slot: string }
   /** Pins the arrow tier the bow shoots, 0 to 2, or -1 for the highest held (POW-M6-32). */
@@ -369,7 +370,14 @@ export function validateCommand(raw: unknown): Validated {
       return { ok: true, command: { type: 'guard', on: r.on } };
     case 'interact':
       return { ok: true, command: { type: 'interact' } };
-    case 'equip':
+    case 'equip': {
+      if (!Number.isInteger(r.slot) || (r.slot as number) < 0 || (r.slot as number) > 255)
+        return { ok: false, reason: 'bad slot' };
+      const to = ACCESSORY_SLOTS.find((s) => s === r.to);
+      if (r.to !== undefined && !to) return { ok: false, reason: 'bad slot' };
+      const command: Command = { type: 'equip', slot: r.slot as number, ...(to ? { to } : {}) };
+      return { ok: true, command };
+    }
     case 'use':
     case 'feed':
     case 'drop':

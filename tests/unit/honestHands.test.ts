@@ -22,7 +22,7 @@ import { spawnNpc } from '../../src/sim/systems/npcs';
 import { buy, mend } from '../../src/sim/trade';
 import { SHOPS } from '../support/content';
 import { picksView } from '../../src/ui/menu/skillsModel';
-import { honestState, plainFor, tamper } from '../support/saves';
+import { honestState, plainFor, tamper, withPairSlot } from '../support/saves';
 
 /** Whatever a player holds, wears or has mended, the save stays sealed (POW-M9-29). */
 const T1 = 1_700_000_000_000;
@@ -91,12 +91,12 @@ describe('what is held never flags a save', () => {
     expect(codes(save(s))).toEqual([]);
   });
 
-  it('every pair of things for the hands, with every loadout, on a hundred walks through them', () => {
+  it('every pair of things for the hands, with every loadout, on three hundred walks through them', () => {
     const gear = Object.values(ITEMS).filter((i) => i.equip && i.tier <= 8);
     const inHand = gear.filter((i) => i.equip!.slot === 'main' || i.equip!.slot === 'off');
     expect(inHand.length).toBeGreaterThan(80);
     let signatures = 0;
-    for (let seed = 1; seed <= 100; seed++) {
+    for (let seed = 1; seed <= 300; seed++) {
       const rng = createStream(seed, 'loot');
       const r = rig();
       const { s, me } = r;
@@ -303,7 +303,12 @@ describe('schema 75 to 76', () => {
     expect(before.schema).toBe(75);
     expect(before.trust).toMatchObject({ state: 'flagged', reasons: ['TECHNIQUE_UNKNOWN'] });
     const up = migrate(before);
-    expect(up).toEqual({ ...before, schema: CURRENT_SCHEMA, trust: clean });
+    expect(up).toEqual({
+      ...before,
+      schema: CURRENT_SCHEMA,
+      trust: clean,
+      sim: withPairSlot(before.sim),
+    });
     expect(validateSave(up).reasons).toEqual([]);
   });
 

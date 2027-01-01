@@ -6,6 +6,7 @@ import { migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { newLore } from '../../src/sim/lore';
 import { deserializeState, serializeState } from '../../src/sim/state';
+import { withPairSlot } from '../support/saves';
 
 /** Schema 73 to 74 (POW-M10-05 to 08): the player's own piles, and what came of them. */
 describe('schema 73 to 74', () => {
@@ -18,7 +19,7 @@ describe('schema 73 to 74', () => {
     const before = old();
     expect(before.schema).toBe(73);
     const up = migrate(before);
-    expect(up).toEqual({ ...before, schema: CURRENT_SCHEMA });
+    expect(up).toEqual({ ...before, schema: CURRENT_SCHEMA, sim: withPairSlot(before.sim) });
     expect(validateSave(up).reasons).toEqual([]);
     expect(deserializeState(up.sim).lore).toEqual({
       ...newLore(),

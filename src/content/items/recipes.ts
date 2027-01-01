@@ -9,7 +9,9 @@ import { TIER56_GEAR_RECIPES } from './gearTier56';
 import { TIER78_CONSUMABLE_RECIPES } from './consumablesTier78';
 import { TIER78_GEAR_RECIPES } from './gearTier78';
 import { MAGIC_WEAPON_RECIPES } from './magicGear';
+import { ACCESSORY_RECIPES } from './accessories';
 import { OFF_HAND_RECIPES } from './offHand';
+import { VENOM_RECIPES } from './venoms';
 import type { NodeDef, RecipeDef } from './types';
 
 type Ing = readonly [item: string, qty?: number];
@@ -531,6 +533,8 @@ const LIST: readonly RecipeDef[] = [
   ...TIER78_CONSUMABLE_RECIPES,
   ...MAGIC_WEAPON_RECIPES,
   ...OFF_HAND_RECIPES,
+  ...ACCESSORY_RECIPES,
+  ...VENOM_RECIPES,
   // Furniture (M6-07): wood at the workbench, cloth at the loom. Not taught up front (G6a
   // playtest): each is bought (POW-M9-23).
   // M6-13 adds the rest: the tailor's cloth pieces at the loom, metal ones at the anvil and the
@@ -716,7 +720,7 @@ const LIST: readonly RecipeDef[] = [
     ['item.leather', 2],
   ]),
   make('smithing', ANVIL, 2, 'item.greaves_iron', [['item.iron_ingot', 3]]),
-  make('smithing', ANVIL, 2, 'item.band_iron', [['item.iron_ingot', 2]]),
+  make('tinkering', TINK, 2, 'item.band_iron', [['item.iron_ingot', 2]]),
   make('smithing', ANVIL, 2, 'item.hammer_iron', [['item.iron_ingot', 3], ['item.oak_plank']]),
   make('smithing', ANVIL, 2, 'item.maul_iron', [
     ['item.iron_ingot', 2],

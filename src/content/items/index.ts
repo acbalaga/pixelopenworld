@@ -1,4 +1,5 @@
 import type { ItemDef } from './types';
+import { ACCESSORY_ITEMS } from './accessories';
 import { ARMOR_ITEMS } from './armor';
 import { DISH_ITEMS } from './dishes';
 import { FARMING_ITEMS } from './farming';
@@ -22,6 +23,7 @@ import { POTION_ITEMS } from './potions';
 import { TOOL_ITEMS } from './tools';
 import { UNDERCROFT_ITEMS } from './undercroft';
 import { TRAIL_ITEMS } from './unwritten';
+import { VENOM_ITEMS } from './venoms';
 import { WEAPON_ITEMS } from './weapons';
 
 export * from './types';
@@ -55,6 +57,8 @@ const LIST: readonly ItemDef[] = [
   ...TIER78_CONSUMABLES,
   ...MAGIC_WEAPONS,
   ...OFF_HAND_ITEMS,
+  ...ACCESSORY_ITEMS,
+  ...VENOM_ITEMS,
   ...UNDERCROFT_ITEMS,
   ...TRAIL_ITEMS,
 ];

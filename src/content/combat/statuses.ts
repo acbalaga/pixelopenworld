@@ -42,7 +42,9 @@ export type StatusId =
   | 'cutting'
   | 'planted'
   | 'second_breath'
-  | 'encore';
+  | 'encore'
+  // A poison on the weapon (POW-M12-20).
+  | 'envenomed';
 
 /** The six schools, as the element ids attacks and fixtures use. */
 export type ElementId = 'ember' | 'tide' | 'gale' | 'stone' | 'mending' | 'hexing';
@@ -84,6 +86,7 @@ export const STATUS_PRIORITY: readonly StatusId[] = [
   'cutting',
   'planted',
   'encore',
+  'envenomed',
   'fed',
   'baked',
   'elixir',
@@ -324,6 +327,14 @@ export const STATUSES: Readonly<Record<StatusId, StatusDef>> = {
     ticks: T75.breath.ticks,
     stacks: 'refresh',
     rule: 'second_breath',
+  },
+  /** The next blows of whoever has it poison. The entry's `item` is the poison. */
+  envenomed: {
+    id: 'envenomed',
+    iconKey: 'ui.status_envenomed',
+    ticks: B.envenomedTicks,
+    stacks: 'refresh',
+    rule: 'envenomed',
   },
   encore: {
     id: 'encore',

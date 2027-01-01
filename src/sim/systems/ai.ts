@@ -1,6 +1,6 @@
 import { formNoticePct } from '../forms';
+import { isGreat, isGreatFoe, warnEarly } from '../greatFoe';
 import { findCreature } from '../../content/registry';
-import { roleOf } from '../../content/creatures/roles';
 import { ATTACKS } from '../../content/combat/attacks';
 import { FAR_TWISTS } from '../../content/world/unwritten/twists';
 import type { CreatureDef } from '../../content/creatures/types';
@@ -269,6 +269,7 @@ function tryAttack(
   if (pick < 0) return false;
   const a = def.attacks[pick] as { attack: string; cooldown: number };
   if (!startAttack(state, id, a.attack, tpos)) return false;
+  warnEarly(state, id);
   ai.cooldowns[pick] = a.cooldown + (ATTACKS[a.attack]?.recover ?? 0);
   if (backsOff(ai, def, pick) || ai.twists?.includes('restless')) {
     ai.skirm = true;
@@ -284,12 +285,6 @@ function retreatOf(def: CreatureDef): (typeof AR)['skirmisher' | 'flyer' | 'char
   if (def.archetype === 'flyer') return AR.flyer;
   return def.archetype === 'charger' ? AR.charger : null;
 }
-
-/** A miniboss or a boss. They keep the patterns they were tuned with (POW-M8-22). */
-const isGreat = (def: CreatureDef): boolean => {
-  const role = roleOf(def.id);
-  return role === 'miniboss' || role === 'boss';
-};
 
 /** True if strike `pick` ends with the creature giving ground. */
 function backsOff(ai: Ai, def: CreatureDef, pick: number): boolean {
@@ -635,7 +630,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
         f.aim = { x: fire.at.x - me.x, y: fire.at.y - me.y };
         const blow = snuffOf(state, id);
         if (!trySnuff(state, id, fire)) walk(state, id, f.aim, speed);
-        else if (blow) startAttack(state, id, blow, fire.at);
+        else if (blow && startAttack(state, id, blow, fire.at)) warnEarly(state, id);
         break;
       }
       // The Grey Heron stands where it is while nothing stirs the water.
@@ -795,12 +790,6 @@ export function scare(state: SimState, id: EntityId, from: EntityId): void {
   if (!ai || ai.state === 'flee') return;
   ai.target = from;
   enter(ai, 'flee');
-}
-
-/** True for a miniboss or a boss. */
-export function isGreatFoe(state: SimState, id: EntityId): boolean {
-  const def = findCreature(getComp(state.entities, id, 'combatant')?.kind ?? '');
-  return def !== undefined && isGreat(def);
 }
 
 /**

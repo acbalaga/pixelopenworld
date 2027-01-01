@@ -1,3 +1,4 @@
+import { ACCESSORY_ICON_GROUPS } from './itemsAccessories';
 import { MAGIC_ICON_GROUPS } from './itemsMagic';
 import { OFF_HAND_ICON_GROUPS } from './itemsOffHand';
 
@@ -9,6 +10,7 @@ import { OFF_HAND_ICON_GROUPS } from './itemsOffHand';
 export const ICON_VARIANT_GROUPS: readonly (readonly string[])[] = [
   ...MAGIC_ICON_GROUPS,
   ...OFF_HAND_ICON_GROUPS,
+  ...ACCESSORY_ICON_GROUPS,
   [
     'icon.sword_rusty',
     'icon.sword_bronze',

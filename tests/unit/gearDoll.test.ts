@@ -8,7 +8,15 @@ import { createDemoState, deserializeState, serializeState } from '../../src/sim
 describe('equipment on the paper doll', () => {
   it('changes the paper doll layers', () => {
     const base = randomDoll(() => 0.3);
-    const none = { main: null, off: null, head: null, body: null, legs: null, accessory: null };
+    const none = {
+      main: null,
+      off: null,
+      head: null,
+      body: null,
+      legs: null,
+      accessory: null,
+      accessory2: null,
+    };
     expect(dollWithGear(base, none)).toMatchObject({ mainHand: 'none', offHand: 'none' });
     const worn = dollWithGear(base, {
       ...none,

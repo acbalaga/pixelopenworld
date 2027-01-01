@@ -213,17 +213,20 @@ describe('the 40 recipes', () => {
     // POW-M9-10A added tiers 5 and 6 to Tailoring, Alchemy and Tinkering.
     // POW-M9-10B added tiers 7 and 8 to all three.
     // POW-M9-22 added tomes and quivers at the loom, orbs and bracers at the tinker bench.
-    expect(by('tailoring')).toHaveLength(116);
+    // POW-M12-20 moved the belts to the tinker bench, which makes every accessory.
+    expect(by('tailoring')).toHaveLength(111);
     // M6-02 added compost (Alchemy) and the watering can (Tinkering).
     // POW-M8-09A added eight essence refinings and eleven tier 3 and 4 potions.
-    expect(by('alchemy')).toHaveLength(90);
+    // POW-M12-20 added three poisons for a weapon.
+    expect(by('alchemy')).toHaveLength(93);
     // POW-M9-23 added 19 runes of tiers 3 to 8.
     expect(by('enchanting')).toHaveLength(27);
     // POW-M8-02 added the hanging lantern (Tinkering).
     // POW-M8-09A added the tier 3 and 4 tinkered gear (17 before).
     // POW-M9-02 added the jar of Candleflies.
     // POW-M9-04 added the frozen fish, POW-M9-06 the bowl of water.
-    expect(by('tinkering')).toHaveLength(54);
+    // POW-M12-20 added 60 accessories and moved seven belts and bands here.
+    expect(by('tinkering')).toHaveLength(121);
     for (const craft of ['tailoring', 'alchemy', 'enchanting', 'tinkering'])
       expect(
         by(craft).some((r) => r.learn === 'start'),
@@ -434,7 +437,7 @@ describe('gadgets', () => {
     expect(ITEMS['item.lantern']!.equip!.slot).toBe('off');
     const gadgets = Object.values(ITEMS).filter((i) => i.gadget);
     // POW-M8-02 added the hanging lantern, POW-M8-09A the guarded lantern.
-    expect(gadgets).toHaveLength(30); // POW-M9-09 added the Undercroft's lantern, its jar, the Long Rope and the Listener's Bell. // POW-M9-06 gave the water skin its Use. // POW-M9-10B added four bombs. // POW-M9-04 gave the hand warmer its Use and added the sled. // POW-M9-03 part B added the hand bell. POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
+    expect(gadgets).toHaveLength(33); // POW-M12-20 added three poisons for a weapon. // POW-M9-09 added the Undercroft's lantern, its jar, the Long Rope and the Listener's Bell. // POW-M9-06 gave the water skin its Use. // POW-M9-10B added four bombs. // POW-M9-04 gave the hand warmer its Use and added the sled. // POW-M9-03 part B added the hand bell. POW-M9-02 gave the stilts and the pool cleanser their Use. // POW-M9-10A added four bombs. POW-M8-10 added the Moth Lantern.
     // The Moth Lantern and the hand bell are Singulars' rewards, and the last four are found at the end of
     // a depth: one of a kind, made by nothing.
     for (const g of gadgets.filter(

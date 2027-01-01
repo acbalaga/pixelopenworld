@@ -6,7 +6,7 @@ import type { Command } from './kernel/commands';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { applyStatus } from './statuses';
-import { isGreatFoe } from './systems/ai';
+import { isGreatFoe } from './greatFoe';
 import { earnCoin } from './ledger';
 import { placeMusic } from './festival';
 import { pointsOf } from './skills';

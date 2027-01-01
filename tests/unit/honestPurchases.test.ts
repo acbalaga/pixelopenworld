@@ -29,7 +29,7 @@ import { buy, haggle, haggleOf, keeper, openBuy } from '../../src/sim/trade';
 import { playCraft } from '../support/craftHand';
 import { SHOPS } from '../support/content';
 import { DAWNMEADOW_PACK, registerBootPacks } from '../support/packs';
-import { honestState, plainFor, tamper } from '../support/saves';
+import { honestState, plainFor, tamper, withPairSlot } from '../support/saves';
 
 /** Whatever a player buys, at whatever price the game asked, the save stays sealed (POW-M9-26). */
 const T1 = 1_700_000_000_000;
@@ -236,7 +236,7 @@ describe('schema 71 to 72', () => {
     expect(up.schema).toBe(CURRENT_SCHEMA);
     expect(up.trust).toEqual(clean);
     expect(validateSave(up).reasons).toEqual([]);
-    expect(up.sim).toBe(before.sim);
+    expect(up.sim).toBe(withPairSlot(before.sim));
     expect(up.ledger).toEqual(before.ledger);
   });
 

@@ -14,6 +14,8 @@ import { earnCoin } from '../ledger';
 import { isPartyEnt } from '../party';
 import { inSquare } from '../performance';
 import type { SimState } from '../state';
+import { coatOf } from '../dot';
+import { activeMods, applyMods, modAdd } from '../mods';
 import { applyStatus, clearStatus, drain, hasStatus } from '../statuses';
 import { centerPx } from './fighter';
 import { len } from './geometry';
@@ -41,6 +43,26 @@ const near = (state: SimState, a: EntityId, b: EntityId, radius: number): boolea
   return !!p && !!q && len({ x: p.x - q.x, y: p.y - q.y }) <= radius;
 };
 
+/** The families of weapon a poison can be put on: what is swung or shot, never a spell. */
+const COATED: ReadonlySet<string> = new Set(['blades', 'heavy', 'polearms', 'unarmed', 'archery']);
+
+/** A feather (POW-M12-20): a perfect dodge gives a little Health back. */
+function lighten(state: SimState, who: EntityId): void {
+  const pools = getComp(state.entities, who, 'pools');
+  const n = pools ? modAdd(activeMods(state, who), 'dodgeHp') : 0;
+  if (!pools || n <= 0 || pools.hp <= 0) return;
+  const before = pools.hp;
+  pools.hp = Math.min(pools.hpMax, pools.hp + n);
+  if (pools.hp > before)
+    emit(state.events, {
+      type: 'healed',
+      id: who,
+      src: who,
+      amount: pools.hp - before,
+      tag: 'feather',
+    });
+}
+
 /** Cleanse: harmful statuses off the caster and companions near, and a little Health. */
 function cleanse(state: SimState, who: EntityId, heal: number, radius: number): void {
   for (const id of [who, ...companions(state, who).filter((c) => near(state, who, c, radius))])
@@ -48,7 +70,7 @@ function cleanse(state: SimState, who: EntityId, heal: number, radius: number): 
   const pools = getComp(state.entities, who, 'pools');
   if (pools && pools.hp > 0) {
     const before = pools.hp;
-    pools.hp = Math.min(pools.hpMax, pools.hp + heal);
+    pools.hp = Math.min(pools.hpMax, pools.hp + applyMods(heal, 'healPct', activeMods(state, who)));
     if (pools.hp > before)
       emit(state.events, {
         type: 'healed',
@@ -176,6 +198,7 @@ export function thirdBandSystem(state: SimState): void {
       }
     } else if (e.type === 'perfectDodge') {
       if (riposte && knows(state, e.id, riposte)) applyStatus(state, e.id, 'riposte', e.id);
+      lighten(state, e.id);
     } else if (e.type === 'caught') {
       applyStatus(state, e.src, 'dazed', e.who, { ticks: TB.counterGrip.dazedTicks });
     } else if (e.type === 'damageDealt') {
@@ -194,6 +217,9 @@ export function thirdBandSystem(state: SimState): void {
           ticks !== undefined ? { ticks } : {},
         );
       }
+      // A poison on the weapon goes on with every blow of it (POW-M12-20).
+      if (COATED.has(e.tag) && e.amount > 0 && e.src !== e.dst && coatOf(state, e.src) > 0)
+        applyStatus(state, e.dst, 'poisoned', e.src);
       // Echo: the next damage the marked target takes lands again at half. Not its own repeat.
       if (e.tag !== 'echo' && e.amount > 0 && hasStatus(state, e.dst, 'echoed')) {
         clearStatus(state, e.dst, 'echoed');

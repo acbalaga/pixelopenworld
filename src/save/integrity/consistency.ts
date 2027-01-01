@@ -13,6 +13,7 @@ import { parseChunkKey } from '../../sim/world/window';
 import { SKILLS_BALANCE as SB } from '../../content/balance/skills';
 import { STATUS_BALANCE as SBAL } from '../../content/balance/status';
 import { STATUSES, type StatusId } from '../../content/combat/statuses';
+import { accessoryKind } from '../../sim/accessories';
 import { mealOf } from '../../sim/statuses';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import type { RequestDef, RequestObjective } from '../../content/requests/types';
@@ -370,10 +371,15 @@ export function consistency(v: View): Reason[] {
     if (!(EQUIP_SLOTS as readonly string[]).includes(slot)) fail('EQUIP_SLOT', slot);
     else if (st !== null) {
       checkStack(st, true);
-      if (ITEMS[st.item] && ITEMS[st.item]?.equip?.slot !== slot)
+      const own = slot === 'accessory2' ? 'accessory' : slot;
+      if (ITEMS[st.item] && ITEMS[st.item]?.equip?.slot !== own)
         fail('EQUIP_SLOT', `${st.item} in ${slot}`);
     }
   }
+  // Two accessories are worn, never two of a kind (POW-M12-20).
+  const { accessory: one, accessory2: two } = inv.equipment;
+  if (one && two && accessoryKind(one.item) === accessoryKind(two.item))
+    fail('EQUIP_SLOT', `${one.item} and ${two.item}`);
   for (const [item, n] of Object.entries(markedHeld))
     if (n > (ledger.marked[item] ?? 0)) fail('MARK_WITHOUT_CRAFT', `${item} marked ${n}`);
   // A Masterwork is only ever made by a manual craft, which tallies it.
@@ -547,6 +553,8 @@ export function consistency(v: View): Reason[] {
         fail('STATUS_UNKNOWN', `${st.id} ${st.item}`);
       else if (st.id === 'elixir' && !(st.item && ITEMS[st.item]?.elixir))
         fail('STATUS_UNKNOWN', `elixir ${st.item}`);
+      else if (st.id === 'envenomed' && !(st.item && ITEMS[st.item]?.coat))
+        fail('STATUS_UNKNOWN', `envenomed ${st.item}`);
       else if (!isCount(st.until) || st.until - sim.tick > limit)
         fail('STATUS_UNKNOWN', `${st.id} until ${st.until}`);
       seen.add(st.id);

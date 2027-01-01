@@ -2,6 +2,7 @@ import { T75 } from '../content/balance/techniques75';
 import { T100 } from '../content/balance/techniques100';
 import { crowned, mastered } from './combat/knowledge';
 import { giveAmmo, noteBow, pinTier } from './quiver';
+import { slotFor } from './accessories';
 import { tidyBag } from './bagOrder';
 import { addStack, sameStack, stackSize } from './stacks';
 import { fitStorage, freeSlots, layoutStorage, putAway } from './storage';
@@ -82,7 +83,15 @@ export function extraOf(s: ItemStack): StackExtra {
 export function newInventory(): Inventory {
   const inv: Inventory = {
     slots: Array.from({ length: B.inventory.slots }, () => null),
-    equipment: { main: null, off: null, head: null, body: null, legs: null, accessory: null },
+    equipment: {
+      main: null,
+      off: null,
+      head: null,
+      body: null,
+      legs: null,
+      accessory: null,
+      accessory2: null,
+    },
     // The recipes a new avatar already knows (learn: 'start').
     recipes: Object.values(RECIPES)
       .filter((r) => r.learn === 'start')
@@ -358,17 +367,21 @@ export function give(
   }
 }
 
-/** Wears the gear in a bag slot. What it replaces goes back in that slot. */
-export function equip(state: SimState, who: EntityId, slot: number): boolean {
+/**
+ * Wears the gear in a bag slot. What it replaces goes back in that slot. `to` is the slot the player
+ * picked for an accessory, which goes in one of two (`slotFor`).
+ */
+export function equip(state: SimState, who: EntityId, slot: number, to?: string): boolean {
   const inv = getComp(state.entities, who, 'inventory');
   const stack = inv?.slots[slot];
   const def = stack ? ITEMS[stack.item]?.equip : undefined;
-  if (!inv || !stack || !def || !idle(state, who)) return false;
-  const old = inv.equipment[def.slot];
-  inv.equipment[def.slot] = { ...stack, qty: 1 };
+  const at = inv && stack ? slotFor(inv.equipment, stack.item, to) : null;
+  if (!inv || !stack || !def || !at || !idle(state, who)) return false;
+  const old = inv.equipment[at];
+  inv.equipment[at] = { ...stack, qty: 1 };
   inv.slots[slot] = old;
   recomputeGear(state, who);
-  emit(state.events, { type: 'equipped', id: who, slot: def.slot, item: stack.item });
+  emit(state.events, { type: 'equipped', id: who, slot: at, item: stack.item });
   return true;
 }
 
@@ -662,7 +675,7 @@ export function applyItemCommand(state: SimState, who: EntityId, c: Command): vo
     case 'interact':
       return interact(state, who);
     case 'equip':
-      equip(state, who, c.slot);
+      equip(state, who, c.slot, c.to);
       return;
     case 'unequip':
       unequip(state, who, c.slot as EquipSlot);

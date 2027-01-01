@@ -198,7 +198,7 @@ export const TIER56_GEAR_RECIPES: readonly RecipeDef[] = [
   make('tailoring', LOOM, 5, 'item.cap_eelskin', [[EL], [CORD]]),
   make('tailoring', LOOM, 5, 'item.jerkin_eelskin', [[EL, 3], [CORD]]),
   make('tailoring', LOOM, 5, 'item.chaps_eelskin', [[EL, 2]]),
-  make('tailoring', LOOM, 5, 'item.belt_reed', [[CORD, 2], [EL]]),
+  make('tinkering', TINK, 5, 'item.belt_reed', [[CORD, 2], [EL]]),
   make('tailoring', LOOM, 5, 'item.waders_waxed', [[WC, 2], [EL], ['item.bog_tar']]),
   make('tailoring', LOOM, 6, 'item.wraps_rime', [[RL], ['item.snow_wool']]),
   make('tailoring', LOOM, 6, 'item.wraps_claw', [[RL], [FS]]),
@@ -208,7 +208,7 @@ export const TIER56_GEAR_RECIPES: readonly RecipeDef[] = [
   make('tailoring', LOOM, 6, 'item.cap_rime', [[RL], [GLUE]]),
   make('tailoring', LOOM, 6, 'item.jerkin_rime', [[RL, 3], ['item.snow_wool']]),
   make('tailoring', LOOM, 6, 'item.chaps_rime', [[RL, 2]]),
-  make('tailoring', LOOM, 6, 'item.belt_ice_rope', [[ROPE, 2], [RL]]),
+  make('tinkering', TINK, 6, 'item.belt_ice_rope', [[ROPE, 2], [RL]]),
   // Tinkering: rings, charms and the hand warmer.
   make('tinkering', TINK, 5, 'item.ring_amber', [['item.amber'], [BI]]),
   make('tinkering', TINK, 5, 'item.charm_jet', [['item.jet'], [CORD]]),

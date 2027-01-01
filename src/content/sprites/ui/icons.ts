@@ -281,6 +281,20 @@ const bleeding = icon('ui.status_bleeding', [
   '..........',
 ]);
 
+/** Envenomed (POW-M12-20): a blade with a drop running off its edge. */
+const envenomed = icon('ui.status_envenomed', [
+  '.......ww.',
+  '......wwh.',
+  '.....wwh..',
+  '....wwh...',
+  '.j.wwh....',
+  '.jwwh.....',
+  '..jj..j...',
+  '.hjjj.jj..',
+  'hh..j.ih..',
+  'h.........',
+]);
+
 /** Hexed: an eye with a slit pupil. */
 const hexed = icon('ui.status_hexed', [
   '..........',
@@ -608,6 +622,7 @@ export const UI_ICONS: readonly SpriteDef[] = [
   staggered,
   poisoned,
   bleeding,
+  envenomed,
   hexed,
   rooted,
   dazed,

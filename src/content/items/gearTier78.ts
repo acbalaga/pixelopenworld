@@ -100,7 +100,7 @@ export const TIER78_GEAR: readonly ItemDef[] = [
   item('item.water_skin', 'misc', { value: 460, tier: 7, stack: 1, bag: 'tools', gadget: 'skin' }),
   piece('item.cloak_shade', 7, 'item.robe_silk', false, { top: 'robe', topColor: 'brown' }, true),
   piece('item.glasses_smoked', 7, 'item.hood_silk', false, undefined, true),
-  piece('item.boots_feather', 8, 'item.band_iron'),
+  piece('item.boots_feather', 8, 'item.band_iron', false, undefined, false, 'feather'),
   item('item.stone_caller', 'misc', {
     value: 900,
     tier: 8,
@@ -186,7 +186,7 @@ export const TIER78_GEAR_RECIPES: readonly RecipeDef[] = [
   make('tailoring', LOOM, 7, 'item.cap_viper', [[VL], [CORD]]),
   make('tailoring', LOOM, 7, 'item.jerkin_viper', [[VL, 3], [CORD]]),
   make('tailoring', LOOM, 7, 'item.chaps_viper', [[VL, 2]]),
-  make('tailoring', LOOM, 7, 'item.sash_silk', [[SILK, 3], [CORD]]),
+  make('tinkering', TINK, 7, 'item.sash_silk', [[SILK, 3], [CORD]]),
   make('tailoring', LOOM, 7, 'item.water_skin', [[VL, 2], [RESIN]]),
   make('tailoring', LOOM, 7, 'item.cloak_shade', [[SW, 2], [VL], [SILK]]),
   make('tailoring', LOOM, 8, 'item.wraps_storm', [[SL], [FLAX]]),
@@ -197,7 +197,7 @@ export const TIER78_GEAR_RECIPES: readonly RecipeDef[] = [
   make('tailoring', LOOM, 8, 'item.cap_storm', [[SL], [SAP]]),
   make('tailoring', LOOM, 8, 'item.jerkin_storm', [[SL, 3], [FLAX]]),
   make('tailoring', LOOM, 8, 'item.chaps_storm', [[SL, 2]]),
-  make('tailoring', LOOM, 8, 'item.boots_feather', [[SL], [SC], ['item.duck_feather', 2]]),
+  make('tinkering', TINK, 8, 'item.boots_feather', [[SL], [SC], ['item.duck_feather', 2]]),
   // Tinkering: rings, amulets, a belt of wire, glasses and the caller.
   // Fish packed in cress: what Overcast comes down for (POW-M9-08).
   make('tinkering', TINK, 8, 'item.fish_crate', [

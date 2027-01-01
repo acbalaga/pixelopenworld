@@ -5,7 +5,9 @@ import { creatureName } from '../../content/regionIndex';
 import { CHAT, PIT_RUMOR_BIAS, SCENES as SCENE_BALANCE } from '../../content/balance/chat';
 import { FIGHT_AREAS } from '../../content/balance/travelers';
 import { WORKERS } from '../../content/balance/automation';
+import { ACCESSORY_RECIPES } from '../../content/items/accessories';
 import { FURNITURE_ITEMS } from '../../content/items/furniture';
+import { VENOM_RECIPES } from '../../content/items/venoms';
 import { NODES, RECIPES } from '../../content/items/recipes';
 import { DUNGEON_NAMES, PLACE_NAMES, TIME_WORDS } from '../../content/chat/names';
 import { SLOTS_BY_TRIGGER } from '../../content/chat/slots';
@@ -168,6 +170,8 @@ function diceFor(state: SimState, chat: ChatState, salt: number): () => number {
 const FURNITURE_RESULTS = new Set(FURNITURE_ITEMS.map((i) => i.id));
 // Nor are golem parts (POW-M7-03): they are not goods, and the talk stays as it was.
 const GOLEM_PARTS = new Set<string>(WORKERS.golemParts);
+// Nor accessories and poisons (POW-M12-20): they do not make them.
+const TRINKETS = new Set([...ACCESSORY_RECIPES, ...VENOM_RECIPES].map((r) => r.result));
 const craftResults = Object.values(RECIPES)
   .filter(
     (r) =>
@@ -175,6 +179,7 @@ const craftResults = Object.values(RECIPES)
       r.result !== '' &&
       !FURNITURE_RESULTS.has(r.result) &&
       !GOLEM_PARTS.has(r.result) &&
+      !TRINKETS.has(r.result) &&
       // Nor do they know of tier 5 and 6 goods before those regions are found (POW-M9-10A).
       r.tier < 5,
   )
@@ -953,7 +958,8 @@ function flush(c: Ctx): void {
       continue;
     }
     // A line that is not a reply waits its speaker's gap: if they spoke meanwhile, it is dropped.
-    if (!item.reply && !canSpeak(c, item.slot)) {
+    // A friend request is never dropped: it is already on the player's list, waiting for an answer.
+    if (!item.reply && item.template !== 'whisper.request' && !canSpeak(c, item.slot)) {
       drop();
       continue;
     }

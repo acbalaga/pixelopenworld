@@ -134,7 +134,12 @@ export function gearSheet(h: MenuHost, slot: string): SheetSpec | null {
     const b = button(
       G.wear,
       `gear-wear-${at}`,
-      () => h.deps.send({ type: 'equip', slot: at }),
+      () =>
+        h.deps.send({
+          type: 'equip',
+          slot: at,
+          ...(slot === 'accessory' || slot === 'accessory2' ? { to: slot } : {}),
+        }),
       p.sign > 0 ? 'pow-button pow-primary' : 'pow-button',
     );
     b.setAttribute('aria-label', fill(G.wearNamed, { name: p.name, versus: p.versus }));
@@ -149,6 +154,7 @@ export function gearSheet(h: MenuHost, slot: string): SheetSpec | null {
         v.worn ? worn : emptyState(G.nothing),
         el('h4', 'pow-h', G.fits),
         v.fits.length > 0 ? fits : emptyState(G.noFits),
+        ...(slot.startsWith('accessory') ? [el('p', 'pow-hint', G.pair)] : []),
       ],
     },
   };

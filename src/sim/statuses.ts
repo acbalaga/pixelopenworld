@@ -4,10 +4,11 @@ import { ITEMS } from '../content/items';
 import { STATUS_BALANCE as B } from '../content/balance/status';
 import { STATUS_PRIORITY, STATUSES, type StatusId } from '../content/combat/statuses';
 import { fell, healthAfter } from './combat/fighter';
+import { dotOf, wholeOf } from './dot';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import type { SimState, StatusEntry } from './state';
-import { activeMods, applyMods, hasStatus, modAdd, statusesOf } from './mods';
+import { activeMods, applyMods, hasStatus, modAdd, modPct, statusesOf } from './mods';
 import { recomputePools } from './skills';
 
 /**
@@ -55,13 +56,17 @@ export function applyStatus(
     state.entities.comps.statuses[who] = list;
   }
   const have = list.find((s) => s.id === id);
+  const dot = dotOf(state, who, id, src);
   if (have) {
     if (def.stacks === 'none') return false;
     have.until = state.tick + ticks;
     have.src = src;
+    if (dot !== undefined) have.dot = dot;
+    else delete have.dot;
     if (opts.item !== undefined) have.item = opts.item;
   } else {
     const entry: StatusEntry = { id, until: state.tick + ticks, src };
+    if (dot !== undefined) entry.dot = dot;
     if (opts.item !== undefined) entry.item = opts.item;
     list.push(entry);
   }
@@ -178,11 +183,17 @@ export function statusSystem(state: SimState): void {
       }
       const te = def.tickEffect;
       if (te && state.tick % te.every === 0) {
-        if (te.damage) drain(state, who, te.damage, st.src, `status.${def.id}`);
+        const bite = state.tick / te.every;
+        if (te.damage) {
+          const n = st.dot === undefined ? te.damage : wholeOf(st.dot, bite);
+          drain(state, who, n, st.src, `status.${def.id}`);
+        }
         if (te.heal) {
+          // A bell makes what its wearer mends worth more (POW-M12-20).
+          const more = 100 + (st.src >= 0 ? modPct(activeMods(state, st.src), 'healPct') : 0);
           const pools = getComp(state.entities, who, 'pools');
           const before = pools?.hp ?? 0;
-          if (pools) pools.hp = Math.min(pools.hpMax, pools.hp + te.heal);
+          if (pools) pools.hp = Math.min(pools.hpMax, pools.hp + wholeOf(te.heal * more, bite));
           if (pools && pools.hp > before)
             emit(state.events, {
               type: 'healed',

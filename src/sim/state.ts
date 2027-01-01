@@ -305,6 +305,8 @@ export interface StatusEntry {
   ids?: number[];
   /** Stoneskin (POW-M8-09B): hits it still absorbs. */
   n?: number;
+  /** A burn, a bleed or a poison of the player's: what each tick does, in hundredths (POW-M12-20). */
+  dot?: number;
 }
 
 /**

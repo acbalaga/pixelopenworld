@@ -1,7 +1,9 @@
+import type { AccessoryKind } from '../balance/accessories';
 import { ITEMS_BALANCE } from '../balance/items';
+import { accessoryMods } from './accessories';
 import type { Mod } from './affixes';
 import { ARMOR_ITEMS } from './armor';
-import { casterMods, charmMods } from './casterMods';
+import { casterMods } from './casterMods';
 import { item } from './define';
 import { TOOL_ITEMS } from './tools';
 import type { DollGear, ItemDef, RecipeDef } from './types';
@@ -54,18 +56,23 @@ export function weapon(
   });
 }
 
-/** Caster cloth and charms keep what they do for magic, at the strength of their tier (POW-M9-18). */
-function modsAt(b: ItemDef, tier: GearTier): readonly Mod[] | undefined {
+/**
+ * Caster cloth keeps what it does for magic, and an accessory what its kind does, at the strength of
+ * their tier (POW-M9-18, POW-M12-20).
+ */
+function modsAt(b: ItemDef, tier: GearTier, kind?: AccessoryKind): readonly Mod[] | undefined {
   const e = b.equip;
+  if (kind) return accessoryMods(kind, tier);
   if (!e?.mods) return undefined;
   return e.slot === 'head' || e.slot === 'body' || e.slot === 'legs'
     ? casterMods(e.slot, tier)
-    : charmMods(tier);
+    : undefined;
 }
 
 /**
  * A piece of armor, a shield or an accessory, from its tier 2 base, with its own doll colors. A
- * `plain` one has its base's shape and nothing it does for magic.
+ * `plain` one has its base's shape and nothing it does for magic. `as` makes an accessory another kind
+ * than its base.
  */
 export function piece(
   id: string,
@@ -74,10 +81,12 @@ export function piece(
   fine = false,
   doll?: DollGear,
   plain = false,
+  as?: AccessoryKind,
 ): ItemDef {
   const b = base(from);
   const e = b.equip!;
-  const mods = plain ? undefined : modsAt(b, tier);
+  const kind = as ?? e.kind;
+  const mods = plain ? undefined : modsAt(b, tier, kind);
   return item(id, 'armor', {
     value: pct(pct(b.value, C.value[tier]), fine ? C.finePct : 100),
     tier,
@@ -88,6 +97,7 @@ export function piece(
       slot: e.slot,
       defense: pct(pct(e.defense ?? 0, C.defense[tier]), fine ? C.finePct : 100),
       ...(mods ? { mods } : {}),
+      ...(kind ? { kind } : {}),
       ...(doll ? { doll } : e.doll ? { doll: e.doll } : {}),
     },
   });

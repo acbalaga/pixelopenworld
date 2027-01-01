@@ -1,16 +1,22 @@
 import { ITEMS } from '../../content/items';
 import { AFFIXES, parseAffix, type Mod } from '../../content/items/affixes';
-import { EQUIP_SLOTS, type EquipSlot } from '../../content/items/types';
+import {
+  ACCESSORY_SLOTS,
+  EQUIP_SLOTS,
+  type AccessorySlot,
+  type EquipSlot,
+} from '../../content/items/types';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
 import { ATTACKS, WEAPONS } from '../../content/combat/attacks';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import { TECHNIQUE_STRINGS } from '../../content/strings/techniques';
+import { accessoryKind, kindWornIn, slotFor } from '../../sim/accessories';
 import { boltCost } from '../../sim/combat/magic';
 import { gearStats, isBroken } from '../../sim/items';
 import { innateMods, modAdd, modPct, wornMods } from '../../sim/mods';
-import type { ItemStack, SimState } from '../../sim/state';
+import type { Inventory, ItemStack, SimState } from '../../sim/state';
 
 /**
  * Gear on the Character tab and in the Bag (POW-M8-29): what fits a slot, how it measures up to
@@ -64,6 +70,18 @@ function magicWords(mods: readonly Mod[], weapon: string | undefined): string[] 
     said(M.arrowPct, modPct(mods, 'familyPct', 'archery')),
     said(M.arrowSavePct, modPct(mods, 'arrowSavePct')),
     said(M.staggerPct, modPct(mods, 'staggerPct')),
+    said(M.blockStaPct, -modPct(mods, 'blockStaPct')),
+    said(M.dodgeHp, modAdd(mods, 'dodgeHp')),
+    said(M.dotPct, modPct(mods, 'dotPct')),
+    said(M.songTicksPct, modPct(mods, 'songTicksPct')),
+    said(M.healPct, modPct(mods, 'healPct')),
+    said(M.companionPct, modPct(mods, 'companionPct')),
+    said(M.noticedPct, -modPct(mods, 'noticedPct')),
+    said(
+      modAdd(mods, 'sweetWindowTicks') > 1 ? M.sweetWindowTicks : M.sweetOne,
+      modAdd(mods, 'sweetWindowTicks'),
+    ),
+    said(M.fineScore, modAdd(mods, 'fineScore')),
   ].filter((x) => x !== '');
 }
 
@@ -87,6 +105,18 @@ export const magicTotals = (state: SimState, who: number): string[] =>
 const slotOf = (s: ItemStack | null | undefined): EquipSlot | null =>
   (s && ITEMS[s.item]?.equip?.slot) || null;
 
+const isAccessorySlot = (slot: EquipSlot): slot is AccessorySlot =>
+  (ACCESSORY_SLOTS as readonly string[]).includes(slot);
+
+/**
+ * True if a bag piece can go in this slot. An accessory goes in either of two, but one whose kind is
+ * worn in the other trades places there, so this slot does not offer it (POW-M12-20).
+ */
+const fitsSlot = (inv: Inventory, s: ItemStack, slot: EquipSlot): boolean => {
+  if (!isAccessorySlot(slot)) return slotOf(s) === slot;
+  return slotOf(s) === 'accessory' && (kindWornIn(inv.equipment, s.item) ?? slot) === slot;
+};
+
 /**
  * Only pieces of one kind are compared: a bow is not a better sword, nor a shield a lantern, nor an
  * iron helm a better silk hood, nor an orb a tome. So "Wear best" never takes a mage out of caster
@@ -95,6 +125,7 @@ const slotOf = (s: ItemStack | null | undefined): EquipSlot | null =>
 const kindOf = (s: ItemStack): string => {
   const d = ITEMS[s.item];
   const e = d?.equip;
+  if (e?.slot === 'accessory') return accessoryKind(s.item);
   if (e?.slot === 'off' && e.mods) return `off.${e.doll?.offHand ?? ''}`;
   return e?.weapon ?? d?.gadget ?? (e?.mods ? `${e.slot}.magic` : (e?.slot ?? ''));
 };
@@ -110,7 +141,16 @@ const fightOf = (mods: readonly Mod[]): number =>
   modPct(mods, 'dodgeCost') +
   modPct(mods, 'familyPct', 'archery') +
   modPct(mods, 'arrowSavePct') +
-  modPct(mods, 'staggerPct');
+  modPct(mods, 'staggerPct') -
+  modPct(mods, 'blockStaPct') +
+  modAdd(mods, 'dodgeHp') +
+  modPct(mods, 'dotPct') +
+  modPct(mods, 'songTicksPct') +
+  modPct(mods, 'healPct') +
+  modPct(mods, 'companionPct') -
+  modPct(mods, 'noticedPct') +
+  modAdd(mods, 'sweetWindowTicks') +
+  modAdd(mods, 'fineScore');
 
 /** How much a piece does besides its numbers: only pieces of one kind are held against it. */
 const effectOf = (s: ItemStack | null | undefined): number => {
@@ -139,13 +179,19 @@ export function versus(
     dp !== 0 ? fill(S.power, { n: signed(dp) }) : '',
     dd !== 0 ? fill(S.defense, { n: signed(dd) }) : '',
   ].filter((x) => x !== '');
+  const other = !!worn && kindOf(worn) !== kindOf(s);
+  if (other && slotOf(s) === 'accessory')
+    return { text: [...parts, S.otherAccessory].join(', '), sign: 0 };
   const dm = effectOf(s) - effectOf(worn);
   if (dm !== 0) {
-    const fights = fightOf(innateMods(s)) + fightOf(innateMods(worn)) > 0;
+    // Of the accessories only a charm is a mage's: a belt gives Health to anyone.
+    const fights =
+      fightOf(innateMods(s)) + fightOf(innateMods(worn)) > 0 ||
+      (slotOf(s) === 'accessory' && kindOf(s) !== 'charm');
     parts.push(dm > 0 ? (fights ? S.effectUp : S.magicUp) : fights ? S.effectDown : S.magicDown);
   }
   const text = parts.length > 0 ? parts.join(', ') : S.same;
-  if (worn && kindOf(worn) !== kindOf(s)) return { text: `${text}, ${S.other}`, sign: 0 };
+  if (other) return { text: `${text}, ${S.other}`, sign: 0 };
   return { text, sign: Math.sign(dp + dd + dm) as 1 | 0 | -1 };
 }
 
@@ -192,7 +238,7 @@ export function gearSheetView(state: SimState, who: number, slot: EquipSlot): Ge
   const inv = state.entities.comps.inventory[who];
   const worn = inv?.equipment[slot] ?? null;
   const fits = (inv?.slots ?? [])
-    .flatMap((s, i) => (s && slotOf(s) === slot ? [{ s, i }] : []))
+    .flatMap((s, i) => (s && inv && fitsSlot(inv, s, slot) ? [{ s, i }] : []))
     .sort(
       (a, b) =>
         (worn ? Number(kindOf(b.s) === kindOf(worn)) - Number(kindOf(a.s) === kindOf(worn)) : 0) ||
@@ -229,7 +275,9 @@ export function bestGear(state: SimState, who: number): number[] {
     let best = -1;
     let score = worn ? total(worn) : -1;
     inv.slots.forEach((s, i) => {
-      if (!s || slotOf(s) !== slot || isBroken(s)) return;
+      if (!s || !fitsSlot(inv, s, slot) || isBroken(s)) return;
+      // The other slot's pick is not picked again, nor another of its kind.
+      if (isAccessorySlot(slot) && out.some((k) => kindOf(inv.slots[k]!) === kindOf(s))) return;
       if (worn && kindOf(worn) !== kindOf(s)) return;
       const n = total(s);
       if (n > score) {
@@ -247,7 +295,7 @@ export function upgrades(state: SimState, who: number): ReadonlySet<number> {
   const inv = state.entities.comps.inventory[who];
   const out = new Set<number>();
   inv?.slots.forEach((s, i) => {
-    const slot = slotOf(s);
+    const slot = s ? slotFor(inv.equipment, s.item) : null;
     if (s && slot && !isBroken(s) && versus(s, inv.equipment[slot]).sign > 0) out.add(i);
   });
   return out;
