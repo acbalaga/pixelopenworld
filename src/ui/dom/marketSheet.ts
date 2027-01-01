@@ -6,8 +6,15 @@ import { ITEMS } from '../../content/items';
 import { MARKET_STRINGS as M } from '../../content/strings/market';
 import { UI_STRINGS as S } from '../../content/strings/ui';
 import type { Command } from '../../sim/kernel/commands';
-import { hasBuyOrders, premiumFor, travelerOrders } from '../../sim/buyOrders';
-import { boundsFor, priceOf, TRADEABLE, travelerOffers } from '../../sim/market';
+import { hasBuyOrders, premiumFor, takesOrders, travelerOrders } from '../../sim/buyOrders';
+import {
+  askCap,
+  boundsFor,
+  priceOf,
+  TRADEABLE,
+  travelerOffers,
+  type MarketListing,
+} from '../../sim/market';
 import type { SimEvent } from '../../sim/kernel/events';
 import type { SimState } from '../../sim/state';
 import { identitiesOf } from '../../sim/travelers/generate';
@@ -57,7 +64,7 @@ interface View {
 /**
  * The market terminal sheet (POW-M5-10): browse items with their price now, a 14 day sparkline and
  * Traveler listings by handle to buy from; sell from the bag with a price inside the bounds, the fee
- * and the cut shown before listing; and the player's own listings to take down. Buying and listing
+ * and the cut shown before listing; and the player's own listings to price again or take down. Buying and listing
  * use the basket and the steppers every shop shares (POW-M8-28). The long list is found in by name,
  * tier, jobs and watched prices, and drawn a page at a time (POW-M12-14). Text is set with
  * `textContent`. The sparkline is drawn on a small canvas.
@@ -69,6 +76,9 @@ export class MarketSheet {
   private sellItem: string | null = null;
   private sellQty = 0;
   private sellPrice = 0;
+  /** The listing being priced again, and what it is to ask. */
+  private again: number | null = null;
+  private againPrice = 0;
   private postItem: string | null = null;
   private postQty = 1;
   private postPrice = 0;
@@ -107,6 +117,7 @@ export class MarketSheet {
   private leave(): void {
     this.item = null;
     this.sellItem = null;
+    this.again = null;
     this.postItem = null;
     this.msg = '';
     this.basket.clear();
@@ -531,7 +542,9 @@ export class MarketSheet {
     const wanted = wantedItems(state, who).get(item) ?? 0;
     const coin = state.entities.comps.avatar[who]?.coin ?? 0;
     if (this.sellQty < 1 || this.sellQty > held) this.sellQty = sellPick({ qty: held, wanted });
-    if (this.sellPrice < b.floor || this.sellPrice > b.ceil) this.sellPrice = priceOf(state, item);
+    const top = askCap(state, item);
+    if (this.sellPrice < b.floor) this.sellPrice = priceOf(state, item);
+    this.sellPrice = Math.min(top, this.sellPrice);
     const kept = this.opts.prefs?.keep().includes(keepId(item)) ?? false;
     const note = [
       kept ? M.kept : '',
@@ -548,7 +561,7 @@ export class MarketSheet {
     const form = priceForm({
       name: nameOf(item),
       qty: { value: this.sellQty, max: () => held },
-      price: { value: this.sellPrice, min: b.floor, max: b.ceil },
+      price: { value: this.sellPrice, min: b.floor, max: top },
       say: (q, p) => {
         const { fee, cut } = costs(q, p);
         return [
@@ -573,30 +586,78 @@ export class MarketSheet {
           this.act({ type: 'market', op: 'list', slot: l.slot, qty: l.qty, price });
       },
     });
-    const ask = askPrices(state, item);
-    const quick = (label: string, price: number): HTMLElement => {
-      const q = this.button(
-        fill(label, { n: price }),
-        () => ((this.sellPrice = price), this.refresh()),
-        'pow-market-quick',
-      );
-      q.setAttribute('aria-pressed', String(this.sellPrice === price));
-      return q;
-    };
     const about = aboutTrade(state, item, held, wanted, true);
     return {
       body: [
         this.itemHead(state, item, () => (this.leave(), this.refresh())),
         ...(about ? [el('p', 'pow-market-meta', about)] : []),
         ...(note ? [el('p', 'pow-trade-note', note)] : []),
-        put(
-          el('div', 'pow-market-quicks'),
-          ask.quick < ask.today ? quick(M.askQuick, ask.quick) : null,
-          quick(M.askToday, ask.today),
-          ask.more > ask.today ? quick(M.askMore, ask.more) : null,
-        ),
+        this.asks(state, item, this.sellPrice, (p) => (this.sellPrice = p)),
         form.body,
+        el('p', 'pow-market-meta', fill(M.askMost, { n: top })),
         ...this.past(state, item),
+      ],
+      foot: form.foot,
+    };
+  }
+
+  /** Prices worth a tap. */
+  private asks(
+    state: SimState,
+    item: string,
+    at: number,
+    set: (price: number) => void,
+  ): HTMLElement {
+    const ask = askPrices(state, item);
+    const quick = (label: string, price: number): HTMLElement => {
+      const q = this.button(
+        fill(label, { n: price }),
+        () => (set(price), this.refresh()),
+        'pow-market-quick',
+      );
+      q.setAttribute('aria-pressed', String(at === price));
+      return q;
+    };
+    return put(
+      el('div', 'pow-market-quicks'),
+      ask.quick < ask.today ? quick(M.askQuick, ask.quick) : null,
+      // On a dear day the most that can be asked is under today's price.
+      quick(ask.today < priceOf(state, item) ? M.askTop : M.askToday, ask.today),
+      ask.more > ask.today ? quick(M.askMore, ask.more) : null,
+    );
+  }
+
+  /** A listing's price, changed while it stays up. */
+  private pricing(state: SimState, l: MarketListing): View {
+    const top = Math.max(l.price, askCap(state, l.item));
+    const form = priceForm({
+      name: nameOf(l.item),
+      qty: { value: l.qty },
+      price: { value: this.againPrice, min: boundsFor(l.item)?.floor ?? 1, max: top },
+      say: (q, p) => [
+        sellsIn(state, l.item, p, 0, hoursLeft(state, l)),
+        fill(M.net, { net: p * q - lotCosts([l], p).cut }),
+      ],
+      go: (_, price) => fill(M.changeTo, { price }),
+      stop: (_, p) => (p === l.price ? fill(M.asks, { n: p }) : null),
+      onChange: (_, p) => (this.againPrice = p),
+      onGo: (_, price) => {
+        this.leave();
+        this.act({ type: 'market', op: 'reprice', id: l.id, price });
+      },
+    });
+    return {
+      body: [
+        this.itemHead(state, l.item, () => (this.leave(), this.refresh())),
+        el(
+          'p',
+          'pow-market-meta',
+          fill(M.listing, { qty: l.qty, item: nameOf(l.item), price: l.price }),
+        ),
+        this.asks(state, l.item, this.againPrice, (p) => (this.againPrice = p)),
+        form.body,
+        el('p', 'pow-market-meta', `${fill(M.askMost, { n: top })} ${M.changeFree}`),
+        ...this.past(state, l.item),
       ],
       foot: form.foot,
     };
@@ -641,6 +702,8 @@ export class MarketSheet {
   /** What is up for sale and how it stands, the coin the mail holds, and what came back. */
   private mine(state: SimState): View {
     const ls = state.market.listings;
+    const again = ls.find((l) => l.id === this.again);
+    if (again) return this.pricing(state, again);
     const out: HTMLElement[] = [];
     const paid = salesWaiting(state.mail);
     if (paid.coin > 0)
@@ -671,10 +734,16 @@ export class MarketSheet {
     if (ls.length === 0) return { body: [...out, el('p', 'pow-empty', M.noListings)] };
     const ul = el('ul', 'pow-market-list');
     for (const l of ls) {
-      const li = el('li', 'pow-market-row');
+      const li = el('li', 'pow-market-row pow-stall-line');
       const left = hoursLeft(state, l);
       const off = this.button(M.cancel, () => this.act({ type: 'market', op: 'cancel', id: l.id }));
       off.dataset.key = `market-off-${l.id}`;
+      const change = this.button(M.change, () => {
+        this.again = l.id;
+        this.againPrice = l.price;
+        this.refresh();
+      });
+      change.dataset.key = `market-price-${l.id}`;
       put(
         li,
         this.icon(l.item),
@@ -692,7 +761,7 @@ export class MarketSheet {
             `${fill(M.askToday, { n: priceOf(state, l.item) })}. ${fill(M.backIn, { t: waitWords(left) })}`,
           ),
         ),
-        off,
+        put(el('div', 'pow-market-acts'), change, off),
       );
       ul.appendChild(li);
     }
@@ -781,6 +850,10 @@ export class MarketSheet {
       ul.appendChild(li);
     }
     out.push(ul);
+    if (!takesOrders(state)) {
+      out.push(el('p', 'pow-market-meta', M.hallOnly));
+      return { body: out };
+    }
     out.push(el('h4', 'pow-market-head', M.yourOrders));
     const mine = state.market.orders ?? [];
     if (mine.length === 0) out.push(el('p', 'pow-empty', M.noOrders));
@@ -852,6 +925,7 @@ export class MarketSheet {
       this.tab,
       this.item,
       this.sellItem,
+      this.again,
       this.postItem,
       this.sort,
       this.show,

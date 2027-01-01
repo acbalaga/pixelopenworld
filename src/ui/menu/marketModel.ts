@@ -9,6 +9,7 @@ import { fill } from '../../shared/text';
 import { sellPrice } from '../../sim/economy';
 import type { Mailbox } from '../../sim/mail';
 import {
+  askCap,
   boundsFor,
   cutFor,
   feeFor,
@@ -167,18 +168,19 @@ export const lotCosts = (
   cut: lot.reduce((n, l) => n + cutFor(price, l.qty), 0),
 });
 
-/** Three prices worth a tap: a little under today's, today's, and a little over. */
+/** Three prices worth a tap: a little under today's, today's, and a little over, as far as the cap. */
 export function askPrices(
   state: SimState,
   item: string,
 ): { quick: number; today: number; more: number } {
   const b = boundsFor(item);
-  const today = priceOf(state, item);
+  const top = askCap(state, item);
+  const today = Math.min(top, priceOf(state, item));
   const step = Math.max(1, Math.round((today * UI_BALANCE.market.quickPct) / 100));
   return {
     quick: Math.max(b?.floor ?? 1, today - step),
     today,
-    more: Math.min(b?.ceil ?? today, today + step),
+    more: Math.min(top, today + step),
   };
 }
 

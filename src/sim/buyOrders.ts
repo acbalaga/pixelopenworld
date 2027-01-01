@@ -1,6 +1,7 @@
 import { modAdd, modPct, pathMods } from './mods';
 import { findAvatar } from '../shared/summary';
 import { BUY_ORDERS } from '../content/balance/market';
+import { ITEMS } from '../content/items';
 import { TIME } from '../content/balance/time';
 import { PROGRESS } from '../content/balance/travelers';
 import { getComp, type EntityId } from './kernel/entities';
@@ -14,7 +15,8 @@ import { hash01 } from './travelers/dice';
 import { identitiesOf } from './travelers/generate';
 
 /**
- * Buy orders at the Market Hall (POW-M8-06 part C2d). Only Port Brine's terminal shows them.
+ * Buy orders (POW-M8-06 part C2d). Travelers post theirs at every town's terminal (POW-M12-14); only
+ * the Market Hall at Port Brine takes the player's own.
  *
  * A Traveler order is derived, not stored: from the seed and the in-game day it names a Traveler,
  * an item and a count, and the price is the market price. The player fills it from the bag for the
@@ -31,7 +33,7 @@ import { identitiesOf } from './travelers/generate';
  */
 
 export interface TravelerOrder {
-  /** `day|n`: the day and the position in it. */
+  /** `day|n`: the day, and the town's number times ten plus the position in it. */
   key: string;
   slot: number;
   item: string;
@@ -57,14 +59,21 @@ export interface PlayerOrder {
 export const premiumFor = (price: number, qty: number): number =>
   Math.ceil((price * qty * BUY_ORDERS.premiumPct) / 100);
 
-/** True where the terminal shows buy orders. */
-export const hasBuyOrders = (state: SimState): boolean => state.region === BUY_ORDERS.region;
+const townOf = (state: SimState): { n: number; tier: number } | undefined =>
+  BUY_ORDERS.towns[state.region ?? ''];
+
+/** True where the terminal shows Travelers' orders. */
+export const hasBuyOrders = (state: SimState): boolean => townOf(state) !== undefined;
+/** True where the player can post orders too. */
+export const takesOrders = (state: SimState): boolean => state.region === BUY_ORDERS.hall;
 
 const SORTED = [...TRADEABLE.keys()].sort();
 
-/** Today's Traveler orders at the Hall, in order, less what has been filled. */
+/** Today's Traveler orders in this town, in order, less what has been filled. */
 export function travelerOrders(state: SimState): TravelerOrder[] {
-  if (!hasBuyOrders(state) || SORTED.length === 0) return [];
+  const town = townOf(state);
+  const goods = town ? SORTED.filter((i) => ITEMS[i]!.tier <= town.tier) : [];
+  if (!town || goods.length === 0) return [];
   const m = state.market;
   const day = dayIndex(Math.max(0, m.hour) * TIME.hourTicks);
   const n = state.marketDay ? BUY_ORDERS.marketDayPerDay : BUY_ORDERS.perDay;
@@ -73,13 +82,14 @@ export function travelerOrders(state: SimState): TravelerOrder[] {
   const used = new Set<string>();
   // `at` counts the day's orders, filled ones too, so filling one never moves the others.
   for (let k = 0, at = 0; at < n && k < n * 8; k++) {
-    const item = SORTED[Math.floor(hash01(state.seed, day, 910, k) * SORTED.length)]!;
+    const at01 = (salt: number): number => hash01(state.seed, day, salt, town.n * 1000 + k);
+    const item = goods[Math.floor(at01(910) * goods.length)]!;
     if (used.has(item)) continue;
     used.add(item);
-    const slot = Math.floor(hash01(state.seed, day, 911, k) * ids.length);
+    const slot = Math.floor(at01(911) * ids.length);
     const [lo, hi] = BUY_ORDERS.qty;
-    const want = lo + Math.floor(hash01(state.seed, day, 912, k) * (hi - lo + 1));
-    const key = `${day}|${at++}`;
+    const want = lo + Math.floor(at01(912) * (hi - lo + 1));
+    const key = `${day}|${town.n * 10 + at++}`;
     const left = want - (m.orderFilled?.[key] ?? 0);
     if (left > 0) out.push({ key, slot, item, qty: left, price: priceOf(state, item) });
   }
@@ -144,7 +154,7 @@ export function postOrder(
   const b = boundsFor(item);
   const m = state.market;
   const orders = (m.orders ??= []);
-  if (!a || !b || !hasBuyOrders(state)) return false;
+  if (!a || !b || !takesOrders(state)) return false;
   if (!Number.isInteger(qty) || qty < 1 || qty > 99) return false;
   if (!Number.isInteger(price) || price < b.floor || price > b.ceil) return false;
   if (orders.length >= BUY_ORDERS.maxPlayerOrders) return false;

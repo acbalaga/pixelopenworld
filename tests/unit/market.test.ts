@@ -15,10 +15,12 @@ import { claimLetter } from '../../src/sim/mail';
 import { px } from '../../src/sim/kernel/fixed';
 import { int, next, createStreams } from '../../src/sim/kernel/rng';
 import {
+  askCap,
   buyFrom,
   cancelListing,
   feeFor,
   listItem,
+  repriceListing,
   marketSystem,
   netFor,
   newMarket,
@@ -211,9 +213,96 @@ describe('listings', () => {
     expect(listItem(s, me, slot, 3, b.floor)).toBe(false); // no coin for the fee
     earnCoin(s, me, 100, 'seed');
     expect(listItem(s, me, slot, 3, b.floor - 1)).toBe(false);
-    expect(listItem(s, me, slot, 3, b.ceil + 1)).toBe(false);
+    expect(listItem(s, me, slot, 3, askCap(s, item) + 1)).toBe(false);
+    expect(listItem(s, me, slot, 3, b.ceil)).toBe(false);
     inv.slots[slot]!.mark = 1;
     expect(listItem(s, me, slot, 3, b.floor)).toBe(false);
+  });
+
+  it("the most that can be asked follows the lower of the usual price and today's", () => {
+    const { s } = world(17);
+    const item = 'item.iron_ore';
+    const b = TRADEABLE.get(item)!;
+    const mid = Math.round(b.base);
+    s.market.history[item] = Array.from({ length: 14 }, () => mid);
+    s.market.prices[item] = mid;
+    const usual = askCap(s, item);
+    expect(usual).toBe(Math.floor((mid * MARKET.askPct) / 100));
+    // Buying the stock up does not raise it, and a cheap day lowers it.
+    s.market.prices[item] = b.ceil;
+    expect(askCap(s, item)).toBe(usual);
+    s.market.prices[item] = b.floor;
+    expect(askCap(s, item)).toBeLessThan(usual);
+    // Every item can always be listed at some price, and a sale never beats a shop's cheapest.
+    for (const [id, x] of TRADEABLE) {
+      expect(askCap(s, id)).toBeGreaterThanOrEqual(x.floor);
+      expect(askCap(s, id)).toBeLessThanOrEqual(x.ceil);
+      expect(askCap(s, id) * (1 - MARKET.cutPct / 100)).toBeLessThan(lowestBuy(id));
+    }
+  });
+
+  it('buying goods and putting them straight back up loses coin', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const { s, me } = world(seed);
+      earnCoin(s, me, 200_000, 'seed');
+      const a = s.entities.comps.avatar[me]!;
+      const inv = s.entities.comps.inventory[me]!;
+      hours(s, 30);
+      const before = a.coin;
+      const pool = ITEMS.slice()
+        .sort((x, y) => TRADEABLE.get(y)!.base - TRADEABLE.get(x)!.base)
+        .slice(0, MARKET.maxListings);
+      for (const item of pool)
+        for (const o of travelerOffers(s, item)) buyFrom(s, me, item, o.slot, o.qty);
+      for (const wait of [0, 1]) {
+        hours(s, wait);
+        for (const item of pool) {
+          const slot = inv.slots.findIndex((x) => x?.item === item);
+          if (slot >= 0) listItem(s, me, slot, inv.slots[slot]!.qty, askCap(s, item));
+        }
+      }
+      // The best it can come to: every listing sells.
+      const back = s.market.listings.reduce(
+        (n, l) => n + l.price * l.qty - Math.ceil((l.price * l.qty * MARKET.cutPct) / 100),
+        0,
+      );
+      expect(a.coin + back).toBeLessThan(before);
+    }
+  });
+
+  it('a listing changes its price for free, up to the most that can be asked', () => {
+    const { s, me } = world(18);
+    earnCoin(s, me, 1000, 'seed');
+    const item = 'item.iron_ore';
+    const inv = s.entities.comps.inventory[me]!;
+    addItem(inv, item, 5);
+    const b = TRADEABLE.get(item)!;
+    expect(
+      listItem(
+        s,
+        me,
+        inv.slots.findIndex((x) => x?.item === item),
+        5,
+        b.floor,
+      ),
+    ).toBe(true);
+    const l = s.market.listings[0]!;
+    const { until } = l;
+    const coin = s.entities.comps.avatar[me]!.coin;
+    const top = askCap(s, item);
+    expect(top).toBeGreaterThan(b.floor);
+    expect(repriceListing(s, l.id, top)).toBe(true);
+    expect(l).toMatchObject({ price: top, qty: 5, until });
+    expect(s.entities.comps.avatar[me]!.coin).toBe(coin);
+    expect(repriceListing(s, l.id, top + 1)).toBe(false);
+    expect(repriceListing(s, l.id, b.floor - 1)).toBe(false);
+    expect(repriceListing(s, l.id, top - 0.5)).toBe(false);
+    expect(repriceListing(s, 999, top)).toBe(false);
+    // One that went up dearer, before there was a cap, stays up, is not flagged and can come down.
+    l.price = b.ceil;
+    expect(validateSave(plainFor(s)).reasons).toEqual([]);
+    expect(repriceListing(s, l.id, b.ceil - 1)).toBe(true);
+    expect(repriceListing(s, l.id, b.ceil)).toBe(false);
   });
 
   it('Traveler listings undercut each other and name real Travelers', () => {

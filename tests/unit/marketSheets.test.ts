@@ -16,6 +16,7 @@ import { earnCoin } from '../../src/sim/ledger';
 import { claimLetter, clearLetters, type Letter } from '../../src/sim/mail';
 import {
   boundsFor,
+  askCap,
   listItem,
   marketSystem,
   priceOf,
@@ -37,6 +38,7 @@ import {
   type Pick,
 } from '../../src/ui/menu/marketModel';
 import { MailSheet } from '../../src/ui/dom/mailSheet';
+import { MARKET_STRINGS } from '../../src/content/strings/market';
 import { MarketSheet } from '../../src/ui/dom/marketSheet';
 import { stepWorld } from '../../src/sim/step';
 import { plainFor } from '../support/saves';
@@ -50,7 +52,8 @@ function world(seed = 3): { s: SimState; me: number } {
   const s = createDemoState(seed, 0, 'slice');
   s.world = { solidAt: (): number => 0 };
   s.weatherOverride = 'clear';
-  s.clock = { nowMs: DAY * 86_400_000 + 43_200_000, tzOffsetMin: 0 };
+  const nowMs = DAY * 86_400_000 + 43_200_000;
+  s.clock = { nowMs, epochMs: nowMs, tzOffsetMin: 0 };
   const me = createAvatar(s, px(100), px(100));
   s.worldTick = 10 * TIME.hourTicks;
   marketSystem(s);
@@ -131,7 +134,7 @@ describe('selling', () => {
   });
 
   it('the time it says a listing takes is the time it takes, near enough', () => {
-    for (const pick of ['market', 'ceil'] as const) {
+    for (const pick of ['market', 'most'] as const) {
       let sum = 0;
       let guess = 0;
       const n = 120;
@@ -140,7 +143,7 @@ describe('selling', () => {
         earnCoin(s, me, 10_000, 'seed');
         addItem(s.entities.comps.inventory[me]!, ORE, 20);
         const slot = s.entities.comps.inventory[me]!.slots.findIndex((x) => x?.item === ORE);
-        const price = pick === 'market' ? priceOf(s, ORE) : boundsFor(ORE)!.ceil;
+        const price = pick === 'market' ? priceOf(s, ORE) : askCap(s, ORE);
         guess += saleOutlook(s, ORE, price, 20).hours;
         listItem(s, me, slot, 20, price);
         let h = 0;
@@ -342,6 +345,55 @@ describe('the sheets', () => {
     expect(s.market.listings.map((l) => l.qty)).toEqual([20, 20, 6]);
     expect(s.market.listings.length).toBeLessThanOrEqual(MARKET.maxListings);
     sheet.close();
+  });
+
+  it('a listing is priced again from My listings, and never over the most that can be asked', () => {
+    const { s, me } = world();
+    earnCoin(s, me, 500, 'seed');
+    const inv = s.entities.comps.inventory[me]!;
+    addItem(inv, ORE, 5);
+    const floor = boundsFor(ORE)!.floor;
+    listItem(
+      s,
+      me,
+      inv.slots.findIndex((x) => x?.item === ORE),
+      5,
+      floor,
+    );
+    const { deps, root, tick } = mount(s, me);
+    const sheet = new MarketSheet(root, deps);
+    sheet.open();
+    key('market-tab-mine').click();
+    key(`market-price-${s.market.listings[0]!.id}`).click();
+    expect(key('trade-go').disabled).toBe(true);
+    const asks = page.body.querySelectorAll('.pow-market-quick');
+    asks[asks.length - 1]!.click();
+    const coin = s.entities.comps.avatar[me]!.coin;
+    key('trade-go').click();
+    tick();
+    expect(s.market.listings[0]!.price).toBe(askCap(s, ORE));
+    expect(s.market.listings[0]!.price).toBeGreaterThan(floor);
+    expect(s.entities.comps.avatar[me]!.coin).toBe(coin);
+    sheet.close();
+  });
+
+  it('a town shows what is wanted today, and only the Hall takes orders', () => {
+    for (const [region, hall] of [
+      ['whisperwood', false],
+      ['saltreach', true],
+    ] as const) {
+      const { s, me } = world();
+      s.region = region;
+      const { deps, root } = mount(s, me);
+      const sheet = new MarketSheet(root, deps);
+      sheet.open();
+      key('market-tab-orders').click();
+      const said = page.body.textContent ?? '';
+      expect(page.body.querySelectorAll('.pow-market-row').length).toBeGreaterThanOrEqual(3);
+      expect(said.includes(MARKET_STRINGS.postOrder), region).toBe(hall);
+      expect(said.includes(MARKET_STRINGS.hallOnly), region).toBe(!hall);
+      sheet.close();
+    }
   });
 
   it('the mailbox takes everything with one press, and marks what was new', () => {

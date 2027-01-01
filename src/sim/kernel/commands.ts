@@ -125,10 +125,10 @@ export type Command =
       goal?: number;
     }
   | { type: 'guildAsk'; slot: number }
-  /** The market terminal (M5-10): list from a bag slot, take a listing down, buy from a Traveler. */
+  /** The market terminal (M5-10): list from a bag slot, take a listing down, change its price, buy. */
   | {
       type: 'market';
-      op: 'list' | 'cancel' | 'buy';
+      op: 'list' | 'cancel' | 'reprice' | 'buy';
       slot?: number;
       qty?: number;
       price?: number;
@@ -138,7 +138,7 @@ export type Command =
     }
   /** Buy from a quay stall's table at Port Brine (C2e). */
   | { type: 'quay'; stall: number; item: string; qty: number }
-  /** Buy orders at the Market Hall (C2d): fill a Traveler's, post one, take it down, collect. */
+  /** Buy orders (C2d): fill a Traveler's, post one, take it down, collect. */
   | {
       type: 'order';
       op: 'fill' | 'post' | 'cancel' | 'collect';
@@ -530,6 +530,14 @@ export function validateCommand(raw: unknown): Validated {
       if (r.op === 'cancel') {
         if (!n(r.id, 1_000_000)) return { ok: false, reason: 'bad listing' };
         return { ok: true, command: { type: 'market', op: 'cancel', id: r.id as number } };
+      }
+      if (r.op === 'reprice') {
+        if (!n(r.id, 1_000_000) || !n(r.price, 1_000_000))
+          return { ok: false, reason: 'bad listing' };
+        return {
+          ok: true,
+          command: { type: 'market', op: 'reprice', id: r.id as number, price: r.price as number },
+        };
       }
       if (r.op === 'buy') {
         if (typeof r.item !== 'string' || !/^item\.[a-z0-9_]{1,40}$/.test(r.item))

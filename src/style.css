@@ -3931,6 +3931,11 @@ body {
 .pow-market .pow-market-row .pow-stepper {
   flex: none;
 }
+.pow-market-acts {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
 /* A name keeps its own room: on a narrow phone the last button drops to a second line. */
 .pow-stall-line {
   flex-wrap: wrap;

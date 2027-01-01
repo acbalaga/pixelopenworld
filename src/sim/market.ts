@@ -133,6 +133,21 @@ export function priceOf(state: SimState, item: string): number {
   return Math.round(clamp(state.market.prices[item] ?? b.base, b));
 }
 
+/**
+ * The most the player may ask for one (POW-M12-14): a little over its usual price, or over today's
+ * when that is lower, so goods bought here do not pay when put straight back up. It never passes what keeps a sale, after the cut alone,
+ * under the cheapest an NPC shop sells for. What is already up at more stays up at that.
+ */
+export function askCap(state: SimState, item: string): number {
+  const b = TRADEABLE.get(item);
+  if (!b) return 0;
+  const days = state.market.history[item] ?? [];
+  const mean = days.length > 0 ? days.reduce((n, d) => n + d, 0) / days.length : b.base;
+  const usual = Math.min(mean, priceOf(state, item));
+  const noLoop = Math.floor((lowestBuy(item) - 1) / (1 - MARKET.cutPct / 100));
+  return clamp(Math.min(noLoop, Math.floor((usual * MARKET.askPct) / 100)), b);
+}
+
 /** The price an item is drawn back to this hour: its base, the season, the weather, a market day. */
 function targetOf(state: SimState, item: string, b: Bounds, hourTick: number): number {
   const cat = ITEMS[item]!.category === 'material' ? 'material' : 'consumable';
@@ -323,7 +338,8 @@ export function listItem(
   if (!inv || !a || !st || !Number.isInteger(qty) || qty < 1 || qty > st.qty) return false;
   if (st.q || st.mark || st.affixes?.length || st.dur !== undefined) return false;
   const b = TRADEABLE.get(st.item);
-  if (!b || !Number.isInteger(price) || price < b.floor || price > b.ceil) return false;
+  if (!b || !Number.isInteger(price) || price < b.floor || price > askCap(state, st.item))
+    return false;
   if (m.listings.length >= MARKET.maxListings) return false;
   const fee = feeFor(price, qty);
   if (a.coin < fee) return false;
@@ -344,6 +360,16 @@ export function listItem(
   // Flooding: what the player puts up is supply this hour.
   pushPressure(state, st.item, -qty);
   emit(state.events, { type: 'marketListed', id, item: st.item, qty, price, fee });
+  return true;
+}
+
+/** Changes what a listing asks, for free. Its days left run on. One over the cap can only come down. */
+export function repriceListing(state: SimState, id: number, price: number): boolean {
+  const l = state.market.listings.find((x) => x.id === id);
+  const b = l && TRADEABLE.get(l.item);
+  if (!l || !b || !Number.isInteger(price) || price < b.floor || price === l.price) return false;
+  if (price > Math.max(askCap(state, l.item), l.price)) return false;
+  l.price = price;
   return true;
 }
 
@@ -442,7 +468,7 @@ export function marketCommand(
   state: SimState,
   who: EntityId,
   c: {
-    op: 'list' | 'cancel' | 'buy';
+    op: 'list' | 'cancel' | 'reprice' | 'buy';
     slot?: number;
     qty?: number;
     price?: number;
@@ -454,6 +480,8 @@ export function marketCommand(
   if (c.op === 'list' && c.slot !== undefined && c.qty !== undefined && c.price !== undefined)
     listItem(state, who, c.slot, c.qty, c.price);
   else if (c.op === 'cancel' && c.id !== undefined) cancelListing(state, who, c.id);
+  else if (c.op === 'reprice' && c.id !== undefined && c.price !== undefined)
+    repriceListing(state, c.id, c.price);
   else if (c.op === 'buy' && c.item && c.seller !== undefined && c.qty !== undefined)
     buyFrom(state, who, c.item, c.seller, c.qty);
 }
