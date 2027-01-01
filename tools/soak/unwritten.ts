@@ -1,12 +1,11 @@
 /**
- * The soak out in the Unwritten (POW-M11-10). Somebody goes outward from a way out, past where the land gets
- * no harder, from place to place for hours, with the ground made ahead of them and let go behind. They open
- * what a place has, touch what Waystones they meet and take jobs from the boards. Every in-game hour it is
- * saved, loaded back and checked by the save validator.
+ * The soak out in the Unwritten (POW-M11-10). Somebody goes outward from a way out, from place to place for
+ * hours, with the ground made ahead of them and let go behind. They open what a place has and touch what
+ * Waystones they meet. Every in-game hour it is saved, loaded back and checked by the save validator.
  *
  * It reports memory after a full collection, what is alive, the save's size raw and gzipped, how long a tick
- * took, and any reason the validator gave. The save size is carried to 200 hours of play at the rate it grew,
- * against the 500 KB budget (tech/04).
+ * took, and any reason the validator gave. The save size is carried to 200 hours of play
+ * out there, against the 500 KB budget (tech/04).
  *
  * Run with `node --expose-gc --import tsx tools/soak/unwritten.ts [--hours N] [--no-write]`.
  */
@@ -32,6 +31,8 @@ const HOURS = Number(arg('--hours') ?? 30);
 const HOUR_TICKS = 120 * 30;
 /** What the streamer keeps round a player, chunks each way. */
 const KEEP = 4;
+/** A place every two minutes, for 200 hours of play. */
+const PLACES_200 = 6000;
 const T = 32;
 /** What can be opened or read: chests, packs, stones and the like. */
 const OPENS = /far_(chest|hoard|pack|stone|lamp)/;
@@ -52,16 +53,28 @@ interface Row {
 /** The block a tile is in. */
 const blockAt = (v: number, from: number): number => Math.floor((Math.floor(v / T) - from) / 3);
 
-/** Lets go of the ground that is far off, as the streamer does. */
+/** Lets go of the ground that is far off, as the streamer does. `made` is every chunk now held. */
 function letGo(bot: FarBot, made: Set<string>): void {
   const [cx, cy] = [Math.floor(bot.tile.x / T), Math.floor(bot.tile.y / T)];
-  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) made.add(`${cx + i},${cy + j}`);
   for (const key of made) {
     const [x, y] = key.split(',').map(Number) as [number, number];
     if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) <= KEEP) continue;
     (bot.s.world as TileWorld).remove(x, y);
     made.delete(key);
   }
+}
+
+/** How big each part of a save is, KB, with what stands in the world by its kind. */
+function parts(raw: string): Record<string, number> {
+  const s = JSON.parse(raw) as Record<string, unknown> & {
+    entities: { comps: Record<string, unknown> };
+  };
+  const { entities, ...rest } = s;
+  const { comps, ...ids } = entities;
+  const all = { ...rest, ids, ...comps };
+  return Object.fromEntries(
+    Object.entries(all).map(([k, v]) => [k, (JSON.stringify(v) ?? '').length / 1024]),
+  );
 }
 
 /** Opens whatever here can be walked up to and opened. */
@@ -84,6 +97,13 @@ function main(): void {
   const bot = new FarBot(start);
   const [bx, by] = [blockAt(start.x, FAR.footprint.x), blockAt(start.y, FAR.footprint.y)];
   const made = new Set<string>();
+  const world = bot.s.world as TileWorld;
+  const set = world.set.bind(world);
+  world.set = (c) => {
+    made.add(`${c.cx},${c.cy}`);
+    set(c);
+  };
+  const sizes: Record<string, number>[] = [];
   const rows: Row[] = [];
   const reasons = new Set<string>();
   let places = 0;
@@ -115,6 +135,7 @@ function main(): void {
     for (const x of validateSave(plain).reasons) reasons.add(`${x.code}: ${x.detail}`);
     const raw = serializeState(bot.s);
     if (serializeState(deserializeState(raw)) !== raw) reasons.add('the save read back differs');
+    sizes.push(parts(raw));
     gc?.();
     rows.push({
       hour: rows.length + 1,
@@ -130,10 +151,17 @@ function main(): void {
     console.log(JSON.stringify(rows.at(-1)));
   }
   const [first, last] = [rows[Math.min(9, rows.length - 1)]!, rows.at(-1)!];
-  const hours = (x: Row): number => (x.hour * HOUR_TICKS) / 30 / 3600;
-  const perHour = (last.gzKb - first.gzKb) / Math.max(0.01, hours(last) - hours(first));
-  const at200 = Math.round(last.gzKb + perHour * (200 - hours(last)));
+  // What is remembered of the land is all that goes on growing. The bag fills, and what stands round the
+  // player comes and goes.
+  const far = JSON.stringify(bot.s.far ?? {});
+  const perPlace = gzipSync(far).length / places;
+  const at200 = Math.round(last.gzKb + (perPlace * PLACES_200) / 1024);
   const grew = r1(last.heapMb - first.heapMb);
+  const [was, is] = [sizes[first.hour - 1]!, sizes.at(-1)!];
+  const grown = Object.entries(is)
+    .map(([k, v]) => [k, r1(v - (was[k] ?? 0))] as const)
+    .filter(([, v]) => v >= 0.5)
+    .sort((a, b) => b[1] - a[1]);
   const lines = [
     '# Soak of the Unwritten (POW-M11-10)',
     '',
@@ -143,7 +171,7 @@ function main(): void {
     '',
     `**Validator:** ${reasons.size === 0 ? 'no reason given on any save' : [...reasons].join('; ')}.`,
     `**Memory:** ${grew >= 0 ? '+' : ''}${grew} MB from hour ${first.hour} to hour ${last.hour}${gc ? '' : ' (run without --expose-gc, so not collected first)'}.`,
-    `**Save size:** ${last.gzKb} KB gzipped after ${r1(hours(last))} hours of play, growing ${r1(perHour)} KB an hour: about ${at200} KB at 200 hours out there, against a budget of 500 KB. The sweep meets ${Math.round(places / hours(last))} new places an hour, far more than somebody walks to.`,
+    `**Save size:** ${last.gzKb} KB gzipped after ${places} places. What grew from hour ${first.hour} on, before it is packed: ${grown.map(([k, v]) => `${k} ${v} KB`).join(', ') || 'nothing'}. Only what is remembered of the land goes on growing: ${Math.round(perPlace)} bytes a place, so ${PLACES_200} places (one every two minutes for 200 hours) would bring this save to ${at200} KB, against a budget of 500 KB.`,
     '',
     '| Hour | Chunks out | Heap MB | Live entities | Chunks held | Save KB | Gzipped KB | Tick ms |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
