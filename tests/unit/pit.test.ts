@@ -259,7 +259,10 @@ describe('over a simulated week', () => {
     // Seed-pinned: the crowd's draw order shifts when items or recipes are added.
     // With the Glass Desert's recipes (POW-M9-06) seed 8 no longer reaches the third rumor in a week;
     // 1 to 7 and 9 to 12 all do.
-    const s = world(1);
+    // Seed 1 became 4 in POW-M12-20: the iron band is made at the tinker bench now, so other
+    // Travelers make it. Of seeds 1 to 84, 66 reach the third rumor in a week (73 before), always in
+    // order and never before the gate.
+    const s = world(4);
     const heardAt = new Map<string, number>();
     const quarryAt = new Map<string, number>();
     let visitAt = -1;
