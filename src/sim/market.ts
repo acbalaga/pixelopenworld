@@ -133,6 +133,21 @@ export function priceOf(state: SimState, item: string): number {
   return Math.round(clamp(state.market.prices[item] ?? b.base, b));
 }
 
+/**
+ * The most the player may ask for one (POW-M12-14): a little over its usual price, or over today's
+ * when that is lower, so goods bought here do not pay when put straight back up. It never passes what keeps a sale, after the cut alone,
+ * under the cheapest an NPC shop sells for. What is already up at more stays up at that.
+ */
+export function askCap(state: SimState, item: string): number {
+  const b = TRADEABLE.get(item);
+  if (!b) return 0;
+  const days = state.market.history[item] ?? [];
+  const mean = days.length > 0 ? days.reduce((n, d) => n + d, 0) / days.length : b.base;
+  const usual = Math.min(mean, priceOf(state, item));
+  const noLoop = Math.floor((lowestBuy(item) - 1) / (1 - MARKET.cutPct / 100));
+  return clamp(Math.min(noLoop, Math.floor((usual * MARKET.askPct) / 100)), b);
+}
+
 /** The price an item is drawn back to this hour: its base, the season, the weather, a market day. */
 function targetOf(state: SimState, item: string, b: Bounds, hourTick: number): number {
   const cat = ITEMS[item]!.category === 'material' ? 'material' : 'consumable';
@@ -160,17 +175,47 @@ function readEvents(state: SimState): void {
   }
 }
 
+/** The chance that a listing at `price` sells in an hour when the market stands at `now`. */
+export const saleChanceAt = (now: number, price: number): number =>
+  Math.min(MARKET.saleMax, MARKET.saleChance * (now / price) ** MARKET.saleSteep);
+
+/**
+ * What to expect of `qty` listed at `price` now: the mean in-game hours to the sale, and the chance
+ * that it sells before it comes back. What was traded this hour weighs on the price first, and so do
+ * `fresh` units still to be put up, as they will. A guess for the seller: nothing in the sim reads it.
+ */
+export function saleOutlook(
+  state: SimState,
+  item: string,
+  price: number,
+  fresh: number,
+  left: number = SHOP.listingDays * 24,
+): { hours: number; sells: number } {
+  const b = TRADEABLE.get(item);
+  if (!b || price <= 0) return { hours: left, sells: 0 };
+  const rest = targetOf(state, item, b, Math.max(0, state.market.hour) * TIME.hourTicks);
+  let p = state.market.prices[item] ?? rest;
+  const units = (state.market.pressure[item] ?? 0) - fresh;
+  const most = MARKET.pressureCap;
+  let push = Math.max(-most, Math.min(most, units * MARKET.pressurePerUnit));
+  let still = 1;
+  let hours = 0;
+  for (let h = 1; h <= left; h++) {
+    p = clamp(rest + (p - rest) * (1 - MARKET.decay) + b.base * push, b);
+    push = 0;
+    hours += still;
+    still *= 1 - saleChanceAt(Math.round(p), price);
+  }
+  return { hours, sells: 1 - still };
+}
+
 /** A player listing sells to an online Traveler, or nobody, this hour. */
 function sales(state: SimState, hour: number): void {
   const m = state.market;
   const r = state.rng.trade;
   for (const l of [...m.listings]) {
     const now = priceOf(state, l.item);
-    const chance = Math.min(
-      MARKET.saleMax,
-      MARKET.saleChance * (now / l.price) ** MARKET.saleSteep,
-    );
-    if (next(r) >= chance) continue;
+    if (next(r) >= saleChanceAt(now, l.price)) continue;
     m.listings.splice(m.listings.indexOf(l), 1);
     const online = state.crowd
       ? [...state.crowd.online.keys()].filter((i) => state.crowd!.online[i] === 1)
@@ -295,7 +340,8 @@ export function listItem(
   if (!inv || !a || !st || !Number.isInteger(qty) || qty < 1 || qty > st.qty) return false;
   if (st.q || st.mark || st.affixes?.length || st.dur !== undefined) return false;
   const b = TRADEABLE.get(st.item);
-  if (!b || !Number.isInteger(price) || price < b.floor || price > b.ceil) return false;
+  if (!b || !Number.isInteger(price) || price < b.floor || price > askCap(state, st.item))
+    return false;
   if (m.listings.length >= MARKET.maxListings) return false;
   const fee = feeFor(price, qty);
   if (a.coin < fee) return false;
@@ -316,6 +362,16 @@ export function listItem(
   // Flooding: what the player puts up is supply this hour.
   pushPressure(state, st.item, -qty);
   emit(state.events, { type: 'marketListed', id, item: st.item, qty, price, fee });
+  return true;
+}
+
+/** Changes what a listing asks, for free. Its days left run on. One over the cap can only come down. */
+export function repriceListing(state: SimState, id: number, price: number): boolean {
+  const l = state.market.listings.find((x) => x.id === id);
+  const b = l && TRADEABLE.get(l.item);
+  if (!l || !b || !Number.isInteger(price) || price < b.floor || price === l.price) return false;
+  if (price > Math.max(askCap(state, l.item), l.price)) return false;
+  l.price = price;
   return true;
 }
 
@@ -414,7 +470,7 @@ export function marketCommand(
   state: SimState,
   who: EntityId,
   c: {
-    op: 'list' | 'cancel' | 'buy';
+    op: 'list' | 'cancel' | 'reprice' | 'buy';
     slot?: number;
     qty?: number;
     price?: number;
@@ -426,6 +482,8 @@ export function marketCommand(
   if (c.op === 'list' && c.slot !== undefined && c.qty !== undefined && c.price !== undefined)
     listItem(state, who, c.slot, c.qty, c.price);
   else if (c.op === 'cancel' && c.id !== undefined) cancelListing(state, who, c.id);
+  else if (c.op === 'reprice' && c.id !== undefined && c.price !== undefined)
+    repriceListing(state, c.id, c.price);
   else if (c.op === 'buy' && c.item && c.seller !== undefined && c.qty !== undefined)
     buyFrom(state, who, c.item, c.seller, c.qty);
 }

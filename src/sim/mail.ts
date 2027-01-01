@@ -4,6 +4,7 @@ import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { earnCoin } from './ledger';
 import { give } from './items';
+import { dayIndexOf, localMinute } from './travelers/schedule';
 
 /**
  * The mailbox (POW-M5-12, design/07 Mail). Letters come from Travelers, in the Traveler's voice,
@@ -137,6 +138,27 @@ export function readLetter(state: SimState, id: number): boolean {
   if (!l || l.read) return false;
   l.read = true;
   return true;
+}
+
+/** The real day it is now, or null with no clock. */
+export const mailDay = (state: SimState): number | null =>
+  state.clock ? dayIndexOf(localMinute(state.clock.nowMs, state.clock.tzOffsetMin)) : null;
+
+/**
+ * Read, with nothing left to take, and not needed any more: a friend writes again only `gapDays`
+ * after their last letter, and that is read off the letters kept here.
+ */
+export function clearable(state: SimState, l: Letter): boolean {
+  if (!l.read || (hasAttachment(l) && !l.claimed)) return false;
+  const now = mailDay(state);
+  return l.market === true || (now !== null && now - l.day >= MAIL.gapDays);
+}
+
+/** Throws away every letter that is done with. Nothing unclaimed ever goes. Returns how many went. */
+export function clearLetters(state: SimState): number {
+  const before = state.mail.letters.length;
+  state.mail.letters = state.mail.letters.filter((l) => !clearable(state, l));
+  return before - state.mail.letters.length;
 }
 
 /**

@@ -10,6 +10,12 @@ export const MARKET = {
   feePct: 3,
   /** Percent of the price the market keeps from a sale, rounded up. */
   cutPct: 8,
+  /**
+   * The most the player may ask, as a percent of the item's average price over the days in the
+   * history, or of today's when that is lower. Of today's alone, buying the stock up would raise it.
+   * Less the fee and the cut it has to stay under 100, or buying here to list here pays.
+   */
+  askPct: 110,
   /** The most listings the player can have up at once. */
   maxListings: 12,
   /** Each in-game hour the price moves back toward its target by this share of the gap. */
@@ -41,15 +47,28 @@ export const MARKET = {
 } as const;
 
 /**
- * Buy orders (POW-M8-06 part C2d). Only the Market Hall terminal at Port Brine shows them. Each
- * in-game day a few Travelers post orders for tradeable items, more on a market day, each for the
- * market price. The player who fills one is paid that price plus a premium, which is coin the
+ * Buy orders (POW-M8-06 part C2d). Each in-game day a few Travelers post orders for tradeable items
+ * at every town's terminal (POW-M12-14), more on a market day, each for the market price. Only the
+ * Market Hall at Port Brine takes the player's own. The player who fills one is paid that price plus a premium, which is coin the
  * order creates, so it is bounded here and in the integrity check.
  */
 export const BUY_ORDERS = {
-  /** The region whose terminal shows them. */
-  region: 'saltreach',
-  /** Traveler orders posted in a day, and on a market day. */
+  /** The region whose terminal takes the player's own orders. */
+  hall: 'saltreach',
+  /**
+   * The towns with Traveler orders, and the highest tier of goods each asks for: its land's, and
+   * anything at the Hall. `n` is saved in an order's key, so a town keeps its number.
+   */
+  towns: {
+    saltreach: { n: 0, tier: 8 },
+    dawnmeadow: { n: 1, tier: 1 },
+    whisperwood: { n: 2, tier: 2 },
+    ironvale: { n: 3, tier: 4 },
+    sunken_mire: { n: 4, tier: 5 },
+    frostspine: { n: 5, tier: 6 },
+    glass_desert: { n: 6, tier: 7 },
+  } as Readonly<Record<string, { n: number; tier: number }>>,
+  /** Traveler orders posted in a town in a day, and on a market day. Under ten: see the key. */
   perDay: 3,
   marketDayPerDay: 7,
   /** Units each Traveler order wants, inclusive. */

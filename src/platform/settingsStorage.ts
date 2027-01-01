@@ -4,7 +4,7 @@
  */
 
 import { openStore } from './idb';
-import { MAX_KEPT, type Settings, type SettingsStore } from './settings';
+import { MAX_KEPT, MAX_WATCHED, type Settings, type SettingsStore } from './settings';
 
 /** Where the settings record is kept. */
 export interface SettingsBackend {
@@ -68,6 +68,10 @@ export function sanitizeSettings(raw: unknown): Partial<Settings> {
         (x): x is string => typeof x === 'string' && /^item\.[a-z0-9_]{1,40}(#[1-3])?$/.test(x),
       )
       .slice(-MAX_KEPT);
+  if (Array.isArray(r.watchItems))
+    out.watchItems = r.watchItems
+      .filter((x): x is string => typeof x === 'string' && /^item\.[a-z0-9_]{1,40}$/.test(x))
+      .slice(-MAX_WATCHED);
   if (typeof r.menuViews === 'object' && r.menuViews !== null && !Array.isArray(r.menuViews))
     out.menuViews = Object.fromEntries(
       Object.entries(r.menuViews as Record<string, unknown>)

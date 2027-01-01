@@ -12,7 +12,7 @@ import { getComp, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { addStack, spawnPickup } from './items';
 import { spendCoin, earnCoin } from './ledger';
-import { TRADEABLE, cutFor, priceOf } from './market';
+import { askCap, TRADEABLE, cutFor, priceOf } from './market';
 import { pointsOf } from './skills';
 import type { ItemStack, SimState } from './state';
 import { dayIndex } from './time';
@@ -122,6 +122,10 @@ export function ceilOf(item: string, q: Quality = 0): number {
   const b = q === 0 ? TRADEABLE.get(item) : undefined;
   return b ? Math.min(b.ceil, own) : own;
 }
+
+/** The most a line may be newly priced at: for plain market goods, no more than a listing may ask. */
+export const topPrice = (state: SimState, item: string, q: Quality = 0): number =>
+  q === 0 && TRADEABLE.has(item) ? Math.min(ceilOf(item), askCap(state, item)) : ceilOf(item, q);
 
 /** The price the stall treats as fair, where the price factor is 1: the market's, or 75% of the ceiling. */
 export function fairOf(state: SimState, item: string, q: Quality = 0): number {
@@ -408,8 +412,8 @@ export function shopCommand(state: SimState, who: EntityId, c: ShopCommand): voi
       if (!st || !Number.isInteger(qty) || qty < 1 || qty > st.qty) return deny('stock');
       if (st.affixes?.length && !ITEMS[st.item]) return deny('stock');
       if ((ITEMS[st.item]?.value ?? 0) <= 0) return deny('stock');
-      if (!Number.isInteger(price) || price < 1 || price > ceilOf(st.item, (st.q ?? 0) as Quality))
-        return deny('price');
+      const top = topPrice(state, st.item, (st.q ?? 0) as Quality);
+      if (!Number.isInteger(price) || price < 1 || price > top) return deny('price');
       const lines = linesOf(state, v);
       const same = lines.find(
         (l) =>
@@ -455,8 +459,9 @@ export function shopCommand(state: SimState, who: EntityId, c: ShopCommand): voi
       const l = linesOf(state, v)[c.line ?? -1];
       const price = c.price ?? 0;
       if (!l) return deny('line');
-      if (!Number.isInteger(price) || price < 1 || price > ceilOf(l.item, (l.q ?? 0) as Quality))
-        return deny('price');
+      // One already over the top can come down a step at a time.
+      const top = Math.max(l.price, topPrice(state, l.item, (l.q ?? 0) as Quality));
+      if (!Number.isInteger(price) || price < 1 || price > top) return deny('price');
       l.price = price;
       return;
     }

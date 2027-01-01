@@ -6,7 +6,8 @@ import { stepper } from './stepper';
 export function priceForm(o: {
   /** What is traded, for screen readers. */
   name: string;
-  qty: { value: number; max: () => number };
+  /** Without `max` the count is settled, and only the price is asked. */
+  qty: { value: number; max?: () => number };
   price: { value: number; min: number; max: number };
   /** The lines under the steppers: fees, what comes back. */
   say: (qty: number, price: number) => readonly string[];
@@ -41,17 +42,20 @@ export function priceForm(o: {
   };
   const row = (label: string, step: HTMLElement): HTMLElement =>
     put(el('div', 'pow-market-price'), el('span', 'pow-market-name', label), step);
+  const { max } = o.qty;
   put(
     body,
-    row(
-      S.trade.howMany,
-      stepper({
-        label: `${o.name}, ${S.trade.howMany}`,
-        value: qty,
-        max: o.qty.max,
-        onChange: (v) => ((qty = v), o.onChange?.(qty, price), sync()),
-      }).el,
-    ),
+    max
+      ? row(
+          S.trade.howMany,
+          stepper({
+            label: `${o.name}, ${S.trade.howMany}`,
+            value: qty,
+            max,
+            onChange: (v) => ((qty = v), o.onChange?.(qty, price), sync()),
+          }).el,
+        )
+      : null,
     row(
       S.trade.priceEach,
       stepper({

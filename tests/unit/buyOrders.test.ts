@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BUY_ORDERS } from '../../src/content/balance/market';
+import { ITEMS } from '../../src/content/items';
+import { INDEX_REGIONS } from '../../src/content/regionIndex';
 import { TIME } from '../../src/content/balance/time';
 import { JsonCodec } from '../../src/save/codec';
 import { validateSave } from '../../src/save/integrity';
@@ -16,9 +18,11 @@ import {
   hasBuyOrders,
   postOrder,
   premiumFor,
+  takesOrders,
   travelerOrders,
 } from '../../src/sim/buyOrders';
 import { addItem, countItem } from '../../src/sim/items';
+import { validateCommand } from '../../src/sim/kernel/commands';
 import { px } from '../../src/sim/kernel/fixed';
 import { earnCoin } from '../../src/sim/ledger';
 import { boundsFor, marketSystem, priceOf, travelerOffers } from '../../src/sim/market';
@@ -53,7 +57,35 @@ const coinOf = (s: SimState, me: number): number => s.entities.comps.avatar[me]!
 const codes = (s: SimState): string[] => validateSave(plainFor(s)).reasons.map((r) => r.code);
 
 describe('Traveler buy orders', () => {
-  it('show at Port Brine only', () => {
+  it('show in every town with a terminal, each asking for goods up to its land', () => {
+    const keys = new Set<string>();
+    for (const [region, town] of Object.entries(BUY_ORDERS.towns)) {
+      const { s, me } = hall(region);
+      s.marketDay = true;
+      const orders = travelerOrders(s);
+      expect(orders).toHaveLength(BUY_ORDERS.marketDayPerDay);
+      for (const o of orders) {
+        expect(ITEMS[o.item]!.tier).toBeLessThanOrEqual(town.tier);
+        // One town's filled order never marks another's, and the command takes its key.
+        expect(keys.has(o.key)).toBe(false);
+        keys.add(o.key);
+        expect(validateCommand({ type: 'order', op: 'fill', key: o.key, qty: 1 }).ok).toBe(true);
+      }
+      const o = orders[0]!;
+      addItem(s.entities.comps.inventory[me]!, o.item, o.qty);
+      expect(fillTravelerOrder(s, me, o.key, o.qty)).toBe(true);
+      expect(codes(s)).toEqual([]);
+      expect(takesOrders(s)).toBe(region === BUY_ORDERS.hall);
+    }
+    expect(INDEX_REGIONS.map((r) => r.id).filter((id) => !BUY_ORDERS.towns[id])).toEqual([
+      'crown',
+      'undercroft',
+      'unwritten',
+      'slice',
+    ]);
+  });
+
+  it('show at Port Brine as they did, and not where there is no town', () => {
     expect(hasBuyOrders(hall().s)).toBe(true);
     expect(travelerOrders(hall().s).length).toBe(BUY_ORDERS.perDay);
     expect(hasBuyOrders(hall('slice').s)).toBe(false);

@@ -11,7 +11,7 @@ import { createAvatar } from '../../src/sim/avatar';
 import { lowestBuy } from '../../src/sim/economy';
 import { earnCoin } from '../../src/sim/ledger';
 import { give } from '../../src/sim/items';
-import { listItem, TRADEABLE, cutFor } from '../../src/sim/market';
+import { askCap, listItem, TRADEABLE, cutFor } from '../../src/sim/market';
 import {
   ceilOf,
   expectedPerHour,
@@ -20,6 +20,7 @@ import {
   priceFactor,
   shopCommand,
   shopSystem,
+  topPrice,
   type ShopLine,
 } from '../../src/sim/shop';
 import { deserializeState, hashState, createDemoState, type SimState } from '../../src/sim/state';
@@ -204,6 +205,25 @@ describe('market-day sales follow the world clock (POW-M6-35)', () => {
   });
 });
 
+describe('the most a stall may ask (POW-M12-14)', () => {
+  it("is the market's for market goods, and a dearer line already out can only come down", () => {
+    const { s, me } = stalled();
+    const top = askCap(s, ITEM);
+    expect(topPrice(s, ITEM)).toBe(Math.min(top, ceilOf(ITEM)));
+    expect(topPrice(s, ITEM)).toBeLessThan(ceilOf(ITEM));
+    const l = line(ceilOf(ITEM), 5);
+    s.shop.stall.push(l);
+    const set = (price: number): number => {
+      shopCommand(s, me, { op: 'price', venue: 'stall', line: 0, price });
+      return l.price;
+    };
+    expect(set(ceilOf(ITEM) - 1)).toBe(ceilOf(ITEM) - 1);
+    expect(set(ceilOf(ITEM))).toBe(ceilOf(ITEM) - 1);
+    expect(set(top)).toBe(top);
+    expect(set(top + 1)).toBe(top);
+  });
+});
+
 describe('listing expiry (POW-M6-11)', () => {
   it('an expired listing returns its items to the collection box, never lost', () => {
     const s = createDemoState(5, 0, 'slice');
@@ -214,7 +234,7 @@ describe('listing expiry (POW-M6-11)', () => {
     s.market.hour = 0;
     s.worldTick = 0;
     shopSystem(s);
-    expect(listItem(s, me, slot, 7, TRADEABLE.get(ITEM)!.ceil)).toBe(true);
+    expect(listItem(s, me, slot, 7, askCap(s, ITEM))).toBe(true);
     expect(s.market.listings).toHaveLength(1);
     s.worldTick = (P.listingDays * 24 - 1) * HOUR;
     shopSystem(s);

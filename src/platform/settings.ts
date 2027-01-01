@@ -50,6 +50,8 @@ export interface Settings {
   quickPick: string;
   /** What the player marked Keep in a shop (POW-M8-28): an item id, with `#q` for a quality. Outside the save. */
   keepItems: string[];
+  /** Items whose market price the player watches. Outside the save. */
+  watchItems: string[];
   /**
    * How each Menu tab is arranged (POW-M8-29): a sort, a page, the map marks switched off. Keys are
    * the Menu's own, values short words. Outside the save.
@@ -66,6 +68,8 @@ export interface Settings {
 
 /** Keep marks the store holds. Past this the oldest goes. */
 export const MAX_KEPT = 200;
+/** Watched market prices the store holds. Past this the oldest goes. */
+export const MAX_WATCHED = 60;
 
 export const TEXT_SCALE_RANGE = [0.8, 1.6] as const;
 export const HUD_SCALE_RANGE = [0.8, 1.5] as const;
@@ -118,6 +122,7 @@ export class SettingsStore {
       quickItems: [],
       quickPick: '',
       keepItems: [],
+      watchItems: [],
       menuViews: {},
       tacticsAssist: false,
       gentleCold: false,
@@ -167,6 +172,8 @@ export class SettingsStore {
       next.quickItems.every((x, i) => x === this.value.quickItems[i]) &&
       next.keepItems.length === this.value.keepItems.length &&
       next.keepItems.every((x, i) => x === this.value.keepItems[i]) &&
+      next.watchItems.length === this.value.watchItems.length &&
+      next.watchItems.every((x, i) => x === this.value.watchItems[i]) &&
       sameViews(next.menuViews, this.value.menuViews) &&
       next.closedSections.length === this.value.closedSections.length &&
       next.closedSections.every((x, i) => x === this.value.closedSections[i])

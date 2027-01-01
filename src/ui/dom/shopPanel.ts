@@ -44,6 +44,9 @@ export interface TradePrefs {
   keep: () => readonly string[];
   toggleKeep: (id: string) => void;
   quick: () => readonly string[];
+  /** Items whose market price the player watches (POW-M12-14). */
+  watched?: () => readonly string[];
+  toggleWatch?: (item: string) => void;
 }
 
 type Tab = 'buy' | 'sell' | 'buyback' | 'repair';

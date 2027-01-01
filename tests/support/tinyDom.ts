@@ -178,6 +178,12 @@ export class TinyElement extends TinyNode {
   remove(): void {
     this.parentNode?.removeChild(this);
   }
+  replaceWith(n: TinyNode): void {
+    const up = this.parentNode;
+    if (!up) return;
+    up.insertBefore(n, this);
+    this.remove();
+  }
 
   get isConnected(): boolean {
     return this.page.body.contains(this);

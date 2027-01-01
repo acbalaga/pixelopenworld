@@ -22,6 +22,8 @@ test('the terminal shows prices, a sparkline and sellers, and lists from the bag
   await expect(sheet).toBeVisible();
   await page.keyboard.press('Backquote');
   await shot(page, 'm5-10-terminal');
+  // The long list is found in by name (POW-M12-14).
+  await sheet.getByRole('searchbox').fill('copper in');
   const copper = sheet
     .locator('.pow-market-pick')
     .filter({ hasText: /copper ingot/i })

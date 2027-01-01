@@ -146,6 +146,28 @@ Scope:
 Out of scope: splitting `src/game/world.ts`, events nothing listens to yet, the origins and the wake code.
 Acceptance: every save fixture still loads and imports. The baked art and worlds are byte for byte what they were. `check:prod` fails on a build that reads the page address. A file with an unknown land or look is refused (unit). `npm audit` finds nothing.
 
+### POW-M12-14 The market, the mailbox and the mission board
+
+Size: L Depends: POW-M8-28, POW-M9-31 Status: IN PROGRESS
+Refs: design/05-life-systems (Economy, Requests), design/07-simulated-mmo (Market, Mail), design/09-ui-ux
+
+Goal: the three screens a player goes back to most take fewer taps and say what the player needs to decide (owner request, 2027-01-01).
+Scope:
+
+- **Market.** 567 goods are found by name, by tier, by what the player's jobs ask for, and on a list of watched prices kept with the settings. The list is drawn 40 rows at a time. Buying fills from the cheapest seller up. Selling lists every stack of a thing at once, offers three prices, and says how long the sale should take and what a shop here pays. My listings shows the time left, the coin waiting in the mail and the goods that came back, each to be taken there.
+- **Mailbox.** One button takes everything. The sales of one thing on one day share a short row, apart from letters. Letters have their day, and the new ones a mark. Clear throws away what is read and taken; nothing unclaimed goes, and a friend's letter stays while their next one waits on it (`MAIL.gapDays`).
+- **Board.** Each job has its picture and how much of it the bag holds. A job the bag can already fill is taken and handed in with one tap, and two or more jobs go in together. The board says how many jobs are in hand and when new ones go up, and stays where it was scrolled.
+- **Mirage's board.** It may ask for dearer goods (`REQUEST_BALANCE.dearBoards`), so it no longer asks for the same one thing (quest audit, bug 24). Its pay stays under the cap the save check already uses.
+
+- **The most that can be asked** (owner's choice, 2027-01-01). A listing, and plain market goods at a stall, ask at most `MARKET.askPct` of the item's average price over the 14 days shown, or of today's when that is lower. Buying goods and putting them back up at the top price made 5,800 to 17,000 coin an hour with 20,000 coin; now every such round loses. With the average alone, one world in twelve still paid after a change of season, so today's price counts too. What is already up at more stays up and can only come down, and the save check keeps its old, wider bounds, so no save is marked for it.
+- **Wanted orders in every town** (owner's choice). The seven towns with a terminal each post three a day, seven on a market day, for goods up to their land's tier. Port Brine's are the ones it always had, and only its Hall takes the player's own. An order's key carries its town, in the same form as before.
+- **Free price changes** (owner's choice). A listing is priced again where it stands, with no fee and its days running on.
+
+Unchanged: the going prices, the fee, the cut, the chance of a sale, and the save format.
+Out of scope: prices that differ by land (after caravans), boards for Ironvale and the Crown.
+Acceptance: `tests/unit/market.test.ts`: the cap follows the lower price and never falls under the floor, buying and relisting loses, and a dearer listing from before is not flagged. `tests/unit/buyOrders.test.ts`: every town's orders, their keys and tiers. `tests/unit/marketSheets.test.ts`: the search, the cheapest first, a lot over several stacks costs what it says, the time shown is within a fifth of the time played out, take all pays once, clear keeps what is unclaimed, and the three sheets send what they should. The save checks pass after each.
+Follow-ups: none of it has been tried on a phone.
+
 ### POW-M12-15 Recipes found by trying, and a press anywhere
 
 Size: L Depends: M9-23, M8-34 Status: DONE
