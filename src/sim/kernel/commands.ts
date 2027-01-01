@@ -113,6 +113,7 @@ export type Command =
   | { type: 'chip'; slot: number; chip: string }
   /** Read a letter, or claim its attachment, once (M5-12). */
   | { type: 'mail'; op: 'read' | 'claim'; id: number }
+  | { type: 'mail'; op: 'clear' }
   /** The party finder and the party frames (M5-07). */
   | { type: 'party'; op: 'post' | 'join' | 'leave' | 'cancel'; activity?: string; slot?: number }
   /** Guilds (M5-08): leave, move a stack in or out of the stash, give to a goal, take its pay, ask a member. */
@@ -489,6 +490,7 @@ export function validateCommand(raw: unknown): Validated {
         return { ok: false, reason: 'bad chip' };
       return { ok: true, command: { type: 'chip', slot: r.slot as number, chip: r.chip } };
     case 'mail':
+      if (r.op === 'clear') return { ok: true, command: { type: 'mail', op: 'clear' } };
       if (r.op !== 'read' && r.op !== 'claim') return { ok: false, reason: 'bad mail action' };
       if (!Number.isInteger(r.id) || (r.id as number) < 1 || (r.id as number) > 1_000_000)
         return { ok: false, reason: 'bad letter' };

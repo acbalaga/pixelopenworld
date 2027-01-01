@@ -160,17 +160,45 @@ function readEvents(state: SimState): void {
   }
 }
 
+/** The chance that a listing at `price` sells in an hour when the market stands at `now`. */
+export const saleChanceAt = (now: number, price: number): number =>
+  Math.min(MARKET.saleMax, MARKET.saleChance * (now / price) ** MARKET.saleSteep);
+
+/**
+ * What to expect of `qty` listed at `price` now: the mean in-game hours to the sale, and the chance
+ * that it sells before it comes back. `fresh` units are still to be put up, so they weigh on the
+ * price first, as they will. A guess for the seller: nothing in the sim reads it.
+ */
+export function saleOutlook(
+  state: SimState,
+  item: string,
+  price: number,
+  fresh: number,
+  left: number = SHOP.listingDays * 24,
+): { hours: number; sells: number } {
+  const b = TRADEABLE.get(item);
+  if (!b || price <= 0) return { hours: left, sells: 0 };
+  const rest = targetOf(state, item, b, Math.max(0, state.market.hour) * TIME.hourTicks);
+  let p = state.market.prices[item] ?? rest;
+  let push = Math.max(-MARKET.pressureCap, -fresh * MARKET.pressurePerUnit);
+  let still = 1;
+  let hours = 0;
+  for (let h = 1; h <= left; h++) {
+    p = clamp(rest + (p - rest) * (1 - MARKET.decay) + b.base * push, b);
+    push = 0;
+    hours += still;
+    still *= 1 - saleChanceAt(Math.round(p), price);
+  }
+  return { hours, sells: 1 - still };
+}
+
 /** A player listing sells to an online Traveler, or nobody, this hour. */
 function sales(state: SimState, hour: number): void {
   const m = state.market;
   const r = state.rng.trade;
   for (const l of [...m.listings]) {
     const now = priceOf(state, l.item);
-    const chance = Math.min(
-      MARKET.saleMax,
-      MARKET.saleChance * (now / l.price) ** MARKET.saleSteep,
-    );
-    if (next(r) >= chance) continue;
+    if (next(r) >= saleChanceAt(now, l.price)) continue;
     m.listings.splice(m.listings.indexOf(l), 1);
     const online = state.crowd
       ? [...state.crowd.online.keys()].filter((i) => state.crowd!.online[i] === 1)

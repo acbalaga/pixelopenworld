@@ -83,15 +83,19 @@ export function titleOf(def: RequestDef): string {
   return fill(REQUEST_STRINGS[def.titleKey] ?? def.titleKey, def.vars ?? {});
 }
 
+/** The dearest item a board asks for, and the most one job's goods are worth. */
+const capsOf = (boardId: string): { ask: number; job: number } =>
+  RB.dearBoards[boardId] ?? { ask: RB.maxAskValue, job: RB.maxJobValue };
+
 /** A request that asks for `qty` of an item, or null when the item is not a small job. */
-function itemJob(item: string): { value: number } | null {
+function itemJob(item: string, boardId: string): { value: number } | null {
   const v = ITEMS[item]?.value ?? 0;
-  return v > 0 && v <= RB.maxAskValue ? { value: v } : null;
+  return v > 0 && v <= capsOf(boardId).ask ? { value: v } : null;
 }
 
 /** The rolled quantity, or fewer when that many would be worth more than one job should ask for. */
-const smallJob = (n: number, value: number): number =>
-  Math.max(1, Math.min(n, Math.floor(RB.maxJobValue / value)));
+const smallJob = (n: number, value: number, boardId: string): number =>
+  Math.max(1, Math.min(n, Math.floor(capsOf(boardId).job / value)));
 
 /**
  * The skill tag of the first node (by id) that yields an item. It picks the ask's wording
@@ -135,14 +139,14 @@ function make(
     const pool = [
       ...new Set(facts.nodes.flatMap((k) => (NODES[k]?.yields ?? []).map((y) => y.item))),
     ]
-      .filter((i) => itemJob(i))
+      .filter((i) => itemJob(i, boardId))
       .sort();
     if (pool.length === 0) return null;
     const item = pool[int(rng, 0, pool.length - 1)] as string;
     const tag = tagOf(item);
     const B = RB.standing.gather;
-    const value = (itemJob(item) as { value: number }).value;
-    const n = smallJob(int(rng, B.qty[0], B.qty[1]), value);
+    const value = (itemJob(item, boardId) as { value: number }).value;
+    const n = smallJob(int(rng, B.qty[0], B.qty[1]), value, boardId);
     return {
       ...base,
       askKey: `${tpl.askKey}.${tag}`,
@@ -165,12 +169,12 @@ function make(
   }
   if (kind === 'deliver') {
     const have = itemSources(facts);
-    const pool = facts.outOfStock.filter((o) => itemJob(o.item) && have.has(o.item));
+    const pool = facts.outOfStock.filter((o) => itemJob(o.item, boardId) && have.has(o.item));
     if (pool.length === 0) return null;
     const o = pool[int(rng, 0, pool.length - 1)] as { npc: string; item: string };
     const B = RB.standing.deliver;
-    const value = (itemJob(o.item) as { value: number }).value;
-    const n = smallJob(int(rng, B.qty[0], B.qty[1]), value);
+    const value = (itemJob(o.item, boardId) as { value: number }).value;
+    const n = smallJob(int(rng, B.qty[0], B.qty[1]), value, boardId);
     return {
       ...base,
       vars: { n, what: itemName(o.item), who: findNpc(o.npc)?.name ?? o.npc },

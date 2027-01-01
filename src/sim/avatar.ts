@@ -23,7 +23,7 @@ import { beginTame, companionCommand, interactCompanion, pressTame } from './tam
 import { homesteadCommand } from './homestead';
 import { fairCommand } from './festival';
 import { performCommand } from './performance';
-import { claimLetter, readLetter } from './mail';
+import { claimLetter, clearLetters, readLetter } from './mail';
 import { partyCommand } from './party';
 import { guildCommand } from './guild';
 import { marketCommand } from './market';
@@ -282,7 +282,8 @@ export function applyAvatarCommand(state: SimState, who: EntityId, c: Command): 
   else if (c.type === 'shareFood') shareFood(state, who, c.slot);
   else if (c.type === 'hint') hintSeen(state, who, c.id);
   else if (c.type === 'mail') {
-    if (c.op === 'claim') claimLetter(state, who, c.id);
+    if (c.op === 'clear') clearLetters(state);
+    else if (c.op === 'claim') claimLetter(state, who, c.id);
     else readLetter(state, c.id);
   } else if (c.type === 'party') partyCommand(state, c);
   else if (c.type === 'guild') guildCommand(state, who, c);

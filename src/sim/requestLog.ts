@@ -1,3 +1,5 @@
+import { REQUEST_BALANCE as RB } from '../content/balance/requests';
+import { TIME } from '../content/balance/time';
 import { findCreature, findNpc, findRequest, threadList } from '../content/registry';
 import { RECIPES } from '../content/items/recipes';
 import { DUNGEON_NAMES } from '../content/chat/names';
@@ -15,10 +17,11 @@ import { fill } from '../content/strings/skills';
 import { pluralName } from '../content/strings/plural';
 import { TECHNIQUE_STRINGS } from '../content/strings/techniques';
 import { getComp, type EntityId } from './kernel/entities';
-import { boardFull, missingGiven, servedFirst } from './systems/requests';
+import { boardFull, jobsInHand, missingGiven, servedFirst } from './systems/requests';
 import { openSteps, stepDone, stepsLeft } from './systems/requestSteps';
 import { carriedFor } from './systems/trials';
 import type { Inventory, RequestRecord, SimState } from './state';
+import { DAY_TICKS, dayIndex } from './time';
 
 /**
  * What the interface may know about requests (M3-11): words and nothing else. The log, the board
@@ -71,6 +74,12 @@ export interface PostedView {
   ask: string;
   ways: WayView[];
   reward: string;
+  /** The item it asks for, for its picture, or empty. */
+  item: string;
+  /** How much of it the bag holds already, in words, or empty. */
+  have: string;
+  /** The bag holds all of it and this board takes it: it can be taken and handed in at once. */
+  ready: boolean;
 }
 
 const itemName = (id: string): string => ITEM_STRINGS[`${id}.name`] ?? id;
@@ -411,17 +420,53 @@ export function wantedItems(state: SimState, who: EntityId): Map<string, number>
   return out;
 }
 
+/** The item a board's job asks for, or empty when it asks for none. */
+export function jobItem(state: SimState, who: EntityId, id: string): string {
+  const def = findRequest(id) ?? getComp(state.entities, who, 'journal')?.requests[id]?.gen;
+  const o = def?.solutions[0]?.steps[0];
+  return o?.kind === 'deliver' ? o.item : '';
+}
+
+/** How many board jobs are in hand of how many can be, and how long until new ones go up. */
+export function boardHead(state: SimState, who: EntityId): string {
+  const left = (dayIndex(state.worldTick) + 1) * DAY_TICKS - state.worldTick;
+  const n = Math.max(1, Math.ceil(left / TIME.ticksPerMinute) - TIME.startMinute);
+  return fill(T['request.board.head'] as string, {
+    n: jobsInHand(state, who),
+    max: RB.maxActive,
+    t:
+      n === 1
+        ? (T['request.board.minute'] as string)
+        : fill(T['request.board.minutes'] as string, { n }),
+  });
+}
+
 /** The jobs posted at a board, as words. Empty when there is no such board. */
-export function boardPosted(state: SimState, boardId: string): PostedView[] {
+export function boardPosted(state: SimState, who: EntityId, boardId: string): PostedView[] {
+  const inv = getComp(state.entities, who, 'inventory');
   for (const b of state.entities.comps.board) {
     if (b?.id !== boardId) continue;
-    return b.posted.map((def) => ({
-      id: def.id,
-      title: fill(T[def.titleKey] ?? def.titleKey, def.vars ?? {}),
-      ask: fill(T[def.askKey] ?? def.askKey, def.vars ?? {}),
-      ways: waysOf(def, undefined),
-      reward: rewardText(def),
-    }));
+    return b.posted.map((def) => {
+      const o = def.solutions[0]?.steps[0];
+      const wants = o?.kind === 'deliver' ? o : null;
+      const held = wants && inv ? carriedFor(inv, wants) : 0;
+      return {
+        id: def.id,
+        title: fill(T[def.titleKey] ?? def.titleKey, def.vars ?? {}),
+        ask: fill(T[def.askKey] ?? def.askKey, def.vars ?? {}),
+        ways: waysOf(def, undefined),
+        reward: rewardText(def),
+        item: wants?.item ?? '',
+        have:
+          wants && held > 0
+            ? fill(T['request.step.inBag'] as string, {
+                n: Math.min(held, wants.qty),
+                max: wants.qty,
+              })
+            : '',
+        ready: wants?.to === boardId && held >= wants.qty,
+      };
+    });
   }
   return [];
 }

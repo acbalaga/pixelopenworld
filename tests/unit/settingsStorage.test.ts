@@ -85,6 +85,20 @@ describe('settings persistence', () => {
     expect(sanitizeSettings({ keepItems: many }).keepItems).toEqual(many.slice(5));
   });
 
+  it('keeps the market prices the player watches, and drops anything that is not an item', async () => {
+    const backend = new MemoryBackend();
+    const first = fresh();
+    persistSettings(first, backend);
+    first.set({ watchItems: ['item.iron_ore'] });
+    await tick();
+    const next = fresh();
+    await restoreSettings(next, backend);
+    expect(next.get().watchItems).toEqual(['item.iron_ore']);
+    expect(sanitizeSettings({ watchItems: ['item.iron_ore', 'item.bread#1', 4] })).toEqual({
+      watchItems: ['item.iron_ore'],
+    });
+  });
+
   it('writes the latest value when changes arrive while a write is running', async () => {
     const backend = new MemoryBackend();
     const s = fresh();
