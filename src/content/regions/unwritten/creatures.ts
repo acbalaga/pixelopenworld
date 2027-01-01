@@ -369,6 +369,175 @@ const LIST: CreatureDef[] = [
   }),
 ];
 
+/**
+ * The six great foes (POW-M11-08): one to a land, out where it is tier 8 and 9. All of them warn for a good
+ * while before they come, so there is time for the other way past each (`content/world/unwritten/foes.ts`).
+ */
+type Great = Omit<Entry, 'temperament' | 'notice' | 'lose' | 'leash'>;
+const great = (c: Great): CreatureDef =>
+  make({
+    temperament: 'territorial',
+    territory: { radius: 150, warnTicks: 210 },
+    notice: 190,
+    lose: 320,
+    leash: 380,
+    staggerMax: 380,
+    wander: false,
+    ...c,
+  });
+
+const GREAT: CreatureDef[] = [
+  great({
+    id: 'creature.old_sump',
+    name: 'Old Sump',
+    // It has eaten everything that ever swam past it, and nothing has swum past in years.
+    archetype: 'guard',
+    tether: 190,
+    hp: 5600,
+    defense: 40,
+    power: 112,
+    speed: 150,
+    bodyW: 24,
+    bodyH: 15,
+    attacks: [
+      { attack: 'attack.bite', range: 30, cooldown: 46 },
+      { attack: 'attack.toad_spit', range: 110, cooldown: 90 },
+      { attack: 'attack.rock_slam', range: 40, cooldown: 130, phase: 1 },
+    ],
+    phases: [{ hpPct: 50, speedPct: 125 }],
+    drops: [
+      drop('item.silver_sap', 100, 3, 5),
+      drop('item.essence_tide_pure', 100, 1, 2),
+      coin(100, 200, 260),
+    ],
+    voice: 'squelch',
+  }),
+  great({
+    id: 'creature.hoarmane',
+    name: 'Hoarmane',
+    // The rest of its pack went over the fells one winter. It still calls them in at night.
+    archetype: 'charger',
+    hp: 5200,
+    defense: 36,
+    power: 116,
+    speed: 280,
+    bodyW: 22,
+    bodyH: 13,
+    attacks: [
+      { attack: 'attack.bite', range: 28, cooldown: 42 },
+      { attack: 'attack.leopard_pounce', range: 70, cooldown: 110 },
+      { attack: 'attack.boar_charge', range: 120, cooldown: 170, phase: 1 },
+    ],
+    phases: [{ hpPct: 50, speedPct: 115 }],
+    drops: [
+      drop('item.stormhide', 100, 3, 5),
+      drop('item.essence_gale_pure', 100, 1, 2),
+      coin(100, 200, 260),
+    ],
+    voice: 'bark',
+  }),
+  great({
+    id: 'creature.noontide',
+    name: 'Noontide',
+    // It has lain in the sun since before the road was lost. It sees only what moves.
+    archetype: 'shooter',
+    keepRange: { min: 40, max: 130 },
+    hp: 5000,
+    defense: 42,
+    power: 108,
+    speed: 190,
+    bodyW: 24,
+    bodyH: 12,
+    attacks: [
+      { attack: 'attack.sunray', range: 140, cooldown: 80 },
+      { attack: 'attack.bite', range: 28, cooldown: 44 },
+      { attack: 'attack.boar_charge', range: 110, cooldown: 190, phase: 1 },
+    ],
+    phases: [{ hpPct: 50, speedPct: 120 }],
+    drops: [
+      drop('item.skystone_ore', 100, 3, 5),
+      drop('item.essence_ember_pure', 100, 1, 2),
+      coin(100, 200, 260),
+    ],
+    voice: 'rustle',
+  }),
+  great({
+    id: 'creature.swathe',
+    name: 'Swathe',
+    // It has never been caught at anything, and it would so like somebody to try.
+    archetype: 'chaser',
+    hp: 4900,
+    defense: 32,
+    power: 118,
+    speed: 300,
+    bodyW: 22,
+    bodyH: 12,
+    attacks: [
+      { attack: 'attack.bite', range: 28, cooldown: 44 },
+      { attack: 'attack.drake_pounce', range: 74, cooldown: 110 },
+      { attack: 'attack.creature_swipe', range: 32, cooldown: 70, phase: 1 },
+    ],
+    phases: [{ hpPct: 50, speedPct: 112 }],
+    drops: [
+      drop('item.stormhide', 100, 2, 4),
+      drop('item.cloudflax', 100, 2, 4),
+      drop('item.essence_gale_pure', 100, 1, 2),
+      coin(100, 200, 260),
+    ],
+    voice: 'roar',
+  }),
+  great({
+    id: 'creature.the_last_step',
+    name: 'The Last Step',
+    // A tree that was going somewhere. It has not had a leaf on it since.
+    archetype: 'guard',
+    tether: 200,
+    hp: 6000,
+    defense: 52,
+    power: 118,
+    speed: 130,
+    bodyW: 24,
+    bodyH: 15,
+    attacks: [
+      { attack: 'attack.creature_swipe', range: 34, cooldown: 54 },
+      { attack: 'attack.rock_slam', range: 42, cooldown: 100 },
+    ],
+    phases: [{ hpPct: 50, speedPct: 140 }],
+    drops: [
+      drop('item.skystone_ore', 100, 3, 5),
+      drop('item.diamond', 100, 1, 1),
+      drop('item.essence_stone_pure', 100, 1, 2),
+      coin(100, 200, 260),
+    ],
+    voice: 'crumble',
+  }),
+  great({
+    id: 'creature.kettleback',
+    name: 'Kettleback',
+    // It walked away from its own vent once, to see what else there was, and has been cold ever since.
+    archetype: 'chaser',
+    hp: 5300,
+    defense: 56,
+    power: 110,
+    speed: 200,
+    bodyW: 24,
+    bodyH: 15,
+    attacks: [
+      { attack: 'attack.pinch', range: 30, cooldown: 44 },
+      { attack: 'attack.rock_slam', range: 40, cooldown: 110 },
+      { attack: 'attack.toad_spit', range: 100, cooldown: 140, phase: 1 },
+    ],
+    phases: [{ hpPct: 50, speedPct: 120 }],
+    drops: [
+      drop('item.white_coal', 100, 3, 5),
+      drop('item.skystone_ore', 100, 1, 2),
+      drop('item.essence_ember_pure', 100, 1, 2),
+      coin(100, 200, 260),
+    ],
+    voice: 'crumble',
+  }),
+];
+
 export const UNWRITTEN_CREATURES: Readonly<Record<string, CreatureDef>> = Object.fromEntries(
-  LIST.map((c) => [c.id, c]),
+  [...LIST, ...GREAT].map((c) => [c.id, c]),
 );

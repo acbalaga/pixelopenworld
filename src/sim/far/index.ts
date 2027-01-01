@@ -16,9 +16,12 @@ import { CLUE_LOOK, isClue } from '../../content/world/unwritten/ids';
 import { madeIn } from '../world/far/places';
 import { isBelow } from '../../content/world/unwritten/slot';
 import { outpostIn } from '../world/far/outposts';
-import { farDistance, farTier, landAt } from '../world/far/place';
+import { farDistance, farTier, landAt, wallAt } from '../world/far/place';
 import { dress, holds, noticed, sightPct, takes, turn } from './creatures';
 import { claim, claimCoin, clears, giveUp, outpostHere, whyNotClaim, whyNotGiveUp } from './claims';
+import { absent, foesIn, foesSystem, hearFoe, heard, leaving, unseen } from './foes';
+import { huntsIn } from './hunt';
+import { keepOdd, oddsIn, passer } from './odd';
 import type { FarSim } from './hook';
 
 /** The rules of the Unwritten's lands (POW-M11-02, design/17), built on the ones the Continent has. */
@@ -117,6 +120,7 @@ function tells(state: SimState, who: EntityId): void {
   const t = feetTile(p);
   const tier = farTier(Math.floor(t.x / 32), Math.floor(t.y / 32));
   emit(state.events, { type: 'landTold', who, tier, gear: gearTier(state, who) });
+  hearFoe(state, who);
 }
 
 /** How far out the player has been, and the outposts they have come to. Once a second is often enough. */
@@ -129,6 +133,8 @@ function record(state: SimState): void {
   if (isBelow(t.y)) return;
   const far = (state.far ??= newFarState());
   far.furthest = Math.max(far.furthest, farDistance(cx, cy));
+  const land = landOf(t.x, t.y);
+  if (!wallAt(t.x, t.y) && !(far.lands ??= []).includes(land)) far.lands.push(land);
   const o = outpostIn(cx, cy);
   if (o && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= FAR_STONE.found)
     find(state, who, o.id);
@@ -156,17 +162,27 @@ export function find(state: SimState, who: EntityId, place: string): void {
 }
 
 export const FAR_SIM: FarSim = {
-  clears,
+  clears: (state, c) => {
+    clears(state, c);
+    oddsIn(state, c);
+    foesIn(state, c);
+    huntsIn(state, c);
+  },
+  absent,
+  heard,
+  passer,
   claims: { here: outpostHere, coin: claimCoin, whyNotClaim, claim, whyNotGiveUp, giveUp },
   tells,
   through: throughStair,
   system: (state) => {
     reads(state);
     cuts(state);
+    foesSystem(state);
     if (state.tick % 30 !== 0) return;
     grows(state);
     forget(state);
     record(state);
+    keepOdd(state);
   },
   landNow,
   exposure: (_state, tx, ty) => {
@@ -177,10 +193,12 @@ export const FAR_SIM: FarSim = {
     return tier >= FAR.bands.harsh ? 'c' : 'b';
   },
   dress,
-  turn,
+  turn: (state, id, ai, def) => leaving(state, id, ai) || turn(state, id, ai, def),
   holds,
   noticed,
   notices: (state, by, who) =>
-    (sightPct(state, by) * (inTallGrass(state, who) ? FAR_GROUND.grassNotice : 100)) / 100,
+    unseen(state, by, who)
+      ? 0
+      : (sightPct(state, by) * (inTallGrass(state, who) ? FAR_GROUND.grassNotice : 100)) / 100,
   takes,
 };

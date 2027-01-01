@@ -1,7 +1,7 @@
 import { FAR_PAGE_STRINGS as P, OUTPOST_STRINGS as O } from '../../content/strings/unwritten';
 import { fill } from '../../shared/text';
 import type { SimState } from '../../sim/state';
-import { farPage as farView } from '../menu/farModel';
+import { farPage as farView, type FarPage } from '../menu/farModel';
 import { outpostsView, type OutpostRow, type OutpostsView } from '../menu/outpostModel';
 import type { MenuHost } from './menuHost';
 import { el, emptyState, put } from './parts';
@@ -15,7 +15,9 @@ export function farPage(h: MenuHost, body: HTMLElement): void {
   const v = farView(h.deps.read().state);
   if (!v) return;
   put(body, el('p', 'pow-hint', v.furthest));
+  if (v.lands) put(body, el('p', 'pow-hint', `${P.lands}: ${v.lands}`));
   outposts(h, body);
+  foes(h, body, v.foes);
   for (const [i, t] of v.trails.entries()) {
     const ol = el('ol', 'pow-chronicle');
     for (const c of t.clues) {
@@ -47,6 +49,21 @@ export function farPage(h: MenuHost, body: HTMLElement): void {
       v.places.length > 0 ? ul : emptyState(P.noPlaces),
     ),
   );
+}
+
+function foes(h: MenuHost, body: HTMLElement, rows: FarPage['foes']): void {
+  const ul = el('ul', 'pow-chronicle');
+  for (const f of rows)
+    put(
+      ul,
+      put(
+        el('li', 'pow-chronicle-line'),
+        el('span', 'pow-hearts-name', f.name),
+        el('span', 'pow-hearts-next', ` ${f.note}`),
+      ),
+    );
+  const held = rows.length > 0 ? ul : emptyState(P.noFoes);
+  put(body, h.sec('far-foes', P.foes, rows.length, held));
 }
 
 export const farSignature = (state: SimState, who: number): unknown => outpostsView(state, who);

@@ -80,7 +80,7 @@ export function statusMods(state: SimState, who: EntityId): Mod[] {
     if (def.mods) out.push(...def.mods);
     // Shadow: hiding slows you less.
     if (st.id === 'hidden') {
-      const more = modAdd(pathMods(state, who), 'hideSpeedPct');
+      const more = modAdd([...pathMods(state, who), ...wornMods(state, who)], 'hideSpeedPct');
       if (more) out.push({ stat: 'moveSpeed', pct: more });
     }
     const fed = st.id === 'fed' && st.item ? ITEMS[st.item]?.food?.fed : undefined;

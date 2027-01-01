@@ -26,6 +26,7 @@ import { PIECES } from '../../content/furniture/pieces';
 import { SINGULARS } from '../../content/singulars';
 import { STALL_GOODS } from '../../content/festivals';
 import { PATROL_ZONES, commonDrops } from '../../content/automation/patrol';
+import { FAR_FOES } from '../../content/world/unwritten/foes';
 import type { ItemSource } from '../../sim/ledger';
 import { QUAY_STALL_DATA } from '../../content/quay/stalls';
 import { breakdownItems } from '../../sim/breakdown';
@@ -46,6 +47,11 @@ function build(): Map<string, Set<ItemSource>> {
   // The chests and packs of the Unwritten hold what its ground gives (POW-M11-04).
   for (const n of Object.values(NODES))
     if (n.tier >= 5) for (const y of n.yields) add(y.item, 'find');
+  // The great foes leave what they would have dropped, and a piece there is one of (POW-M11-08).
+  for (const f of Object.values(FAR_FOES)) {
+    add(f.piece, 'find');
+    for (const d of creatureTable()[f.creature]?.drops ?? []) add(d.item, 'find');
+  }
   // Every fish, the legend included, is landed through gathering (M6-05).
   for (const f of FISH) add(f.item, 'gather');
   // Crops come from the field (M6-02).

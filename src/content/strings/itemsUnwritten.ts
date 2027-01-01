@@ -34,8 +34,36 @@ const TRAILS: Readonly<Record<string, readonly [name: string, desc: string]>> = 
   ],
 };
 
+/** What the great foes leave, in words (POW-M11-08). */
+const FOES: typeof TRAILS = {
+  'item.sump_stone': [
+    'Sump Stone',
+    'Old Sump kept it in one cheek. It floats, and you very nearly do. Swimming takes 40% less Stamina.',
+  ],
+  'item.hoarmane_collar': [
+    "Hoarmane's Collar",
+    'White fur, with a tune still in it. What your songs do lasts a quarter longer.',
+  ],
+  'item.noon_scale': [
+    'Noon Scale',
+    'As big as your hand and always warm. You move a quarter faster while you hide.',
+  ],
+  'item.swathe_whisker': [
+    "Swathe's Whisker",
+    'It bends before you do. A dodge takes 12% less Stamina.',
+  ],
+  'item.green_twig': [
+    'The Green Twig',
+    'The only leaf the Stone Wood has grown in an age. A good rest does you a quarter longer.',
+  ],
+  'item.kettle_lid': [
+    'Kettle Lid',
+    'A plate off its back, and a good hat. Raw food does you half as much good again.',
+  ],
+};
+
 export const ITEM_TRAIL_STRINGS: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(TRAILS).flatMap(([id, [name, desc]]) => [
+  Object.entries({ ...TRAILS, ...FOES }).flatMap(([id, [name, desc]]) => [
     [`${id}.name`, name],
     [`${id}.desc`, desc],
   ]),

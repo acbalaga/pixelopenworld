@@ -79,6 +79,7 @@ export function spawnerSystem(state: SimState): void {
       sp.timer = 0;
       continue;
     }
+    if (def.far && farSim(state)?.absent(state, def, p)) continue;
     sp.timer += spawnTicks(state, p.x, p.y);
     if (sp.timer < def.respawn) continue;
     if (!def.daily) spawnOne(state, id, sp, p, def);

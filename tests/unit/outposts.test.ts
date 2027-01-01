@@ -7,11 +7,12 @@ import { FAR_FIXTURE } from '../../src/content/world/unwritten/finds';
 import { UNWRITTEN } from '../../src/content/world/unwritten/region';
 import { stoneKey } from '../../src/content/world/waystones';
 import { validateSave } from '../../src/save/integrity';
-import { placeFits } from '../../src/sim/automation/routine';
+import { foeBars, placeFits } from '../../src/sim/automation/routine';
 import { ACTIVITIES } from '../../src/content/automation/activities';
 import { putAt, roomAt, storeOf } from '../../src/sim/automation/places';
 import { clearChunk } from '../../src/sim/far/clear';
 import { clears, outpostHere, whyNotClaim, whyNotGiveUp } from '../../src/sim/far/claims';
+import { newFarState } from '../../src/sim/farState';
 import { footprint, whyNotBuild } from '../../src/sim/homestead';
 import { validateCommand } from '../../src/sim/kernel/commands';
 import { getComp, query } from '../../src/sim/kernel/entities';
@@ -258,6 +259,24 @@ describe('building on one', () => {
     expect(roomAt(s, me, place, store, 'item.oak_plank')).toBeGreaterThan(0);
     putAt(s, me, place, store, 'item.oak_plank', 3);
     expect(s.homestead.claims[0]!.store.find((x) => x)?.qty).toBe(3);
+  });
+
+  it('has workers once the great foe of its land is settled, and says so until then', () => {
+    const { bot } = at(quiet[1]!);
+    const { s, me } = bot;
+    home(bot, 'claim');
+    stock(bot);
+    build(bot, 'store');
+    const c = s.homestead.claims[0]!;
+    const row = (): string => JSON.stringify(outpostsView(s, me).rows[0]);
+    const before = row();
+    expect(foeBars(s, workPlace(c.id, 'plot'))).toBe(true);
+    s.far = { ...newFarState(), foes: { [c.land!]: { n: 0, day: 0 } } };
+    expect(foeBars(s, workPlace(c.id, 'plot'))).toBe(true);
+    s.far.foes = { [c.land!]: { n: 1, day: 0 } };
+    expect(foeBars(s, workPlace(c.id, 'plot'))).toBe(false);
+    expect(foeBars(s, 'homestead:plot')).toBe(false);
+    expect(row()).not.toBe(before);
   });
 });
 

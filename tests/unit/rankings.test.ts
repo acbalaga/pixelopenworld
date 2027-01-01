@@ -14,6 +14,7 @@ import { identitiesOf } from '../../src/sim/travelers/generate';
 import { catchUp, referencePoints } from '../../src/sim/travelers/progress';
 import { createAvatar } from '../../src/sim/avatar';
 import { px } from '../../src/sim/kernel/fixed';
+import { newFarState } from '../../src/sim/farState';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { xpToNext } from '../../src/sim/skills';
 import { boardPage, boardSummaries } from '../../src/ui/menu/rankingsModel';
@@ -49,6 +50,7 @@ const facts = (over: Partial<PlayerFacts> = {}): PlayerFacts => ({
   fishLanded: 0,
   duelWins: 0,
   festivalWins: 0,
+  furthest: 0,
   ...over,
 });
 
@@ -69,6 +71,7 @@ describe('boards', () => {
         mapPercent: Math.floor(d() * 100),
         fishLanded: Math.floor(d() * 400),
         festivalWins: Math.floor(d() * 6),
+        furthest: Math.floor(d() * 4000),
       });
       for (const id of ALL_BOARDS) {
         const b = computeBoard(id, seed, s.travelers, f);
@@ -79,7 +82,7 @@ describe('boards', () => {
           continue;
         }
         // A tie goes to the Traveler: the rank is one more than the Travelers at or above the value.
-        let above = 0;
+        let above = b.rows.filter((r) => r.slot === -1).length;
         for (const t of ids) if (travelerValue(id, t, s.travelers[t.slot]!) >= mine) above++;
         expect(b.playerRank, `${id} seed ${seed}`).toBe(above + 1);
         // And the rows are in non-increasing order with ranks 1..n.
@@ -286,5 +289,22 @@ describe('the board view', () => {
       expect(page.near.some((r) => r.isYou)).toBe(true);
       expect(page.near.length).toBeLessThanOrEqual(3);
     } else expect(page.top.some((r) => r.isYou)).toBe(true);
+  });
+
+  it('has a board of the furthest out, there once the player has been (POW-M11-08)', () => {
+    const s = stateAt(3, 150);
+    const who = createAvatar(s, px(64), px(64));
+    const ids = (): string[] => boardSummaries(s, who, 0).map((b) => b.id);
+    expect(ids()).not.toContain('furthest');
+    s.far = { ...newFarState(), furthest: 60 };
+    expect(ids()).toContain('furthest');
+    const b = computeBoard('furthest', s.seed, s.travelers, factsOf(s, who));
+    expect(b.playerValue).toBe(1920);
+    expect(b.rows[0]!.value).toBeGreaterThan(100 * b.rows[1]!.value);
+    const handles = new Set(identitiesOf(s.seed).map((t) => t.handle.toLowerCase()));
+    expect(handles.has(b.rows[0]!.handle)).toBe(false);
+    // The rest are nobody new, and no two in the top ten are level.
+    expect(b.rows.length).toBeGreaterThan(20);
+    expect(new Set(b.rows.slice(0, 10).map((r) => r.value)).size).toBe(10);
   });
 });

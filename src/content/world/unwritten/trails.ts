@@ -1,3 +1,6 @@
+import type { FoeText } from './foeTexts';
+import type { FarLand } from './lands';
+
 /**
  * What the handmade places are called, and what the clues of the eight trails say (POW-M11-04, design/17). A
  * clue is two lines at most, and it is counted from a Waystone or from something that can be seen from where
@@ -209,6 +212,11 @@ export interface FarTexts {
   trails: readonly Trail[];
   clue(trail: number, n: number): string | null;
   at(place: string): { x: number; y: number } | null;
+  /** The great foes, by their land (POW-M11-08). */
+  foes: Readonly<Record<FarLand, FoeText>>;
+  piece(land: FarLand): string;
+  /** What a leaf says (POW-M11-05). */
+  leaves: readonly string[];
 }
 
 /** A clue as it is read. */

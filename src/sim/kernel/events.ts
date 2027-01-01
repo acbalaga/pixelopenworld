@@ -1,4 +1,5 @@
 import type { WayNeeds } from '../../content/world/crossings';
+import type { FarLand } from '../../content/world/unwritten/lands';
 
 /** Per-tick event queue. Render, audio, UI and chat read events. They never poll state. */
 
@@ -710,6 +711,12 @@ export type SimEvent =
   | { type: 'landTold'; who: number; tier: number; gear: number }
   /** A place out there was found for the first time, by its id (POW-M11-04). */
   | { type: 'farFound'; who: number; place: string }
+  /** The great foes (POW-M11-08): a mended Waystone hears one, one takes what it is given, one is settled,
+   * and one that was settled without a fight has gone. */
+  | { type: 'foeHeard'; who: number; land: FarLand; dir: number; steps: number }
+  | { type: 'foeTook'; who: number; land: FarLand; left: number }
+  | { type: 'foeSettled'; who: number; land: FarLand; how: 'fight' | 'past'; first: boolean }
+  | { type: 'foeGone'; id: number }
   /** The avatar travelled between Waystones. */
   | { type: 'traveled'; who: number; region: string; from: string | null; to: string }
   /** A crossing into another region was touched, or a trip to a stone there begun (POW-M8-10 part A). */

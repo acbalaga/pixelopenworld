@@ -20,6 +20,7 @@ import type { ItemStack, SimState } from '../state';
 import { feetTile } from '../tide';
 import type { Chunk } from '../world/chunk';
 import { chunkKeyOfTile } from '../world/deltas';
+import { landAt } from '../world/far/place';
 import { outpostIn, type Outpost } from '../world/far/outposts';
 import { dematerialize } from '../world/stream';
 import { clearChunk } from './clear';
@@ -69,7 +70,14 @@ export function claim(state: SimState, who: EntityId): boolean {
   const sets = state.homestead.claims.map((c) => c.set);
   const set = OP.claim.findIndex((_, k) => !sets.includes(k));
   spendCoin(state, who, coin, 'homestead');
-  state.homestead.claims.push({ id: o.id, set, coin, built: [], store: [] });
+  state.homestead.claims.push({
+    id: o.id,
+    set,
+    coin,
+    land: landAt(o.x, o.y),
+    built: [],
+    store: [],
+  });
   clearNow(state, o);
   placeHomestead(state, null);
   emit(state.events, { type: 'outpostClaimed', who, outpost: o.id, cx: o.cx, cy: o.cy });

@@ -5,6 +5,7 @@ import { dirname } from 'node:path';
 import { FAR_LIFE } from '../../src/content/balance/unwritten';
 import { UNWRITTEN_CREATURES } from '../../src/content/regions/unwritten/creatures';
 import { FAR_ELITES } from '../../src/content/world/unwritten/life';
+import { FAR_FOES, foeOf } from '../../src/content/world/unwritten/foes';
 import { FAR_TWISTS, FAR_TWIST_IDS, type FarTwist } from '../../src/content/world/unwritten/twists';
 import { CREATURES } from '../../tests/support/content';
 import { BUILDS } from './builds';
@@ -24,7 +25,10 @@ const GROUP: Readonly<Record<number, number>> = {
   10: FAR_LIFE.group.ten,
 };
 
-const OWN = Object.keys(UNWRITTEN_CREATURES).filter((c) => !FAR_ELITES.has(c));
+const OWN = Object.keys(UNWRITTEN_CREATURES).filter((c) => !FAR_ELITES.has(c) && !foeOf(c));
+/** The six great foes, met where their dens are (POW-M11-08). */
+const GREAT = Object.values(FAR_FOES).map((f) => f.creature);
+const DENS = [8, 9] as const;
 const ELITES = [...FAR_ELITES];
 /** Some of the Continent's, one from each tier, as the land has raised them. */
 const MET = [
@@ -76,6 +80,8 @@ function jobs(): Job[] {
         for (const creature of [...OWN, ...MET])
           for (let count = 1; count <= (GROUP[tier] as number); count++)
             want({ build, rank, creature, count, tier, twists: [] });
+        if (tier < 10)
+          for (const creature of GREAT) want({ build, rank, creature, count: 1, tier, twists: [] });
         for (const creature of ELITES) want({ build, rank, creature, count: 1, tier, twists: [] });
       }
     for (const t of FAR_TWIST_IDS)
@@ -145,7 +151,8 @@ export async function runUnwritten(seeds: number, out: string, write: boolean): 
     for (const j of jobs()) if (pick(j)) add(s, results.get(keyOf(j))!);
     return s;
   };
-  const kindOf = (j: Job): string => (FAR_ELITES.has(j.creature) ? 'elite' : String(j.count));
+  const kindOf = (j: Job): string =>
+    foeOf(j.creature) ? 'foe' : FAR_ELITES.has(j.creature) ? 'elite' : String(j.count);
   const twists = FAR_TWIST_IDS.map((t) => {
     const n = t === 'paired' ? 2 : 1;
     const at10 = (twisted: boolean): Sum =>
@@ -192,6 +199,14 @@ export async function runUnwritten(seeds: number, out: string, write: boolean): 
   const creatures = [...OWN, ...ELITES, ...MET].map(
     (c) =>
       `| ${CREATURES[c]?.name ?? c} | ${TIERS.map((t) => cell(sumOf((j) => j.creature === c && j.count === 1 && j.rank === 70 && j.tier === t && j.twists.length === 0))).join(' | ')} |`,
+  );
+  const foes = GREAT.map(
+    (c) =>
+      `| ${CREATURES[c]?.name ?? c} | ${RANKS.flatMap((r) => DENS.map((t) => cell(sumOf((j) => j.creature === c && j.rank === r && j.tier === t)))).join(' | ')} |`,
+  );
+  const foeBuilds = BUILDS.map(
+    (b) =>
+      `| ${b.label} | ${RANKS.flatMap((r) => DENS.map((t) => cell(sumOf((j) => j.build === b.id && kindOf(j) === 'foe' && j.rank === r && j.tier === t)))).join(' | ')} |`,
   );
   /** Builds that lose fewer fights against a harder tier, past what the seeds alone move a number. */
   const NOISE = 5;
@@ -241,6 +256,18 @@ ${builds.join('\n')}
 | Creature | Tier 8 | Tier 9 | Tier 10 |
 | --- | --- | --- | --- |
 ${creatures.join('\n')}
+
+## The great foes
+
+Each has a way past it that is not a fight. This is the fight, toe to toe, at the tier its den can lie in.
+
+| Foe | Rank 70, tier 8 | Tier 9 | Rank 100, tier 8 | Tier 9 |
+| --- | --- | --- | --- | --- |
+${foes.join('\n')}
+
+| Build | Rank 70, tier 8 | Tier 9 | Rank 100, tier 8 | Tier 9 |
+| --- | --- | --- | --- | --- |
+${foeBuilds.join('\n')}
 
 ## Twists at tier 10, at rank 70
 

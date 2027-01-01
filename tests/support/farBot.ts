@@ -7,6 +7,7 @@ import { createDemoState, type SimState } from '../../src/sim/state';
 import { throughStair } from '../../src/sim/world/far/below';
 import { farChunk } from '../../src/sim/world/far';
 import { newStream } from '../../src/sim/world/stream';
+import { farSim } from '../../src/sim/far/hook';
 import { TileWorld } from '../../src/sim/world/world';
 import { roomAt } from '../../src/content/world/rooms';
 import { Walker } from './dungeonBot';
@@ -36,7 +37,11 @@ export class FarBot extends Walker {
     const [cx, cy] = [Math.floor(at.x / 32), Math.floor(at.y / 32)];
     for (let j = -r; j <= r; j++)
       for (let i = -r; i <= r; i++)
-        if (!this.grid.chunk(cx + i, cy + j)) this.grid.set(farChunk(cx + i, cy + j));
+        if (!this.grid.chunk(cx + i, cy + j)) {
+          const c = farChunk(cx + i, cy + j);
+          farSim(this.s)?.clears(this.s, c);
+          this.grid.set(c);
+        }
   }
 
   override tick(cmd?: unknown): void {

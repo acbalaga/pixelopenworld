@@ -5,7 +5,7 @@ import { MAP_BALANCE } from '../../src/content/balance/map';
 import { spotOf, type LandTally, type Tallies } from '../../src/content/completion/types';
 import { FISH } from '../../src/content/fishing/fish';
 import { ITEMS } from '../../src/content/items';
-import { TRAIL_ITEMS } from '../../src/content/items/unwritten';
+import { FOE_ITEMS, TRAIL_ITEMS } from '../../src/content/items/unwritten';
 import { FRAGMENTS, fragmentFixture } from '../../src/content/lore/fragments';
 import { friendList, requestTable, threadList } from '../../src/content/registry';
 import { INDEX_REGIONS, UNCOUNTED_REGIONS, indexedRegion } from '../../src/content/regionIndex';
@@ -121,7 +121,7 @@ export function buildTallies(): Tallies {
   const left = new Set<string>([
     ...FISH.filter((f) => f.legend).map((f) => f.item),
     'item.old_key',
-    ...TRAIL_ITEMS.map((i) => i.id),
+    ...[...TRAIL_ITEMS, ...FOE_ITEMS].map((i) => i.id),
   ]);
   const apart = Object.keys(ITEMS).filter(
     (id) => left.has(id) || whereFrom(id).every((s) => APART.has(s)),

@@ -241,6 +241,15 @@ const TABLE: Record<string, string> = {
   'request.standing.defeat.title': 'Thin out {what}',
   'request.standing.defeat.ask': 'The {what} are getting bold. Put {n} down and tell the board.',
   'request.standing.defeat.way': 'Put them down',
+  // Bounties in the Unwritten (POW-M11-08).
+  'request.bounty.title': '{what}',
+  'request.bounty.ask':
+    'A bounty in the Unwritten. It keeps about {n} steps {dir} of {from}, in the {land}. The land there is tier {tier}. Put it down and tell the board.',
+  'request.bounty.way': 'Hunt it',
+  'request.bounty.from.peatcut': 'the way out past Peatcut',
+  'request.bounty.from.last_posts': 'the way out past the Last Posts',
+  'request.bounty.from.salt_pan': 'the way out on the salt pan',
+  'request.bounty.from.the_white': 'the way out through the White',
 };
 
 /** Adds a pack's strings to a table. A key the table already has keeps its text. */

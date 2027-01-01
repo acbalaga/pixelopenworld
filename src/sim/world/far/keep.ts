@@ -1,11 +1,13 @@
 import { isClue, isHandmade } from '../../../content/world/unwritten/ids';
 import { FAR_BELOW } from '../../../content/balance/unwritten';
+import { FAR_LANDS } from '../../../content/world/unwritten/lands';
 import { FIXTURES } from '../../../content/world/fixtures';
 import { UNWRITTEN } from '../../../content/world/unwritten/region';
 import { stoneKey } from '../../../content/world/waystones';
 import { getComp, query } from '../../kernel/entities';
 import type { SimState } from '../../state';
 import { stoneOn } from '../../waystoneAt';
+import { oddById } from './odd';
 import { outpostById } from './outposts';
 import { CHUNK_TILES as T } from '../chunk';
 import type { Deltas } from '../deltas';
@@ -77,6 +79,11 @@ export function farProblem(far: FarState): string | null {
       tiles.every((t) => /^[0-9a-z]{2}$/.test(t) && parseInt(t, 36) < T * T);
     if (!ok) return `opened ${key.slice(0, 40)}`;
   }
+  for (const land of far.lands ?? [])
+    if (!(land in FAR_LANDS)) return `no land ${land.slice(0, 40)}`;
+  for (const land of Object.keys(far.foes ?? {}))
+    if (!(land in FAR_LANDS)) return `no foe of ${land.slice(0, 40)}`;
+  if (Object.keys(far.odd ?? {}).some((id) => oddById(id) === null)) return 'no such spot';
   const once = (l: readonly string[]): boolean => new Set(l).size === l.length;
   if (!once(far.seen) || !once(far.read)) return 'found twice';
   const place = (id: string): boolean => isHandmade(id) || outpostById(id) !== null;

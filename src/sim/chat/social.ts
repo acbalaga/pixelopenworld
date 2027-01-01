@@ -9,8 +9,10 @@ import {
   putOffer,
   type Offer,
 } from './common';
+import { FAR_ODD } from '../../content/balance/unwritten';
 import { CLOCK_LINES, ODD } from '../../content/lore/oddities';
 import { halfSee } from '../lore';
+import { farSim } from '../far/hook';
 import { dayIndexOf, MIN_PER_DAY, sessionAt } from '../travelers/schedule';
 import { CREATURE_IDS, creatureName, indexedRegion } from '../../content/regionIndex';
 import { FRIENDS, MEMORY } from '../../content/balance/social';
@@ -345,6 +347,20 @@ function clockLine(c: Ctx, h: Helpers, slot: number): void {
   });
   const who = findAvatar(c.state);
   if (who !== null) halfSee(c.state, who, 'clock', ODD.clock.days, day);
+}
+
+/** Whoever has stopped a long way out says one thing when the player comes up to them (POW-M11-05). */
+export function passerLine(c: Ctx, h: Helpers): void {
+  const s = farSim(c.state)?.passer(c.state);
+  const crowd = c.state.crowd;
+  const ent = s && crowd?.ents.get(crowd.entOf[s.slot] ?? -1);
+  if (!s || !ent || ent.said || !nearSlots(c, FAR_ODD.heard).includes(s.slot)) return;
+  ent.said = true;
+  h.enqueue(c, {
+    ...{ due: c.minute, slot: s.slot, channel: 'local', text: s.line, template: 'far.passer' },
+    source: h.source(c, `state:passer:${s.slot}:${c.minute}`, 'stopped here'),
+    ...{ reply: false, toPlayer: false, slots: {}, chips: [] },
+  });
 }
 
 /** A friend logs in: a request the player sent is answered, or they say hello (or remember). */

@@ -26,7 +26,9 @@ import { crowned, earned } from '../../sim/combat/knowledge';
 import { HINTS } from '../../content/hints';
 import { BOATS_BALANCE, BOAT_TIERS } from '../../content/balance/boats';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
-import { RENOWN_REGIONS } from '../../content/regionIndex';
+import { FAR_BOUNTY } from '../../content/balance/unwritten';
+import { FAR_TWISTS } from '../../content/world/unwritten/twists';
+import { creatureName, RENOWN_REGIONS } from '../../content/regionIndex';
 import { MAX_STANDING_COIN } from '../../sim/requestGen';
 import { STANDING_TEMPLATES } from '../../content/requests/templates';
 import { solutionMax } from '../../sim/systems/requests';
@@ -189,6 +191,34 @@ function standingLooksRight(def: RequestDef, id: string): boolean {
     def.reward.renown <= RB.renown.standing &&
     def.reward.coin <= MAX_STANDING_COIN &&
     stepOk
+  );
+}
+
+/** A bounty as it is posted (POW-M11-08): one creature with a twist, at a place out there, for its tier's pay. */
+function bountyLooksRight(def: RequestDef, id: string): boolean {
+  const o = def.solutions[0]?.steps[0];
+  const h = def.hunt;
+  const board = 'board' in def.giver ? def.giver.board : '';
+  return (
+    def.kind === 'bounty' &&
+    def.id === id &&
+    id.startsWith(`bounty.${board}.`) &&
+    board in FAR_BOUNTY.boards &&
+    def.solutions.length === 1 &&
+    def.solutions[0]?.steps.length === 1 &&
+    o?.kind === 'defeat' &&
+    o.count === 1 &&
+    o.creature !== undefined &&
+    creatureName(o.creature) !== undefined &&
+    o.twist !== undefined &&
+    o.twist in FAR_TWISTS &&
+    h !== undefined &&
+    Number.isSafeInteger(h.x) &&
+    Number.isSafeInteger(h.y) &&
+    def.reward.items.length === 0 &&
+    (def.reward.techniques ?? []).length === 0 &&
+    def.reward.renown <= FAR_BOUNTY.renown &&
+    def.reward.coin <= (FAR_BOUNTY.coin[h.tier] ?? 0)
   );
 }
 
@@ -446,7 +476,10 @@ export function consistency(v: View): Reason[] {
       fail('UNKNOWN_ID', id);
       continue;
     }
-    if (r.gen && (findRequest(id) || !standingLooksRight(r.gen, id)))
+    if (
+      r.gen &&
+      (findRequest(id) || !(standingLooksRight(r.gen, id) || bountyLooksRight(r.gen, id)))
+    )
       fail('REQUEST_STATE', `${id} carries a definition the generator does not make`);
     const where = `${id} ${r.state}`;
     if (!isCount(r.progress)) fail('REQUEST_STATE', `${where} progress ${r.progress}`);
@@ -480,7 +513,11 @@ export function consistency(v: View): Reason[] {
   // Renown: whole numbers, in a region a player can earn it in (`RENOWN_REGIONS`), and no more
   // than requests, Trials, trade and dialogue could have given.
   const standingPaid = ledger.requestRewards?.n ?? 0;
-  let renownMax = standingPaid * RB.renown.standing + skills.passed.length * RB.renown.perTrial;
+  const bounties = ledger.requestRewards?.bounties ?? 0;
+  let renownMax =
+    bounties * FAR_BOUNTY.renown +
+    standingPaid * RB.renown.standing +
+    skills.passed.length * RB.renown.perTrial;
   for (const [id, r] of Object.entries(journal.requests))
     if (r.state === 'done') renownMax += findRequest(id)?.reward.renown ?? 0;
   for (const [region, n] of Object.entries(journal.renown)) {

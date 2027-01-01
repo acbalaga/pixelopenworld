@@ -195,3 +195,70 @@ export const FAR_STONE = {
   /** Percent of the broken ones that something lives at. */
   kept: 50,
 } as const;
+
+/** The six great foes (POW-M11-08). */
+export const FAR_FOE = {
+  /** Chunks from the Continent their dens lie between: tier 8 and 9. */
+  from: 46,
+  to: 100,
+  /** In-game days until one that was settled is met again, somewhere else. */
+  days: 7,
+  /** Chunks round a den that hold signs, and percent of them that do. */
+  signs: 8,
+  signPct: 55,
+  /** Tiles round where it lies that it has walked flat. */
+  trampled: 9,
+  /** Chunks off that a mended Waystone still hears one. */
+  heard: 46,
+  /** How near is near enough for its other way, px. */
+  near: 150,
+  /** How far off a song carries to one, px: further than it guards, so there is time to play it out. */
+  hears: 260,
+  /** Percent of its Health one still has that has only been scratched. Flow swings by itself. */
+  scratched: 90,
+  /** How long it takes to go, once it has been settled without a fight, ticks. */
+  leave: 75,
+  /** Ticks nobody has stirred before one that sees only what moves loses them. */
+  unseen: 20,
+} as const;
+
+/** Bounties on the boards nearest the ways out (POW-M11-08, design/17, Reasons to go). */
+export const FAR_BOUNTY = {
+  /** The boards that post them, and the way out each measures from until a nearer Waystone is mended. */
+  boards: {
+    'board.stiltwater': 'peatcut',
+    'board.highhearth': 'the_white',
+    'board.mirage': 'salt_pan',
+  } as Readonly<Record<string, string>>,
+  /** One of each a day: chunks from the Continent it is met between. */
+  reach: [
+    [20, 40],
+    [46, 68],
+    [72, 118],
+  ] as readonly (readonly [number, number])[],
+  /** Coin for one, by how hard the land it is met in is. */
+  coin: { 5: 180, 6: 220, 7: 280, 8: 380, 9: 520, 10: 700 } as Readonly<Record<number, number>>,
+  renown: 2,
+  /** Chunks from a mended Waystone within which a bounty is told from it. */
+  fromStone: 60,
+  /** Tries at a spot that will do. */
+  tries: 60,
+  /** Steps are told to the nearest this many: it is a rough direction. */
+  round: 50,
+} as const;
+
+/** A few odd spots (POW-M11-05). */
+export const FAR_ODD = {
+  /** Chunks across a block that holds one at most, and percent of them that do. */
+  block: 24,
+  pct: 85,
+  tries: 12,
+  /** Chunks from the Continent they begin at. */
+  from: 44,
+  leafOneIn: 3,
+  /** Percent of days somebody stops by one, and how near it is looked for, chunks. */
+  passPct: 14,
+  passReach: 2,
+  /** How near somebody has to be to be spoken to, px. */
+  heard: 110,
+} as const;

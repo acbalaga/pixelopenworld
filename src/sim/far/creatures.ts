@@ -1,6 +1,7 @@
 import { FAR_PAR, FAR_WARN } from '../../content/balance/unwritten';
 import type { CreatureDef, SpawnerDef } from '../../content/creatures/types';
 import { findCreature } from '../../content/registry';
+import { foeOf } from '../../content/world/unwritten/foes';
 import { FAR_TWISTS, type FarTwistDef } from '../../content/world/unwritten/twists';
 import { centerPx } from '../combat/fighter';
 import { facingOf, hitAngle256 } from '../combat/guard';
@@ -120,6 +121,8 @@ export function holds(
   ai: Ai,
 ): { radius: number; warnTicks: number } | null {
   if (ai.provoked || ai.twists?.includes('buried')) return null;
+  // A great foe warns everybody, and for as long as its other way takes (POW-M11-08).
+  if (foeOf(ai.creature)) return findCreature(ai.creature)?.territory ?? null;
   const met = (state.farMet ??= {});
   const list = (met[hardnessOf(state, id)] ??= []);
   if (!list.includes(id)) {

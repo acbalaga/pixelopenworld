@@ -103,7 +103,7 @@ export function canStartRequest(state: SimState, who: EntityId, def: RequestDef)
     if (!again) return false;
   }
   if (!holds(state, who, def.requires)) return false;
-  return def.kind !== 'standing' || standingCount(j) < RB.maxActive;
+  return def.kind === 'authored' || standingCount(j) < RB.maxActive;
 }
 
 /** Takes a request when `canStartRequest` allows. Returns whether it was taken. */
@@ -115,7 +115,7 @@ export function startRequest(state: SimState, who: EntityId, def: RequestDef): b
     solution: null,
     prog: freshProg(def),
     progress: 0,
-    ...(def.kind === 'standing' ? { gen: structuredClone(def) } : {}),
+    ...(def.kind !== 'authored' ? { gen: structuredClone(def) } : {}),
   };
   for (const g of def.give ?? []) give(state, who, g.item, g.qty, 'request');
   emit(state.events, { type: 'requestStarted', who, request: def.id });
@@ -175,6 +175,7 @@ function trackersOf(state: SimState, who: EntityId, rid: string, rec: RequestRec
 /** How particular a step is about what counts. A named creature outweighs an hour or a weapon. */
 const particular = (o: TrialObjective): number =>
   ('creature' in o && o.creature ? 3 : 0) +
+  Number('twist' in o && !!o.twist) +
   Number('phases' in o && !!o.phases) +
   Number('only' in o && !!o.only) +
   Number('onMarketDay' in o && !!o.onMarketDay);
@@ -404,6 +405,11 @@ export function turnIn(state: SimState, who: EntityId, rid: string): boolean {
     t.n = (t.n ?? 0) + 1;
     t.coin = (t.coin ?? 0) + def.reward.coin;
     for (const r of def.reward.items) t[r.item] = (t[r.item] ?? 0) + r.qty;
+  }
+  if (def.kind === 'bounty') {
+    const t = state.ledger.requestRewards;
+    t.bounties = (t.bounties ?? 0) + 1;
+    t.bountyCoin = (t.bountyCoin ?? 0) + def.reward.coin;
   }
   if (j.pinned === rid) j.pinned = null;
   pruneStanding(j);

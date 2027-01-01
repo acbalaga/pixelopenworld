@@ -81,6 +81,7 @@ export function sfxFor(
       return voiceOf?.(e.id)?.notice ?? 'sfx.creature_notice';
     case 'creatureWarn':
     case 'creatureCalls':
+    case 'foeTook':
       return 'sfx.creature_warn';
     case 'projectileLaunched':
       return e.owner === playerId ? null : 'sfx.spit';
@@ -105,6 +106,7 @@ export function sfxFor(
           : 'sfx.hit_light';
     case 'perfectDodge':
     case 'parried':
+    case 'foeSettled':
       return 'sfx.chime';
     // The third technique band (POW-M8-09 part B).
     case 'caught':

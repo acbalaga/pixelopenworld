@@ -86,6 +86,8 @@ export type TrialObjective =
       kind: 'defeat';
       /** A creature kind. Absent means any. */
       creature?: string;
+      /** Only one with this twist of the Unwritten's (POW-M11-08). */
+      twist?: string;
       count: number;
       /** The count resets when the avatar takes damage or dies. */
       inARow?: boolean;

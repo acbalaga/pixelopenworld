@@ -107,5 +107,6 @@ export const ROUTINES_STRINGS = {
     slots: 'Every worker place is in use. Stop another job first, or earn more places.',
     place: 'Needs a place for it: a claim, a plot, a pen or a workshop.',
     boss: 'Finish off the Hedge Warden first.',
+    foe: 'Settle the great foe of that land first.',
   },
 } as const;

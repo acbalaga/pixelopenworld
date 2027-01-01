@@ -4,6 +4,7 @@ import { RANKINGS } from '../../content/balance/rankings';
 import { SKILLS } from '../../content/skills';
 import type { Archetype } from '../../content/travelers/types';
 import { identitiesOf } from '../travelers/generate';
+import { hash01 } from '../travelers/dice';
 import { SKILL_LIST } from '../travelers/lists';
 import type { TravelerIdentity, TravelerLife } from '../travelers/types';
 
@@ -28,8 +29,11 @@ export type BoardId = string;
 
 export const isSkillBoard = (b: BoardId): boolean => b.startsWith('skill.');
 
-/** Every board, skills first in content order. */
-export const ALL_BOARDS: readonly BoardId[] = [...Object.keys(SKILLS), ...OTHER_BOARDS];
+/**
+ * Every board, skills first in content order. The last is how far out anybody has walked in the Unwritten
+ * (POW-M11-08): it is not one of those everybody knows of, and is there once the player has a value on it.
+ */
+export const ALL_BOARDS: readonly BoardId[] = [...Object.keys(SKILLS), ...OTHER_BOARDS, 'furthest'];
 
 /** What the player brings to a board. The caller reads these from the sim state and the map. */
 export interface PlayerFacts {
@@ -47,10 +51,12 @@ export interface PlayerFacts {
   duelWins: number;
   /** Contests won at the fair and the festivals (POW-M8-10 part B). */
   festivalWins: number;
+  /** The furthest past the edge of the map they have been, in steps. */
+  furthest: number;
 }
 
 export interface BoardRow {
-  /** The Traveler's slot, or null for the player. */
+  /** The Traveler's slot, null for the player, or -1 for one who is none of the Travelers. */
   slot: number | null;
   handle: string;
   value: number;
@@ -105,11 +111,21 @@ export function travelerValue(board: BoardId, t: TravelerIdentity, life: Travele
       return Math.round(totalPoints(life) * DUELS.boardPerPoint[t.temper]);
     case 'festivals':
       return Math.round(totalPoints(life) * R.festivalPerPoint[arch]);
+    case 'furthest':
+      return stepsOut(t, totalPoints(life));
     case 'renown':
       return renownOf(totalPoints(life), travelerValue('bestiary', t, life), life.coin);
     default:
       return 0;
   }
+}
+
+/** How far out a Traveler has been: nobody new goes at all, and nobody goes as far as they say. */
+function stepsOut(t: TravelerIdentity, points: number): number {
+  const R = RANKINGS.furthest;
+  if (points < R.fromPoints) return 0;
+  const most = R.most * (0.55 + 0.45 * hash01(1120, t.slot, 1120, 0));
+  return Math.round(Math.min(most, points * R.perPoint[t.archetype]));
 }
 
 function renownOf(points: number, bestiary: number, coin: number): number {
@@ -133,6 +149,8 @@ export function playerValue(board: BoardId, f: PlayerFacts): number {
       return f.duelWins;
     case 'festivals':
       return f.festivalWins;
+    case 'furthest':
+      return f.furthest;
     case 'renown':
       return renownOf(
         Object.values(f.points).reduce((a, b) => a + b, 0),
@@ -162,6 +180,7 @@ export function computeBoard(
     const value = travelerValue(board, t, life);
     if (value > 0) entries.push({ slot: t.slot, handle: t.handle, value });
   }
+  if (board === 'furthest') entries.push({ slot: -1, ...RANKINGS.furthest.first });
   const mine = playerValue(board, facts);
   if (mine > 0) entries.push({ slot: null, handle: facts.handle, value: mine });
   entries.sort((a, b) => {

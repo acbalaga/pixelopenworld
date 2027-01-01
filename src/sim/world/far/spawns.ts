@@ -33,7 +33,8 @@ const WET: ReadonlySet<number> = new Set([
   Terrain.Spring,
 ]);
 
-const clear = (c: Chunk, x: number, y: number): boolean => {
+/** Whether a tile of a chunk, and all round it, is open dry ground. */
+export const openGround = (c: Chunk, x: number, y: number): boolean => {
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) {
       if (x + dx < 0 || y + dy < 0 || x + dx >= T || y + dy >= T) return false;
@@ -169,7 +170,7 @@ function things(c: Chunk, site: Site): void {
   for (let t = 0; t < TRIES; t++) {
     const x = sx - 6 + ask(c, 42 + t * 2, SALT.spot, 13);
     const y = sy - 6 + ask(c, 43 + t * 2, SALT.spot, 13);
-    if (Math.max(Math.abs(x - sx), Math.abs(y - sy)) < 3 || !clear(c, x, y)) continue;
+    if (Math.max(Math.abs(x - sx), Math.abs(y - sy)) < 3 || !openGround(c, x, y)) continue;
     if (c.objects.some((o) => apart(o, x, y) < 2)) continue;
     c.objects.push({ x, y, kind: keeper(c, life) });
     return;
@@ -201,7 +202,7 @@ export function farLife(c: Chunk): void {
       const span = T - 2 * L.inset;
       const x = L.inset + ask(c, k * 97 + t * 2, SALT.spot, span);
       const y = L.inset + ask(c, k * 97 + t * 2 + 1, SALT.spot, span);
-      if (!clear(c, x, y) || c.objects.some((o) => apart(o, x, y) < gap(o))) continue;
+      if (!openGround(c, x, y) || c.objects.some((o) => apart(o, x, y) < gap(o))) continue;
       if (inSite(site, x, y, 2)) continue;
       const { kind, calm } = lifeFor(c, k, at(x, y));
       const room = calm ? L.calmClear : L.clear;
@@ -215,7 +216,7 @@ export function farLife(c: Chunk): void {
     for (let t = 0; t < TRIES; t++) {
       const x = 1 + ask(c, 1000 + k * 97 + t * 2, SALT.node, T - 2);
       const y = 1 + ask(c, 1001 + k * 97 + t * 2, SALT.node, T - 2);
-      if (!clear(c, x, y) || c.objects.some((o) => apart(o, x, y) < 3)) continue;
+      if (!openGround(c, x, y) || c.objects.some((o) => apart(o, x, y) < 3)) continue;
       if (inSite(site, x, y, 1)) continue;
       if (trackAt(c.cx * T + x, c.cy * T + y, 2) || nearLanding(c.cx * T + x, c.cy * T + y, 2))
         continue;

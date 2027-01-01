@@ -32,6 +32,7 @@ export function factsOf(state: SimState, who: number, mapPercent = 0): PlayerFac
     fishLanded: fish,
     duelWins: state.mail.duels.wins,
     festivalWins: state.ledger.festivalWins ?? 0,
+    furthest: (state.far?.furthest ?? 0) * 32,
   };
 }
 
@@ -48,7 +49,8 @@ const REFRESH_TICKS = 1800;
 const LOOK_TICKS = 90;
 
 /**
- * Watches the boards the sim can compute (every board but the map, which needs the region's size)
+ * Watches the boards the sim can compute (every board but the map, which needs the region's size, and
+ * the furthest out, which nobody hears about)
  * and sends `playerPassed` when the player newly passes a Traveler in the top of one. It never changes
  * the sim: a board is derived. It does nothing without Traveler lives.
  */
@@ -61,7 +63,7 @@ export function rankingsSystem(state: SimState): void {
   const facts = factsOf(state, who);
   const stale = state.tick % REFRESH_TICKS < LOOK_TICKS;
   for (const id of ALL_BOARDS) {
-    if (id === 'map') continue;
+    if (id === 'map' || id === 'furthest') continue;
     const v = playerValue(id, facts);
     const known = memo.values.get(id);
     if (known === v && !stale) continue;

@@ -1,9 +1,12 @@
 import { HOMESTEAD_STRINGS as HOME } from '../../content/strings/homestead';
 import { OUTPOST_STRINGS as S } from '../../content/strings/unwritten';
+import { LATE } from '../../content/strings/late';
+import type { FarLand } from '../../content/world/unwritten/lands';
 import { OUTPOST } from '../../content/balance/housing';
 import { UNWRITTEN } from '../../content/world/unwritten/region';
 import { fill } from '../../shared/text';
 import { farSim } from '../../sim/far/hook';
+import type { FarClaim } from '../../sim/homesteadState';
 import { totalCoin } from '../../sim/homestead';
 import { claimSite } from '../../sim/sites';
 import type { SimState } from '../../sim/state';
@@ -42,6 +45,13 @@ export const outpostName = (id: string): string => stoneName(UNWRITTEN, id) ?? i
 const words = (why: string | null | undefined): string | null =>
   why ? (HOME.denied[why] ?? HOME.denied.far ?? '') : null;
 
+/** What is still wanted before anybody works there, or what there is once nothing is. */
+function storeLine(state: SimState, c: FarClaim): string {
+  if (!c.built.some((b) => b.kind === 'store')) return S.noStore;
+  if (c.land === undefined || state.far?.foes?.[c.land]?.n) return S.store;
+  return fill(S.noFoe, { land: LATE.far?.foes[c.land as FarLand]?.land ?? '' });
+}
+
 export function outpostsView(state: SimState, who: number): OutpostsView {
   const { claims } = state.homestead;
   const sim = farSim(state)?.claims;
@@ -77,7 +87,7 @@ export function outpostsView(state: SimState, who: number): OutpostsView {
           name: outpostName(c.id),
           built: count(c),
           here: at,
-          store: c.built.some((b) => b.kind === 'store') ? S.store : S.noStore,
+          store: storeLine(state, c),
           site: site && siteView(state, who, site),
           leave: at
             ? { warn: fill(S.warn, { coin: sunk }), why: words(sim?.whyNotGiveUp(state, who)) }

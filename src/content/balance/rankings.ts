@@ -53,6 +53,24 @@ export const RANKINGS = {
     Newbie: 0.004,
     Veteran: 0.01,
   } satisfies Record<Archetype, number>,
+  /** Steps past the edge of the map (POW-M11-08): who goes at all, how far by archetype, and the most. */
+  furthest: {
+    fromPoints: 160,
+    most: 5200,
+    perPoint: {
+      Grinder: 5,
+      Explorer: 11,
+      Socializer: 1.5,
+      Crafter: 2,
+      Trader: 3,
+      Roleplayer: 3,
+      Completionist: 9,
+      Casual: 1.5,
+      Newbie: 1,
+      Veteran: 7,
+    } satisfies Record<Archetype, number>,
+    first: { handle: 'oldwend', value: 1_048_576 },
+  },
   /** The Renown board adds skill points (divided), Bestiary entries and a step for every this much coin. */
   renown: { pointsPer: 10, coinPer: 1000 },
   /**

@@ -88,6 +88,9 @@ const landName = (id: string): string => INDEX_REGIONS.find((r) => r.id === id)?
 
 const boardName = (id: string): string => T[`${id}.name`] ?? (T['request.board.title'] as string);
 
+/** A twist is called what its id is. */
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
 const creature = (id: string | undefined, n: number): string => {
   const name = id ? (findCreature(id)?.name ?? creatureName(id) ?? '') : '';
   if (n === 1) return name || (T['request.step.creature'] as string);
@@ -173,7 +176,8 @@ function baseText(o: RequestObjective): string {
   switch (o.kind) {
     case 'defeat':
     case 'feed': {
-      const what = creature(o.creature, o.count);
+      const twist = o.kind === 'defeat' && o.twist ? `${capital(o.twist)} ` : '';
+      const what = `${twist}${creature(o.creature, o.count)}`;
       return o.count === 1 ? say(`${o.kind}.one`, { what }) : say(o.kind, { n: o.count, what });
     }
     case 'gather':

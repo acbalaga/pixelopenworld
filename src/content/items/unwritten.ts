@@ -31,3 +31,13 @@ export const TRAIL_ITEMS: readonly ItemDef[] = [
   piece('dry_towel', 'accessory', 0, { stat: 'restedPct', pct: 30 }),
   piece('carriers_strap', 'accessory', 0, { stat: 'climbStaPct', pct: -40 }),
 ];
+
+/** What the six great foes leave the first time they are settled (POW-M11-08): one of each, by the same rule. */
+export const FOE_ITEMS: readonly ItemDef[] = [
+  piece('sump_stone', 'accessory', 0, { stat: 'swimDrainPct', pct: -40 }),
+  piece('hoarmane_collar', 'accessory', 0, { stat: 'songTicksPct', pct: 25 }),
+  piece('noon_scale', 'accessory', 0, { stat: 'hideSpeedPct', add: 25 }),
+  piece('swathe_whisker', 'accessory', 0, { stat: 'dodgeCost', pct: -12 }),
+  piece('green_twig', 'accessory', 0, { stat: 'restedPct', pct: 25 }),
+  piece('kettle_lid', 'head', 10, { stat: 'rawFoodPct', pct: 50 }),
+];

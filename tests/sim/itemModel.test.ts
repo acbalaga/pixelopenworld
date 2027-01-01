@@ -5,7 +5,7 @@ import { HUSBANDRY_ITEMS } from '../../src/content/items/husbandry';
 import { FISH_ITEMS } from '../../src/content/items/fish';
 import { FURNITURE_ITEMS } from '../../src/content/items/furniture';
 import { DISH_ITEMS } from '../../src/content/items/dishes';
-import { TRAIL_ITEMS } from '../../src/content/items/unwritten';
+import { FOE_ITEMS, TRAIL_ITEMS } from '../../src/content/items/unwritten';
 import { TIER34_ITEMS } from '../../src/content/items/tier34';
 import { TIER78_ITEMS } from '../../src/content/items/tier78';
 import { OFF_HAND_ITEMS } from '../../src/content/items/offHand';
@@ -333,6 +333,7 @@ describe('item set', () => {
         ...OFF_HAND_ITEMS,
         ...ACCESSORY_ITEMS,
         ...VENOM_ITEMS,
+        ...FOE_ITEMS, // What the six great foes leave (POW-M11-08), counted in `farFoes`.
         ...TRAIL_ITEMS, // The eight trails' ends (POW-M11-04), counted in `farTrails`.
       ].map((i) => i.id),
     );

@@ -436,7 +436,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   if (ai.state === 'burrow' || ai.state === 'buried') f.invuln = Math.max(f.invuln, 2);
   if (f.hitstop > 0 || f.state !== 'idle') return;
   ai.t++;
-  if (ai.twists && farSim(state)?.turn(state, id, ai, def)) return;
+  if ((ai.twists || ai.leave !== undefined) && farSim(state)?.turn(state, id, ai, def)) return;
   // A skirmisher whose strike is done backs off.
   if (ai.skirm && ai.state === 'approach') {
     ai.skirm = false;

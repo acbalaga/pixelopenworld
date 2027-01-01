@@ -32,6 +32,7 @@ import { nudge } from '../systems/movement';
 import { chunkOfPx, inWindow } from '../world/window';
 import { findAvatar } from '../../shared/summary';
 import type { Crowd, Doing } from './crowd';
+import { farSim } from '../far/hook';
 import { identitiesOf } from './generate';
 import { TRAVELER_KIND, travelerSlotOf } from './kind';
 import { PLACE_LIST, SKILL_LIST } from './lists';
@@ -92,6 +93,8 @@ export interface TravelerEnt {
   emote: Emote | null;
   nextEmote: number;
   group: { x: number; y: number; size: number } | null;
+  /** Has said the one thing they had to say, where they stopped a long way out (POW-M11-05). */
+  said?: true;
   /** Dancing for the rest of this activity (decided once when it starts). */
   dancing: boolean;
   /** A scene from the chat engine, which ends with its tick or when the activity changes. */
@@ -159,6 +162,8 @@ export function expectedPx(
   // Only a Traveler in the region the player is in can be seen (POW-M8-10 part B): another
   // region's places share its tile numbers but not its ground.
   // The developer map stands in for Dawnmeadow, whose places it shares.
+  const out = farSim(state)?.passer(state);
+  if (out?.slot === slot) return out;
   const here = currentRegion(state) === 'slice' ? 'dawnmeadow' : currentRegion(state);
   const at = d && d.eta === 0 ? d.place : life.place;
   if ((placeRegion(at) ?? here) !== here) return null;
@@ -856,6 +861,19 @@ export const isAsleep = (ent: TravelerEnt): boolean =>
   ent.mode === 'afk' && !ent.woke && ent.afkFor >= ENTITY.asleepTicks;
 
 /** One tick of every promoted Traveler: walk, stand, work, shop, dance, emote, fight. */
+/** Somebody who has stopped a long way out stands there and looks, and turns to whoever talks to them. */
+function stopsBy(state: SimState, ent: TravelerEnt, p: { x: number; y: number }): boolean {
+  if (farSim(state)?.passer(state)?.slot !== ent.slot) return false;
+  const me = ent.talk > state.tick ? findAvatar(state) : null;
+  const mp = me === null ? undefined : state.entities.comps.pos[me];
+  ent.mode = mp ? 'idle' : 'stand';
+  ent.face = mp ? cardinal(mp.x - p.x, mp.y - p.y, ent.face) : 0;
+  ent.emote = null;
+  ent.work = '';
+  ent.still++;
+  return true;
+}
+
 export function entityTick(state: SimState, crowd: Crowd): void {
   const still = allStill(state);
   for (const [id, ent] of [...crowd.ents]) {
@@ -871,6 +889,7 @@ export function entityTick(state: SimState, crowd: Crowd): void {
     if (partyEntTick(state, id, ent)) continue;
     if (boutEntTick(state, id, ent)) continue;
     const d = crowd.doing[ent.slot] ?? null;
+    if (stopsBy(state, ent, p)) continue;
     if (f.state !== 'idle') {
       ent.mode = f.state === 'attack' ? 'fight' : 'idle';
       ent.emote = null;

@@ -155,6 +155,7 @@ function onDamageDealt(
   if (e.src !== who) return;
   const target = getComp(state.entities, e.dst, 'combatant');
   const dead = getComp(state.entities, e.dst, 'fighter')?.state === 'dead';
+  const twists = getComp(state.entities, e.dst, 'ai')?.twists;
   const met = new Set<Tracked>();
   for (const t of list) {
     const { o, p } = t;
@@ -166,6 +167,7 @@ function onDamageDealt(
     }
     if (!dead) continue;
     if (o.phases && !o.phases.includes(dayPhase(state.worldTick))) continue;
+    if (o.twist && !twists?.some((w) => w === o.twist)) continue;
     const tainted = p.bad?.includes(e.dst) ?? false;
     if (p.bad) p.bad = p.bad.filter((x) => x !== e.dst);
     if (!tainted && (o.creature === undefined || target?.kind === o.creature)) met.add(t);

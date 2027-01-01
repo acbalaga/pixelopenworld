@@ -18,12 +18,15 @@ export interface RequestSolution {
   anyOrder?: number;
 }
 
-/** A job. Authored ones are written by hand. Standing ones are made by the generator (M3-11). */
+/**
+ * A job. Authored ones are written by hand. Standing ones are made by the generator (M3-11), and so are
+ * bounties on the creatures of the Unwritten (POW-M11-08).
+ */
 export interface RequestDef {
   id: string;
   /** Who gives it: a person (taken by talking) or a board (taken at the board). */
   giver: { npc: string } | { board: string };
-  kind: 'authored' | 'standing';
+  kind: 'authored' | 'standing' | 'bounty';
   /** The region whose Renown it raises. */
   region: string;
   /** String key of the title, at most 24 characters once filled. */
@@ -53,6 +56,8 @@ export interface RequestDef {
    * Absent: nothing is marked.
    */
   marks?: string[];
+  /** A bounty's own: the tile out in the Unwritten where what it asks for is, and how hard it is there. */
+  hunt?: { x: number; y: number; tier: number };
   /** A finished request can be taken again after this many in-game days. */
   repeat?: { cooldownDays: number };
   /** Minutes it takes, for the pacing ledger (M4-12). */

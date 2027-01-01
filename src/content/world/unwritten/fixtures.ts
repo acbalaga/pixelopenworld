@@ -6,7 +6,9 @@ import type { FixtureDef } from '../fixtures';
 import { FAR_PARTS } from './below';
 import { FAR_FIXTURE, farChest, farHoard, farPack } from './finds';
 import { ALL_CLUES, clueKind, trailChest } from './handmade';
-import { CLUE_LOOK } from './ids';
+import { CLUE_LOOK, LEAF_LOOK } from './ids';
+import { FOE_LANDS, signKind, signLook, SIGNS } from './foes';
+import { leafKind, ODD_SPOTS } from './odd';
 import { FAR_TRAILS } from './trails';
 import { FAR_LANDS, type FarLand } from './lands';
 import { FAR_LIFE_OF, FAR_TIER_OF } from './life';
@@ -96,6 +98,21 @@ export const FAR_FIXTURES: readonly FixtureDef[] = [
   ...FAR_TRAILS.map((t, i): FixtureDef => ({
     ...{ kind: trailChest(i), type: 'chest', sprite: 'prop.chest', find: true },
     loot: { coin: F.coin.trail, items: [{ item: t.piece, qty: 1 }] },
+  })),
+  // The signs of the great foes (POW-M11-08): which foe, which way and which words.
+  ...FOE_LANDS.flatMap((land) =>
+    Array.from({ length: 8 * SIGNS }, (_, i): FixtureDef => {
+      const [dir, n] = [i % 8, Math.floor(i / 8)];
+      return {
+        ...{ kind: signKind(land, dir, n), type: 'look', sprite: `prop.far_sign_${dir}` },
+        ...{ size: 12, flat: true, look: signLook(land, dir, n) },
+      };
+    }),
+  ),
+  // A leaf that lies here and there (POW-M11-05).
+  ...ODD_SPOTS.map((_, n): FixtureDef => ({
+    ...{ kind: leafKind(n), type: 'look', sprite: 'prop.far_note', size: 10 },
+    look: `${LEAF_LOOK}${n}`,
   })),
   ...FAR_PARTS,
   {

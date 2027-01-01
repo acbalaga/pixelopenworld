@@ -68,7 +68,7 @@ export const placesUsed = (state: SimState): number =>
 
 /** Why a worker cannot start this activity at this place, as a short id, or null. */
 export type Refusal =
-  'activity' | 'rank' | 'proof' | 'rate' | 'worker' | 'slots' | 'place' | 'boss';
+  'activity' | 'rank' | 'proof' | 'rate' | 'worker' | 'slots' | 'place' | 'boss' | 'foe';
 
 export function whyNotRoutine(
   state: SimState,
@@ -88,6 +88,7 @@ export function whyNotRoutine(
   if (placesUsed(state) >= workerSlots(state, who)) return 'slots';
   if (!placeFits(state, def, place)) return 'place';
   if (!bossSettled(state, who)) return 'boss';
+  if (foeBars(state, place)) return 'foe';
   return null;
 }
 
@@ -117,6 +118,12 @@ export function placeFits(state: SimState, def: ActivityDef, place: string): boo
   // A craft needs the workshop that holds the recipe's station, in a land whose benches can make it.
   const rec = def.key.startsWith('craft:') ? RECIPES[def.key.slice(6)] : undefined;
   return !rec || workshopMakes(at.site, rec);
+}
+
+/** An outpost's work starts once the great foe of its kind of land has been settled. What runs goes on. */
+export function foeBars(state: SimState, place: string): boolean {
+  const land = siteOfPlace(state, place)?.site.claim?.land;
+  return land !== undefined && !state.far?.foes?.[land]?.n;
 }
 
 /** The region boss is settled (the Hedge Warden, by a fight or any other route). */

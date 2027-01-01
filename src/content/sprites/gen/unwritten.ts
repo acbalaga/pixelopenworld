@@ -400,8 +400,44 @@ function trailNote(): SpriteDef {
   return toSprite('prop.far_note', GROUP, [7, 20], { base: outlined(im) });
 }
 
+/** The way each eighth of the compass points, in px of a picture. */
+const WAYS = [
+  [0, -1],
+  [0.7, -0.7],
+  [1, 0],
+  [0.7, 0.7],
+  [0, 1],
+  [-0.7, 0.7],
+  [-1, 0],
+  [-0.7, -0.7],
+] as const;
+
+/** Three great prints in the ground, one before the other, the way something went (POW-M11-08). */
+function footprints(dir: number): SpriteDef {
+  const im = new Img(24, 24);
+  const [dx, dy] = WAYS[dir] as readonly [number, number];
+  for (const k of [-1, 0, 1]) {
+    const side = k === 0 ? 2.4 : -2.4;
+    const x = 12 + dx * k * 7.5 - dy * side;
+    const y = 12 + dy * k * 7.5 + dx * side;
+    im.rect(x - 2, y - 1, x + 1, y + 1, STONE[0]);
+    im.rect(x - 1, y - 2, x, y + 2, STONE[0]);
+    // Its claws go first.
+    for (const t of [-2, 0, 2])
+      im.rect(
+        x + dx * 4 - dy * t,
+        y + dy * 4 + dx * t,
+        x + dx * 4 - dy * t,
+        y + dy * 4 + dx * t,
+        0,
+      );
+  }
+  return toSprite(`prop.far_sign_${dir}`, GROUP, [12, 14], { base: im });
+}
+
 export function unwrittenSprites(): SpriteDef[] {
   return [
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(footprints),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map(leaning),
     brokenStone(),
     lostPack(),

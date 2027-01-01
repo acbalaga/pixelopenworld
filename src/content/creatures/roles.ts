@@ -253,6 +253,13 @@ export const ROLES: Readonly<Record<string, Role>> = {
   'creature.trunk_crawler': 'common',
   'creature.mud_toad': 'common',
   'creature.vent_crab': 'common',
+  // Its great foes (POW-M11-08).
+  'creature.old_sump': 'miniboss',
+  'creature.hoarmane': 'miniboss',
+  'creature.noontide': 'miniboss',
+  'creature.swathe': 'miniboss',
+  'creature.the_last_step': 'miniboss',
+  'creature.kettleback': 'miniboss',
 };
 
 /** A creature's role, or undefined for one that has none yet. */

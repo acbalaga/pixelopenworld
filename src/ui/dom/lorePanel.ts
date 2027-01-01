@@ -6,7 +6,7 @@ import type { Command } from '../../sim/kernel/commands';
 import { loreOf } from '../../sim/lore';
 import type { SimState } from '../../sim/state';
 import { CLUE_LOOK } from '../../content/world/unwritten/ids';
-import { clueOf } from '../menu/farModel';
+import { clueOf, signOf } from '../menu/farModel';
 import { foundPieces, marksMet } from '../menu/loreModel';
 import { guestRows, pillarText } from '../menu/roomsModel';
 import { detailSheet, el, put, type SheetAction } from './parts';
@@ -57,6 +57,12 @@ export class LorePanel {
     // A clue of one of the Unwritten's trails (POW-M11-04).
     const clue = look.startsWith(CLUE_LOOK) ? clueOf(look.slice(CLUE_LOOK.length)) : null;
     if (clue) return this.show(clue.title, [el('p', 'pow-lore-text', clue.text)]);
+    const sign = signOf(look);
+    if (sign)
+      return this.show(
+        sign.title,
+        sign.lines.map((l) => el('p', 'pow-lore-text', l)),
+      );
     const w = LATE.looks[look];
     if (!w) return;
     if (look === 'chart') return this.show(w.title, [chart()]);
