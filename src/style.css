@@ -33,6 +33,12 @@ body {
   display: grid;
   place-items: center;
 }
+/* iOS answers a double tap itself: it zooms in on what was tapped or slides the page to it, and the
+   sheet is left off the screen with nothing to bring it back (playtest, 2027-01-01). Nothing in the
+   game wants that, and a pinch still works. It weighs nothing, so any rule of its own wins. */
+:where(*) {
+  touch-action: manipulation;
+}
 /* Where the stone gate stands on the loading splash and on the title, and how many CSS px one of
    its px takes. Both read it from here, so the title appears round a gate that does not move. */
 :root {

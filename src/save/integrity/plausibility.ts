@@ -1,5 +1,6 @@
 import { AUTOMATION } from '../../content/balance/automation';
 import { MAX_KILLS_PER_HOUR, goodsPerKill } from '../../content/automation/patrol';
+import { perKilohour } from '../../sim/automation/rate';
 import { workerSlots } from '../../sim/automation/workers';
 import { RAID, SCHEDULES } from '../../content/balance/events';
 import { CONTESTS, FAIR, PERFORM } from '../../content/balance/festivals';
@@ -19,6 +20,7 @@ import {
   COOK_EVENTS_PER_SECOND,
   COUNT_SLACK,
   GATHER_ITEMS_PER_SECOND,
+  HAND_UNITS_MAX,
   HARVEST_BOUND,
   SHOP_BOUND,
   KILLS_PER_SECOND_MAX,
@@ -258,29 +260,39 @@ export function plausibility(v: View): Reason[] {
     fail('ANIMAL_IMPLAUSIBLE', `${manure} manure from ${cleans} cleanings`);
   if (sum(made) - manure > goods)
     fail('ANIMAL_IMPLAUSIBLE', `${sum(made) - manure} animal items from ${goods} goods`);
-  // ROUTINES (M7-08). The measured rate of an activity cannot pass its ceiling (twice the bot's),
-  // the output cannot pass what the worker time on record could make at the 80% ceiling plus the
-  // margin, and no more Routines run than the slots the save has earned.
+  // ROUTINES (M7-08). The measured rate of an activity cannot pass what a hand can do in a window, nor
+  // what the ledger says was done by hand in all; the output cannot pass what the worker time on record
+  // could make at the 80% ceiling plus the margin, and no more Routines run than the slots the save has
+  // earned.
   const au = v.sim.automation;
-  const ceilingOf = (key: string): number | undefined =>
-    AUTOMATION.integrity.rateCeiling[key] ??
-    AUTOMATION.integrity.rateCeiling[key.split(':')[0] as string];
+  const byHand: Record<string, (subject: string) => number> = {
+    gather: () => gathered,
+    craft: (id) => ledger.crafts[id] ?? 0,
+    farm: () => units,
+    pens: () => goods,
+    sell: () => shopUnits,
+  };
   let best = 0;
   for (const [key, rec] of Object.entries(au.rates)) {
-    const cap = ceilingOf(key);
-    if (cap === undefined) continue;
-    best = Math.max(best, cap);
+    const family = key.split(':')[0] as string;
+    const subject = key.slice(family.length + 1);
+    const most = HAND_UNITS_MAX[family];
+    if (most === undefined) continue;
+    const cap = perKilohour(Math.min(most, byHand[family]?.(subject) ?? most));
     if (rec.rate > cap) fail('ROUTINE_RATE_CEILING', `${key} measured ${rec.rate}, ceiling ${cap}`);
+    // A Routine makes `qty` a craft. Before schema 78 a craft also counted as `qty` units of pace, so
+    // what one made then is that many times more again.
+    const qty = family === 'craft' ? (RECIPES[subject]?.qty ?? 1) : 1;
+    best = Math.max(best, perKilohour(most) * qty * qty);
   }
   const routineItems = sum(ledger.itemsMade.routine ?? {});
   const workerHours = au.active / AUTOMATION.hourTicks;
   const allowed =
     (1 + AUTOMATION.integrity.margin) *
-      AUTOMATION.integrity.unitQty *
       workerHours *
       (best / 1000) *
       (AUTOMATION.expertMaxRate / 100) +
-    AUTOMATION.integrity.unitQty;
+    COUNT_SLACK;
   if (routineItems > allowed)
     fail('ROUTINE_OUTPUT_EXCEEDS', `${routineItems} routine items in ${workerHours} worker hours`);
   // PATROL (M7-06). Its hours on record cannot pass the time the save has lived, its kills cannot

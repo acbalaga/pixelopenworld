@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { AUTOMATION as A } from '../../src/content/balance/automation';
 import { HOMESTEAD } from '../../src/content/balance/housing';
 import { validateSave } from '../../src/save/integrity';
+import { COUNT_SLACK, HAND_UNITS_MAX } from '../../src/save/integrity/bounds';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { put, storeOf } from '../../src/sim/automation/places';
-import { recordManual } from '../../src/sim/automation/rate';
+import { perKilohour, recordManual } from '../../src/sim/automation/rate';
 import { startRoutine } from '../../src/sim/automation/routine';
 import { getComp } from '../../src/sim/kernel/entities';
+import { madeItems } from '../../src/sim/ledger';
 import { settle } from '../../src/sim/settle';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { plainFor } from '../support/saves';
@@ -30,6 +32,7 @@ function session(): SimState {
     for (let i = 0; i < 6; i++) recordManual(s, me, KEY, { units: 1, proof: false });
   }
   s.tick = 5 * A.rate.windowTicks;
+  madeItems(s, 'gather', 'item.copper_ore', 25);
   recordManual(s, me, KEY, { units: 1, proof: false });
   put(storeOf(s, me, 'claim:quarry')!, 'item.pick_copper', 1);
   s.tick = 10_000_000;
@@ -53,7 +56,14 @@ describe('Routine integrity rules', () => {
 
   it('an edited measured rate is flagged', () => {
     const s = session();
-    s.automation.rates[KEY]!.rate = A.integrity.rateCeiling['gather']! + 1;
+    // 25 by hand in all, so no window ever held more.
+    s.automation.rates[KEY]!.rate = perKilohour(25);
+    expect(codes(s)).toEqual([]);
+    s.automation.rates[KEY]!.rate = perKilohour(25) + 1;
+    expect(codes(s)).toEqual(['ROUTINE_RATE_CEILING']);
+    // And however much was made in all, no window holds more than a hand can do.
+    madeItems(s, 'gather', 'item.copper_ore', 50_000);
+    s.automation.rates[KEY]!.rate = perKilohour(HAND_UNITS_MAX['gather']!) + 1;
     expect(codes(s)).toContain('ROUTINE_RATE_CEILING');
   });
 
@@ -61,11 +71,10 @@ describe('Routine integrity rules', () => {
     const s = session();
     const allowed =
       (1 + A.integrity.margin) *
-        A.integrity.unitQty *
         (s.automation.active / A.hourTicks) *
-        (A.integrity.rateCeiling['gather']! / 1000) *
+        (perKilohour(HAND_UNITS_MAX['gather']!) / 1000) *
         (A.expertMaxRate / 100) +
-      A.integrity.unitQty;
+      COUNT_SLACK;
     s.ledger.itemsMade.routine = { 'item.copper_ore': Math.floor(allowed) };
     expect(codes(s)).not.toContain('ROUTINE_OUTPUT_EXCEEDS');
     s.ledger.itemsMade.routine = { 'item.copper_ore': Math.ceil(allowed * 1.2) + 1 };

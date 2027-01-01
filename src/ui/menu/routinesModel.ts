@@ -229,7 +229,11 @@ export function routinesView(
     const r = au.routines.find((x) => x.worker === w.id) ?? null;
     let routine: WorkerCard['routine'] = null;
     if (r) {
-      const per = Math.floor((recOf(state, r.activity).rate * ratePct(state, who, r)) / 100 / 1000);
+      // A craft's rate counts crafts. What the player sees is what comes of them.
+      const makes = RECIPES[r.activity.slice('craft:'.length)]?.qty ?? 1;
+      const per = Math.floor(
+        (recOf(state, r.activity).rate * ratePct(state, who, r) * makes) / 100 / 1000,
+      );
       const stat = R.status[r.state];
       routine = {
         id: r.id,
