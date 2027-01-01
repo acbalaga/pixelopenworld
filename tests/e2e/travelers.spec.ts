@@ -57,11 +57,15 @@ test('the square at the evening peak holds real Travelers, and one fights a Moss
   expect(problems).toEqual({ console: [], pageErrors: [], csp: [], failedRequests: [] });
 });
 
-/** Loads the square in rain at dusk, throttles the CPU, opens the chat sheet and reads the overlay. */
+/**
+ * Loads the square in rain at dusk, throttles the CPU, opens the chat sheet and reads the overlay.
+ * POW-M12-16 reshuffled who is out on a given evening: of seeds 1 to 16, 13 pass 15 near the square
+ * (15 before it). Seed 1 now peaks at 13 and seed 7 at 26, the fullest, so the cost is read there.
+ */
 async function measure(page: Page, asleep: boolean): Promise<Record<string, number>> {
   await pinEvening(page);
   await page.goto(
-    `/?region=dawnmeadow&at=192,193&time=dusk&weather=rain&foes=0&nosave=1&kit=dev${asleep ? '&crowd=0' : ''}`,
+    `/?region=dawnmeadow&at=192,193&seed=7&time=dusk&weather=rain&foes=0&nosave=1&kit=dev${asleep ? '&crowd=0' : ''}`,
   );
   await page.clock.resume();
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
