@@ -139,6 +139,10 @@ test('a recipe to find tells one thing that goes in and who sells it, and a try 
   await page.locator('.pow-station-recipe').first().click();
   await expect(page.locator('.is-picked')).toContainText('One of them:');
   await expect(page.locator('.is-picked .pow-station-chip')).toHaveCount(1);
+  // The word beside each list stays whole, whatever the list says.
+  const label = page.locator('.pow-trade-tools .pow-part-select-label').first();
+  const size = await label.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect((await label.boundingBox())!.height).toBeLessThan(size * 2);
   await shot(page, 'station-find');
   await expect(page.locator('[data-key="craft-go"]')).toHaveText('Try it');
   await page.locator('[data-key="craft-go"]').click();
