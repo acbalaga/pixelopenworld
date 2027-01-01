@@ -5,7 +5,8 @@ import { getComp, isAlive, query, setComp, spawn, type EntityId } from './kernel
 import { SUBPX, type Vec } from './kernel/fixed';
 import type { SimState } from './state';
 import { applyStatus, drain } from './statuses';
-import { isGreatFoe, loseTrack } from './systems/ai';
+import { isGreatFoe } from './greatFoe';
+import { loseTrack } from './systems/ai';
 
 /**
  * The tier 7 and 8 flasks (POW-M9-10B, design/16 section 4): Sand blinds a group, Glass leaves sharp

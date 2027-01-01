@@ -66,6 +66,21 @@ Off-hand: shield (Shieldcraft, hold to block, timed block parries), a support pi
 | Quiver     | Archers             | Arrows hit 3% to 6% harder, and 20% to 35% of them are not spent     | Loom         |
 | Bracer     | Close fighters      | Blows stagger 20% to 35% more, 6 to 27 more Health, and some defense | Tinker bench |
 
+Two accessories are worn at once, never two of a kind (POW-M12-20), so a character picks a pair. Each of the ten kinds comes in every tier, is made at the tinker bench, and is for one way to play: different, not stronger. A hat, a cloak or a ring found once is a kind of its own. The numbers are in `src/content/balance/accessories.ts`.
+
+| Kind     | For                 | Tier 1 to tier 8                                                   | Goes with the metal   |
+| -------- | ------------------- | ------------------------------------------------------------------ | --------------------- |
+| Ring     | Anyone who strikes  | 2% to 6% more critical hits                                        | A gem                 |
+| Belt     | Anyone              | The most defense, and 6 to 27 more Health                          | Leather, cloth, rivet |
+| Charm    | Mages               | 6 to 28 more Focus                                                 | A gem                 |
+| Clasp    | Shield bearers      | A block costs 10% to 24% less Stamina                              | Rough hide            |
+| Feather  | Quick feet          | A perfect dodge gives back 2 to 9 Health                           | Duck feather          |
+| Thorn    | Burn, bleed, poison | They do 20% to 60% more                                            | Nightshade            |
+| Bell     | Singers and menders | Songs last 10% to 24% longer, healing is worth 5% to 12% more      | Clay                  |
+| Whistle  | Tamers              | A companion hits 6% to 20% harder                                  | Oak plank             |
+| Veil pin | Quiet walkers       | Creatures notice from 8% to 22% less far                           | Linen cloth           |
+| Loupe    | Gatherers, makers   | A wider sweet spot by 1 to 3 ticks, and better odds of a Fine make | Quartz                |
+
 With a shield equipped, a Guard button appears next to dodge in both schemes. Hold it to block (slower walk, frontal hits reduced, Stamina per blocked hit). A block begun just before an impact is a parry. In Flow, the hold-versus-toggle setting lets the player guard while moving without a second touch. Bows spend arrows from a quiver: a count per tier on the avatar, not Bag slots, fletched 100 a batch at the workbench (D32). Slings need no ammunition.
 
 Within a family, each weapon has a speed (quick, steady, heavy) that scales its windup and recovery, not its active frames (D32). There are still no character stats.
@@ -94,6 +109,10 @@ Kept to a small, learnable table. Wet plus Ember makes Steam (obscures, light da
 ## Statuses
 
 Burning, Wet, Chilled, Staggered, Poisoned, Hexed, Rooted, Dazed, Warded, Fed (food buff), Rested. Each has one icon and one clear rule. Maximum of four shown per unit.
+
+What a burn, a bleed or a poison of the player's does grows with the weapon in hand and the rank behind it, and the target's defense takes from it, as with a blow (POW-M12-20, `src/sim/dot.ts`). It never does less than the flat bite it once had. What creatures put on the player stays flat.
+
+Three poisons brewed at the alchemy table go on a blade, arrows or fists from the Bag. For a minute every blow poisons. They do nothing for spells.
 
 ## Stagger
 

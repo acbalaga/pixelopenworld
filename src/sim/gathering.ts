@@ -16,7 +16,7 @@ import { bite, castWait, hook, land, lose, newFight, reelStep } from './fishing'
 import { give, useTool } from './items';
 import { gatherBonus } from './taming';
 import { pointsOf } from './skills';
-import { activeMods, modAdd, pathMods, statusMods } from './mods';
+import { activeMods, modAdd, pathMods, statusMods, wornMods } from './mods';
 import type { Inventory, SimState } from './state';
 import { currentWeather, dayPhase, seasonOf } from './time';
 
@@ -119,7 +119,7 @@ export function gatherSweep(
   // Hand Miner widens the sweet window on veins (POW-M8-09 part D), never past the sweep's end.
   // Steady Hands (POW-M9-10A) does it on every node.
   const wider = modAdd(
-    [...pathMods(state, who), ...statusMods(state, who)],
+    [...pathMods(state, who), ...statusMods(state, who), ...wornMods(state, who)],
     'sweetWindowTicks',
     def.tag,
   );

@@ -29,7 +29,7 @@ import { currentRegion } from './region';
 import { recordCraft } from './ledger';
 import { pointsOf } from './skills';
 import { mixKey } from './tryOut';
-import { activeMods, modAdd, pathMods } from './mods';
+import { activeMods, modAdd } from './mods';
 import type { CraftRun, CraftSession, Inventory, ItemStack, SimState } from './state';
 import { contextTarget } from './systems/interact';
 
@@ -145,7 +145,7 @@ export function craftOdds(
     ...(inv ? worthOf(inv, units) : { matSum: 0, matN: 0 }),
     grade,
     source: 'manual',
-    fineScore: recipe.enchant ? 0 : modAdd(pathMods(state, who), 'fineScore'),
+    fineScore: recipe.enchant ? 0 : modAdd(activeMods(state, who), 'fineScore'),
   });
   // No Doorstops: what would have been plain is Fine.
   return recipe.craft === 'smithing' && crowned(state, who, 'skill.smithing')
@@ -501,7 +501,7 @@ export function finishCraft(state: SimState, who: EntityId): void {
         matN: s.matN,
         grade,
         source: s.source,
-        fineScore: modAdd(pathMods(state, who), 'fineScore'),
+        fineScore: modAdd(activeMods(state, who), 'fineScore'),
         following,
       })
     : 0;

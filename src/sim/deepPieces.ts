@@ -3,6 +3,7 @@
  * read by the shop's own panel, and the Sleeper's Tune is a song (`sim/performance`).
  */
 import { UNDERCROFT as UC } from '../content/balance/undercroft';
+import { wearsAccessory } from './accessories';
 import { restOf } from './combat/knowledge';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
@@ -11,8 +12,8 @@ import { dayIndex } from './time';
 
 /** North, on a finger: it turns the next thing that flies at whoever wears it, and then finds itself again. */
 export function northTurns(state: SimState, who: EntityId): boolean {
-  const worn = getComp(state.entities, who, 'inventory')?.equipment.accessory?.item;
-  if (worn !== 'item.north_ring' || state.tick < (state.northRest ?? 0)) return false;
+  if (!wearsAccessory(state, who, 'item.north_ring') || state.tick < (state.northRest ?? 0))
+    return false;
   state.northRest = state.tick + restOf(state, who, UC.northTicks);
   emit(state.events, { type: 'under', who, step: 'north' });
   return true;

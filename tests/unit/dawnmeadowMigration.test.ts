@@ -119,6 +119,8 @@ describe('schema 22 to 23 migration (the move to Dawnmeadow)', () => {
                 ? // Schema 62 teaches every start recipe the avatar lacked (POW-M8-10).
                   {
                     ...before.entities.comps[k][a],
+                    // Schema 79 gives every avatar a second accessory slot (POW-M12-20).
+                    equipment: { ...before.entities.comps[k][a]!.equipment, accessory2: null },
                     recipes: [
                       ...before.entities.comps[k][a]!.recipes,
                       ...START_RECIPES.filter(

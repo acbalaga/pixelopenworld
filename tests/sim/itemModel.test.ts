@@ -9,6 +9,9 @@ import { TRAIL_ITEMS } from '../../src/content/items/unwritten';
 import { TIER34_ITEMS } from '../../src/content/items/tier34';
 import { TIER78_ITEMS } from '../../src/content/items/tier78';
 import { OFF_HAND_ITEMS } from '../../src/content/items/offHand';
+import { ACCESSORY_ITEMS } from '../../src/content/items/accessories';
+import { VENOM_ITEMS } from '../../src/content/items/venoms';
+import { ACCESSORIES } from '../../src/content/balance/accessories';
 import { MAGIC_WEAPONS } from '../../src/content/items/magicGear';
 import { TIER56_ITEMS } from '../../src/content/items/tier56';
 import { ITEMS_BALANCE as B } from '../../src/content/balance/items';
@@ -240,6 +243,8 @@ describe('modifiers', () => {
     equip(s, me, 0);
     expect(activeMods(s, me)).toEqual([
       ...AFFIXES['affix.stamina_1']!.mods,
+      // What every silver ring gives (POW-M12-20).
+      { stat: 'critPct', add: ACCESSORIES.ring.critPct[1] },
       { stat: 'perfectWindow', add: 2 },
     ]);
     expect(s.entities.comps.pools[me]!.staMax).toBe(before + 100);
@@ -326,6 +331,8 @@ describe('item set', () => {
         ...TIER78_ITEMS,
         ...MAGIC_WEAPONS,
         ...OFF_HAND_ITEMS,
+        ...ACCESSORY_ITEMS,
+        ...VENOM_ITEMS,
         ...TRAIL_ITEMS, // The eight trails' ends (POW-M11-04), counted in `farTrails`.
       ].map((i) => i.id),
     );

@@ -4565,6 +4565,11 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   background: transparent;
   border-style: dashed;
 }
+/* Clear of the slot's name, which starts at the left. */
+.pow-gear-btn > .pow-cell-mark {
+  right: 3px;
+  left: auto;
+}
 .pow-gear-text {
   min-width: 0;
   overflow-wrap: anywhere;

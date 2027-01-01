@@ -1143,7 +1143,24 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
       ? { ...old, schema: 78, sim: serializeState(sim), trust }
       : { ...old, schema: 78, trust };
   },
+  /**
+   * 78 to 79 (POW-M12-20): a second slot for an accessory, empty in an older save. A belt adds Health
+   * now, so the pools are worked out again.
+   */
+  78: (old) => {
+    const raw = JSON.parse(old.sim) as RawWorn;
+    for (const inv of raw.entities.comps.inventory)
+      if (inv) inv.equipment = { ...inv.equipment, accessory2: null };
+    const sim = deserializeState(JSON.stringify(raw));
+    for (const id of query(sim.entities, 'avatar', 'pools')) recomputePools(sim, id);
+    return { ...old, schema: 79, sim: serializeState(sim) };
+  },
 };
+
+/** The part of a raw sim that the second accessory slot touches. */
+interface RawWorn {
+  entities: { comps: { inventory: ({ equipment: Record<string, unknown> } | null)[] } };
+}
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */
 interface RawStart {

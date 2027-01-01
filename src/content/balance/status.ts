@@ -13,6 +13,15 @@ export const STATUS_BALANCE = {
   poisoned: { ticks: 300, every: 30, damage: 1 },
   /** Bleeding (design/14 section 5): damage over time, removed by Cleanse. */
   bleeding: { ticks: 180, every: 20, damage: 2 },
+  /**
+   * What the player's own burns, bleeding and poison do (POW-M12-20, owner 2027-01-01): the numbers
+   * above are for `basePower`, a first weapon in untrained hands, and grow with the weapon's power and
+   * the skill behind it, less the target's defense, as a blow does. Never less than the numbers above.
+   * On the player they stay as they are.
+   */
+  dotBasePower: 12,
+  /** A poison on the weapon: how long it lasts there. */
+  envenomedTicks: 1800,
   wet: { ticks: 300 },
   /**
    * Shaken, applied at respawn (POW-M6-26): 180 s of play time, 30 ticks a second. Maximum Stamina

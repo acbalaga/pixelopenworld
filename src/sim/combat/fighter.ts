@@ -491,8 +491,8 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
       : undefined;
   const worth =
     crownedPct(state, h, dst, friend ? undefined : lead) +
-    // Beast Warden: a companion hits harder.
-    (friend && lead !== undefined ? modPct(pathMods(state, lead), 'companionPct') : 0);
+    // Beast Warden, and a whistle (POW-M12-20): a companion hits harder.
+    (friend && lead !== undefined ? modPct(activeMods(state, lead), 'companionPct') : 0);
   if (amount > 0 && worth !== 100) amount = Math.max(1, Math.floor((amount * worth) / 100));
   // Slag turns most of a blow while hot, and cracks while wet (POW-M8-08 part B2a).
   if (amount > 0 && isSlag(state, dst)) {

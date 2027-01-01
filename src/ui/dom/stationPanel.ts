@@ -44,7 +44,7 @@ import {
 } from '../menu/stationModel';
 import { el, gridCell, iconButton, iconTabs, pickOne, put, stepper } from './parts';
 
-type View = 'recipes' | 'bag' | 'repair' | 'break';
+type View = 'recipes' | 'trinkets' | 'bag' | 'repair' | 'break';
 /** What each station kind last showed, for the session. UI state, not saved. */
 const LAST = new Map<string, { view?: View; show?: RecipeShow; sort?: RecipeSort }>();
 const n = (x: number): string => String(x);
@@ -145,8 +145,13 @@ export class StationPanel {
     const view: View = this.last.view ?? 'recipes';
     s.textContent = '';
     const parts =
-      view === 'recipes'
-        ? this.recipes(state, who, known)
+      view === 'recipes' || view === 'trinkets'
+        ? this.recipes(
+            state,
+            who,
+            known.filter((r) => this.onTab(view, r)),
+            view,
+          )
         : view === 'bag'
           ? this.tryOut(state, who)
           : view === 'break'
@@ -156,7 +161,10 @@ export class StationPanel {
     put(
       s,
       this.head(state, who),
-      this.tabs(view, known.filter((r) => !r.sold).length),
+      this.tabs(
+        view,
+        known.filter((r) => !r.sold),
+      ),
       this.card(),
       ...parts.above,
       parts.list,
@@ -198,13 +206,30 @@ export class StationPanel {
     return this.def.kind;
   }
 
-  private tabs(view: View, known: number): HTMLElement {
+  /** At the tinker bench accessories have a tab of their own, and the recipe list leaves them out. */
+  private onTab(view: 'recipes' | 'trinkets', r: RecipeRow): boolean {
+    return this.def.craft !== 'tinkering' || (r.kind === 'accessory') === (view === 'trinkets');
+  }
+
+  private tabs(view: View, known: readonly RecipeRow[]): HTMLElement {
+    const count = (v: 'recipes' | 'trinkets'): number =>
+      known.filter((r) => this.onTab(v, r)).length;
     const box = iconTabs<View>({
       label: S.craft.views,
       key: 'view',
       value: view,
       options: [
-        { value: 'recipes', label: S.craft.viewRecipes, icon: 'recipes', count: known },
+        { value: 'recipes', label: S.craft.viewRecipes, icon: 'recipes', count: count('recipes') },
+        ...(this.def.craft === 'tinkering'
+          ? [
+              {
+                value: 'trinkets' as const,
+                label: S.craft.viewTrinkets,
+                icon: 'gear' as const,
+                count: count('trinkets'),
+              },
+            ]
+          : []),
         { value: 'bag', label: S.craft.viewTry, icon: 'materials' },
         ...(this.def.craft === 'smithing'
           ? [{ value: 'repair' as const, label: S.craft.viewRepair, icon: 'tools' as const }]
@@ -265,13 +290,16 @@ export class StationPanel {
     state: SimState,
     who: number,
     all: readonly RecipeRow[],
+    view: 'recipes' | 'trinkets',
   ): { above: (HTMLElement | null)[]; list: HTMLElement; foot: HTMLElement } {
     const kinds = RECIPE_KINDS.filter((k) => all.some((r) => r.kind === k));
     let show = this.last.show ?? 'all';
     const whole = ['all', 'ready', 'far', 'sold'] as const;
     if (!whole.includes(show as 'all') && !kinds.includes(show as 'food')) show = 'all';
     const sort = this.last.sort ?? 'ready';
-    const rows = recipeRows(state, who, this.kind, { show, sort });
+    const rows = recipeRows(state, who, this.kind, { show, sort }).filter((r) =>
+      this.onTab(view, r),
+    );
     if (!rows.some((r) => r.recipe.id === this.sel)) this.sel = null;
     const list = el('ul', 'pow-trade-list pow-station-list');
     let head = '';

@@ -1,6 +1,7 @@
 import { itemName } from '../../content/items/name';
 import type { FormId } from '../../content/forms';
 import { FORM_S } from '../../content/strings/forms';
+import { slotFor } from '../../sim/accessories';
 import { formsKnown } from '../../sim/forms';
 import { CONSUMABLES78 } from '../../content/balance/consumables78';
 import { CONSUMABLES56 } from '../../content/balance/consumables56';
@@ -667,6 +668,13 @@ export function effectLines(def: ItemDef): string[] {
           .join(', '),
       }),
     );
+  if (def.coat)
+    out.push(
+      fill(def.coat.pct > 100 ? UI_STRINGS.detailCoatMore : UI_STRINGS.detailCoat, {
+        min: Math.round(def.coat.ticks / 1800),
+        n: def.coat.pct - 100,
+      }),
+    );
   if (def.bomb)
     out.push(
       fill(UI_STRINGS.detailBomb[def.bomb] ?? '', {
@@ -719,7 +727,9 @@ export function aboutItem(state: SimState, who: number, item: string): string {
   const out = [ITEM_STRINGS[def.descKey] ?? '', ...effectLines(def)];
   if (def.equip && (def.equip.power || def.equip.defense || def.equip.weapon || def.equip.mods)) {
     const g = gearStats(def, newStack(item, 1));
-    const w = state.entities.comps.inventory[who]?.equipment[def.equip.slot];
+    const on = state.entities.comps.inventory[who]?.equipment;
+    const at = on ? slotFor(on, item) : null;
+    const w = on && at ? on[at] : null;
     const wd = w ? ITEMS[w.item] : undefined;
     const ws = w && wd ? gearStats(wd, w) : null;
     out.push(

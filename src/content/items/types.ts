@@ -1,3 +1,4 @@
+import type { AccessoryKind } from '../balance/accessories';
 import type { Mod } from './affixes';
 import type { Craft } from './stations';
 import type { Water } from '../fishing/fish';
@@ -23,9 +24,24 @@ export type ToolKind = 'pick' | 'axe' | 'sickle' | 'rod' | 'hammer' | 'needle' |
 /** The Bag tab filters. Every item belongs to exactly one. */
 export type BagFilter = 'gear' | 'tools' | 'food' | 'materials' | 'other';
 
-/** Where gear is worn. */
-export const EQUIP_SLOTS = ['main', 'off', 'head', 'body', 'legs', 'accessory'] as const;
+/**
+ * Where gear is worn. Two slots take accessories (POW-M12-20): every accessory's own slot is the first,
+ * and `sim/accessories` says which of the two it goes in. Places are counted in this order, so a new
+ * slot goes last.
+ */
+export const EQUIP_SLOTS = [
+  'main',
+  'off',
+  'head',
+  'body',
+  'legs',
+  'accessory',
+  'accessory2',
+] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
+/** The two slots an accessory can be worn in. */
+export const ACCESSORY_SLOTS = ['accessory', 'accessory2'] as const;
+export type AccessorySlot = (typeof ACCESSORY_SLOTS)[number];
 
 /** What worn gear adds to the paper doll. Only the layers the art supports today. */
 export interface DollGear {
@@ -55,6 +71,8 @@ export interface EquipDef {
    */
   mods?: readonly Mod[];
   doll?: DollGear;
+  /** An accessory's kind: one of each is worn at most (POW-M12-20). Absent: it is a kind of its own. */
+  kind?: AccessoryKind;
 }
 
 /** A Fed buff: timed bonus to the pool maxima. One active at a time. Stamina and Focus in tenths. */
@@ -134,7 +152,11 @@ export interface ItemDef {
     /** The Long Rope: up a ledge, or a small thing to your feet. Never used up (POW-M9-09). */
     | 'line'
     /** The Listener's Bell: shows everything alive nearby for a moment. Never used up. */
-    | 'heed';
+    | 'heed'
+    /** Goes on the blade, the arrows or the fists: see `coat` (POW-M12-20). Used up. */
+    | 'coat';
+  /** A poison for a weapon: how long it lasts, and how hard it bites over the plainest one, percent. */
+  coat?: { ticks: number; pct: number };
   /** What a thrown flask does where it lands. Set with `gadget: 'bomb'` (POW-M9-10A). */
   bomb?: 'fire' | 'smoke' | 'frost' | 'flash' | 'sand' | 'glass' | 'storm' | 'quiet';
   /**

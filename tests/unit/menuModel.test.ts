@@ -3,6 +3,7 @@ import { COMBAT as C } from '../../src/content/balance/combat';
 import { TIME } from '../../src/content/balance/time';
 import { UI_BALANCE } from '../../src/content/balance/ui';
 import { ITEMS } from '../../src/content/items';
+import { EQUIP_SLOTS } from '../../src/content/items/types';
 import { registerSkill, unregisterSkill } from '../../src/content/skills';
 import { UI_STRINGS } from '../../src/content/strings/ui';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
@@ -40,10 +41,10 @@ describe('character view', () => {
     });
     expect(v.pools[1]).toMatchObject({ curText: String(C.pools.staMax / 10) });
   });
-  it('lists all six gear slots in order, with the worn item and its icon', () => {
+  it('lists all seven gear slots in order, with the worn item and its icon', () => {
     const { s, me } = rig();
     const g = characterView(s, me).gear;
-    expect(g.map((x) => x.slot)).toEqual(['main', 'off', 'head', 'body', 'legs', 'accessory']);
+    expect(g.map((x) => x.slot)).toEqual([...EQUIP_SLOTS]);
     expect(g[0]).toMatchObject({
       item: 'item.dagger_wood',
       itemName: 'Wooden Dagger',

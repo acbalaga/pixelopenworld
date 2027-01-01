@@ -262,3 +262,11 @@ export function asSchema5(s: SimState): SimState {
  * avatar, which is what those tests look at.
  */
 export const LAST_SLICE_SCHEMA = 22;
+
+/** A saved world with the second accessory slot schema 79 gives every avatar, empty (POW-M12-20). */
+export function withPairSlot(sim: string): string {
+  const s = deserializeState(sim);
+  for (const inv of s.entities.comps.inventory)
+    if (inv) inv.equipment = { ...inv.equipment, accessory2: null };
+  return serializeState(s);
+}

@@ -20,7 +20,7 @@ import { runScript } from './harness';
  * with that and the best runes of the tier.
  * One table says who is slow and who falls. The Sleeper is left out: it is met by lamplight.
  */
-const BOSSES = [
+export const BOSSES = [
   ...WHISPERWOOD_BOSSES,
   ...SALTREACH_BOSSES,
   ...IRONVALE_BOSSES,

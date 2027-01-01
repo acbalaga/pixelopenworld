@@ -21,7 +21,8 @@ import { isPartyEnt } from '../party';
 import { takeArrows, tierDamagePct } from '../quiver';
 import type { SimState } from '../state';
 import { applyStatus, clearStatus, hasStatus } from '../statuses';
-import { isGreatFoe, loseTrack } from '../systems/ai';
+import { isGreatFoe } from '../greatFoe';
+import { loseTrack } from '../systems/ai';
 import { spawnFixture } from '../systems/fixtures';
 import { nudge } from '../systems/movement';
 import {

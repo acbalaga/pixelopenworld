@@ -1,3 +1,4 @@
+import { warnEarly } from '../greatFoe';
 import { fixtureOpen } from '../fixturePresent';
 import { findBoss } from '../../content/registry';
 /**
@@ -157,7 +158,7 @@ const HANDS: Hands = {
     applyStatus(state, id, 'rooted', id, { ticks });
   },
   strike: (state, id, attack, at) => {
-    startAttack(state, id, attack, at);
+    if (startAttack(state, id, attack, at)) warnEarly(state, id);
   },
 };
 
@@ -340,6 +341,7 @@ export function bossSystem(state: SimState): void {
         // Old Proof drinks what stands open, and it changes what it does next.
         const drink = def.drinks?.find((k) => tapOpen(state, k.tap));
         if (aim && step && startAttack(state, id, drink?.attack ?? step.attack, aim)) {
+          warnEarly(state, id);
           if (drink) {
             shutTap(state, drink.tap);
             emit(state.events, { type: 'bossDrank', id, boss: def.id, tap: drink.tap });

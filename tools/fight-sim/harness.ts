@@ -20,6 +20,7 @@ import type { Direction } from '../../src/sim/kernel/fixed';
 import { createDemoState, type SimState } from '../../src/sim/state';
 import { recomputePools } from '../../src/sim/skills';
 import { stepWorld } from '../../src/sim/step';
+import { applyStatus } from '../../src/sim/statuses';
 import type { TacticRule } from '../../src/sim/automationState';
 import { decide, newTacticsMemory } from '../../src/sim/tactics/decide';
 import { CREATURES } from '../../tests/support/content';
@@ -210,6 +211,8 @@ export interface ScriptOptions {
   tactics?: readonly TacticRule[];
   /** The best runes up to the tier on every piece worn, one of a kind (POW-M9-22): see `runesFor`. */
   runed?: boolean;
+  /** A poison kept on the weapon all through (POW-M12-20): an item id. */
+  coat?: string;
   /** The first button too (POW-M9-19): the weapon's signature move goes whenever it can. */
   signature?: boolean;
   /** Fixtures that stand on through the fight, some tiles off its middle: a boss's own lamps, kept alight. */
@@ -300,6 +303,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
     const p = s.entities.comps.pools[me]!;
     p.hp = p.hpMax;
   }
+  if (o.coat) applyStatus(s, me, 'envenomed', me, { ticks: MAX_SECONDS * TPS, item: o.coat });
   // The bare kit keeps the one bread a new character carries.
   if (!bare) give(s, me, FOOD, o.food ?? 6, 'start');
   const potion = bare ? undefined : (build.potion?.[tier] ?? build.potion?.[2]);
