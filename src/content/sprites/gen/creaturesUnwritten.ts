@@ -206,5 +206,42 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
     // Warm Ground.
     figureMaker('creature.mud_toad', { figure: 'toad', body: MUD, accent: FLAME, size: 24 }),
     crabMaker('creature.vent_crab', { body: MUD, claw: FLAME, kind: 'crab', size: 24 }),
+    // The great foes (POW-M11-08): the same shapes, a good deal bigger.
+    figureMaker('creature.old_sump', { figure: 'toad', body: PEAT, accent: LEAF, size: 40 }),
+    quadMaker('creature.hoarmane', {
+      size: 40,
+      build: 'hound',
+      body: FOG,
+      snout: 0,
+      eye: 23,
+      ears: 'point',
+      horns: 'none',
+      tail: 'bush',
+      pale: 3,
+    }),
+    quadMaker('creature.noontide', {
+      size: 40,
+      build: 'low',
+      body: SAND,
+      snout: 33,
+      eye: 21,
+      ears: 'none',
+      horns: 'none',
+      tail: 'long',
+      pale: 23,
+    }),
+    quadMaker('creature.swathe', {
+      size: 40,
+      build: 'hound',
+      body: SEED,
+      snout: 0,
+      eye: 11,
+      ears: 'round',
+      horns: 'none',
+      tail: 'long',
+      pale: 3,
+    }),
+    figureMaker('creature.the_last_step', { figure: 'stump', body: STONE, accent: LEAF, size: 48 }),
+    crabMaker('creature.kettleback', { body: BLACK, claw: FLAME, kind: 'crab', size: 40 }),
   ].map((m) => regionSprite(m, GROUP));
 }

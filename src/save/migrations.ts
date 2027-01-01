@@ -1160,6 +1160,12 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
    * still want. Empty in an older save, where the homestead stays as it stood.
    */
   79: (old) => ({ ...old, schema: 80, sim: serializeState(deserializeState(old.sim)) }),
+  /**
+   * 80 to 81 (POW-M11-05 and 08): the lands walked, the great foes, and more of what was come to out in the
+   * Unwritten, each left out of a save until there is some. A claim made before has no land written down, so
+   * its workers go on as they were.
+   */
+  80: (old) => ({ ...old, schema: 81, sim: serializeState(deserializeState(old.sim)) }),
 };
 
 /** The part of a raw sim that the second accessory slot touches. */

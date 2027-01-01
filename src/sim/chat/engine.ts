@@ -40,6 +40,7 @@ import {
   holdOffers,
   loginHellos,
   memoryLines,
+  passerLine,
   offerFor,
   partyEvents,
   pitEvents,
@@ -1089,7 +1090,10 @@ export function chatSystem(state: SimState): void {
     guildInvites(ctx, HELPERS);
   }
   guildChatter(ctx, HELPERS, events);
-  if (!fighting) memoryLines(ctx, HELPERS);
+  if (!fighting) {
+    memoryLines(ctx, HELPERS);
+    passerLine(ctx, HELPERS);
+  }
   chatter(ctx);
   chat.lastWeather = ctx.weather;
   chat.lastPhase = ctx.phase;

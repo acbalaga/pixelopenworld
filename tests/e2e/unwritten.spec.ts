@@ -99,6 +99,10 @@ test('an outpost is claimed, and caravans are sent, on a phone', async ({ page }
   await page.locator('[data-tab="chronicle"]').click();
   await menuPage(page, 'far');
   await fits(page, 'm11-outpost-offer');
+  const foes = page.locator('[data-section="far-foes"]');
+  await foes.scrollIntoViewIfNeeded();
+  await expect(page.locator('.pow-menu')).toContainText('6 of 6');
+  await fits(page, 'm11-great-foes');
   await tap(page, 'claim');
   await expect(page.locator('[data-key="build-plot"]')).toBeVisible();
   await fits(page, 'm11-outpost-claimed');

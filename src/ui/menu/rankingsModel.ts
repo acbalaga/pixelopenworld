@@ -72,6 +72,8 @@ export function boardSummaries(state: SimState, who: number, mapPercent: number)
     const b = computeBoard(id, state.seed, state.travelers, facts);
     const alwaysShown = (OTHER_BOARDS as readonly string[]).includes(id);
     if (b.rows.length === 0 && !alwaysShown) continue;
+    // Nobody is told of this one before they have been out there themselves (POW-M11-08).
+    if (id === 'furthest' && b.playerRank === null) continue;
     out.push({ id, name: boardName(id), rank: b.playerRank, total: b.rows.length });
   }
   return out;

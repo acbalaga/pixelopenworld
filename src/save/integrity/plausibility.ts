@@ -6,8 +6,10 @@ import { RAID, SCHEDULES } from '../../content/balance/events';
 import { CONTESTS, FAIR, PERFORM } from '../../content/balance/festivals';
 import { fairsThrough } from '../../sim/fairDay';
 import { dayIndex, worldTickAt } from '../../sim/time';
+import { FAR_FOE } from '../../content/balance/unwritten';
+import { FAR_FOES } from '../../content/world/unwritten/foes';
 import { HOUSING } from '../../content/balance/housing';
-import { TRAIL_ITEMS } from '../../content/items/unwritten';
+import { FOE_ITEMS, TRAIL_ITEMS } from '../../content/items/unwritten';
 import { CARAVANS, CARAVAN_TOWNS } from '../../content/balance/caravans';
 import { payMost } from '../../sim/automation/caravan';
 import { TOTAL_PLOTS } from '../../sim/farmState';
@@ -166,11 +168,22 @@ export function plausibility(v: View): Reason[] {
   if (finds > seconds / FAR_BOUND.secondsPerFind + COUNT_SLACK)
     fail('FAR_IMPLAUSIBLE', `${finds} finds in ${seconds} s`);
   const found = sum(ledger.itemsMade.find ?? {});
-  if ((e.find ?? 0) > finds * FAR_BOUND.coin || found > finds * FAR_BOUND.items)
+  // A great foe leaves no more than one of them (POW-M11-08), and each is met at most once a week.
+  const settled = Object.values(v.sim.far?.foes ?? {}).reduce((n, f) => n + f.n, 0);
+  const foeMost = Math.floor(dayIndex(worldBound(v)) / FAR_FOE.days) + 2;
+  for (const [land, f] of Object.entries(v.sim.far?.foes ?? {}))
+    if (f.n > foeMost) fail('FAR_IMPLAUSIBLE', `${land}'s foe settled ${f.n} times`);
+  const given = finds + settled;
+  if ((e.find ?? 0) > given * FAR_BOUND.coin || found > given * FAR_BOUND.items + settled)
     fail('FAR_IMPLAUSIBLE', `${e.find ?? 0} coin and ${found} goods from ${finds} finds`);
-  // There is one of each piece a trail ends in.
-  const twice = TRAIL_ITEMS.find((i) => (ledger.itemsMade.find?.[i.id] ?? 0) > 1);
+  // There is one of each piece a trail ends in, and of each that a great foe leaves.
+  const twice = [...TRAIL_ITEMS, ...FOE_ITEMS].find(
+    (i) => (ledger.itemsMade.find?.[i.id] ?? 0) > 1,
+  );
   if (twice) fail('FAR_IMPLAUSIBLE', `${twice.id} was found more than once`);
+  for (const [land, f] of Object.entries(FAR_FOES))
+    if ((ledger.itemsMade.find?.[f.piece] ?? 0) > 0 && !v.sim.far?.foes?.[land]?.n)
+      fail('FAR_IMPLAUSIBLE', `${f.piece} from a foe never settled`);
   const furthest = v.sim.far?.furthest ?? 0;
   if (furthest > seconds * FAR_BOUND.chunksPerSecond + COUNT_SLACK)
     fail('FAR_IMPLAUSIBLE', `${furthest} chunks out in ${seconds} s`);

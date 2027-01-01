@@ -12,6 +12,7 @@ import { UNWRITTEN } from '../../content/world/unwritten/region';
 import { stoneKey } from '../../content/world/waystones';
 import { claimSite, homeSite } from '../../sim/sites';
 import { ITEMS_BALANCE } from '../../content/balance/items';
+import { FAR_BOUNTY } from '../../content/balance/unwritten';
 import { REQUEST_BALANCE as RB } from '../../content/balance/requests';
 import { ARROW_TIERS } from '../../content/items/ammo';
 import { RECIPES } from '../../content/items/recipes';
@@ -366,9 +367,16 @@ export function ledgerRules(v: View): Reason[] {
   if (n > posted || (standing.coin ?? 0) > n * MAX_STANDING_COIN)
     fail('REQUEST_REWARD_UNMATCHED', `standing rewards n ${n}, coin ${standing.coin ?? 0}`);
   for (const [k, q] of Object.entries(standing))
-    if (k !== 'n' && k !== 'coin' && q > 0)
+    if (!['n', 'coin', 'bounties', 'bountyCoin'].includes(k) && q > 0)
       fail('REQUEST_REWARD_UNMATCHED', `standing requests pay no ${k}`);
   coin += standing.coin ?? 0;
+  // Bounties (POW-M11-08) are posted beside them, on three boards, and have their own pay.
+  const [bounties, paidOut] = [standing.bounties ?? 0, standing.bountyCoin ?? 0];
+  const up =
+    FAR_BOUNTY.reach.length * Object.keys(FAR_BOUNTY.boards).length * (Math.ceil(days) + 2);
+  if (bounties > up || paidOut > bounties * Math.max(...Object.values(FAR_BOUNTY.coin)))
+    fail('REQUEST_REWARD_UNMATCHED', `bounties ${bounties}, coin ${paidOut}`);
+  coin += paidOut;
   const earned = ledger.coinEarned.request ?? 0;
   if (earned > coin || earned < coin - raised)
     fail('REQUEST_PAYOUT_MISMATCH', `coin ${earned}, expected ${coin}`);

@@ -16,14 +16,21 @@ declare const __SLICE_PACK__: boolean;
 type PackModule = { PACK: RegionPack };
 export type PackSources = Readonly<Record<string, () => Promise<PackModule>>>;
 
+async function withBounties(pack: Promise<PackModule>): Promise<PackModule> {
+  const [p, code] = await Promise.all([pack, import('../bounties')]);
+  code.bringBoards();
+  return p;
+}
+
 const SOURCES: PackSources = {
   dawnmeadow: () => import('../../content/regions/dawnmeadow/pack'),
   whisperwood: () => import('../../content/regions/whisperwood/pack'),
   saltreach: () => import('../../content/regions/saltreach/pack'),
   ironvale: () => import('../../content/regions/ironvale/pack'),
-  sunken_mire: () => import('../../content/regions/sunken_mire/pack'),
-  frostspine: () => import('../../content/regions/frostspine/pack'),
-  glass_desert: () => import('../../content/regions/glass_desert/pack'),
+  // Their boards post bounties in the Unwritten (POW-M11-08).
+  sunken_mire: () => withBounties(import('../../content/regions/sunken_mire/pack')),
+  frostspine: () => withBounties(import('../../content/regions/frostspine/pack')),
+  glass_desert: () => withBounties(import('../../content/regions/glass_desert/pack')),
   crown: () => import('../../content/regions/crown/pack'),
   // Its rooms' rules, bosses and view are only for down there, so they come with it (POW-M9-09).
   undercroft: async () => {

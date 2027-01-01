@@ -15,3 +15,9 @@ const CLUE_IDS = new Set(
 );
 export const isHandmade = (id: string): boolean => IDS.has(id);
 export const isClue = (id: string): boolean => CLUE_IDS.has(id);
+
+/** What a leaf says it is, and which. */
+export const LEAF_LOOK = 'far.leaf.';
+/** What a great foe's sign says it is when it is looked at (POW-M11-08): this, the land, the way it points by
+ * eighths, and which of its words are on it. */
+export const SIGN_LOOK = 'far.sign.';

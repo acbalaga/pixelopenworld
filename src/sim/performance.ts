@@ -5,6 +5,7 @@ import { query, getComp, type EntityId } from './kernel/entities';
 import type { Command } from './kernel/commands';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
+import { farSim } from './far/hook';
 import { applyStatus } from './statuses';
 import { isGreatFoe } from './greatFoe';
 import { earnCoin } from './ledger';
@@ -205,6 +206,7 @@ function resolve(state: SimState): void {
     }
   }
   emit(state.events, { type: 'songPlayed', who, song: song.id, pct, tip });
+  farSim(state)?.heard(state, who);
   // The skill hears it too: Performance practice, and the trials that count songs finished.
   emit(state.events, { type: 'perform', who, technique: song.id });
 }

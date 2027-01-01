@@ -86,4 +86,65 @@ export const TRAIL_ICONS: readonly SpriteDef[] = [
     im.rect(0, 9, 3, 11, WOOD[1]);
     im.set(1, 10, GOLD[3]);
   }),
+  // What the great foes leave (POW-M11-08).
+  icon('sump_stone', (im) => {
+    im.rect(3, 3, 9, 9, STONE[1]);
+    im.rect(4, 2, 8, 10, STONE[1]);
+    im.rect(3, 4, 7, 7, STONE[2]);
+    im.rect(4, 3, 6, 4, STONE[3]);
+    im.rect(8, 8, 9, 9, LEAF[0]);
+    im.rect(5, 9, 8, 10, LEAF[1]);
+    im.set(7, 5, LEAF[2]);
+  }),
+  icon('hoarmane_collar', (im) => {
+    im.rect(2, 1, 9, 3, PALE);
+    im.rect(0, 3, 3, 8, PALE);
+    im.rect(8, 3, 11, 8, STONE[3]);
+    im.rect(2, 8, 9, 10, STONE[3]);
+    for (const [x, y] of [
+      [1, 2],
+      [5, 0],
+      [10, 2],
+      [0, 9],
+      [6, 11],
+      [11, 9],
+    ] as const)
+      im.set(x, y, PALE);
+    im.rect(5, 8, 6, 9, GOLD[3]);
+  }),
+  icon('noon_scale', (im) => {
+    im.rect(3, 1, 8, 8, 6);
+    im.rect(4, 9, 7, 10, 5);
+    im.rect(5, 11, 6, 11, 5);
+    im.rect(3, 1, 4, 7, GOLD[3]);
+    im.rect(8, 2, 8, 8, 5);
+    line(im, 6, 2, 6, 9, 5);
+    im.rect(4, 2, 5, 2, PALE);
+  }),
+  icon('swathe_whisker', (im) => {
+    line(im, 1, 11, 4, 6, PALE);
+    line(im, 4, 6, 7, 3, PALE);
+    line(im, 7, 3, 11, 1, STONE[3]);
+    line(im, 2, 11, 5, 6, STONE[2]);
+    im.rect(0, 10, 2, 11, GOLD[1]);
+    im.set(1, 10, GOLD[3]);
+  }),
+  icon('green_twig', (im) => {
+    line(im, 2, 11, 8, 2, WOOD[1]);
+    line(im, 3, 11, 9, 2, WOOD[2]);
+    im.rect(8, 0, 11, 2, LEAF[2]);
+    im.rect(9, 0, 10, 0, LEAF[3]);
+    im.rect(2, 5, 4, 7, LEAF[1]);
+    im.rect(2, 5, 3, 5, LEAF[3]);
+    im.rect(8, 6, 10, 8, LEAF[1]);
+    im.set(9, 6, LEAF[3]);
+  }),
+  icon('kettle_lid', (im) => {
+    im.rect(5, 1, 6, 2, GOLD[2]);
+    im.rect(3, 3, 8, 4, METAL[2]);
+    im.rect(1, 5, 10, 8, METAL[1]);
+    im.rect(1, 5, 3, 7, METAL[3]);
+    im.rect(0, 9, 11, 9, METAL[0]);
+    im.rect(9, 6, 10, 8, 5);
+  }),
 ];

@@ -1,3 +1,4 @@
+import { bounties } from '../far/bountyHook';
 import { generateStanding, regionFacts } from '../requestGen';
 import { query } from '../kernel/entities';
 import type { SimState } from '../state';
@@ -15,6 +16,9 @@ export function boardsSystem(state: SimState): void {
     if (!b || b.day === day) continue;
     facts ??= regionFacts(state);
     b.day = day;
-    b.posted = generateStanding(facts, state.rng.requests, b.id, day);
+    b.posted = [
+      ...generateStanding(facts, state.rng.requests, b.id, day),
+      ...bounties(state, b.id, day),
+    ];
   }
 }

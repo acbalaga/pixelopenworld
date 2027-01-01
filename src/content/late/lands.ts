@@ -35,7 +35,7 @@ function land(
 
 export const TALLIES: Tallies = {
   apart: list(
-    'sword_rusty outfit_ragged old_key hand_bell grey_cloak candle_hat tenth_bell carrot_hat guest_scarf dancing_shoes weather_jar glass_bell camel_bell mirage_bead paper_parasol moth_lantern agaric_cap crow_feather_charm sea_pennant cave_chart gull_feather_charm keepers_coat canary_pin gilt_cart_plate miners_tag lost_tongs cold_hammer manual_hex manual_ambush old_brine furnace_koi the_abbot the_winter_king grandmother_carp the_ambassador fogking old_gnarl boardmans_boots counters_cap cooks_apron shared_mitten tall_hat stubborn_handle dry_towel carriers_strap',
+    'sword_rusty outfit_ragged old_key hand_bell grey_cloak candle_hat tenth_bell carrot_hat guest_scarf dancing_shoes weather_jar glass_bell camel_bell mirage_bead paper_parasol moth_lantern agaric_cap crow_feather_charm sea_pennant cave_chart gull_feather_charm keepers_coat canary_pin gilt_cart_plate miners_tag lost_tongs cold_hammer manual_hex manual_ambush old_brine furnace_koi the_abbot the_winter_king grandmother_carp the_ambassador fogking old_gnarl boardmans_boots counters_cap cooks_apron shared_mitten tall_hat stubborn_handle dry_towel carriers_strap sump_stone hoarmane_collar noon_scale swathe_whisker green_twig kettle_lid',
   ),
   lands: [
     land(

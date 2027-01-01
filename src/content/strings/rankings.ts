@@ -21,6 +21,7 @@ export const RANKING_STRINGS = {
     duels: 'Duels',
     festivals: 'Festivals',
     renown: 'Renown',
+    furthest: 'Furthest out',
   },
   /** What a value means on a board, after the number. */
   unit: {
@@ -31,6 +32,7 @@ export const RANKING_STRINGS = {
     duels: 'wins',
     festivals: 'wins',
     renown: 'points',
+    furthest: 'steps',
     skill: 'points',
   },
   duelsEmpty: 'No duels have been fought yet.',

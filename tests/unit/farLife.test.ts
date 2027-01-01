@@ -6,6 +6,7 @@ import { FIXTURES } from '../../src/content/world/fixtures';
 import { farLane, farWindKind, FAR_VENT_KIND } from '../../src/content/world/unwritten/fixtures';
 import { FAR_LAND_IDS } from '../../src/content/world/unwritten/lands';
 import { FAR_ELITES, FAR_LIFE_OF, FAR_TIER_OF } from '../../src/content/world/unwritten/life';
+import { foeOf } from '../../src/content/world/unwritten/foes';
 import { FAR_TWISTS, type FarTwist } from '../../src/content/world/unwritten/twists';
 import { UNWRITTEN_CREATURES } from '../../src/content/regions/unwritten/creatures';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
@@ -54,6 +55,8 @@ for (let i = 0; i < 2400; i++) {
     }
   }
 }
+/** The great foes are met in their dens alone (`farFoes`). */
+const COMMON = Object.keys(UNWRITTEN_CREATURES).filter((c) => foeOf(c) === null);
 const shy = new Set(FAR_LAND_IDS.flatMap((l) => FAR_LIFE_OF[l].shy));
 
 describe('what lives in the Unwritten (POW-M11-03)', () => {
@@ -75,7 +78,7 @@ describe('what lives in the Unwritten (POW-M11-03)', () => {
         expect(life.shy.filter(fits).length, `${l} at ${tier}`).toBeGreaterThan(0);
         expect(life.nodes.filter(fits).length, `${l} at ${tier}`).toBeGreaterThan(0);
       }
-    for (const c of Object.keys(UNWRITTEN_CREATURES))
+    for (const c of COMMON)
       expect(
         FAR_LAND_IDS.filter((l) => FAR_LIFE_OF[l].own.includes(c)),
         c,
@@ -111,7 +114,7 @@ describe('what lives in the Unwritten (POW-M11-03)', () => {
     // Everything of the land's own is met somewhere, and all eight twists.
     expect(new Set(met.map((m) => m.creature)).size).toBeGreaterThan(45);
     expect(new Set(met.flatMap((m) => m.twists)).size).toBe(8);
-    for (const c of Object.keys(UNWRITTEN_CREATURES))
+    for (const c of COMMON)
       expect(
         met.some((m) => m.creature === c),
         c,

@@ -89,6 +89,11 @@ export abstract class Walker {
     return { x: Math.floor(p.x / 256 / TILE), y: Math.floor((p.y / 256 - 1) / TILE) };
   }
 
+  /** Whether a creature is left alive, for whoever wants to meet one. */
+  spares(id: number): boolean {
+    return id < 0;
+  }
+
   tick(cmd?: unknown): void {
     // Nothing kills or tires the walker: this is about the way through, not the fights in it.
     const pools = getComp(this.s.entities, this.me, 'pools');
@@ -98,6 +103,7 @@ export abstract class Walker {
     }
     for (const id of query(this.s.entities, 'ai', 'fighter'))
       if (
+        !this.spares(id) &&
         !getComp(this.s.entities, id, 'boss') &&
         getComp(this.s.entities, id, 'fighter')!.state !== 'dead'
       )

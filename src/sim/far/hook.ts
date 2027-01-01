@@ -33,8 +33,15 @@ export interface FarSim {
   takes(state: SimState, dst: EntityId, from: Vec, staggered: boolean): number;
   /** Where a stair on this tile leads: the tile to stand on, or null for one that leads nowhere. */
   through(tx: number, ty: number, way: 'down' | 'up'): { x: number; y: number } | null;
-  /** A chunk of this land has come in: it is cleared if the player has claimed it (POW-M11-06B). */
+  /** A chunk of this land has come in: it is cleared if the player has claimed it (POW-M11-06B), and has what
+   * today puts in it (POW-M11-08). */
   clears(state: SimState, chunk: Chunk): void;
+  /** Whether what a spawner keeps is not there today. */
+  absent(state: SimState, def: SpawnerDef, at: Vec): boolean;
+  /** Somebody has played a song to its end. */
+  heard(state: SimState, who: EntityId): void;
+  /** Who has stopped by somewhere near the player today, where they stand and what they say. */
+  passer(state: SimState): { slot: number; x: number; y: number; line: string } | null;
   /** Claiming an outpost, and giving one up. */
   claims: {
     here(state: SimState, who: EntityId): Outpost | null;

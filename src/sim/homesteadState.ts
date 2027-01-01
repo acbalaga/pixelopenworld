@@ -36,6 +36,9 @@ export interface FarClaim {
   set: number;
   /** Coin paid for the claim. */
   coin: number;
+  /** The kind of land it stands in, whose great foe has to be settled before new work starts here
+   * (POW-M11-08). One claimed before there were any has none written down, and is not asked. */
+  land?: string;
   built: Built[];
   /** What is in its storehouse: a store of its own, apart from the chest in the towns. */
   store: (ItemStack | null)[];
@@ -84,7 +87,8 @@ function normalClaims(raw: unknown): FarClaim[] {
     if (!ok) return [];
     sets.add(c.set);
     const store = Array.isArray(c.store) ? c.store : [];
-    return [{ id: c.id, set: c.set, coin: c.coin, built: normalBuilt(c.built), store }];
+    const land = typeof c.land === 'string' ? { land: c.land } : {};
+    return [{ id: c.id, set: c.set, coin: c.coin, ...land, built: normalBuilt(c.built), store }];
   });
 }
 

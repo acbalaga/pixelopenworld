@@ -10,6 +10,7 @@ import { PACK as SALTREACH_PACK } from '../../src/content/regions/saltreach/pack
 import { PACK as UNDERCROFT_PACK } from '../../src/content/regions/undercroft/pack';
 import { bringLateText } from '../../src/content/late';
 import { PACK as UNWRITTEN_PACK } from '../../src/content/regions/unwritten/pack';
+import { bringBoards } from '../../src/platform/bounties';
 import { bringFar } from '../../src/platform/far';
 import { bringUnder } from '../../src/platform/under';
 import { PACK as WHISPERWOOD_PACK } from '../../src/content/regions/whisperwood/pack';
@@ -50,6 +51,7 @@ export const PACKS: readonly RegionPack[] = [
 export function registerBootPacks(): void {
   bringUnder();
   bringFar();
+  bringBoards();
   bringLateText();
   for (const p of PACKS) registerPack(p);
 }

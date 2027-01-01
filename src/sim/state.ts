@@ -510,6 +510,10 @@ export interface Ai {
   provoked?: boolean;
   /** Pickpocket (POW-M8-09B): picked once already. Absent means not, so older saves load as they are. */
   picked?: boolean;
+  /** How far somebody has got with a great foe's other way past it, and ticks until one that has been
+   * settled is gone (POW-M11-08). Absent on everything else. */
+  past?: number;
+  leave?: number;
   /** What it has turned into out in the Unwritten (POW-M11-03). Absent anywhere else. */
   twists?: import('../content/world/unwritten/twists').FarTwist[];
   /**

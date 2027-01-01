@@ -301,6 +301,13 @@ export const INDEX_CREATURES: readonly IndexEntry[] = [
   { id: 'creature.trunk_crawler', region: 'unwritten', name: 'Trunk Crawler', tier: 8 },
   { id: 'creature.mud_toad', region: 'unwritten', name: 'Mud Toad', tier: 8 },
   { id: 'creature.vent_crab', region: 'unwritten', name: 'Vent Crab', tier: 8 },
+  // Its great foes (POW-M11-08).
+  { id: 'creature.old_sump', region: 'unwritten', name: 'Old Sump', tier: 8 },
+  { id: 'creature.hoarmane', region: 'unwritten', name: 'Hoarmane', tier: 8 },
+  { id: 'creature.noontide', region: 'unwritten', name: 'Noontide', tier: 8 },
+  { id: 'creature.swathe', region: 'unwritten', name: 'Swathe', tier: 8 },
+  { id: 'creature.the_last_step', region: 'unwritten', name: 'The Last Step', tier: 8 },
+  { id: 'creature.kettleback', region: 'unwritten', name: 'Kettleback', tier: 8 },
 ];
 
 /** Every boss. Its name and tier are its creature's. */

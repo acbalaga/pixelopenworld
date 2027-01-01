@@ -88,7 +88,7 @@ const ask = (bx: number, by: number, k: number, salt: number, n: number): number
   h32(seed + k, bx, by, salt) % n;
 
 /** Whether a place can stand in a chunk: dry land, clear of the wall, the landings and the old tracks. */
-function stands(cx: number, cy: number): boolean {
+export function stands(cx: number, cy: number): boolean {
   for (const [x, y] of [
     [16, 16],
     [4, 4],

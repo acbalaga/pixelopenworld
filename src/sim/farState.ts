@@ -14,6 +14,13 @@ export interface FarState {
   read: string[];
   /** Tall grass that was cut, by tile (`x,y`), and the world tick it has grown back by. */
   cut?: Record<string, number>;
+  /** The kinds of land that were walked in (POW-M11-08). */
+  lands?: string[];
+  /** The great foes, by their land: how often each was settled, and the in-game day of the last time. One
+   * that was only heard of was settled no times. */
+  foes?: Record<string, { n: number; day: number }>;
+  /** What stands at a few odd spots, as it was when the player came by: by block, which of two. */
+  odd?: Record<string, number>;
 }
 
 export const newFarState = (): FarState => ({ done: {}, furthest: 0, seen: [], read: [] });
@@ -21,6 +28,9 @@ export const newFarState = (): FarState => ({ done: {}, furthest: 0, seen: [], r
 export const hasFar = (f: FarState | undefined): f is FarState =>
   f !== undefined &&
   (f.cut !== undefined ||
+    f.lands !== undefined ||
+    f.foes !== undefined ||
+    f.odd !== undefined ||
     f.furthest > 0 ||
     f.seen.length > 0 ||
     f.read.length > 0 ||
@@ -35,6 +45,25 @@ const cutOf = (v: unknown): Pick<FarState, 'cut'> => {
   return kept.length > 0 ? { cut: Object.fromEntries(kept) } : {};
 };
 
+const entries = (v: unknown): [string, unknown][] =>
+  v && typeof v === 'object' ? Object.entries(v) : [];
+const whole = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+
+/** What POW-M11-08 added, each left out while there is none of it. */
+function laterOf(raw: FarState): Partial<FarState> {
+  const lands = strings(raw.lands);
+  const foes = entries(raw.foes).flatMap(([k, f]) => {
+    const { n, day } = (f ?? {}) as { n?: unknown; day?: unknown };
+    return whole(n) && whole(day) ? [[k, { n, day }] as const] : [];
+  });
+  const odd = entries(raw.odd).filter(([, n]) => n === 0 || n === 1) as [string, number][];
+  return {
+    ...(lands.length > 0 ? { lands } : {}),
+    ...(foes.length > 0 ? { foes: Object.fromEntries(foes) } : {}),
+    ...(odd.length > 0 ? { odd: Object.fromEntries(odd) } : {}),
+  };
+}
+
 /** What a save holds of it, made whole. The save's own checks say whether it is true. */
 export function normalFar(raw: FarState | undefined): FarState | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
@@ -45,5 +74,6 @@ export function normalFar(raw: FarState | undefined): FarState | undefined {
     seen: strings(raw.seen),
     read: strings(raw.read),
     ...cutOf(raw.cut),
+    ...laterOf(raw),
   };
 }

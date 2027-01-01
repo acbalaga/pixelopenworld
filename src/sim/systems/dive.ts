@@ -4,7 +4,7 @@ import { divePoint } from '../dive';
 import { getComp } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
-import { modPct, pathMods, statusMods } from '../mods';
+import { modPct, pathMods, statusMods, wornMods } from '../mods';
 import { addXp, pointsOf } from '../skills';
 import { arriveAt } from '../doorstep';
 import type { SimState } from '../state';
@@ -30,7 +30,7 @@ export function diveSystem(state: SimState): void {
   const mods = pathMods(state, d.who);
   const pct =
     ((100 + modPct(mods, 'swimDrainPct')) *
-      (100 + modPct(statusMods(state, d.who), 'swimDrainPct')) *
+      (100 + modPct([...statusMods(state, d.who), ...wornMods(state, d.who)], 'swimDrainPct')) *
       (100 + MIRE.dive.drainPct)) /
       10000 -
     100;

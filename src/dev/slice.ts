@@ -36,6 +36,8 @@ import { FARMING } from '../content/balance/farming';
 import { stoneKey } from '../content/world/waystones';
 import { UNWRITTEN } from '../content/world/unwritten/region';
 import { farSim } from '../sim/far/hook';
+import { newFarState } from '../sim/farState';
+import { FAR_LAND_IDS } from '../content/world/unwritten/lands';
 import { CARAVANS, CARAVAN_TOWNS } from '../content/balance/caravans';
 import { shortagesOf } from '../sim/automation/caravan';
 import { siteById } from '../sim/sites';
@@ -402,6 +404,12 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       for (const k of ['plot', 'store', 'workshop', 'pen'] as const)
         for (const [item, n] of Object.entries(HOMESTEAD.kinds[k].tiers[0]!.items))
           give(state, who, item, n * 4, 'start');
+      // The page of the Unwritten at its longest: every land walked, every great foe heard of or settled.
+      const day = dayIndex(state.worldTick);
+      const far = (state.far ??= newFarState());
+      far.furthest = Math.max(far.furthest, 120);
+      far.lands = [...FAR_LAND_IDS];
+      far.foes = Object.fromEntries(far.lands.map((l, k) => [l, { n: k % 3, day }]));
     },
     stageCaravans() {
       const sk = getComp(state.entities, who, 'skills');
