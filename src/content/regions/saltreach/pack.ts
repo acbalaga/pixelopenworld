@@ -15,6 +15,7 @@ import { SR_REGION_SECRETS } from './pois/secrets';
 import { PEOPLE } from './people/people';
 import { PLACES } from './people/places';
 import { PLACE_SPOTS } from './people/placeSpots';
+import { WAYS, WAYSIDE_SPOTS } from './people/ways';
 import { srRequestDefs, srRequestStrings } from './requests/authored';
 import { SR_THREADS } from './requests/threads';
 import { SALTREACH_MAIN_DUNGEONS } from '../../world/dungeons/saltreach';
@@ -55,7 +56,7 @@ export const PACK: RegionPack = {
   threads: SR_THREADS,
   pois: { defs: byId(SALTREACH_POIS), secrets: SR_REGION_SECRETS },
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
-  places: { defs: PLACES, spots: PLACE_SPOTS },
+  places: { defs: PLACES, spots: { ...PLACE_SPOTS, ...WAYSIDE_SPOTS }, ways: WAYS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
   strings: {
     requests: srRequestStrings(),

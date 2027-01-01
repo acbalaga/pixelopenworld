@@ -182,6 +182,20 @@ Integrity: no new rule. A recipe found is a craft in the ledger like any other.
 Acceptance: `tests/unit/experimenting.test.ts`: recipes of every craft and tier are found by making them, and a rune; a bench refuses what is past it; a wrong mix takes nothing; each hint, and that none names the thing; every step waits and starts on a press. `tests/unit/stepPointer.test.ts`: the presses. `tests/unit/honestPurchases.test.ts`: recipes found, bought and failed leave a save sealed. `tests/e2e/stationSheet.spec.ts` and `actionMeter.spec.ts`: both at phone size.
 Follow-ups: none of it has been tried on a phone.
 
+### POW-M12-16 Every land lived in
+
+Size: L Depends: M10 Status: DONE
+Refs: design/07, design/12 (sections 3.1 and 3.2), tech/04-quality (budgets)
+
+Goal: owner, 2027-01-01: "Improve busy-ness of the maps. It seems that most of the NPC players are at Dawnmeadow, spread the population and activity in various places."
+Found: 37% of the days of Travelers from the other lands were sent to Dawnmeadow, and about half of the Travelers on a road stood still, because the path search could not see past the ground around the player.
+Spread: fewer days away from home, in lands that suit their level, and more sessions kept. Dawnmeadow keeps about 20 of an evening. Each other land has 5 to 8 (it had 2 or 3).
+On the roads: 37 waysides over the eight lands, where Travelers hunt, gather, camp and rest. Trips follow the real roads, a player in the way is stepped around, and a Waystone trip ends at the stone.
+Field raids: when no guild or group of friends forms, whoever is about joins.
+Kept: the save's shape, the pace of world chat, the cap of 30 on screen. The Unwritten is left alone.
+Acceptance: `tests/sim/busyLands.test.ts`: every way is open ground end to end, counts per land through a week, beginners stay in low lands, walkers keep walking, caps hold. The crowd's step costs no more than before.
+Follow-ups: only Dawnmeadow and Ironvale have field raids. None of it has been tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

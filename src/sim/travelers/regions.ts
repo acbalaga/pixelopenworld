@@ -1,11 +1,9 @@
 import { ODD } from '../../content/lore/oddities';
 import {
-  CROWN_VISIT,
   HOME_REGIONS,
   LOST_CAMPS,
   REGION_CROWD,
-  ROAM_CHANCE,
-  TOWN_VISIT,
+  VISIT,
   type RegionCrowd,
 } from '../../content/balance/travelers';
 import { indexedRegion } from '../../content/regionIndex';
@@ -16,10 +14,9 @@ import { PLACE_LIST } from './lists';
 import type { TravelerIdentity } from './types';
 
 /**
- * Which region a Traveler plays in (POW-M8-10 part B). Everyone lives in their home region once it
- * is built (design/12, D25), and spends a real day in Dawnmeadow now and then; a few who like to
- * travel go anywhere. Only the region index is read, so the crowd of a region whose pack is not
- * loaded still runs.
+ * Which region a Traveler plays in (POW-M8-10 part B, POW-M12-16). Everyone lives in their home region
+ * (design/12, D25) and now and then spends a real day in another, whichever it is. Only the region
+ * index is read, so the crowd of a region whose pack is not loaded still runs.
  */
 const BUILT = Object.keys(REGION_CROWD);
 
@@ -30,20 +27,18 @@ export const homeRegion = (t: TravelerIdentity): string => HOME_REGIONS[t.home] 
 export const campKept = (t: TravelerIdentity): string | undefined =>
   Object.values(LOST_CAMPS).find((c) => c.handle === t.handle)?.place;
 
-/** The region a Traveler plays in on real day `day`: home, or by dice the first town, the Crown, or anywhere. */
+/** The region a Traveler plays in on real day `day`: home, or by dice another they are at ease in. */
 export function regionOn(seed: number, t: TravelerIdentity, day: number): string {
   const home = homeRegion(t);
   if (!Number.isFinite(day) || campKept(t) || t.slot === ODD.mira.slot) return home;
-  if (home !== 'dawnmeadow') {
-    const roll = hash01(seed, t.slot, 812, day);
-    if (roll < TOWN_VISIT) return 'dawnmeadow';
-    if (roll >= 1 - (CROWN_VISIT[home] ?? 0)) return 'crown';
-  }
-  const odds = ROAM_CHANCE[t.archetype] ?? 0;
-  if (odds <= 0) return home;
-  if (hash01(seed, t.slot, 807, day) >= odds) return home;
-  const others = BUILT.filter((r) => r !== home);
-  return others[Math.floor(hash01(seed, t.slot, 808, day) * others.length)] ?? home;
+  const reach = VISIT.reach[t.archetype] ?? Infinity;
+  const fits = (r: string): boolean => crowdPlaces(r).tier <= reach;
+  if (fits(home) && hash01(seed, t.slot, 812, day) >= VISIT.away[t.archetype]) return home;
+  const others = BUILT.filter((r) => r !== home && fits(r));
+  const odds = others.map((r) => VISIT.to[r] ?? 0);
+  let x = hash01(seed, t.slot, 808, day) * odds.reduce((a, b) => a + b, 0);
+  for (const [i, r] of others.entries()) if ((x -= odds[i]!) < 0) return r;
+  return home;
 }
 
 /** The places a region's crowd uses. */

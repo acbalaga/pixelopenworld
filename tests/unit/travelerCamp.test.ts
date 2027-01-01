@@ -66,7 +66,11 @@ describe('the camp place', () => {
     expect(PLACE_LIST.slice(22, 24)).toEqual(CAMP.places.slice(0, 2));
     // Later regions' places follow Dawnmeadow's (POW-M8-03C).
     const home = PLACE_LIST.filter((p) => indexedRegion('place', p) === 'dawnmeadow');
-    expect(home[home.length - 1]).toBe('wayside.woods_camp');
+    expect(home[29]).toBe('wayside.woods_camp');
+    // The waysides further out came last of all (POW-M12-16).
+    expect(PLACE_LIST.indexOf('wayside.cairn_camp')).toBe(
+      PLACE_LIST.indexOf('lower_streets.saddlers') + 1,
+    );
   });
 
   it('each ring a rest point fixture, and no slot sits on it or on a solid tile, and each is reachable from the road', () => {
