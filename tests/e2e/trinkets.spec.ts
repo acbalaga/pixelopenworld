@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { shot } from './helpers';
+import { cutOff, shot } from './helpers';
 
 // POW-M12-20: the Trinkets tab at the tinker bench, and two accessories worn at once, on one phone
 // screen. Dev server: it uses `__pow`.
@@ -7,27 +7,6 @@ test.use({ viewport: { width: 360, height: 800 } });
 test.setTimeout(90_000);
 
 type Pow = { giveItem(i: string, q: number): void; learnRecipe(r: string): void };
-
-/** True if nothing in the sheet sticks out of it sideways or is cut off in its box. */
-const cutOff = (page: Page, sel: string): Promise<string[]> =>
-  page.locator(sel).evaluate((sheet) => {
-    const out: string[] = [];
-    const sr = sheet.getBoundingClientRect();
-    for (const n of sheet.querySelectorAll<HTMLElement>('*')) {
-      const r = n.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0 || n.classList.contains('pow-sr')) continue;
-      if (r.right > sr.right + 1 || r.left < sr.left - 1)
-        out.push(`${n.tagName}.${n.className} sticks out sideways`);
-      if (
-        n.children.length === 0 &&
-        n.scrollWidth > n.clientWidth + 1 &&
-        getComputedStyle(n).display !== 'inline' &&
-        getComputedStyle(n).textOverflow !== 'ellipsis'
-      )
-        out.push(`${n.tagName}.${n.className} "${n.textContent}" is wider than its box`);
-    }
-    return out;
-  });
 
 async function start(page: Page): Promise<void> {
   await page.goto('/?region=slice&foes=0&at=39,42');

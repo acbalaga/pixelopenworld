@@ -147,7 +147,7 @@ function steps(d: CaravanPageDeps, body: HTMLElement, hands: { id: number; name:
   );
   const choices = loadChoices(state, who, c);
   for (const x of choices) {
-    const li = el('li', '');
+    const li = el('li', x.most === 1 ? '' : 'pow-load');
     const change = (by: 1 | -1) => () => set({ ...c, load: changeLoad(c.load, x, by) }, false);
     if (x.most === 1) {
       const b = button(`caravan-load-${x.item}`, x.label, change(x.on ? -1 : 1));
@@ -178,7 +178,6 @@ function steps(d: CaravanPageDeps, body: HTMLElement, hands: { id: number; name:
     body,
     choices.length > 0 ? list : emptyState(S.none),
     why ? el('p', 'pow-hint', why) : null,
-    go,
-    back({ worker, from, load: [] }),
+    put(el('div', 'pow-card-actions'), go, back({ worker, from, load: [] })),
   );
 }

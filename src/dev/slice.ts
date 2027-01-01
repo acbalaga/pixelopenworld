@@ -36,7 +36,10 @@ import { FARMING } from '../content/balance/farming';
 import { stoneKey } from '../content/world/waystones';
 import { UNWRITTEN } from '../content/world/unwritten/region';
 import { farSim } from '../sim/far/hook';
-import { build, grantDeed } from '../sim/homestead';
+import { CARAVANS, CARAVAN_TOWNS } from '../content/balance/caravans';
+import { shortagesOf } from '../sim/automation/caravan';
+import { siteById } from '../sim/sites';
+import { build, grantDeed, whyNotBuild } from '../sim/homestead';
 import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
 import { ceilOf, fairOf, today } from '../sim/shop';
 import { HOUSE_1 } from '../content/world/interiors';
@@ -126,6 +129,11 @@ export interface PowDevApi {
   stageHomestead(full: boolean): void;
   /** Mends the Waystone of the outpost the player stands at, and gives the coin and goods to claim it. */
   stageOutpost(): void;
+  /**
+   * Somebody who can send a caravan: a hired hand, the trade, a name in every town, goods in the chest, and a
+   * storehouse at the outpost the player stands at, if it is theirs.
+   */
+  stageCaravans(): void;
   /** Dev only (M6-06): owns a ram and a moorhound; brings one out, riding it or not (POW-M6-06). */
   stageCompanion(kind: 'ram' | 'moorhound', ride: boolean): void;
   /**
@@ -394,6 +402,31 @@ export function installSliceHooks(ctx: SliceHookContext): void {
       for (const k of ['plot', 'store', 'workshop', 'pen'] as const)
         for (const [item, n] of Object.entries(HOMESTEAD.kinds[k].tiers[0]!.items))
           give(state, who, item, n * 4, 'start');
+    },
+    stageCaravans() {
+      const sk = getComp(state.entities, who, 'skills');
+      if (sk) sk.points['skill.bartering'] = CARAVANS.bartering;
+      for (const t of CARAVAN_TOWNS) addRenown(state, who, t.region, CARAVANS.renown);
+      const hand = state.automation.next++;
+      state.automation.workers.push({
+        ...{ id: hand, kind: 'hand', name: 'Wren', level: 0 },
+        paidDay: dayIndex(state.worldTick) + 6,
+      });
+      const store = getComp(state.entities, who, 'storage');
+      const goods = ['item.iron_ingot', 'item.oak_plank', ...shortagesOf(state, 'whisperwood')];
+      goods.forEach((item, k) => {
+        madeItems(state, 'start', item, 12);
+        if (store) store.slots[k] = { item, qty: 12 };
+      });
+      const here = farSim(state)?.claims.here(state, who);
+      const on = here && siteById(state, here.id);
+      for (let y = 0; on && y < on.area.h; y++)
+        for (let x = 0; x < on.area.w; x++)
+          if (on.built.length === 0) {
+            const [tx, ty] = [on.area.x + x, on.area.y + y];
+            if (whyNotBuild(state, who, 'store', tx, ty) === null)
+              build(state, who, 'store', tx, ty);
+          }
     },
     stageCompanion(kind, ride) {
       const tm = state.taming;
