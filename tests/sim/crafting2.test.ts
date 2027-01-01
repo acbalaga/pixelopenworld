@@ -193,13 +193,13 @@ describe('Enchanting', () => {
     expect(C.affixStrengthPct).toHaveLength(4);
   });
 
-  it('an unknown mix at the stone is a failed craft that costs the materials', () => {
+  it('a mix that is no rune is a failed try that costs nothing (POW-M12-15)', () => {
     const r = enchantRig(0);
     r.tick({ type: 'craft', items: ['item.sword_bronze', 'item.quartz', 'item.quartz'] });
     expect(ofType(r.events, 'craftFailed')).toHaveLength(1);
     expect(sword(r).affixes).toBeUndefined();
-    // Dust comes only from old gear now (POW-M9-23), never from a spoiled rune.
-    expect(countItem(inv(r), 'item.scrap')).toBe(1);
+    expect(countItem(inv(r), 'item.scrap')).toBe(0);
+    expect(countItem(inv(r), 'item.quartz')).toBeGreaterThanOrEqual(2);
     expect(countItem(inv(r), 'item.rune_dust')).toBe(0);
   });
 });

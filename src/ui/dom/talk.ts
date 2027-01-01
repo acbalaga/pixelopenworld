@@ -4,7 +4,6 @@ import { COMPARTMENTS } from '../../content/furniture/storage';
 import { slotsOf, storageCaps } from '../../sim/storage';
 import { SLEEP_STRINGS } from '../../content/strings/sleep';
 import type { DialogueNode } from '../../content/dialogue/types';
-import { CRAFTING } from '../../content/balance/crafting';
 import { ITEMS } from '../../content/items';
 import { PATHS } from '../../content/paths';
 import { grandTitles } from '../menu/model';
@@ -463,7 +462,9 @@ export class TalkSheet {
       this.renderRest();
     } else if (this.restOpen && e.type === 'pathWorn') this.renderRest();
     else if (e.type === 'craftStarted') this.close();
-    else if (e.type === 'crafted' || e.type === 'craftFailed') this.afterCraft(e);
+    // A try that made nothing leaves the sheet open, and the sheet says how near it came (POW-M12-15).
+    else if (e.type === 'crafted' || (e.type === 'craftFailed' && !this.station))
+      this.afterCraft(e);
     else if (this.station) this.station.onEvent(e);
     else if (this.storageOpen && e.type === 'storageMoved') this.renderStorage();
     else this.shop?.onEvent(e);
@@ -587,8 +588,7 @@ export class TalkSheet {
   private afterCraft(e: Extract<SimEvent, { type: 'crafted' | 'craftFailed' }>): void {
     if (!this.lastStation || e.id !== this.deps.read().who) return;
     if (e.type === 'craftFailed') {
-      const fail = CRAFTING.failItem[STATIONS[this.lastStation]?.craft ?? ''] ?? 'item.burnt_mess';
-      this.openStation(this.lastStation, null, fill(S.craft.failed, { item: nameOf(fail) }));
+      this.openStation(this.lastStation, null, S.craft.failed);
       return;
     }
     if (e.run?.more) return;
@@ -600,6 +600,7 @@ export class TalkSheet {
       made: e.run?.made ?? made,
       of: e.run?.of ?? 1,
       grade: e.grade ?? (e.run && ITEMS[e.item]?.quality ? e.run.grade : null),
+      found: e.found === true,
     });
   }
 

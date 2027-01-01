@@ -82,7 +82,7 @@ describe('every station plays its own step (POW-M9-12)', () => {
   );
 
   it.each(STEP_RECIPES)(
-    '%s: a hand that never moves earns nothing, and is not kept waiting',
+    '%s: a hand that starts it and never moves earns nothing, and is not kept waiting',
     (kind, id) => {
       const r = play(kind, id, () => []);
       expect(r.grade).toBe(0);

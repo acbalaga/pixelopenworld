@@ -6,13 +6,10 @@ import { INDEX_REGIONS, indexed } from '../../src/content/regionIndex';
 import { findDialogue, findPerson, requestTable } from '../../src/content/registry';
 import { TRIALS } from '../../src/content/skills';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
-import { startCraft } from '../../src/sim/crafting';
-import { countItem, give } from '../../src/sim/items';
 import { validateCommand } from '../../src/sim/kernel/commands';
 import { buyRecipe, recipePrice, soldBy } from '../../src/sim/recipeShop';
 import { knowsRecipe } from '../../src/sim/recipesKnown';
 import { createDemoState, type SimState } from '../../src/sim/state';
-import { spawnFixture } from '../../src/sim/systems/fixtures';
 import { spawnNpc } from '../../src/sim/systems/npcs';
 import { recipesToBuy } from '../../src/ui/menu/lessonModel';
 import { recipeRows, soldOf } from '../../src/ui/menu/stationModel';
@@ -127,21 +124,17 @@ describe('buying one', () => {
 });
 
 describe('a recipe not learned', () => {
-  it('is not made by mixing: nothing is spent, and the list says who sells it but not what goes in', () => {
+  it('tells who sells it and one thing that goes in, and not the rest (POW-M12-15)', () => {
     const r = ALL.find((x) => forSale(x) && x.station === 'fixture.anvil' && x.tier === 1)!;
     const { s, me } = start();
-    spawnFixture(s, 'fixture.anvil', 20, 21);
-    s.entities.comps.avatar[me]!.facing = 4;
-    const units = expand(r.ingredients);
-    for (const u of units) give(s, me, u, 1, 'seed');
-    s.events.list.length = 0;
-    expect(startCraft(s, me, units)).toBe(false);
-    expect(s.events.list).toContainEqual({ type: 'denied', id: me, reason: 'unlearned' });
-    for (const i of r.ingredients)
-      expect(countItem(s.entities.comps.inventory[me]!, i.item)).toBe(i.qty);
     const row = recipeRows(s, me, 'fixture.anvil').find((x) => x.recipe.id === r.id)!;
     expect(row.sold?.why).toContain('Tobin in Dawnmeadow');
     expect(row.sold?.why).toContain(`${recipePrice(r)} coin`);
+    expect(row.find).toEqual({
+      first: r.ingredients[0]!.item,
+      n: expand(r.ingredients).length,
+      all: false,
+    });
     expect(row.can).toBe(0);
     // A thing made before this version stays known, on the list or only in the ledger.
     s.ledger.crafts[r.id] = 1;
@@ -149,18 +142,13 @@ describe('a recipe not learned', () => {
     delete s.ledger.crafts[r.id];
     s.entities.comps.inventory[me]!.recipes.push(r.id);
     expect(soldOf(s, me, r)).toBeNull();
-    expect(startCraft(s, me, units)).toBe(true);
   });
-  it('sits last in every list, and each station has something a new character can make', () => {
+  it('comes after what is known, and before what other lands make, in every list', () => {
     const { s, me } = start();
+    s.region = 'dawnmeadow';
     for (const kind of Object.keys(STATIONS)) {
-      const rows = recipeRows(s, me, kind);
-      const at = rows.findIndex((x) => x.sold);
-      if (at >= 0)
-        expect(
-          rows.slice(at).every((x) => x.sold),
-          kind,
-        ).toBe(true);
+      const place = recipeRows(s, me, kind).map((x) => (x.far ? 2 : x.find ? 1 : 0));
+      expect(place, kind).toEqual([...place].sort());
     }
   });
 });

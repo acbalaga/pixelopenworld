@@ -166,6 +166,39 @@ describe('a purchase never flags a save', () => {
   });
 });
 
+describe('a recipe found by trying never flags a save (POW-M12-15)', () => {
+  it('found at the bench, or bought after others were found, or bought and then made', () => {
+    const { s, me } = buyer();
+    const tick = (...commands: Command[]): void => void stepWorld(s, me, { commands });
+    tick({ type: 'scheme', scheme: 'classic' });
+    spawnFixture(s, 'fixture.anvil', 20, 21);
+    s.entities.comps.avatar[me]!.facing = 4;
+    s.region = 'crown';
+    for (const k of Object.keys(s.entities.comps.skills[me]!.points))
+      s.entities.comps.skills[me]!.points[k] = 90;
+    const before = new Set(codes(save(s)));
+    const sold = Object.values(RECIPES).filter((r) => r.station === 'fixture.anvil' && sellerOf(r));
+    const make = (r: (typeof sold)[number]): void => {
+      makeRoom(s, me);
+      const units = expand(r.ingredients);
+      for (const u of units) give(s, me, u, 1, 'seed');
+      expect(startCraft(s, me, units), r.id).toBe(true);
+      playCraft(s, me, tick);
+      expect(s.entities.comps.inventory[me]!.recipes).toContain(r.id);
+    };
+    const [first, second, ...rest] = sold.filter((r) => !s.ledger.crafts[r.id]);
+    for (const r of rest.slice(0, 12)) make(r);
+    // A wrong mix, which leaves nothing behind to account for.
+    give(s, me, 'item.berry_red', 1, 'seed');
+    expect(startCraft(s, me, ['item.berry_red'])).toBe(true);
+    for (const r of [first!, second!]) {
+      spawnNpc(s, sellerOf(r)!, 20, 21);
+      expect(buyRecipe(s, me, sellerOf(r)!, r.id)).toBe(true);
+    }
+    expect(codes(save(s)).filter((c) => !before.has(c))).toEqual([]);
+  });
+});
+
 describe('the check on purchases still finds', () => {
   const only = (p: SavePlain): string[] => codes(p).filter((c) => c === 'PURCHASE_MISMATCH');
   /** Moves `coin` from the purse to a sink, or back when it is less than nothing. */

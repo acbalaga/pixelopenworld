@@ -11,7 +11,9 @@ import { countItem } from '../../sim/items';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimEvent } from '../../sim/kernel/events';
 import { modAdd, activeMods } from '../../sim/mods';
+import { knowsRecipe } from '../../sim/recipesKnown';
 import { pointsOf } from '../../sim/skills';
+import { mixKey, tryHint } from '../../sim/tryOut';
 import type { SimState } from '../../sim/state';
 import { aboutItem } from '../menu/model';
 import {
@@ -32,9 +34,10 @@ import {
   missingLine,
   percents,
   recipeRows,
-  soldOf,
+  hintWords,
   stationSkill,
   tryOf,
+  type RecipeFind,
   type RecipeRow,
   type RecipeShow,
   type RecipeSort,
@@ -54,6 +57,8 @@ export interface CraftResult {
   /** Pieces asked for, when a run was cut short. */
   of: number;
   grade: number | null;
+  /** The first one ever: its recipe was found by making it. */
+  found: boolean;
 }
 
 /**
@@ -107,7 +112,8 @@ export class StationPanel {
         item: itemName(e.item),
         list: ingredientLine({ ingredients: e.got }),
       });
-    } else if (e.type === 'repaired') this.msg = fill(S.craft.mended, { item: itemName(e.item) });
+    } else if (e.type === 'craftFailed') this.msg = `${this.hint(this.mix().rest)} ${S.craft.kept}`;
+    else if (e.type === 'repaired') this.msg = fill(S.craft.mended, { item: itemName(e.item) });
     else return;
     this.result = null;
     this.render();
@@ -270,6 +276,7 @@ export class StationPanel {
             'pow-craft-hand',
             fill(S.craft.hand, { words: handWords(r.grade), n: n(r.grade), max: n(C.step.grade) }),
           ),
+      r.found ? el('span', 'pow-craft-hand', S.craft.learned) : null,
       pieces < r.of
         ? el('span', 'pow-craft-hand', fill(S.craft.cutShort, { n: n(pieces), of: n(r.of) }))
         : null,
@@ -297,7 +304,7 @@ export class StationPanel {
     const list = el('ul', 'pow-trade-list pow-station-list');
     let head = '';
     for (const row of rows) {
-      const under = row.sold ? S.craft.soldHead : row.far ? S.craft.farHead : '';
+      const under = row.find ? S.craft.soldHead : row.far ? S.craft.farHead : '';
       if (under !== head && show !== 'far' && show !== 'sold')
         list.appendChild(el('li', 'pow-heading pow-station-far', under));
       head = under;
@@ -319,8 +326,8 @@ export class StationPanel {
             'all',
             'ready',
             ...(kinds.length > 1 ? kinds : []),
-            ...(all.some((r) => r.far && !r.sold) ? ['far' as const] : []),
-            ...(all.some((r) => r.sold) ? ['sold' as const] : []),
+            ...(all.some((r) => r.find) ? ['sold' as const] : []),
+            ...(all.some((r) => r.far) ? ['far' as const] : []),
           ] as const
         ).map((value) => ({
           value,
@@ -360,7 +367,7 @@ export class StationPanel {
     const on = this.sel === r.id;
     const li = el('li', 'pow-trade-row');
     li.classList.toggle('is-picked', on);
-    li.classList.toggle('is-blocked', row.can === 0);
+    li.classList.toggle('is-blocked', row.can === 0 && !row.find?.all);
     const b = el('button', 'pow-trade-pick pow-station-recipe');
     b.type = 'button';
     b.dataset.key = `recipe-${r.id}`;
@@ -371,16 +378,23 @@ export class StationPanel {
         row.sold
           ? row.name
           : `${row.name}: ${row.needs.map((i) => `${i.held} of ${i.qty} ${itemName(i.item)}`).join(', ')}`,
-        row.sold?.why ??
-          row.far?.why ??
+        row.far?.why ??
+          (row.find && this.findWords(row.find)) ??
           (row.can > 0 ? fill(S.craft.canMake, { n: n(row.can) }) : S.craft.short),
       ].join('. '),
     );
     const need = el('span', 'pow-station-need');
-    // One not learned says who sells it, and one made elsewhere says where. What goes into it shows
-    // once it is learned.
-    const away = row.sold?.who ?? row.far?.land;
+    // One made elsewhere says where, and one to find here shows one of its things and how many go in.
+    const away = row.far?.land;
     if (away) need.appendChild(el('span', 'pow-trade-sub', away));
+    if (row.find) {
+      const chip = el('span', 'pow-station-chip');
+      chip.title = itemName(row.find.first);
+      const more = row.find.n - 1;
+      need.appendChild(
+        put(chip, this.icon(row.find.first), more > 0 ? el('span', undefined, `+${more}`) : null),
+      );
+    }
     for (const i of row.sold || (row.far && !on) ? [] : row.needs) {
       const chip = el('span', 'pow-station-chip');
       chip.title = itemName(i.item);
@@ -404,9 +418,11 @@ export class StationPanel {
       put(
         el('span', 'pow-trade-cost'),
         el('span', 'pow-trade-sub', fill(S.craft.tier, { n: n(r.tier) })),
-        away !== undefined
+        away !== undefined || (row.find && !row.find.all)
           ? null
-          : el('span', 'pow-station-can', row.can > 0 ? `x${row.can}` : S.craft.short),
+          : row.find
+            ? el('span', 'pow-station-can', S.craft.findMark)
+            : el('span', 'pow-station-can', row.can > 0 ? `x${row.can}` : S.craft.short),
       ),
     );
     b.addEventListener('click', () => {
@@ -432,6 +448,8 @@ export class StationPanel {
     if (r.enchant && !row.sold) put(box, this.pieces(state, who, r));
     const held = r.enchant ? 0 : countItem(state.entities.comps.inventory[who]!, r.result);
     if (held > 0) put(box, el('p', 'pow-trade-detail', fill(S.trade.have, { n: n(held) })));
+    if (row.find) put(box, el('p', 'pow-trade-note', this.findWords(row.find)));
+    if (row.sold?.why) put(box, el('p', 'pow-trade-detail', row.sold.why));
     if (!row.sold) put(box, this.odds(bestOdds(state, who, r, row.units)));
     return box;
   }
@@ -490,8 +508,8 @@ export class StationPanel {
 
   private footFor(state: SimState, who: number, row: RecipeRow): HTMLElement {
     const r = row.recipe;
-    const why = row.sold?.why ?? row.far?.why;
-    if (why) return this.foot({ say: why, max: 0 });
+    if (row.far) return this.foot({ say: row.far.why, max: 0 });
+    if (row.find) return this.findFoot(row.find);
     if (row.can === 0)
       return this.foot({ say: fill(S.craft.missing, { list: missingLine(row.needs) }), max: 0 });
     if (r.enchant && !this.piece) return this.foot({ say: S.craft.choosePiece, max: 0 });
@@ -503,6 +521,31 @@ export class StationPanel {
     });
   }
 
+  /** What a recipe still to be found tells of itself. */
+  private findWords(f: RecipeFind): string {
+    const item = itemName(f.first);
+    const say =
+      f.n === 1 ? fill(S.craft.findOne, { item }) : fill(S.craft.find, { n: n(f.n), item });
+    return f.all ? `${say} ${S.craft.findAll}` : say;
+  }
+
+  /** The foot of one still to be found: over to the Try tab, with the thing it told of in the tray. */
+  private findFoot(f: RecipeFind): HTMLElement {
+    const { state, who } = this.deps.read();
+    return this.foot({
+      say: S.craft.findSay,
+      max: 1,
+      label: S.craft.findGo,
+      act: () => {
+        const inv = state.entities.comps.inventory[who];
+        this.picked = inv && countItem(inv, f.first) > 0 ? [f.first] : [];
+        this.last.view = 'bag';
+        this.list = null;
+        this.render();
+      },
+    });
+  }
+
   /** How the step is played, and what a run does. */
   private howTo(r: RecipeDef): string {
     const step = stepOf(r);
@@ -511,21 +554,29 @@ export class StationPanel {
   }
 
   /** The foot: a line, how many, and Craft. `max` 0 leaves the button off. */
-  private foot(o: { say: string; max: number; go?: () => string[] }): HTMLElement {
+  private foot(o: {
+    say: string;
+    max: number;
+    go?: () => string[];
+    /** Something else for the button to do, and its word. */
+    act?: () => void;
+    label?: string;
+  }): HTMLElement {
     const foot = el('div', 'pow-trade-foot pow-station-foot');
     const line = el('p', 'pow-shop-msg pow-trade-say pow-station-line', this.msg || o.say);
     line.setAttribute('role', 'status');
     const go = el('button', 'pow-button pow-primary pow-trade-go');
     go.type = 'button';
     go.dataset.key = 'craft-go';
-    go.disabled = o.max === 0 || !o.go;
+    go.disabled = o.max === 0 || !(o.go ?? o.act);
     this.count = Math.max(1, Math.min(this.count, o.max));
     const label = (): void => {
       go.textContent =
-        this.count > 1 ? fill(S.craft.craftMany, { n: n(this.count) }) : S.craft.craft;
+        this.count > 1 ? fill(S.craft.craftMany, { n: n(this.count) }) : (o.label ?? S.craft.craft);
     };
     label();
     go.addEventListener('click', () => {
+      o.act?.();
       const items = o.go?.() ?? [];
       if (items.length === 0) return;
       this.msg = '';
@@ -561,6 +612,41 @@ export class StationPanel {
   }
 
   // ---- Try something ----
+
+  /** The tray: at the rune stone one of the things is the piece, and the rest are the rune. */
+  private mix(): { piece: string | undefined; rest: string[] } {
+    const at =
+      this.def.craft === 'enchanting' ? this.picked.findIndex((i) => ITEMS[i]?.affixSlots) : -1;
+    return { piece: this.picked[at], rest: this.picked.filter((_, i) => i !== at) };
+  }
+
+  private hint(units: readonly string[]): string {
+    const { state, who } = this.deps.read();
+    return hintWords(tryHint(state, who, this.kind, units));
+  }
+
+  /** A mix the player doesn't know. What it is, or that it is nothing, is told only by trying it. */
+  private tryFoot(state: SimState, who: number, made: RecipeDef | null): HTMLElement {
+    const { piece, rest } = this.mix();
+    if (state.tried?.has(mixKey(this.def, rest)))
+      return this.foot({ say: this.hint(rest), max: 0, label: S.craft.tryGo });
+    const far = made && farOf(state, this.kind, made);
+    const unfit = made?.enchant && piece && !enchantPieces(state, who, made).includes(piece);
+    const say = (msg: string): void => {
+      this.msg = msg;
+      this.render();
+    };
+    return this.foot({
+      say: S.craft.tryNew,
+      max: 1,
+      label: S.craft.tryGo,
+      ...(far
+        ? { act: () => say(fill(S.craft.tryFar, { land: far.land })) }
+        : unfit
+          ? { act: () => say(S.craft.tryPiece) }
+          : { go: () => [...this.picked] }),
+    });
+  }
 
   private tryOut(
     state: SimState,
@@ -641,42 +727,26 @@ export class StationPanel {
     });
     if (!grid.hasChildNodes()) grid.appendChild(el('p', 'pow-hint', S.craft.none));
 
-    // At the rune stone one of the things is the piece, and the rest are the rune.
     const enchanting = this.def.craft === 'enchanting';
-    const at = enchanting ? this.picked.findIndex((i) => ITEMS[i]?.affixSlots) : -1;
-    const made = tryOf(
-      this.kind,
-      this.picked.filter((_, i) => i !== at),
-    );
-    const far = made ? (soldOf(state, who, made) ?? farOf(state, this.kind, made)) : null;
-    const say =
-      this.picked.length === 0
-        ? enchanting
-          ? S.craft.tryEnchant
-          : S.craft.tryHint
-        : far
-          ? `${recipeName(made!)}: ${far.why}`
-          : made
-            ? enchanting && at < 0
-              ? S.craft.choosePiece
-              : fill(S.craft.tryKnown, { item: recipeName(made) })
-            : fill(S.craft.tryNew, {
-                item: itemName(C.failItem[this.def.craft] ?? 'item.burnt_mess'),
-              });
-    return {
-      above: [tray],
-      list: grid,
-      foot: this.foot({
-        say,
-        max:
-          this.picked.length === 0 || far || (enchanting && at < 0)
-            ? 0
-            : made && inv && !enchanting
-              ? craftable(inv, this.picked)
-              : 1,
+    const { piece, rest } = this.mix();
+    const made = tryOf(this.kind, rest);
+    const known = made && knowsRecipe(state, who, made.id) ? made : null;
+    const far = known && farOf(state, this.kind, known);
+    let foot: HTMLElement;
+    if (this.picked.length === 0)
+      foot = this.foot({ say: enchanting ? S.craft.tryEnchant : S.craft.tryHint, max: 0 });
+    else if (enchanting && (!piece || rest.length === 0))
+      foot = this.foot({ say: piece ? S.craft.tryEnchant : S.craft.choosePiece, max: 0 });
+    else if (!known) foot = this.tryFoot(state, who, made);
+    else
+      foot = this.foot({
+        say: far
+          ? `${recipeName(known)}: ${far.why}`
+          : fill(S.craft.tryKnown, { item: recipeName(known) }),
+        max: far || !inv ? 0 : enchanting ? 1 : craftable(inv, this.picked),
         go: () => [...this.picked],
-      }),
-    };
+      });
+    return { above: [tray], list: grid, foot };
   }
 
   // ---- Break down ----

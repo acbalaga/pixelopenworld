@@ -9,18 +9,26 @@ import { AFFIXES, affixKey, parseAffix, runeLine, type AffixDef } from '../conte
 import { STATIONS, type StationDef, type StepKind } from '../content/items/stations';
 import { pastBench } from './benchReach';
 import { campMeal } from './cooking';
-import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, stepView, type StepView } from './craftSteps';
+import {
+  NEEDLE_STEPS,
+  PRESS_STEPS,
+  TAP_STEPS,
+  stepView,
+  stepWaits,
+  type StepView,
+} from './craftSteps';
 import { RECIPES, expand, recipeFor } from '../content/items/recipes';
 import type { Quality, RecipeDef } from '../content/items/types';
 import { getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { int, type Rng } from './kernel/rng';
-import { addItem, countItem, give, removeItem } from './items';
+import { addItem, countItem, give, learnRecipe, removeItem } from './items';
 import { roomFor } from './quiver';
 import { knowsRecipe } from './recipesKnown';
 import { currentRegion } from './region';
 import { recordCraft } from './ledger';
 import { pointsOf } from './skills';
+import { mixKey } from './tryOut';
 import { activeMods, modAdd } from './mods';
 import type { CraftRun, CraftSession, Inventory, ItemStack, SimState } from './state';
 import { contextTarget } from './systems/interact';
@@ -75,7 +83,7 @@ export function craftMeter(state: SimState, who: EntityId): CraftMeter {
   if (!s) return null;
   const t = state.tick - s.start;
   const kind = activeStep(state, who);
-  if (kind) return { step: stepView(kind, s, t) };
+  if (kind) return { step: stepView(kind, s, stepWaits(s) ? 0 : t) };
   const run = runOf(state, who);
   const of = run?.of ?? 1;
   return { work: { done: Math.min(1, t / C.batch.eachTicks), n: of - (run?.left ?? 0), of } };
@@ -197,7 +205,8 @@ export function crafting(state: SimState, who: EntityId): boolean {
 
 /**
  * Starts a craft at the station in front of `who` from up to four ingredient units. The
- * ingredients are taken now. No recipe at this station is a failed craft: the craft's fail item.
+ * ingredients are taken now. A recipe not known yet is learned when the piece is done (POW-M12-15), and
+ * a mix with no recipe is a failed try that takes nothing.
  * A recipe starts the manual step (`skipStep` runs it with no input, for bots and tests). `n` makes
  * that many in a run: the step is played for the first, and the rest follow by themselves, each
  * taking its own ingredients as it begins. Returns false, taking nothing, if there is no station,
@@ -223,11 +232,6 @@ export function startCraft(
   const rest = units.filter((_, i) => i !== at);
 
   const recipe = recipeAt(station, rest);
-  // Not learned yet: the person who sells it is told of, and nothing is spent.
-  if (recipe && !knowsRecipe(state, who, recipe.id)) {
-    emit(state.events, { type: 'denied', id: who, reason: 'unlearned' });
-    return false;
-  }
   // Past what the stations of this land can make (POW-M9-23): nothing is begun and nothing is spent.
   if (recipe && pastBench(currentRegion(state), recipe)) {
     emit(state.events, { type: 'denied', id: who, reason: 'bench' });
@@ -239,21 +243,19 @@ export function startCraft(
     emit(state.events, { type: 'denied', id: who, reason: 'requires' });
     return false;
   }
-  // Sure Hand: a mix that makes nothing is not begun.
-  if (!recipe && modAdd(activeMods(state, who), 'sureCraft') > 0) {
-    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
-    return false;
-  }
+  // A mix that makes nothing costs nothing (POW-M12-15): everything stays in the bag.
   if (!recipe) {
-    takeUnits(inv, rest);
-    const fail = C.failItem[station.craft];
-    if (fail) give(state, who, fail, 1, 'craft');
-    emit(state.events, { type: 'craftFailed', id: who });
+    const mix = mixKey(station, rest);
+    const tried = (state.tried ??= new Set());
+    emit(state.events, { type: 'craftFailed', id: who, fresh: !tried.has(mix) });
+    tried.add(mix);
     return true;
   }
   const source = o.source ?? 'manual';
   if (!beginPiece(state, who, station.kind, recipe, rest, source, target)) return false;
-  const n = target >= 0 ? 1 : Math.min(C.batch.max, Math.max(1, Math.floor(o.n ?? 1)));
+  // One of a thing not made before: a run is for what is known.
+  const one = target >= 0 || !knowsRecipe(state, who, recipe.id);
+  const n = one ? 1 : Math.min(C.batch.max, Math.max(1, Math.floor(o.n ?? 1)));
   state.craftRun =
     n > 1
       ? { who, units: [...rest], left: n - 1, of: n, made: [0, 0, 0, 0], grade: 0, working: false }
@@ -302,16 +304,26 @@ function beginPiece(
   return true;
 }
 
+/**
+ * The first press starts the step, whatever kind it is (POW-M12-15): its clock begins there, so nobody
+ * loses a stroke finding their thumb. Nothing new is saved: the craft's start moves to that tick.
+ */
+function begin(state: SimState, s: CraftSession): void {
+  if (stepWaits(s)) s.start = state.tick;
+}
+
 /** A tap of the manual step. Only the steps a tap plays count it, and one press is one tap. */
 export function tapStep(state: SimState, who: EntityId): void {
   const s = getComp(state.entities, who, 'craft');
   const kind = activeStep(state, who);
   if (!s || !kind || !TAP_STEPS.has(kind)) return;
+  const starts = stepWaits(s);
+  begin(state, s);
   const since = state.tick - s.start;
   const last = s.taps[s.taps.length - 1];
   if (last !== undefined && since - last < C.step.debounce) return;
   s.taps.push(since);
-  emit(state.events, { type: 'craftTap', id: who, n: s.taps.length, step: kind });
+  if (!starts) emit(state.events, { type: 'craftTap', id: who, n: s.taps.length - 1, step: kind });
 }
 
 /** One needle sample of a trace or a rune, in the 1000 by 1000 space. One per tick, only while the step runs. */
@@ -319,6 +331,7 @@ export function tracePoint(state: SimState, who: EntityId, x: number, y: number)
   const s = getComp(state.entities, who, 'craft');
   const kind = activeStep(state, who);
   if (!s || !kind || !NEEDLE_STEPS.has(kind)) return;
+  begin(state, s);
   const since = state.tick - s.start;
   const samples = (s.samples ??= []);
   const window = kind === 'rune' ? C.step.rune.window : C.step.trace.window;
@@ -338,6 +351,7 @@ export function holdStep(state: SimState, who: EntityId, on: boolean): void {
   const s = getComp(state.entities, who, 'craft');
   const kind = activeStep(state, who);
   if (!s || !kind || !PRESS_STEPS.has(kind)) return;
+  if (on) begin(state, s);
   const since = state.tick - s.start;
   if (kind === 'hold') {
     if (on && s.holdFrom === undefined) s.holdFrom = since;
@@ -431,12 +445,26 @@ export function craftSystem(state: SimState): void {
       if (t >= C.batch.eachTicks) finishCraft(state, who);
       continue;
     }
+    if (stepWaits(s)) {
+      // Nobody came to it: the piece is made with no hand in it.
+      if (t > C.step.wait) finishCraft(state, who);
+      continue;
+    }
     const view = stepView(kind, s, t);
     const was = strokes(stepView(kind, s, t - 1));
     const now = strokes(view);
     if (now.n > was.n) emit(state.events, { type: 'craftMark', id: who, step: kind, how: now.how });
     if (view.over) finishCraft(state, who);
   }
+}
+
+/** What is made once is known from then on. True if this was the first (POW-M12-15). */
+function learnByMaking(state: SimState, who: EntityId, recipe: RecipeDef): boolean {
+  const found = !knowsRecipe(state, who, recipe.id);
+  // On the list as well when only the ledger knew of it, so the Chronicle shows it.
+  if (learnRecipe(state, who, recipe.id) && found)
+    emit(state.events, { type: 'recipeDiscovered', id: who, recipe: recipe.id });
+  return found;
 }
 
 /** Pays the result of a finished piece: quality, maker's mark, ledger, events. Then the run's next one. */
@@ -448,7 +476,11 @@ export function finishCraft(state: SimState, who: EntityId): void {
   const following = run?.working === true;
   const kind = activeStep(state, who);
   const hand =
-    s && kind ? stepView(kind, s, state.tick - s.start).grade : following ? run.grade : 0;
+    s && kind && !stepWaits(s)
+      ? stepView(kind, s, state.tick - s.start).grade
+      : following
+        ? run.grade
+        : 0;
   state.entities.comps.craft[who] = null;
   const inv = getComp(state.entities, who, 'inventory');
   if (!s || !recipe || !station || !inv) return;
@@ -492,6 +524,7 @@ export function finishCraft(state: SimState, who: EntityId): void {
       if (u.endsWith('_plank') && int(state.rng.craft, 0, 99) < T75.nothingWastedPct)
         if (addItem(inv, u, 1) === 0)
           emit(state.events, { type: 'itemGained', who, item: u, qty: 1 });
+  const found = learnByMaking(state, who, recipe);
   recordCraft(state, recipe.id);
   if (s.source === 'manual')
     // One craft, however many it makes: that is the unit a Routine works in too.
@@ -528,6 +561,7 @@ export function finishCraft(state: SimState, who: EntityId): void {
     qty: recipe.qty,
     quality: q,
     source: s.source,
+    ...(found ? { found: true as const } : {}),
     ...(kind ? { grade } : {}),
     ...(run
       ? {
@@ -581,10 +615,12 @@ function finishEnchant(
   const inv = getComp(state.entities, who, 'inventory');
   const stack = inv && s.target !== undefined ? inv.slots[s.target] : null;
   const affix = recipe.enchant ? AFFIXES[recipe.enchant] : undefined;
-  if (!inv || !stack || !affix) return void emit(state.events, { type: 'craftFailed', id: who });
+  if (!inv || !stack || !affix)
+    return void emit(state.events, { type: 'craftFailed', id: who, fresh: false });
   const place = runePlace(state, who, stack, affix);
   // The piece must still take it: if not, the materials are lost.
-  if (place === null) return void emit(state.events, { type: 'craftFailed', id: who });
+  if (place === null)
+    return void emit(state.events, { type: 'craftFailed', id: who, fresh: false });
   const q = rollQuality(state.rng.craft, {
     skillPts: pointsOf(state, who, 'skill.enchanting'),
     tier: recipe.tier,
@@ -600,6 +636,7 @@ function finishEnchant(
   if (place >= 0) on[place] = key;
   else on.push(key);
   stack.affixes = on;
+  const found = learnByMaking(state, who, recipe);
   recordCraft(state, recipe.id);
   emit(state.events, {
     type: 'crafted',
@@ -612,5 +649,6 @@ function finishEnchant(
     quality: q,
     source: s.source,
     grade,
+    ...(found ? { found: true as const } : {}),
   });
 }

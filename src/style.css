@@ -3890,6 +3890,11 @@ body {
   flex: 1 1 auto;
   min-width: 0;
 }
+/* The word keeps to one line, and the list beside it gives way. */
+.pow-trade-tools .pow-part-select-label {
+  flex: none;
+  white-space: nowrap;
+}
 .pow-mail .pow-part-sheet,
 .pow-market .pow-part-sheet {
   height: 78%;

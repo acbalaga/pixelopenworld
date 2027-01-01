@@ -9,7 +9,15 @@ import {
   stitchOf,
   type StepPoint,
 } from '../../src/content/items/stepPlans';
-import { heatAfter, heatWanted, stepView, type StepInput } from '../../src/sim/craftSteps';
+import {
+  PRESS_STEPS,
+  TAP_STEPS,
+  heatAfter,
+  heatWanted,
+  stepView,
+  stepWaits,
+  type StepInput,
+} from '../../src/sim/craftSteps';
 import { activeStep } from '../../src/sim/crafting';
 import type { Command } from '../../src/sim/kernel/commands';
 import type { SimState } from '../../src/sim/state';
@@ -68,6 +76,13 @@ export function flawless(kind: StepKind, s: StepInput, t: number): Command[] {
   }
 }
 
+/** The press that starts a step (POW-M12-15): a tap, a hold, or the needle coming down. */
+function firstPress(kind: StepKind, s: StepInput, t: number): Command[] {
+  if (TAP_STEPS.has(kind)) return [{ type: 'craftStep' }];
+  if (PRESS_STEPS.has(kind)) return [{ type: 'craftHold', on: true }];
+  return flawless(kind, s, t);
+}
+
 /** Plays the craft under way to its end, a run and all. `idle` leaves the step alone. */
 export function playCraft(
   s: SimState,
@@ -79,7 +94,8 @@ export function playCraft(
     const c = s.entities.comps.craft[who];
     if (!c) return;
     const kind = activeStep(s, who);
-    tick(...(kind && !idle ? flawless(kind, c, s.tick + 1 - c.start) : []));
+    const t = s.tick + 1 - c.start;
+    tick(...(kind && !idle ? (stepWaits(c) ? firstPress : flawless)(kind, c, t) : []));
   }
   throw new Error('craft never ended');
 }

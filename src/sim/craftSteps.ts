@@ -132,8 +132,12 @@ function gradeMarks(marks: readonly Mark[], n: number): number {
   return Math.floor((C.grade * sum) / (n * P.perfect));
 }
 
-/** The step ends when nobody has touched it for this long. */
-const untouched = (s: StepInput, t: number): boolean => s.taps.length === 0 && t > C.idle;
+/** The hand has not touched the step yet: it waits for the press that starts it (POW-M12-15). */
+export const stepWaits = (s: Pick<StepInput, 'taps' | 'samples' | 'holdFrom'>): boolean =>
+  s.taps.length === 0 && s.samples === undefined && s.holdFrom === undefined;
+
+/** The step ends when nobody has touched it for this long after the press that started it. */
+const untouched = (s: StepInput, t: number): boolean => t > C.idle && !s.taps.some((x) => x > 0);
 
 /** Where the hammer is, 0 to 1000, `t` ticks into a blow: there and back, `swing` ticks each way. */
 function pendulum(t: number, swing: number): number {
@@ -343,6 +347,8 @@ function rhythm(s: StepInput, t: number): StepView {
   let strays = 0;
   for (const tap of s.taps) {
     if (tap > t) break;
+    // The press that started it is on no beat.
+    if (tap === 0) continue;
     let best = -1;
     let bestD = Infinity;
     beats.forEach((b, i) => {
@@ -415,7 +421,8 @@ function bellows(s: StepInput, t: number): StepView {
   const R = C.bellows;
   let heat: number = R.start;
   let inside = 0;
-  let i = 0;
+  // The press that started it pumps nothing.
+  let i = s.taps[0] === 0 ? 1 : 0;
   const end = Math.min(t, R.window);
   for (let k = 1; k <= end; k++) {
     heat = Math.max(0, heat - R.fall);

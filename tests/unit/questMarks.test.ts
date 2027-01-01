@@ -19,6 +19,8 @@ import { REQUESTS } from '../support/content';
 import { TRIALS } from '../../src/content/skills';
 import { give, learnRecipe } from '../../src/sim/items';
 import { RECIPES } from '../../src/content/items/recipes';
+import { sellerOf } from '../../src/content/items/recipeSellers';
+import { pastBench } from '../../src/sim/benchReach';
 import { blockOf, revealBlock } from '../../src/sim/world/fog';
 import { spotOfFixture } from '../../src/content/world/requestSpots';
 import { REQUEST_VIGILS } from '../../src/content/pois/requestSites';
@@ -158,13 +160,33 @@ describe('where a request goes next', () => {
     });
   });
 
-  it('points to who sells the recipe first, where it is not learned (POW-M9-23)', () => {
+  it('points to a bench that can make a thing not learned, since it is found there (POW-M12-15)', () => {
     const { s, me } = game('saltreach', false);
     const at = (id: string) => first(trialGoal(s, me, id, CTX['saltreach']!));
-    expect((at('trial.smithing.30') as Goal).placeId).toBe('npc.iona');
-    expect((at('trial.cooking.50') as Goal).placeId).toBe('npc.dagny');
-    learnRecipe(s, me, 'recipe.miners_stew');
-    expect(at('trial.cooking.50') as Goal | string).not.toMatchObject({ placeId: 'npc.dagny' });
+    for (const id of ['trial.smithing.30', 'trial.cooking.50']) {
+      const g = at(id) as Goal;
+      expect(g.placeId, id).not.toMatch(/^npc\./);
+      for (const r of Object.keys(RECIPES)) learnRecipe(s, me, r);
+      expect((at(id) as Goal).placeId, id).toBe(g.placeId);
+    }
+  });
+  it('points to who sells the recipe where no bench of the land can make it', () => {
+    const { s, me } = game('dawnmeadow', false);
+    let seen = 0;
+    for (const t of Object.values(TRIALS)) {
+      const id = /"recipe":"(recipe\.[a-z0-9_]+)"/.exec(JSON.stringify(t))?.[1];
+      const r = RECIPES[id ?? ''];
+      if (!r || !pastBench('dawnmeadow', r)) continue;
+      const npc = sellerOf(r);
+      const g = first(trialGoal(s, me, t.id, CTX['dawnmeadow']!));
+      if (!npc || g === null) continue;
+      seen++;
+      // Whoever sells it, or the land they live in.
+      if (typeof g !== 'string') expect(g.placeId, t.id).toBe(npc);
+      else
+        expect(g, t.id).toBe(INDEX_REGIONS.find((x) => x.id === indexed('npc', npc)!.region)!.name);
+    }
+    expect(seen).toBeGreaterThan(3);
   });
 
   it('no step under way ends on the asker, but for the few that are done with them', () => {

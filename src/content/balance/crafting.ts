@@ -34,7 +34,9 @@ export const CRAFTING = {
     grade: 30,
     /** Two taps nearer than this are one tap (a key and a button for the same press). */
     debounce: 3,
-    /** A step the player never touches ends after this long. */
+    /** A step waits this long for the press that starts it, and then ends. */
+    wait: 240,
+    /** One started and then left alone ends after this long. */
     idle: 120,
     /** Points for a stroke judged perfect or good. A step's grade is its share of all perfect. */
     points: { miss: 0, good: 1, perfect: 2 },
@@ -141,7 +143,10 @@ export const CRAFTING = {
     7: 'item.star_iron_ingot',
     8: 'item.skysteel_ingot',
   } as Readonly<Record<number, string>>,
-  /** What a failed craft leaves, by craft. A rune that does not take left dust until POW-M9-23. */
+  /**
+   * What a failed craft left, by craft, until a try cost nothing (POW-M12-15). Old saves hold them, so
+   * the save checks still know where they came from. A rune that did not take left dust until POW-M9-23.
+   */
   failItem: {
     cooking: 'item.burnt_mess',
     smithing: 'item.slag',

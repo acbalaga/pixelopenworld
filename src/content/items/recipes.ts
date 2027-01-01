@@ -621,7 +621,7 @@ const LIST: readonly RecipeDef[] = [
     ['item.glowcap'],
     ['item.dew_vial'],
   ]),
-  make('alchemy', ALCH, 1, 'item.compost', [['item.wood_scraps'], ['item.moss_tuft', 2]]),
+  make('alchemy', ALCH, 1, 'item.compost', [['item.oak_log'], ['item.moss_tuft', 2]]),
   make('alchemy', ALCH, 1, 'item.antidote', [['item.sunwort'], ['item.salt'], ['item.dew_vial']]),
   make('alchemy', ALCH, 1, 'item.warming_draught', [
     ['item.spark_dust'],

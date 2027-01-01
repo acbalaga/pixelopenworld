@@ -112,11 +112,16 @@ test('many at once: one step, then the rest, and the sheet comes back as it was'
   await expect(page.locator('.pow-station')).toHaveCount(0);
   await page.waitForTimeout(500);
   await shot(page, 'station-step');
-  // Taps anywhere on the screen play the pot.
-  for (let i = 0; i < 3; i++) {
-    await page.mouse.click(180, 600);
+  // Taps anywhere on the screen start and play the pot, over the chat lines and a button too.
+  const chat = await page
+    .locator('.pow-chat-lines')
+    .evaluate((e) => ((r) => [r.x + r.width / 2, r.y + r.height / 2])(e.getBoundingClientRect()));
+  for (const [x, y] of [[180, 300], chat, [180, 600], [320, 620]] as const) {
+    await page.mouse.click(x!, y!);
     await page.waitForTimeout(300);
   }
+  await expect(page.locator('.pow-chat-sheet')).toBeHidden();
+  await shot(page, 'station-playing');
   await expect(page.locator('.pow-craft-result')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.pow-craft-name')).toContainText('x2');
   await expect(page.locator('[data-key="recipe-recipe.herb_tea"]')).toHaveAttribute(
@@ -126,15 +131,36 @@ test('many at once: one step, then the rest, and the sheet comes back as it was'
   await shot(page, 'station-made');
 });
 
-test('a recipe not learned says who sells it, and hides what goes into it (POW-M9-23)', async ({
+test('a recipe to find tells one thing that goes in and who sells it, and a try is a tap away (POW-M12-15)', async ({
   page,
 }) => {
   await open(page);
   await page.locator('[data-key="recipe-show"]').selectOption('sold');
-  const row = page.locator('.pow-station-recipe').first();
-  await row.click();
-  await expect(page.locator('.pow-station-line')).toContainText('sells this recipe for');
-  await expect(page.locator('.is-picked .pow-station-chip')).toHaveCount(0);
-  await expect(page.locator('[data-key="craft-go"]')).toBeDisabled();
-  await shot(page, 'station-sold');
+  await page.locator('.pow-station-recipe').first().click();
+  await expect(page.locator('.is-picked')).toContainText('One of them:');
+  await expect(page.locator('.is-picked .pow-station-chip')).toHaveCount(1);
+  // The word beside each list stays whole, whatever the list says.
+  const label = page.locator('.pow-trade-tools .pow-part-select-label').first();
+  const size = await label.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  expect((await label.boundingBox())!.height).toBeLessThan(size * 2);
+  await shot(page, 'station-find');
+  await expect(page.locator('[data-key="craft-go"]')).toHaveText('Try it');
+  await page.locator('[data-key="craft-go"]').click();
+  await expect(page.locator('.pow-station-tray')).toBeVisible();
+});
+
+test('a try that makes nothing keeps the bag as it was and says how near it came (POW-M12-15)', async ({
+  page,
+}) => {
+  await open(page);
+  await page.evaluate(() => {
+    const p = (window as unknown as { __pow: Pow }).__pow;
+    p.giveItem('item.sunwort', 1);
+  });
+  await page.locator('[data-key="view-bag"]').click();
+  await page.locator('[data-key="add-item.sunwort"]').click();
+  await page.locator('[data-key="craft-go"]').click();
+  await expect(page.locator('.pow-station-line')).toContainText('You keep it all.');
+  await expect(page.locator('[data-key="picked-0"]')).toBeVisible();
+  await shot(page, 'station-tried');
 });

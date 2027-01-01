@@ -71,9 +71,7 @@ export type SimEvent =
         | 'locked'
         | 'ammo'
         | 'meal'
-        | 'bench'
-        /** A recipe not learned yet (POW-M9-23). */
-        | 'unlearned';
+        | 'bench';
     }
   | { type: 'techniqueUsed'; who: number; technique: string }
   | { type: 'channelStarted'; who: number; technique: string; ticks: number }
@@ -277,6 +275,8 @@ export type SimEvent =
       qty: number;
       quality: number;
       source: 'manual' | 'routine';
+      /** The first one ever made, by trying: the recipe is known from now on (POW-M12-15). */
+      found?: true;
       /** What the manual step was worth, 0 to 30. Absent when there was none. */
       grade?: number;
       /** One of many (POW-M9-12): how many were asked for, those made by quality, and if more follow. */
@@ -386,7 +386,8 @@ export type SimEvent =
     }
   | { type: 'nodeReady'; id: number }
   | { type: 'recipeDiscovered'; id: number; recipe: string }
-  | { type: 'craftFailed'; id: number }
+  /** A mix that made nothing. `fresh`: it was not tried before this session. */
+  | { type: 'craftFailed'; id: number; fresh: boolean }
   | { type: 'doorOpened'; id: number; who: number }
   | { type: 'doorLocked'; id: number; who: number; key: string }
   | { type: 'gateOpened'; id: number }

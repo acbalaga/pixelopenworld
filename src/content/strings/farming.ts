@@ -58,7 +58,7 @@ for (const c of CROP_LIST) {
 export const FARM_ITEM_STRINGS: Readonly<Record<string, string>> = {
   ...crops,
   'item.compost.name': 'Compost',
-  'item.compost.desc': 'Rotted scraps and moss. Feeds tired soil, or a growing crop.',
+  'item.compost.desc': 'Rotted wood and moss. Feeds tired soil, or a growing crop.',
   'item.hoe.name': 'Hoe',
   'item.hoe.desc': 'Breaks new ground. A plot needs tilling once.',
   'item.watering_can.name': 'Watering Can',

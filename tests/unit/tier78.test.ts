@@ -122,13 +122,15 @@ describe('the new elixirs', () => {
     expect(glints(r.s, r.me)).toEqual([]);
   });
 
-  it('Sure Hand: the next craft is the best it can be, and a mix that makes nothing is not begun', () => {
+  it('Sure Hand: the next craft is the best it can be, and a mix that makes nothing leaves it', () => {
     const r = rig();
     spawnFixture(r.s, 'fixture.anvil', 21, 20);
     use(r, 'item.elixir_sure_hand');
     r.run(3);
     give(r.s, r.me, 'item.sunwort', 1, 'start');
-    expect(startCraft(r.s, r.me, ['item.sunwort'], { skipStep: true })).toBe(false);
+    expect(startCraft(r.s, r.me, ['item.sunwort'], { skipStep: true })).toBe(true);
+    r.run(1);
+    expect(hasStatus(r.s, r.me, 'elixir')).toBe(true);
     expect(countItem(r.s.entities.comps.inventory[r.me]!, 'item.sunwort')).toBe(1);
     const mix = expand(RECIPES['recipe.copper_ingot']!.ingredients);
     for (const u of mix) give(r.s, r.me, u, 1, 'start');
