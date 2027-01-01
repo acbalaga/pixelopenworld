@@ -1157,6 +1157,42 @@ body {
   display: grid;
   gap: 6px;
 }
+.pow-install-steps[hidden],
+.pow-install-own[hidden] {
+  display: none;
+}
+.pow-install-own {
+  display: grid;
+  gap: 10px;
+}
+/* The app icons to choose from, each as a home screen shows it: a picture with its name under it. */
+.pow-app-icons {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 24rem;
+}
+.pow-app-icon {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 48px;
+  padding: 6px 2px 4px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 0.85em;
+  color: var(--ui-text);
+  background: var(--ui-paper);
+  border: 2px solid var(--ui-line);
+  border-radius: 0;
+  cursor: pointer;
+}
+.pow-app-icon img {
+  width: 56px;
+  height: 56px;
+  border-radius: 13px;
+}
 /* While the character steps through, the rest of the screen lets go. */
 .pow-entering .pow-title-card,
 .pow-entering .pow-title-row,
@@ -1382,6 +1418,7 @@ body {
 /* Chosen: a dark frame and a brass tick, so it is not told by color alone. */
 .pow-pick[aria-pressed='true'],
 .pow-swatch[aria-pressed='true'],
+.pow-app-icon[aria-checked='true'],
 .pow-origin-card[aria-checked='true'] {
   border-color: var(--pal-50);
   outline: 3px solid var(--pal-50);
@@ -1392,6 +1429,7 @@ body {
 }
 .pow-pick[aria-pressed='true']::before,
 .pow-swatch[aria-pressed='true']::before,
+.pow-app-icon[aria-checked='true']::before,
 .pow-origin-card[aria-checked='true']::before {
   content: '';
   position: absolute;
@@ -1404,6 +1442,7 @@ body {
 }
 .pow-pick[aria-pressed='true']::after,
 .pow-swatch[aria-pressed='true']::after,
+.pow-app-icon[aria-checked='true']::after,
 .pow-origin-card[aria-checked='true']::after {
   content: '';
   position: absolute;
@@ -1419,6 +1458,7 @@ body {
 .pow-pick:focus-visible,
 .pow-swatch:focus-visible,
 .pow-origin-card:focus-visible,
+.pow-app-icon:focus-visible,
 .pow-look-tab:focus-visible {
   outline: 3px solid var(--ui-focus);
   outline-offset: 1px;

@@ -1,37 +1,33 @@
 /**
- * PWA assets from one authored pixel emblem (tech/03 "Icons and PWA assets"): the icons at integer
- * scales, a maskable icon with the safe zone respected, and the web app manifest. Colors come from
- * the master palette. Output goes to `public/`, where Vite copies it to the site root.
+ * PWA assets from the authored app icons (tech/03 "Icons and PWA assets"): each icon at integer
+ * scales, a maskable one with the safe zone respected, and a web app manifest for each. Colors come
+ * from the master palette. Output goes to `public/`, where Vite copies it to the site root.
  */
 import { PALETTE } from '../../src/content/sprites/palette';
-import { EMBLEM_SIZE, emblem } from '../../src/content/sprites/ui/emblem';
-import { encodePng, fill, hex, newImage, put, type Rgba } from './png';
+import { LIT } from '../../src/content/sprites/storybook';
+import { ICON_ART, iconArt } from '../../src/content/sprites/ui/appIcons';
+import { APP_ICONS, iconPath, manifestPath, type AppIcon } from '../../src/content/ui/appIcons';
+import { encodePng, fill, hex, newImage, type Rgba } from './png';
 
-/** The emblem's background, which is also the page's theme color. */
+/** The page's theme color. */
 const BG = 0;
 
-/** Draws the emblem at an integer scale, centred on a square canvas of `size` px over `bg`. */
-function render(size: number, scale: number, bgHex: string): Rgba {
+/** The middle of an icon at an integer scale, as much of it as fills a square of `size` px. */
+function render(id: AppIcon, size: number, scale: number): Rgba {
   const img = newImage(size, size);
-  fill(img, 0, 0, size, size, hex(bgHex));
-  const off = Math.floor((size - EMBLEM_SIZE * scale) / 2);
-  const g = emblem();
-  for (let y = 0; y < EMBLEM_SIZE; y++)
-    for (let x = 0; x < EMBLEM_SIZE; x++) {
-      const c = g[y]?.[x];
-      if (c === undefined) continue;
-      const rgb = hex(PALETTE[c] as string);
-      for (let dy = 0; dy < scale; dy++)
-        for (let dx = 0; dx < scale; dx++)
-          put(img, off + x * scale + dx, off + y * scale + dy, rgb);
-    }
+  const off = Math.floor((size - ICON_ART * scale) / 2);
+  iconArt(id).forEach((row, y) =>
+    row.forEach((c, x) =>
+      fill(img, off + x * scale, off + y * scale, scale, scale, hex(LIT[c] as string)),
+    ),
+  );
   return img;
 }
 
 /** The colors the manifest and the page share. Both come from the palette. */
 export const THEME = PALETTE[BG] as string;
 
-export const MANIFEST = {
+const manifest = (id: AppIcon): object => ({
   name: 'Pixel Open World',
   short_name: 'Pixel World',
   description: 'A pixel RPG that plays in the browser and keeps playing offline.',
@@ -43,26 +39,30 @@ export const MANIFEST = {
   background_color: THEME,
   theme_color: THEME,
   icons: [
-    { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-    { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: iconPath(id, '192'), sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: iconPath(id, '512'), sizes: '512x512', type: 'image/png', purpose: 'any' },
     {
-      src: '/icons/icon-maskable-512.png',
+      src: iconPath(id, 'maskable-512'),
       sizes: '512x512',
       type: 'image/png',
       purpose: 'maskable',
     },
   ],
-} as const;
+});
 
 /** Every generated PWA file, keyed by path under `public/`. */
 export function bakePwa(): Map<string, Uint8Array | string> {
   const out = new Map<string, Uint8Array | string>();
-  // 6 x 32 = 192, 16 x 32 = 512. The maskable icon keeps the emblem inside the central 80%, a
-  // circle of radius 40% of the side (204 px): at 11 x 32 = 352 px the ring and the mound
-  // fit it, because the corners of the emblem are empty.
-  out.set('icons/icon-192.png', encodePng(render(192, 6, THEME)));
-  out.set('icons/icon-512.png', encodePng(render(512, 16, THEME)));
-  out.set('icons/icon-maskable-512.png', encodePng(render(512, 11, THEME)));
-  out.set('manifest.webmanifest', `${JSON.stringify(MANIFEST, null, 2)}\n`);
+  const put = (path: string, v: Uint8Array | string): unknown => out.set(path.slice(1), v);
+  // 3 x 64 = 192, 8 x 64 = 512, and 3 x 60 = 180 for an iPhone's home screen. At 6 the maskable
+  // icon shows nearly the whole drawing, which puts its subject inside Android's safe zone, a
+  // circle of 40% of the side.
+  for (const id of APP_ICONS) {
+    put(iconPath(id, '192'), encodePng(render(id, 192, 3)));
+    put(iconPath(id, '512'), encodePng(render(id, 512, 8)));
+    put(iconPath(id, 'apple-180'), encodePng(render(id, 180, 3)));
+    put(iconPath(id, 'maskable-512'), encodePng(render(id, 512, 6)));
+    put(manifestPath(id), `${JSON.stringify(manifest(id), null, 2)}\n`);
+  }
   return out;
 }

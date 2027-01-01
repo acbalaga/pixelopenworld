@@ -1,10 +1,12 @@
-import { el } from './parts/dom';
+import { createIconPicker } from './iconPicker';
+import { el, put } from './parts/dom';
 import { fill } from '../../content/strings/skills';
 import { UI_STRINGS } from '../../content/strings/ui';
 import {
   applyUpdate,
   checkForUpdate,
   downloading,
+  iconIsFixed,
   onInstallChange,
   onUpdateChange,
   updateReady,
@@ -84,12 +86,27 @@ export function createDeviceSection(
   });
   const offUpdate = onUpdateChange(showUpdate);
 
+  // An installed iPhone copy cannot change its icon, so there the text says what to do instead.
+  const A = UI_STRINGS.appIcon;
+  const fixed = iconIsFixed();
+  const iconName = el('h4', 'pow-group-title', A.heading);
+  const iconNote = el('p', 'pow-hint');
+  iconNote.dataset.key = 'icon-note';
+  const icons = fixed ? null : createIconPicker();
+
   const install = el('p', 'pow-hint');
   install.dataset.key = 'install-hint';
   const installBtn = el('button', 'pow-button', S.installButton);
   installBtn.type = 'button';
   const showInstall = (): void => {
     const h = installHint();
+    iconNote.textContent = fixed
+      ? A.fixed
+      : h === 'installed'
+        ? A.installed
+        : h === 'ios'
+          ? A.beforeIos
+          : A.before;
     install.textContent = S.install[h];
     installBtn.hidden = h !== 'prompt';
   };
@@ -106,7 +123,7 @@ export function createDeviceSection(
   });
   watcher.observe(document.body, { childList: true, subtree: true });
 
-  for (const k of [storage, protect, update, check, apply, load, install, installBtn])
-    box.appendChild(k);
+  put(box, storage, protect, update, check, apply, load);
+  put(box, iconName, iconNote, icons, install, installBtn);
   return box;
 }

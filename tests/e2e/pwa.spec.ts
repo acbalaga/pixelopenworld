@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { menuPage, shot, watchProblems } from './helpers';
+import { cutOff, menuPage, shot, watchProblems } from './helpers';
 
 // The only spec that lets the service worker run.
 test.use({ viewport: { width: 360, height: 800 }, serviceWorkers: 'allow' });
@@ -46,6 +46,75 @@ test('installability: manifest, icons and a worker with a fetch handler', async 
   const sw = await request.get('/sw.js');
   expect(sw.headers()['cache-control']).toContain('no-cache');
   expect(await sw.text()).toContain("addEventListener('fetch'");
+});
+
+/** What a browser reads when the game is installed or added to a home screen. */
+const headLinks = (page: Page): Promise<(string | null)[]> =>
+  page.evaluate(() =>
+    ['manifest', 'icon', 'apple-touch-icon'].map((rel) => {
+      const all = document.querySelectorAll(`link[rel="${rel}"]`);
+      return all.length === 1 ? (all[0] as Element).getAttribute('href') : `${all.length} links`;
+    }),
+  );
+const MOSSLING = [
+  '/manifest-mossling.webmanifest',
+  '/icons/mossling-192.png',
+  '/icons/mossling-apple-180.png',
+];
+
+test.describe('the app icon on an iPhone', () => {
+  test.use({
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+  });
+  test('is chosen in the install sheet, and the page keeps it', async ({ page, request }) => {
+    const problems = await watchProblems(page);
+    await page.goto('/?region=slice');
+    await page.getByRole('button', { name: 'Install', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: 'Install the game' });
+    await expect(sheet.getByRole('radio', { name: 'Gate' })).toBeChecked();
+    await expect(sheet.getByRole('radio')).toHaveCount(4);
+    await expect(sheet.locator('.pow-install-steps')).toBeVisible();
+    await sheet.getByRole('radio', { name: 'Mossling' }).click();
+    await expect(sheet.getByRole('radio', { name: 'Mossling' })).toBeChecked();
+    expect(await headLinks(page)).toEqual(MOSSLING);
+    expect(await cutOff(page, '.pow-more:not([hidden])')).toEqual([]);
+    await shot(page, 'install-icon');
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Install', exact: true })).toBeVisible();
+    expect(await headLinks(page)).toEqual(MOSSLING);
+    for (const href of MOSSLING) {
+      const res = await request.get(href);
+      expect(res.headers()['content-type']).toMatch(/manifest\+json|image\/png/);
+    }
+    expect(problems).toEqual({ console: [], pageErrors: [], csp: [], failedRequests: [] });
+  });
+});
+
+test('a browser with an install dialog offers it anew once the icon changes', async ({ page }) => {
+  await page.goto('/?region=slice');
+  await expect(page.getByRole('button', { name: 'Log In' })).toBeVisible();
+  const offer = (): Promise<void> =>
+    page.evaluate(() => {
+      const w = window as unknown as { asked: number };
+      w.asked ??= 0;
+      const e = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+        prompt: () => Promise.resolve((w.asked += 1)),
+      });
+      window.dispatchEvent(e);
+    });
+  await offer();
+  await page.getByRole('button', { name: 'Install', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Install the game' });
+  const go = sheet.getByRole('button', { name: 'Install', exact: true });
+  await expect(go).toBeVisible();
+  await expect(sheet.locator('.pow-install-steps')).toBeHidden();
+  await sheet.getByRole('radio', { name: 'Mill' }).click();
+  expect((await headLinks(page))[0]).toBe('/manifest-mill.webmanifest');
+  await offer();
+  await expect(go).toBeVisible();
+  await go.click();
+  expect(await page.evaluate(() => (window as unknown as { asked: number }).asked)).toBe(1);
 });
 
 test('load once online, go offline, reload: the game boots and the saved game loads', async ({
