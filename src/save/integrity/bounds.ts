@@ -5,6 +5,8 @@ import {
   requestTable,
   shopTable,
 } from '../../content/registry';
+import { ANIMALS } from '../../content/husbandry/animals';
+import { AUTOMATION } from '../../content/balance/automation';
 import { CREATURE_IDS } from '../../content/regionIndex';
 import { TAMING } from '../../content/balance/taming';
 import { FAR_FINDS } from '../../content/balance/unwritten';
@@ -363,6 +365,40 @@ export const HARVEST_BOUND = {
       Math.ceil((cropUnits(c) * (100 + Math.max(...FARMING.soilYieldPct))) / 100),
     ),
   ),
+};
+
+/** Real seconds in the window a pace by hand is measured over. */
+const WINDOW_SECONDS = AUTOMATION.rate.windowTicks / TPS;
+/**
+ * Full rounds of every plot, or of every pen, in one window. Judgement: one sitting has time for one,
+ * but the world clock runs on while the game is closed, so a player who looks in for a minute a day
+ * puts several days into a window.
+ */
+const ROUNDS_PER_WINDOW = 3;
+
+/**
+ * The most units of each family of work a hand can do in one 5 minute window (rule
+ * ROUTINE_RATE_CEILING, POW-M9-32), in the units `recordManual` counts. Gathers and crafts go as fast
+ * as the rules on a whole save let them. This was twice a bot's pace once, and a good round of the
+ * herb patches passed that.
+ */
+export const HAND_UNITS_MAX: Readonly<Record<string, number>> = {
+  gather: GATHER_ITEMS_PER_SECOND * WINDOW_SECONDS,
+  craft: COOK_EVENTS_PER_SECOND * WINDOW_SECONDS,
+  farm:
+    (FARMING.plots + FARMING.millbrook.plots + FARMING.garden.plots + FARMING.homestead.plots) *
+    HARVEST_BOUND.perHarvest *
+    ROUNDS_PER_WINDOW,
+  /** A pen gives everything that waits in it at once: up to `readyDays` of two batches an animal. */
+  pens:
+    (HUSBANDRY.pens + HUSBANDRY.homestead.count) *
+    HUSBANDRY.perPen *
+    HUSBANDRY.readyDays *
+    2 *
+    Math.max(...ANIMALS.map((a) => a.batch)) *
+    ROUNDS_PER_WINDOW,
+  /** Sales come as an in-game hour turns. Those of a looker-in count too: an hour each minute. */
+  sell: (SHOP_BOUND.perHour * WINDOW_SECONDS) / 60,
 };
 
 /** The lands where coin buys an item: every shop's shelf, and the quay stalls' tables. */

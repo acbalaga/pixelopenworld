@@ -27,7 +27,11 @@ export function priceForm(o: {
   const go = el('button', 'pow-button pow-primary pow-trade-go');
   go.type = 'button';
   go.dataset.key = 'trade-go';
-  go.addEventListener('click', () => o.onGo(qty, price));
+  go.addEventListener('click', () => {
+    // Once: the caller redraws when the answer is in, and a double tap is not a second deal.
+    go.disabled = true;
+    o.onGo(qty, price);
+  });
   const sync = (): void => {
     lines.textContent = '';
     for (const t of o.say(qty, price)) lines.appendChild(el('p', 'pow-market-meta', t));

@@ -1131,6 +1131,18 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
    * from its finds in the ledger. Nobody has been there yet, so an older save has none of either.
    */
   76: (old) => ({ ...old, schema: 77 }),
+  /**
+   * 77 to 78 (POW-M9-32): a one-time repair of the check on paces measured by hand, which was set by a
+   * slow bot and flagged honest saves ROUTINE_RATE_CEILING: see {@link rateRepair}. And a craft's pace
+   * counts crafts, as a Routine does, where it counted what came of them: see {@link countCrafts}.
+   */
+  77: (old) => {
+    const trust = rateRepair(old);
+    const sim = deserializeState(old.sim);
+    return countCrafts(sim)
+      ? { ...old, schema: 78, sim: serializeState(sim), trust }
+      : { ...old, schema: 78, trust };
+  },
 };
 
 /** The part of a raw sim that `learnStart` and the arrow tiers touch. */
@@ -1371,6 +1383,43 @@ export function refitPools(sim: SimState): boolean {
     );
     if (over) Object.assign(p, was);
     else changed ||= POOLS.some((k) => was[k] !== p[k]);
+  }
+  return changed;
+}
+
+/**
+ * The trust a save has after the repair of the check on paces measured by hand. The check is now right
+ * and runs again straight after the migration, so a pace nobody could reach flags the save again. Any
+ * reasons beside it must be ones an earlier repair would have cleared, had this mark not stood in its
+ * way. Every other save keeps its trust.
+ */
+export function rateRepair(old: SavePlain): Trust {
+  const t = old.trust;
+  const rest = t.reasons.filter((r) => r !== 'ROUTINE_RATE_CEILING');
+  if (t.state !== 'flagged' || rest.length === t.reasons.length) return t;
+  if (rest.length === 0) return intact();
+  const without: SavePlain = { ...old, trust: { ...t, reasons: rest } };
+  return [oldBrineRepair, requestCheckRepair, travelRepair, purchaseRepair, heldRepair].some(
+    (repair) => repair(without).state === 'intact',
+  )
+    ? intact()
+    : t;
+}
+
+/**
+ * Turns the pace of every craft that makes several at once from pieces into crafts. Returns whether
+ * there was one. A pace that is not honest stays too high by as much as it was.
+ */
+export function countCrafts(sim: SimState): boolean {
+  let changed = false;
+  for (const [key, r] of Object.entries(sim.automation.rates)) {
+    const n = key.startsWith('craft:') ? (RECIPES[key.slice('craft:'.length)]?.qty ?? 1) : 1;
+    if (n <= 1) continue;
+    for (const w of r.windows) w.u /= n;
+    r.cu /= n;
+    r.rate = Math.round(r.rate / n);
+    r.xpPerKilo *= n;
+    changed = true;
   }
   return changed;
 }
