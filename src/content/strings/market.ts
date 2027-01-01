@@ -36,7 +36,7 @@ export const MARKET_STRINGS = {
   wanted: 'Wanted today',
   noWanted: 'Nobody has posted an order today.',
   wants: '{qty} {item}',
-  pays: '{who} pays {coin} coin, {premium} over the price.',
+  pays: '{who} pays {coin}, {premium} extra.',
   fillN: 'Fill {qty}',
   haveNone: 'Not in your bag',
   yourOrders: 'Your orders',
