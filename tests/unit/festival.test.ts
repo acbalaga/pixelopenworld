@@ -71,7 +71,7 @@ import {
   type SimState,
 } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
-import { plainFor as plainRaw, T0 } from '../support/saves';
+import { plainFor as plainRaw, T0, withoutClaims } from '../support/saves';
 
 /** A save written 40 real days after it began, so the fair has come round many times. */
 const plainFor = (s: SimState): SavePlain => plainRaw(s, { startedAt: T0 - 40 * 86_400_000 });
@@ -863,7 +863,7 @@ describe('the save', () => {
     delete (s as { festival?: unknown }).festival;
     delete (s as { perform?: unknown }).perform;
     delete (s as { automation?: unknown }).automation;
-    expect(hashState(s)).toBe(f.expectedHash);
+    expect(hashState(withoutClaims(s))).toBe(f.expectedHash);
   });
 
   it('reaches the current schema and passes every integrity layer', async () => {

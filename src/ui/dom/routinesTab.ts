@@ -14,6 +14,7 @@ import {
 import { tacticsShown } from '../menu/tacticsModel';
 import { UI_STRINGS } from '../../content/strings/ui';
 import type { IconId } from '../../content/ui/icons';
+import { LATE_PAGES } from './latePages';
 import { pageTabs } from './menuHost';
 import { el, emptyState, put, withIcon, type StripOption } from './parts';
 import { TacticsPanel } from './tacticsPanel';
@@ -52,6 +53,7 @@ export class RoutinesTab {
       this.draft,
       this.tactics?.signature() ?? null,
       patrolView(state, who),
+      LATE_PAGES.caravans?.signature(state, who),
       this.deps.settings.get().menuViews['routinesPage'] ?? '',
     ]);
   }
@@ -64,6 +66,7 @@ export class RoutinesTab {
   /** Leaves a half-made assignment. The Menu calls it when the tab is left. */
   reset(): void {
     this.draft = null;
+    LATE_PAGES.caravans?.reset();
   }
 
   render(body: HTMLElement): void {
@@ -77,6 +80,10 @@ export class RoutinesTab {
     const page = this.page(body, view, stuck.length > 0);
     if (page === 'tactics') {
       put(body, this.tacticsCard());
+      return;
+    }
+    if (page === 'caravans') {
+      LATE_PAGES.caravans?.page(this.deps, body);
       return;
     }
     if (page === 'patrol') {
@@ -144,6 +151,7 @@ export class RoutinesTab {
     };
     const rest = [
       ...(tacticsShown(state, who) ? [at('tactics')] : []),
+      ...(LATE_PAGES.caravans?.shown(state) ? [at('caravans')] : []),
       ...(this.patrol() ? [at('patrol')] : []),
     ];
     const none = view.cards.length + view.idle.length === 0 && !view.crate && !view.golem;
@@ -189,7 +197,7 @@ export class RoutinesTab {
     if (c.routine)
       put(
         box,
-        el('p', '', `${c.routine.what} at ${c.routine.where}.`),
+        el('p', '', c.routine.road ?? `${c.routine.what} at ${c.routine.where}.`),
         el('p', c.stuck ? 'pow-stuck' : 'pow-bestiary-count', c.routine.status),
         c.routine.fix
           ? el('p', '', c.routine.fix)

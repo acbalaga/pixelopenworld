@@ -56,4 +56,6 @@ Write it down and send it, as with any bug. You will be told whether it is a fau
 - [ ] A tester passed it by and still had a full game.
 - [ ] The owner's save, the Chronicle and the Crown behave as above.
 
-Verdict and date:
+Verdict and date: **passed**, on the owner's word, January 1, 2027: "G10 playtest is fine now. Let's proceed. My playtesters will send more feedback as they come."
+
+The two testers' detailed answers and pictures are still coming, so their rows and the boxes above stay as they are until then.

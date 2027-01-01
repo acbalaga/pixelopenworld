@@ -4,6 +4,9 @@ import type { HomeKind } from '../balance/housing';
 export const HOMESTEAD_STRINGS = {
   title: 'Homestead',
   plotTitle: 'Homestead plot {n}',
+  /** The pens and plots of an outpost (POW-M11-06B). */
+  farPen: 'the pen at {name}',
+  farPlot: '{name}, plot {n}',
   plotLine: 'Your land. No lease: the plot is yours for as long as you keep it.',
   intro:
     'Your land past the Millbrook cart road. Stand on it, face the spot you want, and build. A structure takes its room to the right and down from that tile.',
@@ -43,10 +46,17 @@ export const HOMESTEAD_STRINGS = {
     coin: 'You cannot cover the coin.',
     items: 'You are missing materials.',
     top: 'It cannot be raised further.',
+    far: 'Stand by the Waystone of an outpost you have not claimed.',
+    broken: 'Mend its Waystone first.',
+    claims: 'You hold three outposts. Give one up first.',
+    yours: 'This is not an outpost of yours.',
+    reap: 'Something here is ready. Gather it first, so it is not lost.',
   } as Readonly<Record<string, string>>,
   line: {
     deed: 'Edda gives you the deed. Four posts go up on your land.',
     built: '{name} built.',
     raised: '{name} raised to tier {n}.',
+    claimed: '{name} is yours. The ground around its Waystone is clear to build on.',
+    left: 'You gave up {name}. What you built and kept there came back to you.',
   },
 } as const;

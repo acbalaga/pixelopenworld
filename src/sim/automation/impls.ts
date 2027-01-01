@@ -3,12 +3,12 @@ import { NODES, RECIPES } from '../../content/items/recipes';
 import { CROP_BY_SEED } from '../../content/farming/crops';
 import { ANIMAL_BY_ID, eats } from '../../content/husbandry/animals';
 import { cropUnits } from '../farming';
-import { kindsKept } from '../husbandry';
+import { HUSBANDRY } from '../../content/balance/husbandry';
 import type { SimState } from '../state';
+import { siteOfPlace, type Site } from '../sites';
 import { storeOf } from './places';
 import { yieldsFor } from '../gathering';
 import type { Quality, RecipeDef } from '../../content/items/types';
-import { HOMESTEAD } from '../../content/balance/housing';
 import { pastBench } from '../benchReach';
 import { rollFor } from './rolls';
 import type { ActivityImpl } from './types';
@@ -70,7 +70,10 @@ const farm: ActivityImpl = (state, who, r, k, q) => {
  * item from the store per batch of goods, as by hand, and never harms an animal.
  */
 const pens: ActivityImpl = (state, who, r, k, q) => {
-  const kinds = kindsKept(state);
+  const on = siteOfPlace(state, r.place)?.site;
+  // The homestead's hand sees to every pen but the outposts', each of which has its own.
+  const { first, n } = on?.claim ? on.pens : { first: 0, n: HUSBANDRY.outpost.first };
+  const kinds = kindsIn(state, first, n);
   if (kinds.length === 0) return { stop: 'waitingInputs', reason: 'animals' };
   const kind = kinds[k % kinds.length]!;
   const a = ANIMAL_BY_ID[kind]!;
@@ -87,9 +90,10 @@ const pens: ActivityImpl = (state, who, r, k, q) => {
 
 /** Crafting: one unit is one craft of the recipe, inputs from the store, at a workshop holding its station. */
 const craft: ActivityImpl = (state, _who, r, _k, q) => {
+  const on = siteOfPlace(state, r.place)?.site;
   const rec = RECIPES[r.activity.slice('craft:'.length)];
   if (!rec) return { stop: 'refused', reason: 'activity' };
-  if (!workshopMakes(state, rec)) return { stop: 'refused', reason: 'station' };
+  if (!on || !workshopMakes(on, rec)) return { stop: 'refused', reason: 'station' };
   return {
     inputs: rec.ingredients,
     outputs: [
@@ -102,9 +106,18 @@ const craft: ActivityImpl = (state, _who, r, _k, q) => {
   };
 };
 
-/** Does a workshop of the homestead hold the recipe's station, and can a station of its land make it? */
-export const workshopMakes = (state: SimState, rec: RecipeDef): boolean =>
-  !pastBench(HOMESTEAD.region, rec) &&
-  state.homestead.built.some((b) => b.kind === 'workshop' && b.station === rec.station);
+/** The kinds kept in some of the pens. */
+const kindsIn = (state: SimState, first: number, n: number): string[] => [
+  ...new Set(
+    state.husbandry.pens
+      .slice(first, first + n)
+      .flatMap((p) => (p.animals.length > 0 && p.kind ? [p.kind] : [])),
+  ),
+];
+
+/** Does a workshop of a site hold the recipe's station, and can a station of its land make it? */
+export const workshopMakes = (on: Site, rec: RecipeDef): boolean =>
+  !pastBench(on.region, rec) &&
+  on.built.some((b) => b.kind === 'workshop' && b.station === rec.station);
 
 export const IMPLS: Record<string, ActivityImpl> = { gather, farm, pens, craft };

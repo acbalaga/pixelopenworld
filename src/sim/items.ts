@@ -5,6 +5,7 @@ import { giveAmmo, noteBow, pinTier } from './quiver';
 import { slotFor } from './accessories';
 import { tidyBag } from './bagOrder';
 import { addStack, sameStack, stackSize } from './stacks';
+import { OUTPOST_STORE, siteAt } from './sites';
 import { fitStorage, freeSlots, layoutStorage, putAway } from './storage';
 
 export { addStack, sameStack, stackSize };
@@ -766,6 +767,19 @@ export function collect(state: SimState, who: EntityId, pickupId: EntityId): boo
 }
 
 /**
+ * The storehouse of an outpost, if that is the chest somebody faces: its goods are kept there and nowhere
+ * else (POW-M11-06B). Null at every other chest, which all open the one store.
+ */
+export function outpostStore(state: SimState, who: EntityId): (ItemStack | null)[] | null {
+  const id = contextTarget(state, who);
+  const p = id === null ? undefined : getComp(state.entities, id, 'pos');
+  if (id === null || !p || getComp(state.entities, id, 'fixture')?.kind !== OUTPOST_STORE)
+    return null;
+  const tile = { x: Math.floor(p.x / SUBPX / 16), y: Math.floor((p.y / SUBPX - 1) / 16) };
+  return siteAt(state, tile.x, tile.y)?.claim?.store ?? null;
+}
+
+/**
  * Moves a whole stack between the bag and the storage chest the avatar is facing. Whatever does
  * not fit stays where it was. Items are never created or lost here, so the ledger is untouched.
  */
@@ -781,18 +795,24 @@ export function moveStorage(
   const kind = target === null ? null : getComp(state.entities, target, 'fixture')?.kind;
   if (!inv || !store || !kind || FIXTURES[kind]?.type !== 'storage' || !idle(state, who))
     return false;
+  const own = outpostStore(state, who);
   const caps = fitStorage(state, store);
-  const from = dir === 'in' ? inv.slots : store.slots;
+  const from = dir === 'in' ? inv.slots : (own ?? store.slots);
   const stack = from[slot];
   if (!stack) return false;
   // In: the first compartment that takes it, then `general`. Out: into the bag.
-  const left = dir === 'in' ? putAway(store, caps, stack) : addStack(inv.slots, stack);
+  const left =
+    dir === 'out'
+      ? addStack(inv.slots, stack)
+      : own
+        ? addStack(own, stack)
+        : putAway(store, caps, stack);
   const moved = stack.qty - left;
   if (moved === 0) return false;
   if (left === 0) from[slot] = null;
   else stack.qty = left;
   // A slot emptied in a compartment over its size goes, so it takes nothing back in.
-  if (dir === 'out') layoutStorage(store, caps);
+  if (dir === 'out' && !own) layoutStorage(store, caps);
   emit(state.events, { type: 'storageMoved', who, item: stack.item, qty: moved, dir });
   return true;
 }

@@ -1,7 +1,7 @@
 # The walk past the edge (after M11's second part)
 
 **Question:** is there always something worth walking to out there, and does the land say so when you have gone too far?
-**If no:** a finding on one step is a ticket, fixed before outposts can be claimed. Nothing of M11's third part starts before this sheet is answered.
+**If no:** a finding on one step is a ticket, fixed before outposts can be claimed. The owner let the third part go ahead on January 1, 2027, so what this sheet finds goes into whichever part is open.
 **Who:** the owner, on your own save and your own phone. About an hour, in one sitting or three.
 
 **This sheet holds no spoilers.** It tells you how to get out there and what to watch for in yourself. It does not say what there is to find.

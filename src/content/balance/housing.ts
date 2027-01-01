@@ -166,6 +166,21 @@ export const HOMESTEAD = {
   maxBuilt: 24 + 4 + 2 + 1 + 1 + 1,
 } as const;
 
+/**
+ * A claimed outpost (POW-M11-06B, design/17): the homestead's structures, rules and costs on one cleared
+ * chunk of the Unwritten. The claim's own coin is spent for good; what is built comes back.
+ */
+export const OUTPOST = {
+  /** Coin for a claim, by how many are held already: so three at a time. */
+  claim: [5_000, 10_000, 20_000] as readonly number[],
+  /** How many of each kind stand on one. */
+  most: { plot: 8, pen: 1, workshop: 1, store: 1, stable: 0, waystone: 0 } as Readonly<
+    Record<HomeKind, number>
+  >,
+  /** Tiles at the edge of the chunk that stay as the land made them. */
+  margin: 3,
+} as const;
+
 /** The kinds in list order. */
 export const HOME_KINDS: readonly HomeKind[] = [
   'plot',

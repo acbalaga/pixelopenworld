@@ -115,7 +115,8 @@ import { companionDrawList, sweepAt } from '../sim/taming';
 import { mastered } from '../sim/combat/knowledge';
 import { glints } from '../sim/glint';
 import { tamingToast } from '../ui/menu/companionsModel';
-import { homesteadToast } from '../ui/menu/homesteadModel';
+import { caravanToast } from '../ui/menu/caravanWords';
+import { homesteadToast, penName } from '../ui/menu/homesteadModel';
 import { fairToast } from '../ui/menu/fairModel';
 import { FISHING as FISH_BAL } from '../content/balance/fishing';
 import { FISH_STRINGS } from '../content/strings/fishing';
@@ -661,6 +662,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   const mapImage = new MapImage(regionManifest.chunks.w, regionManifest.chunks.h);
   if (regionManifest.roadCells) mapImage.setAlwaysShown(regionManifest.roadCells);
   streamer.onChunk = (c) => {
+    farSim(state)?.clears(state, c);
     lightIndex.add(c);
     mapImage.setChunk(c);
   };
@@ -3301,7 +3303,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
                     PEN_STRINGS.bought
                       .replace('{name}', a.name)
                       .replace('{kind}', ANIMAL_NAMES[e.kind]?.one ?? e.kind)
-                      .replace('{n}', String(e.pen + 1)),
+                      .replace('{pen}', penName(state, e.pen)),
                   );
               }
               // Cooking (M6-04).
@@ -3874,8 +3876,16 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
               notices.toast(W_STR.returned.replace('{item}', itemName(e.item)), 'returned');
             else if (tamingToast(state, e, who) !== null)
               notices.toast(tamingToast(state, e, who)!);
-            else if (homesteadToast(state, e, who) !== null)
+            else if (homesteadToast(state, e, who) !== null) {
               notices.toast(homesteadToast(state, e, who)!);
+              // The ground of an outpost just claimed is drawn again, cleared (POW-M11-06B).
+              const c = e.type === 'outpostClaimed' ? world.chunk(e.cx, e.cy) : undefined;
+              if (c) {
+                chunkRenderer.drop(c.cx, c.cy);
+                lightIndex.remove(c.cx, c.cy);
+                lightIndex.add(c);
+              }
+            } else if (caravanToast(e, who) !== null) notices.toast(caravanToast(e, who)!);
             else if (fairToast(state, e, who) !== null) notices.toast(fairToast(state, e, who)!);
             else if (e.type === 'bagGrew' && e.who === who)
               notices.toast(W_STR.bagGrew.replace('{n}', String(e.slots)));

@@ -1,5 +1,6 @@
 import { creatureTable, dialogueTable, findMapRumor, findRequest } from '../../content/registry';
 import type { Quality } from '../../content/items/types';
+import { CARAVANS } from '../../content/balance/caravans';
 import { BUY_ORDERS } from '../../content/balance/market';
 import { boundsFor } from '../../sim/market';
 import { ceilOf } from '../../sim/shop';
@@ -79,6 +80,9 @@ const COIN_SOURCES = [
   'marketRefund',
   'musterShare',
   'assay',
+  // What a caravan sold (POW-M11-09), and an animal that went back with a claim given up (M11-06B).
+  'caravan',
+  'animal',
 ];
 const COIN_SINKS = [
   'purchase',
@@ -271,6 +275,13 @@ export function consistency(v: View): Reason[] {
   if (plain.schema < 54 && storage.slots.length > MAX_STORAGE_SLOTS)
     fail('BAG_SIZE', `storage ${storage.slots.length}`);
   for (const st of storage.slots) if (st) checkStack(st, false);
+  // An outpost's storehouse (POW-M11-06B) and a caravan's cart (POW-M11-09).
+  for (const c of sim.homestead.claims) for (const st of c.store) if (st) checkStack(st, false);
+  for (const r of sim.automation.routines) {
+    if (!r.trip) continue;
+    for (const st of r.trip.cart) checkStack(st, false);
+    if (r.trip.cart.length > CARAVANS.slots) fail('BAG_SIZE', `cart ${r.trip.cart.length}`);
+  }
   // The market (M5-10): coin from sales is at most what the sold listings fetched, items sold were
   // listed, items bought are the items the market made, and no listing is out of its bounds.
   {

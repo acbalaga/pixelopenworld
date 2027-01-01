@@ -1155,6 +1155,11 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     for (const id of query(sim.entities, 'avatar', 'pools')) recomputePools(sim, id);
     return { ...old, schema: 79, sim: serializeState(sim) };
   },
+  /**
+   * 79 to 80 (POW-M11-06B and 09): land claimed in the Unwritten, the plots and pens there, and what towns
+   * still want. Empty in an older save, where the homestead stays as it stood.
+   */
+  79: (old) => ({ ...old, schema: 80, sim: serializeState(deserializeState(old.sim)) }),
 };
 
 /** The part of a raw sim that the second accessory slot touches. */

@@ -9,6 +9,8 @@ import { UNWRITTEN } from '../../content/world/unwritten/region';
 import type { EntityId } from '../kernel/entities';
 import type { Vec } from '../kernel/fixed';
 import type { Ai, SimState } from '../state';
+import type { Chunk } from '../world/chunk';
+import type { Outpost } from '../world/far/outposts';
 
 export interface FarSim {
   /** The rules of the land, once a tick. */
@@ -31,6 +33,17 @@ export interface FarSim {
   takes(state: SimState, dst: EntityId, from: Vec, staggered: boolean): number;
   /** Where a stair on this tile leads: the tile to stand on, or null for one that leads nowhere. */
   through(tx: number, ty: number, way: 'down' | 'up'): { x: number; y: number } | null;
+  /** A chunk of this land has come in: it is cleared if the player has claimed it (POW-M11-06B). */
+  clears(state: SimState, chunk: Chunk): void;
+  /** Claiming an outpost, and giving one up. */
+  claims: {
+    here(state: SimState, who: EntityId): Outpost | null;
+    coin(state: SimState): number | null;
+    whyNotClaim(state: SimState, who: EntityId): string | null;
+    claim(state: SimState, who: EntityId): boolean;
+    whyNotGiveUp(state: SimState, who: EntityId): string | null;
+    giveUp(state: SimState, who: EntityId): boolean;
+  };
   /** Tells whoever touches a Waystone how hard the land is, against what they wear. */
   tells(state: SimState, who: EntityId): void;
 }

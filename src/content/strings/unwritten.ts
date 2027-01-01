@@ -23,7 +23,8 @@ export const FAR_STRINGS = {
     hard: 'The land here is a step harder than your gear is made for.',
     far: 'The land here is far harder than your gear is made for.',
   },
-  mended: '{name} is mended. It is on your map now.',
+  mended:
+    "{name} is mended. It is on your map now, and you can claim it on the Unwritten's page of the Chronicle.",
   broken: 'This Waystone is broken. To mend it, bring {items}.',
   item: '{n} {name}',
   and: ' and ',
@@ -40,4 +41,26 @@ export const FAR_PAGE_STRINGS = {
   noPlaces: 'Nothing with a name yet.',
   mended: 'Its Waystone is mended.',
   from: '{away} of {place}.',
+} as const;
+
+/** Claiming an outpost, on the same page (POW-M11-06B). */
+export const OUTPOST_STRINGS = {
+  title: 'Your outposts',
+  none: 'You hold none. Mend the Waystone of an outpost, stand beside it and open this page to claim it.',
+  held: '{have} of {max} held.',
+  here: 'You stand at {name}.',
+  offer:
+    'Claim it, and the ground around its Waystone is cleared. You can build plots, a pen, a workshop and a storehouse here, and give workers jobs here.',
+  claim: 'Claim it for {coin} coin',
+  broken: 'Mend its Waystone to claim it.',
+  store: 'An outpost has a storehouse of its own. Workers here take from it and put into it.',
+  noStore: 'Workers need a storehouse here before they can start.',
+  away: 'Travel there to build on it or to give it up.',
+  built: 'Standing: {list}.',
+  bare: 'Nothing is built here yet.',
+  facing: 'Facing the tile at {x}, {y}.',
+  off: 'Face a tile inside the cleared ground to build there.',
+  giveUp: 'Give up this outpost',
+  sure: 'Tap again to give it up',
+  warn: 'You get back every material you built with, and everything kept here. Animals move to another pen of yours, or go back for what they cost. The coin is not paid back: {coin} in all. Workers here stop.',
 } as const;

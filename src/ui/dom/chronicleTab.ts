@@ -31,6 +31,7 @@ import { chronicleLines } from '../menu/singularModel';
 import { writingPage } from './writingPage';
 import { loreOf } from '../../sim/lore';
 import { LATE_PAGES } from './latePages';
+import { siteRows } from './siteRows';
 import { button, pageTabs, whereParts, type MenuHost, type SheetSpec } from './menuHost';
 import {
   el,
@@ -108,6 +109,7 @@ export class ChronicleTab {
       songsView(state, who),
       state.lore,
       state.far && [state.far.furthest, state.far.seen, state.far.read, state.map.waystones],
+      state.far && LATE_PAGES.far?.signature(state, who),
       this.h.deps.settings.get().closedSections,
       this.h.deps.settings.get().menuViews,
       open ? open.id : '',
@@ -147,7 +149,7 @@ export class ChronicleTab {
   }
 
   private far(body: HTMLElement): void {
-    LATE_PAGES.far?.(this.h, body);
+    LATE_PAGES.far?.page(this.h, body);
   }
 
   private writing(body: HTMLElement): void {
@@ -626,53 +628,7 @@ export class ChronicleTab {
             : HOME_S.offLand,
         ),
       );
-      const ul = el('ul', 'pow-companions');
-      for (const r of hsv.built) {
-        const li = el('li', 'pow-companion-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', r.label),
-          el('span', 'pow-hearts-count', HOME_S.tier.replace('{n}', String(r.tier))),
-        );
-        if (r.raiseCost) {
-          put(li, el('span', 'pow-hearts-next', r.raiseCost));
-          const b = el('button', 'pow-button', r.raiseLabel);
-          b.type = 'button';
-          b.dataset.key = `raise-${r.id}`;
-          b.addEventListener('click', () =>
-            h.deps.send({ type: 'homestead', op: 'upgrade', id: r.id }),
-          );
-          put(li, b);
-        } else put(li, el('span', 'pow-hearts-next', r.raiseLabel));
-        put(ul, li);
-      }
-      for (const o of hsv.options) {
-        const li = el('li', 'pow-companion-row');
-        put(
-          li,
-          el('span', 'pow-hearts-name', o.label),
-          el('span', 'pow-hearts-count', o.have),
-          el('span', 'pow-hearts-next', o.cost),
-        );
-        const b = el('button', 'pow-button', HOME_S.build);
-        b.type = 'button';
-        b.dataset.key = `build-${o.kind}${o.station ? `-${o.station}` : ''}`;
-        b.title = o.why ? (HOME_S.denied[o.why] ?? '') : '';
-        b.addEventListener('click', () => {
-          if (hsv.ahead)
-            h.deps.send({
-              type: 'homestead',
-              op: 'build',
-              kind: o.kind,
-              x: hsv.ahead.x,
-              y: hsv.ahead.y,
-              ...(o.station ? { station: o.station } : {}),
-            });
-        });
-        put(li, b);
-        put(ul, li);
-      }
-      put(body, header(HOME_S.title), wrap, ul);
+      put(body, header(HOME_S.title), wrap, siteRows(h, hsv));
     }
   }
 

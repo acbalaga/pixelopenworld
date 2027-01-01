@@ -1,3 +1,5 @@
+import { FARMING } from '../../src/content/balance/farming';
+import { HUSBANDRY } from '../../src/content/balance/husbandry';
 import { TECHNIQUES } from '../../src/content/combat/techniques';
 import { RECIPES } from '../../src/content/items/recipes';
 import { REQUESTS } from './content';
@@ -135,6 +137,18 @@ export function tamper(
     next.ledger = structuredClone(s.ledger);
   }
   return next;
+}
+
+/**
+ * Takes off what schema 80 added to farms and homesteads (POW-M11-06B): the claims, and the plots and pens of
+ * outposts, so that the hash of an older save can be checked.
+ */
+export function withoutClaims(s: SimState): SimState {
+  s.farm.plots.length = FARMING.outpost.first;
+  s.husbandry.pens.length = HUSBANDRY.outpost.first;
+  delete (s.homestead as { claims?: unknown }).claims;
+  delete (s.homestead as { gone?: unknown }).gone;
+  return s;
 }
 
 /**

@@ -9,14 +9,22 @@ const RETRY_MS = 15_000;
  */
 export async function loadLateText(): Promise<void> {
   try {
-    const [text, tally, far] = await Promise.all([
+    const [text, tally, far, road, roads] = await Promise.all([
       import('../content/late'),
       import('../ui/dom/tallyPage'),
       import('../ui/dom/farPage'),
+      import('../ui/dom/caravanPage'),
+      import('../ui/menu/caravanModel'),
     ]);
     text.bringLateText();
     LATE_PAGES.tally = { page: tally.tallyPage, sheet: tally.tallySheet };
-    LATE_PAGES.far = far.farPage;
+    LATE_PAGES.far = { page: far.farPage, signature: far.farSignature };
+    LATE_PAGES.caravans = {
+      page: road.caravanPage,
+      signature: road.caravanSignature,
+      shown: roads.caravansShown,
+      reset: road.resetCaravan,
+    };
   } catch {
     setTimeout(() => void loadLateText(), RETRY_MS);
   }

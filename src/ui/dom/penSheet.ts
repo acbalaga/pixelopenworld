@@ -2,6 +2,7 @@ import { HUSBANDRY } from '../../content/balance/husbandry';
 import { ITEMS } from '../../content/items';
 import { ITEM_STRINGS } from '../../content/strings/items';
 import { ANIMAL_NAMES, PEN_STRINGS as S, moodWord } from '../../content/strings/husbandry';
+import { penTitle } from '../menu/homesteadModel';
 import type { Command } from '../../sim/kernel/commands';
 import { heartsOf, penLeased, settlePen, troughCap } from '../../sim/husbandry';
 import type { Pen } from '../../sim/penState';
@@ -157,7 +158,7 @@ export class PenSheet {
     }
 
     const sheet = detailSheet({
-      title: S.title.replace('{n}', String(pen + 1)),
+      title: penTitle(state, pen),
       extra,
       actions,
       onClose: () => this.close(),

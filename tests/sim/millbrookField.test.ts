@@ -58,9 +58,11 @@ function sow(s: SimState, me: number, plot: number, crop: string): void {
 const coin = (s: SimState, me: number): number => s.entities.comps.avatar[me]!.coin;
 
 describe('the Millbrook field: plots and soil', () => {
-  it("a new farm has forty plots: the reeve's at soil 1, Millbrook's, the gardens' and the homestead's at soil 2, none leased", () => {
+  it("a new farm has sixty-four plots: the reeve's at soil 1, and Millbrook's, the gardens', the homestead's and the outposts' at soil 2, none leased", () => {
     const farm = newFarm();
-    expect(farm.plots).toHaveLength(F.plots + M.plots + F.garden.plots + F.homestead.plots);
+    expect(farm.plots).toHaveLength(
+      F.plots + M.plots + F.garden.plots + F.homestead.plots + F.outpost.plots,
+    );
     farm.plots.forEach((p, i) => {
       expect(p.soil, `plot ${i}`).toBe(i < M.first ? F.soilStart : M.soilStart);
       expect(p.paidUntil).toBe(0);

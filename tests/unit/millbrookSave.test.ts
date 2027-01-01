@@ -1,3 +1,4 @@
+import { TOTAL_PLOTS } from '../../src/sim/farmState';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -95,7 +96,7 @@ describe('the save (M6-25)', () => {
     const at40 = migrate(await decode(), MIGRATIONS, 40);
     expect(at40.schema).toBe(40);
     const s = deserializeState(at40.sim);
-    expect(s.farm.plots).toHaveLength(F.plots + M.plots + F.garden.plots + F.homestead.plots);
+    expect(s.farm.plots).toHaveLength(TOTAL_PLOTS);
     for (const p of s.farm.plots.slice(M.first)) expect(p).toEqual(newPlot(M.soilStart));
     // The reeve's field came through as it was: the fixture leased two plots.
     expect(s.farm.plots[0]!.paidUntil).toBeGreaterThan(0);

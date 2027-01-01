@@ -8,6 +8,8 @@ export const HUSBANDRY = {
   pens: 2,
   /** The homestead's pens (POW-M6-08) follow the reeve's two in the list: the same rules, no lease. */
   homestead: { first: 2, count: 4 },
+  /** The pens of claimed outposts (POW-M11-06B): one to a claim, after the homestead's. */
+  outpost: { first: 6, perClaim: 1, count: 3 },
   perPen: 4,
   /** The pen lease, per pen per in-game week, paid ahead. An expired lease pauses the pen. */
   lease: { weekly: 15, weekDays: 7, maxWeeks: 4 },

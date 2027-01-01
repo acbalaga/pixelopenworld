@@ -33,6 +33,9 @@ import { friendAskNow } from '../sim/chat/engine';
 import { makeFriends, remember } from '../sim/travelers/social';
 import { HOMESTEAD, HOUSING } from '../content/balance/housing';
 import { FARMING } from '../content/balance/farming';
+import { stoneKey } from '../content/world/waystones';
+import { UNWRITTEN } from '../content/world/unwritten/region';
+import { farSim } from '../sim/far/hook';
 import { build, grantDeed } from '../sim/homestead';
 import { PLAYER_SHOP as SHOP } from '../content/balance/shop';
 import { ceilOf, fairOf, today } from '../sim/shop';
@@ -121,6 +124,8 @@ export interface PowDevApi {
   stageHearts(): void;
   /** Dev only (M6-08): the deed, a purse and materials, then the land built out: `full` fills every cap, else a few of each. Puts the avatar on the land. */
   stageHomestead(full: boolean): void;
+  /** Mends the Waystone of the outpost the player stands at, and gives the coin and goods to claim it. */
+  stageOutpost(): void;
   /** Dev only (M6-06): owns a ram and a moorhound; brings one out, riding it or not (POW-M6-06). */
   stageCompanion(kind: 'ram' | 'moorhound', ride: boolean): void;
   /**
@@ -379,6 +384,16 @@ export function installSliceHooks(ctx: SliceHookContext): void {
         pos.x = ((S.x + 4) * 16 + 8) * 256;
         pos.y = (S.y + 12) * 16 * 256;
       }
+    },
+    stageOutpost() {
+      const here = farSim(state)?.claims.here(state, who);
+      if (here) state.map.waystones.push(stoneKey(UNWRITTEN, here.id));
+      const inv = getComp(state.entities, who, 'inventory');
+      if (inv) while (inv.slots.length < 60) inv.slots.push(null);
+      earnCoin(state, who, 60_000, 'seed');
+      for (const k of ['plot', 'store', 'workshop', 'pen'] as const)
+        for (const [item, n] of Object.entries(HOMESTEAD.kinds[k].tiers[0]!.items))
+          give(state, who, item, n * 4, 'start');
     },
     stageCompanion(kind, ride) {
       const tm = state.taming;

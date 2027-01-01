@@ -94,7 +94,9 @@ export function settle(state: SimState, fromTrusted: number, toTrusted: number):
       activity: r.activity,
       units: out.units,
       items: out.items,
-      coin: Object.entries(out.items).reduce((n, [i, q]) => n + (ITEMS[i]?.value ?? 0) * q, 0),
+      coin:
+        out.coin ??
+        Object.entries(out.items).reduce((n, [i, q]) => n + (ITEMS[i]?.value ?? 0) * q, 0),
       xp: out.xp,
       stop: r.state,
     };

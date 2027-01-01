@@ -24,6 +24,7 @@ import { Solid } from './world/chunk';
 import { emit } from './kernel/events';
 import { next } from './kernel/rng';
 import { spendCoin } from './ledger';
+import { builtAs } from './sites';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
 import type { Plot } from './farmState';
@@ -192,9 +193,9 @@ export function soilMaxOf(i: number, state?: SimState): number {
   const f = fieldOf(i);
   if (f === 'millbrook') return F.millbrook.soilMax;
   if (f === 'garden') return F.garden.soilMax;
-  // A homestead plot reaches as far as its tier allows (POW-M6-08).
+  // A plot the player built reaches as far as its tier allows (POW-M6-08).
   if (f === 'homestead') {
-    const b = state?.homestead.built.find((x) => x.kind === 'plot' && x.ref === i);
+    const b = state && builtAs(state, 'plot', i);
     return HOMESTEAD.tierSoilMax[(b?.tier ?? 1) - 1] ?? F.soilMax;
   }
   return F.soilMax;

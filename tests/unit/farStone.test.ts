@@ -82,7 +82,9 @@ describe('the Waystones of the Unwritten (POW-M11-06)', () => {
     bot.use(FAR_FIXTURE.stone);
     expect(bot.isOpen(FAR_FIXTURE.stone)).toBe(true);
     expect(has(bot)).toEqual([0, 0]);
-    expect(told).toContain(`${quiet.name} is mended. It is on your map now.`);
+    expect(told).toContain(
+      `${quiet.name} is mended. It is on your map now, and you can claim it on the Unwritten's page of the Chronicle.`,
+    );
     expect(bot.s.map.waystones).toEqual([`${UNWRITTEN}:${quiet.id}`]);
     const v = view(bot.s, bot.me);
     expect(v.places.map((p) => p.name)).toContain(quiet.name);

@@ -27,6 +27,7 @@ import {
 } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
 import { LOOK, plainFor } from '../support/saves';
+import { TOTAL_PLOTS } from '../../src/sim/farmState';
 
 /** The house and the save (POW-M6-13): schema 41 to 42, a furnished layout through every path. */
 const T = 16;
@@ -132,9 +133,7 @@ describe('schema 41 to 42 (POW-M6-13)', () => {
     const s = deserializeState(at42.sim);
     expect(s.home.house).toBe(0);
     expect(s.home.visit).toBeNull();
-    expect(s.farm.plots).toHaveLength(
-      F.plots + F.millbrook.plots + F.garden.plots + F.homestead.plots,
-    );
+    expect(s.farm.plots).toHaveLength(TOTAL_PLOTS);
     for (let k = 0; k < F.garden.plots; k++)
       expect(s.farm.plots[F.garden.first + k]!.paidUntil).toBe(0);
     s.farm.plots.length = F.plots + F.millbrook.plots;

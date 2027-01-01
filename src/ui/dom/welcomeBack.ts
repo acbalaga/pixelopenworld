@@ -46,8 +46,11 @@ export function welcomeLines(
         .replace(/^\w+[:.]/, '')
         .replace(/^(node|recipe)\./, '')
         .replace(/_/g, ' ') ?? w.activity;
-    let line = fill(w.units > 0 ? W.row : W.rowNone, { name: w.name || '?', what, units: w.units });
-    const stop = W.stops[w.stop];
+    const road = w.activity === 'caravan';
+    const row = road ? (w.units > 0 ? W.caravan : W.caravanNone) : w.units > 0 ? W.row : W.rowNone;
+    const { units, coin } = w;
+    let line = fill(row, { name: w.name || '?', what, units, coin });
+    const stop = road && w.stop === 'waitingInputs' ? W.noLoad : W.stops[w.stop];
     if (stop) line += ` ${fill(stop, { why: nameOf(w.reason ?? '') })}`;
     out.push(line.trim());
   }

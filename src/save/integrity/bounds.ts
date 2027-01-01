@@ -15,6 +15,8 @@ import { HOMESTEAD } from '../../content/balance/housing';
 import { HUSBANDRY } from '../../content/balance/husbandry';
 import { CROP_LIST } from '../../content/farming/crops';
 import { cropUnits, giantQty } from '../../sim/farming';
+import { TOTAL_PLOTS } from '../../sim/farmState';
+import { TOTAL_PENS } from '../../sim/penState';
 
 /**
  * Every bound the validator uses, as a named constant with its derivation. Bounds come from
@@ -385,13 +387,10 @@ const ROUNDS_PER_WINDOW = 3;
 export const HAND_UNITS_MAX: Readonly<Record<string, number>> = {
   gather: GATHER_ITEMS_PER_SECOND * WINDOW_SECONDS,
   craft: COOK_EVENTS_PER_SECOND * WINDOW_SECONDS,
-  farm:
-    (FARMING.plots + FARMING.millbrook.plots + FARMING.garden.plots + FARMING.homestead.plots) *
-    HARVEST_BOUND.perHarvest *
-    ROUNDS_PER_WINDOW,
+  farm: TOTAL_PLOTS * HARVEST_BOUND.perHarvest * ROUNDS_PER_WINDOW,
   /** A pen gives everything that waits in it at once: up to `readyDays` of two batches an animal. */
   pens:
-    (HUSBANDRY.pens + HUSBANDRY.homestead.count) *
+    TOTAL_PENS *
     HUSBANDRY.perPen *
     HUSBANDRY.readyDays *
     2 *

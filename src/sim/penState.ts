@@ -51,8 +51,8 @@ export interface HusbandryState {
   pens: Pen[];
 }
 
-/** Pens in all: the reeve's two, then the homestead's four (POW-M6-08). */
-export const TOTAL_PENS = H.pens + H.homestead.count;
+/** Pens in all: the reeve's two, the homestead's four (POW-M6-08), then the outposts' (POW-M11-06B). */
+export const TOTAL_PENS = H.pens + H.homestead.count + H.outpost.count;
 
 export function newPen(): Pen {
   return {

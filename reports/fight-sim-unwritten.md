@@ -8,19 +8,19 @@ Builds that do better against a harder tier (past 5 points of noise): none.
 
 | Met | Tier 8 | Tier 9 | Tier 10 |
 | --- | --- | --- | --- |
-| One | 0% (4.1 s) | 0% (5.2 s) | 1% (6.9 s) |
-| Two | - | 23% (9.9 s) | 41% (12.7 s) |
-| Three | - | - | 70% (17.4 s) |
-| One of the two great ones | 5% (22.0 s) | 14% (29.0 s) | 33% (38.3 s) |
+| One | 0% (4.1 s) | 0% (5.2 s) | 1% (6.8 s) |
+| Two | - | 23% (9.7 s) | 40% (12.5 s) |
+| Three | - | - | 70% (16.6 s) |
+| One of the two great ones | 5% (22.0 s) | 14% (29.0 s) | 33% (38.2 s) |
 
 ## Rank 100
 
 | Met | Tier 8 | Tier 9 | Tier 10 |
 | --- | --- | --- | --- |
-| One | 0% (3.5 s) | 0% (4.4 s) | 1% (5.7 s) |
-| Two | - | 13% (8.3 s) | 31% (10.8 s) |
-| Three | - | - | 61% (14.6 s) |
-| One of the two great ones | 2% (17.1 s) | 9% (23.4 s) | 18% (30.8 s) |
+| One | 0% (3.4 s) | 0% (4.3 s) | 1% (5.6 s) |
+| Two | - | 13% (8.2 s) | 30% (10.7 s) |
+| Three | - | - | 61% (14.1 s) |
+| One of the two great ones | 2% (17.1 s) | 9% (23.3 s) | 18% (30.6 s) |
 
 ## Fights lost at tier 10, by build
 
@@ -31,7 +31,7 @@ Builds that do better against a harder tier (past 5 points of noise): none.
 | Heavy Arms (maul) | 0% | 47% | 88% | 68% | 0% | 33% | 75% | 35% |
 | Archery (bow) | 0% | 23% | 57% | 0% | 0% | 12% | 43% | 0% |
 | Unarmed (cloth wraps) | 0% | 66% | 93% | 53% | 0% | 49% | 89% | 3% |
-| Ember (fire) | 4% | 34% | 61% | 0% | 3% | 31% | 55% | 3% |
+| Ember (fire) | 4% | 30% | 55% | 0% | 3% | 26% | 52% | 3% |
 | Tide (water) | 3% | 45% | 77% | 18% | 1% | 36% | 65% | 18% |
 | Stone (earth) | 1% | 40% | 56% | 60% | 0% | 31% | 48% | 55% |
 
@@ -40,21 +40,21 @@ Builds that do better against a harder tier (past 5 points of noise): none.
 | Creature | Tier 8 | Tier 9 | Tier 10 |
 | --- | --- | --- | --- |
 | Mist Heron | 0% (3.6 s) | 0% (4.7 s) | 1% (6.1 s) |
-| Bog Walker | 0% (4.8 s) | 0% (6.4 s) | 1% (8.4 s) |
+| Bog Walker | 0% (4.7 s) | 0% (6.4 s) | 1% (8.3 s) |
 | Drift Hound | 0% (3.7 s) | 0% (4.6 s) | 0% (5.8 s) |
-| Pillar Lizard | 0% (3.9 s) | 0% (4.9 s) | 1% (6.6 s) |
-| Waste Strider | 0% (4.7 s) | 1% (5.7 s) | 1% (7.3 s) |
-| Grass Cat | 0% (3.6 s) | 1% (4.3 s) | 1% (5.6 s) |
+| Pillar Lizard | 0% (3.9 s) | 0% (4.8 s) | 1% (6.6 s) |
+| Waste Strider | 0% (4.7 s) | 1% (5.7 s) | 1% (7.2 s) |
+| Grass Cat | 0% (3.5 s) | 1% (4.2 s) | 1% (5.6 s) |
 | Great Crane | 0% (3.7 s) | 0% (4.5 s) | 0% (5.8 s) |
-| Trunk Crawler | 0% (4.4 s) | 0% (5.5 s) | 1% (7.9 s) |
-| Mud Toad | 0% (4.2 s) | 0% (5.4 s) | 1% (7.1 s) |
-| Vent Crab | 0% (4.9 s) | 0% (7.2 s) | 3% (9.5 s) |
-| Fell Bear | 6% (21.3 s) | 15% (27.5 s) | 33% (36.8 s) |
+| Trunk Crawler | 0% (4.4 s) | 0% (5.5 s) | 1% (7.8 s) |
+| Mud Toad | 0% (4.2 s) | 0% (5.3 s) | 1% (7.0 s) |
+| Vent Crab | 0% (4.9 s) | 0% (7.1 s) | 3% (9.5 s) |
+| Fell Bear | 6% (21.2 s) | 15% (27.4 s) | 33% (36.4 s) |
 | Stonebark | 4% (22.7 s) | 14% (30.8 s) | 34% (39.8 s) |
-| Peatman | 0% (3.8 s) | 0% (4.9 s) | 0% (6.4 s) |
-| Rime Wolf | 0% (3.6 s) | 0% (4.4 s) | 0% (5.7 s) |
-| Glass Scorpion | 0% (4.4 s) | 0% (5.8 s) | 3% (8.2 s) |
-| Gargoyle | 0% (4.2 s) | 0% (5.6 s) | 2% (7.5 s) |
+| Peatman | 0% (3.8 s) | 0% (4.8 s) | 0% (6.4 s) |
+| Rime Wolf | 0% (3.6 s) | 0% (4.3 s) | 0% (5.7 s) |
+| Glass Scorpion | 0% (4.4 s) | 0% (5.7 s) | 3% (7.8 s) |
+| Gargoyle | 0% (4.1 s) | 0% (5.5 s) | 2% (7.4 s) |
 
 ## Twists at tier 10, at rank 70
 
@@ -62,11 +62,11 @@ The Continent's four, as they are and with the twist.
 
 | Twist | Met | Plain | Twisted |
 | --- | --- | --- | --- |
-| Old | 1 | 1% (6.7 s) | 2% (9.2 s) |
-| Paired | 2 | 37% (12.8 s) | 37% (12.8 s) |
+| Old | 1 | 1% (6.7 s) | 2% (9.1 s) |
+| Paired | 2 | 36% (12.6 s) | 36% (12.6 s) |
 | Loud | 1 | 1% (6.7 s) | 1% (6.7 s) |
-| Shelled | 1 | 1% (6.7 s) | 1% (9.0 s) |
+| Shelled | 1 | 1% (6.7 s) | 1% (8.8 s) |
 | Restless | 1 | 1% (6.7 s) | 0% (6.7 s) |
 | Bright | 1 | 1% (6.7 s) | 1% (6.7 s) |
-| Thieving | 1 | 1% (6.7 s) | 1% (6.8 s) |
+| Thieving | 1 | 1% (6.7 s) | 1% (6.7 s) |
 | Buried | 1 | 1% (6.7 s) | 1% (6.7 s) |

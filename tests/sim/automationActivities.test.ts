@@ -79,7 +79,7 @@ function rig(key: string, seed = 5): Rig {
       const pen = newPen();
       pen.kind = ANIMALS[0]!.id;
       pen.animals.push({} as never);
-      s.husbandry.pens.push(pen);
+      s.husbandry.pens[0] = pen;
     }
   }
   return { s, me, worker: a.workers[0]!.id, key, place };

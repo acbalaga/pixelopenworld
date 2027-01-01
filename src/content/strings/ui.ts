@@ -22,7 +22,7 @@ export const UI_STRINGS = {
     label: 'Pages',
     character: { gear: 'Gear', paths: 'Paths' },
     social: { friends: 'Friends', events: 'Events', rankings: 'Rankings' },
-    routines: { workers: 'Workers', tactics: 'Tactics', patrol: 'Patrol' },
+    routines: { workers: 'Workers', tactics: 'Tactics', patrol: 'Patrol', caravans: 'Caravans' },
     system: {
       screen: 'Screen',
       controls: 'Controls',
@@ -586,6 +586,8 @@ export const UI_STRINGS = {
     title: 'Storage',
     bag: 'Bag',
     chest: 'Chest',
+    /** What an outpost's own storehouse holds (POW-M11-06B). */
+    inStore: 'Kept here',
     close: 'Close',
     toChest: 'Store',
     toBag: 'Take',

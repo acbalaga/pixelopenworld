@@ -1,3 +1,5 @@
+import { FARMING } from '../../balance/farming';
+import { HUSBANDRY } from '../../balance/husbandry';
 import { FAR_FINDS as F, FAR_STONE, FAR_VENT, FAR_WIND } from '../../balance/unwritten';
 import { NODES } from '../../items/recipes';
 import type { FixtureDef } from '../fixtures';
@@ -101,6 +103,15 @@ export const FAR_FIXTURES: readonly FixtureDef[] = [
     ...{ type: 'portal', sprite: 'prop.uc_stair_down', flat: true, far: 'down' },
   },
   { kind: FAR_FIXTURE.up, type: 'portal', sprite: 'prop.uc_stair_up', far: 'up' },
+  // What the player builds on a claimed outpost (POW-M11-06B), by the rules of the homestead's: the same
+  // kinds of thing, for the plots and pens that are the outposts'. Never placed by the map.
+  ...Array.from({ length: FARMING.outpost.plots }, (_, k): FixtureDef => ({
+    ...{ kind: `fixture.far_plot_${k}`, type: 'plot', plot: FARMING.outpost.first + k },
+  })),
+  ...Array.from({ length: HUSBANDRY.outpost.count }, (_, k): FixtureDef => ({
+    ...{ kind: `fixture.far_pen_${k}`, type: 'pen', pen: HUSBANDRY.outpost.first + k },
+  })),
+  { kind: 'fixture.far_store', type: 'storage', sprite: 'prop.chest', size: 14 },
   // The signs that can be seen from far off have nothing on the ground: the land's own view draws them.
   { kind: FAR_FIXTURE.smoke, type: 'decor' },
   { kind: FAR_FIXTURE.birds, type: 'decor' },

@@ -7,6 +7,7 @@ import { MIGRATIONS, migrate } from '../../src/save/migrations';
 import { CURRENT_SCHEMA, type SavePlain } from '../../src/save/types';
 import { newAutomation, newPatrol } from '../../src/sim/automationState';
 import { deserializeState, hashState, serializeState } from '../../src/sim/state';
+import { withoutClaims } from '../support/saves';
 
 /** Automation and the save (POW-M7-02): schema 47 saves gain an empty automation section. */
 describe('the save', () => {
@@ -23,7 +24,7 @@ describe('the save', () => {
     const s = deserializeState(at48.sim);
     expect(s.automation).toEqual(newAutomation());
     delete (s as { automation?: unknown }).automation;
-    expect(hashState(s)).toBe(f.expectedHash);
+    expect(hashState(withoutClaims(s))).toBe(f.expectedHash);
   });
 
   it('reaches the current schema and passes every integrity layer', async () => {
@@ -69,7 +70,7 @@ describe('the save, clerk to worker', () => {
     expect(s.automation.routines[0]).toMatchObject({ activity: 'sell', place: 'stall' });
     expect(s.shop.clerk).toBe(9);
     delete (s as { automation?: unknown }).automation;
-    expect(hashState(s)).toBe(f.expectedHash);
+    expect(hashState(withoutClaims(s))).toBe(f.expectedHash);
   });
 });
 
@@ -89,9 +90,10 @@ describe('the save, worker time', () => {
       sleep: null,
       tactics: { rules: [] },
       patrol: newPatrol(),
+      wants: {},
     });
     delete (s as { automation?: unknown }).automation;
-    expect(hashState(s)).toBe(f.expectedHash);
+    expect(hashState(withoutClaims(s))).toBe(f.expectedHash);
   });
 });
 
@@ -111,9 +113,10 @@ describe('the save, sleep', () => {
       sleep: null,
       tactics: { rules: [] },
       patrol: newPatrol(),
+      wants: {},
     });
     delete (s as { automation?: unknown }).automation;
-    expect(hashState(s)).toBe(f.expectedHash);
+    expect(hashState(withoutClaims(s))).toBe(f.expectedHash);
   });
 });
 
@@ -127,9 +130,14 @@ describe('the save, tactics', () => {
     expect(f.plain.schema).toBe(51);
     const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
     const s = deserializeState(migrate(plain, MIGRATIONS, 52).sim);
-    expect(s.automation).toEqual({ ...f.automation, tactics: { rules: [] }, patrol: newPatrol() });
+    expect(s.automation).toEqual({
+      ...f.automation,
+      tactics: { rules: [] },
+      patrol: newPatrol(),
+      wants: {},
+    });
     delete (s as { automation?: unknown }).automation;
-    expect(hashState(s)).toBe(f.expectedHash);
+    expect(hashState(withoutClaims(s))).toBe(f.expectedHash);
   });
 
   it('a saved set comes back from a save', () => {
@@ -150,9 +158,9 @@ describe('the save, patrol', () => {
     expect(f.plain.schema).toBe(52);
     const plain = await new JsonCodec().decode(new TextEncoder().encode(JSON.stringify(f.plain)));
     const s = deserializeState(migrate(plain, MIGRATIONS, 53).sim);
-    expect(s.automation).toEqual({ ...f.automation, patrol: newPatrol() });
+    expect(s.automation).toEqual({ ...f.automation, patrol: newPatrol(), wants: {} });
     delete (s as { automation?: unknown }).automation;
-    expect(hashState(s)).toBe(f.expectedHash);
+    expect(hashState(withoutClaims(s))).toBe(f.expectedHash);
   });
 
   it('a running Patrol and its kills come back from a save', () => {

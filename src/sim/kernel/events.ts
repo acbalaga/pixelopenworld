@@ -548,6 +548,12 @@ export type SimEvent =
   | { type: 'deedGiven'; who: number }
   | { type: 'homeBuilt'; who: number; id: number; kind: string; tier: number }
   | { type: 'homeDenied'; who: number; why: string }
+  /** An outpost was claimed, and its chunk cleared; or given up (POW-M11-06B). */
+  | { type: 'outpostClaimed'; who: number; outpost: string; cx: number; cy: number }
+  | { type: 'outpostLeft'; who: number; outpost: string }
+  /** A caravan came to the end of its road, and what it sold there (POW-M11-09); or could not be sent. */
+  | { type: 'caravanIn'; who: number; routine: number; to: string; coin: number }
+  | { type: 'caravanDenied'; who: number; why: string }
   /** The fair (M6-10): welcomed, entered, placed, a ribbon, bought, refused, the race, the bracket, the fair over. */
   | { type: 'fairAttended'; who: number }
   | { type: 'fairEntered'; who: number; contest: string }

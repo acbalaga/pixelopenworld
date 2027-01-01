@@ -24,6 +24,8 @@ import {
   growthNow,
   soilMaxOf,
 } from '../../src/sim/farming';
+import { TOTAL_PLOTS } from '../../src/sim/farmState';
+import { TOTAL_PENS } from '../../src/sim/penState';
 import { seasonOf } from '../../src/sim/time';
 import {
   build,
@@ -514,12 +516,10 @@ describe('the save', () => {
     const at46 = migrate(plain, MIGRATIONS, 46);
     expect(at46.schema).toBe(46);
     const s = deserializeState(at46.sim);
-    expect(s.homestead).toEqual({ deed: false, next: 1, built: [] });
-    expect(s.farm.plots).toHaveLength(
-      F.plots + F.millbrook.plots + F.garden.plots + F.homestead.plots,
-    );
+    expect(s.homestead).toEqual({ deed: false, next: 1, built: [], claims: [], gone: 0 });
+    expect(s.farm.plots).toHaveLength(TOTAL_PLOTS);
     for (const p of s.farm.plots.slice(F.homestead.first)) expect(p.paidUntil).toBe(0);
-    expect(s.husbandry.pens).toHaveLength(HB.pens + HB.homestead.count);
+    expect(s.husbandry.pens).toHaveLength(TOTAL_PENS);
     delete (s as { homestead?: unknown }).homestead;
     delete (s as { festival?: unknown }).festival;
     delete (s as { perform?: unknown }).perform;
