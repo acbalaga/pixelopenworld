@@ -494,7 +494,8 @@ export function finishCraft(state: SimState, who: EntityId): void {
           emit(state.events, { type: 'itemGained', who, item: u, qty: 1 });
   recordCraft(state, recipe.id);
   if (s.source === 'manual')
-    recordManual(state, who, `craft:${recipe.id}`, { units: recipe.qty, q, proof: false });
+    // One craft, however many it makes: that is the unit a Routine works in too.
+    recordManual(state, who, `craft:${recipe.id}`, { units: 1, q, proof: false });
   if (q === 3) {
     const l = state.ledger.masterworks;
     l[recipe.result] = (l[recipe.result] ?? 0) + recipe.qty;

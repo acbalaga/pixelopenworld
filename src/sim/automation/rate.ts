@@ -14,7 +14,7 @@ import type { SimState } from '../state';
 const windowOf = (tick: number): number => Math.floor(tick / A.rate.windowTicks);
 
 /** Units per 1000 hours of a window that held `u` units. */
-const perKilohour = (u: number): number =>
+export const perKilohour = (u: number): number =>
   Math.round((u * A.hourTicks * 1000) / A.rate.windowTicks);
 
 /**
