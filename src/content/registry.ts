@@ -52,6 +52,8 @@ export interface RegionPack {
     /** In their saved order: place indices are saved, so a pack only ever appends. */
     defs: Table<PlaceDef>;
     spots: Table<PlaceSpot>;
+    /** The ways between the crowd's places (POW-M12-16): the two joined, then the bends, as `x,y`. */
+    ways?: readonly string[];
   };
   pois: {
     defs: Table<PoiDef>;
@@ -369,6 +371,8 @@ export const partnerGiftTable = (): Table<{ item: string; qty: number }> =>
 
 export const findPlace = (id: string): PlaceDef | undefined => places.find(id);
 export const placeTable = (): Table<PlaceDef> => loaded(places.all);
+/** The ways between a land's places, or none when its pack is not loaded. */
+export const waysOf = (region: string): readonly string[] => packs.get(region)?.places.ways ?? [];
 export const findPlaceSpot = (id: string): PlaceSpot | undefined => placeSpots.find(id);
 
 // ---- POIs ----

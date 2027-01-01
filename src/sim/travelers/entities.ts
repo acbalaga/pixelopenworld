@@ -38,8 +38,9 @@ import { PLACE_LIST, SKILL_LIST } from './lists';
 import { localMinute } from './schedule';
 import { recentMemory, tierNow } from './social';
 import { FLAG } from '../../content/travelers/types';
-import { findPath, type Tile } from './path';
+import { findPath, openLine, type Tile } from './path';
 import type { TravelerIdentity } from './types';
+import { bendAt, pointOn, tripBetween, type Way } from './ways';
 import { hash01 } from './dice';
 
 /**
@@ -76,6 +77,12 @@ export interface TravelerEnt {
   path: Tile[];
   pi: number;
   goalKey: string;
+  /** The way being walked and the bend walked to (POW-M12-16), or null off one. */
+  way: Way | null;
+  bend: number;
+  /** Ticks left of a step to one side, round somebody in the road, and how often it took one here. */
+  aside: number;
+  tries: number;
   /** Ticks without progress toward a goal, and ticks spent standing still. */
   stuck: number;
   still: number;
@@ -135,6 +142,12 @@ function focusPx(place: number): { x: number; y: number } | null {
   return f ? { x: f[0] * TILE + 8, y: f[1] * TILE + 8 } : null;
 }
 
+/** How much of a way is walked, 0 to 1. Those who set out together keep a step or two apart. */
+function shareOf(slot: number, d: Doing, way: Way): number {
+  const gap = ((slot % 4) * 1.3) / Math.max(1, way.tiles);
+  return Math.min(1, Math.max(0, 1 - d.eta / d.total - gap));
+}
+
 /** Where a Traveler is expected to be now, from its life and what it is doing (px). */
 export function expectedPx(
   state: SimState,
@@ -154,6 +167,9 @@ export function expectedPx(
   if (d && d.eta === 0 && d.place === PLACE_LIST.indexOf(PIT.place) && hallActive(state))
     return hallStand(state, slot) ? hallDoorPx() : null;
   if (d && d.eta > 0 && d.total > 0) {
+    const trip = tripBetween(d.from, d.place);
+    if (trip === 'stone') return null;
+    if (trip && trip !== 'near') return pointOn(trip, shareOf(slot, d, trip));
     const a = standPx(slot, d.from);
     const b = standPx(slot, d.place);
     if (a && b) {
@@ -234,6 +250,10 @@ export function newEnt(slot: number): TravelerEnt {
     path: [],
     pi: 0,
     goalKey: '',
+    way: null,
+    bend: 0,
+    aside: 0,
+    tries: 0,
     stuck: 0,
     still: 0,
     work: '',
@@ -352,7 +372,9 @@ export function demote(
   const d = crowd.doing[slot];
   const pos = state.entities.comps.pos[id];
   if (d) {
-    if (d.eta > 0 && why === 'range' && pos) {
+    const trip = d.eta > 0 ? tripBetween(d.from, d.place) : null;
+    // On a way the abstract clock is the entity's own: both keep to the same line at the same pace.
+    if (d.eta > 0 && why === 'range' && pos && (trip === null || trip === 'near')) {
       // Still on the road: the abstract trip picks up with the minutes left from here.
       const dest = standPx(slot, d.place);
       if (dest) {
@@ -390,6 +412,23 @@ export function logoutEntity(state: SimState, crowd: Crowd, slot: number): void 
   demote(state, crowd, id, 'logout');
 }
 
+/**
+ * True when where a Traveler should be by now is out of the loaded ring and they are out of the
+ * player's sight (POW-M12-16): the ground they would walk is not there, so they are let go.
+ */
+function goneOn(
+  state: SimState,
+  crowd: Crowd,
+  w: Where,
+  ent: TravelerEnt,
+  x: number,
+  y: number,
+): boolean {
+  if (Math.hypot(x - w.px, y - w.py) < ENTITY.sightPx) return false;
+  const at = expectedPx(state, crowd, ent.slot);
+  return at !== null && !inside(state, w, at.x, at.y, ENTITY.demoteRadius);
+}
+
 /** Checks who should be promoted or demoted. Called every {@link ENTITY.checkTicks} ticks. */
 export function promoteSystem(state: SimState, crowd: Crowd): void {
   const w = whereIsPlayer(state);
@@ -420,7 +459,8 @@ export function promoteSystem(state: SimState, crowd: Crowd): void {
     if (
       !crowd.online[ent.slot] ||
       !p ||
-      !inside(state, w, p.x / SUBPX, p.y / SUBPX, ENTITY.demoteRadius)
+      !inside(state, w, p.x / SUBPX, p.y / SUBPX, ENTITY.demoteRadius) ||
+      goneOn(state, crowd, w, ent, p.x / SUBPX, p.y / SUBPX)
     )
       demote(state, crowd, id, crowd.online[ent.slot] ? 'range' : 'logout');
   }
@@ -515,7 +555,15 @@ function nodeFor(
   return best;
 }
 
-function walkTo(state: SimState, id: EntityId, ent: TravelerEnt, gx: number, gy: number): boolean {
+/** Walks toward a point. `straight`: the line there is known to be open, so no path is looked for. */
+function walkTo(
+  state: SimState,
+  id: EntityId,
+  ent: TravelerEnt,
+  gx: number,
+  gy: number,
+  straight = false,
+): boolean {
   const p = state.entities.comps.pos[id]!;
   const x = p.x / SUBPX;
   const y = p.y / SUBPX;
@@ -526,7 +574,7 @@ function walkTo(state: SimState, id: EntityId, ent: TravelerEnt, gx: number, gy:
     ent.stuck = 0;
     ent.pi = 0;
     ent.path = [];
-    if (grid) {
+    if (grid && !straight && !openLine(grid, x, y, gx, gy)) {
       const path = findPath(
         grid,
         { x: Math.floor(x / TILE), y: Math.floor((y - 1) / TILE) },
@@ -567,6 +615,66 @@ function walkTo(state: SimState, id: EntityId, ent: TravelerEnt, gx: number, gy:
     ent.goalKey = `x${key}`;
     return false;
   }
+  return false;
+}
+
+/**
+ * Walks a way from bend to bend. The line between two bends is open, so only the steps onto the way, and
+ * those round whatever stands on it now, need a path. True when they are at its end.
+ */
+function walkWay(
+  state: SimState,
+  id: EntityId,
+  ent: TravelerEnt,
+  d: Doing,
+  way: Way,
+  x: number,
+  y: number,
+): boolean {
+  const last = way.pts.length - 1;
+  const share = shareOf(ent.slot, d, way);
+  const due = bendAt(way, share);
+  let straight = ent.path.length === 0;
+  const toBend = (n: number): void => {
+    ent.bend = Math.min(last, n);
+    ent.goalKey = '';
+    ent.path = [];
+    ent.tries = 0;
+  };
+  if (ent.way !== way || way.at[ent.bend]! < way.at[due]! - ENTITY.wayLagTiles) {
+    ent.way = way;
+    ent.aside = 0;
+    toBend(due);
+    const on = pointOn(way, share);
+    straight = due > 0 && Math.hypot(on.x - x, on.y - y) < TILE;
+  }
+  const to = way.pts[ent.bend]!;
+  const dx = to.x - x;
+  const dy = to.y - y;
+  const dist = Math.hypot(dx, dy);
+  if (ent.aside > 0) {
+    // Round whoever stands in the road: across the line, one side and then the other.
+    ent.aside--;
+    const k = (ent.tries % 4 < 2 ? 1 : -1) * (ENTITY.speedSubPx / Math.max(1, dist));
+    nudge(state, id, Math.round(-dy * k), Math.round(dx * k));
+    return false;
+  }
+  if (walkTo(state, id, ent, to.x, to.y, straight)) {
+    if (ent.bend >= last) return true;
+    toBend(ent.bend + 1);
+    return false;
+  }
+  const lost = ent.goalKey.startsWith('x');
+  if (!lost && ent.stuck < ENTITY.wayStuckTicks) return false;
+  // Held up. Near enough the bend is as good as at it. Else step aside, or look for a path round.
+  if (ent.bend < last && (lost || dist < TILE * 1.5)) toBend(ent.bend + 1);
+  else if (ent.bend >= last && dist < TILE * 1.5) return true;
+  else if (++ent.tries % 2 === 1) ent.aside = ENTITY.asideTicks;
+  else {
+    ent.goalKey = '';
+    walkTo(state, id, ent, to.x, to.y);
+  }
+  ent.stuck = 0;
   return false;
 }
 
@@ -750,7 +858,7 @@ export const isAsleep = (ent: TravelerEnt): boolean =>
 /** One tick of every promoted Traveler: walk, stand, work, shop, dance, emote, fight. */
 export function entityTick(state: SimState, crowd: Crowd): void {
   const still = allStill(state);
-  for (const [id, ent] of crowd.ents) {
+  for (const [id, ent] of [...crowd.ents]) {
     const f = state.entities.comps.fighter[id];
     const p = state.entities.comps.pos[id];
     if (!f || !p || !state.entities.alive[id]) continue;
@@ -868,7 +976,20 @@ export function entityTick(state: SimState, crowd: Crowd): void {
       emoteTick(state, crowd, ent);
       continue;
     }
-    const arrived = walkTo(state, id, ent, goal.x, goal.y);
+    let arrived: boolean;
+    const trip = d.eta > 0 && ent.talk <= state.tick ? tripBetween(d.from, d.place) : null;
+    if (trip === 'stone') {
+      // No way on foot: off by Waystone, and a shimmer where they stood.
+      crowd.fx.push({ slot: ent.slot, x, y, kind: 'out', t: 0, face: ent.face });
+      crowd.justIn.add(ent.slot);
+      demote(state, crowd, id, 'gone');
+      continue;
+    }
+    if (trip && trip !== 'near') arrived = walkWay(state, id, ent, d, trip, x, y);
+    else {
+      ent.way = null;
+      arrived = walkTo(state, id, ent, goal.x, goal.y);
+    }
     const moving = !arrived && !ent.goalKey.startsWith('x');
     if (moving) {
       ent.mode = 'walk';

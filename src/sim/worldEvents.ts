@@ -192,7 +192,7 @@ function sitePx(site: string): { x: number; y: number } | null {
 }
 
 /**
- * Raid parties of 3 to 5 from friend ties and guildmates, Iron Oath first, among those online in the
+ * Raid parties of 3 to 5 from friend ties and guildmates, Iron Oath first, or else one of whoever is there, among those online in the
  * raid's region when the raid starts. Only saved or seeded inputs go in (schedules, guilds, ties, the slot), so a reload
  * in the middle of a raid forms the same parties again (POW-M6-23). Who is busy is checked when
  * raiders are sent, not here.
@@ -240,6 +240,10 @@ function formParties(
     for (const s of group) taken.add(s);
     parties.push(group);
   }
+  // With no such group in the land, whoever is about goes together (POW-M12-16): a raid used to be
+  // announced and have nobody at it, half the time in Dawnmeadow and nearly always in Ironvale.
+  if (parties.length === 0 && free.length >= RAID.partySize[0])
+    parties.push(free.slice(0, RAID.partySize[1]));
   return parties;
 }
 

@@ -168,6 +168,20 @@ Out of scope: prices that differ by land (after caravans), boards for Ironvale a
 Acceptance: `tests/unit/market.test.ts`: the cap follows the lower price and never falls under the floor, buying and relisting loses, and a dearer listing from before is not flagged. `tests/unit/buyOrders.test.ts`: every town's orders, their keys and tiers. `tests/unit/marketSheets.test.ts`: the search, the cheapest first, a lot over several stacks costs what it says, the time shown is within a fifth of the time played out, take all pays once, clear keeps what is unclaimed, and the three sheets send what they should. The save checks pass after each.
 Follow-ups: none of it has been tried on a phone.
 
+### POW-M12-16 Every land lived in
+
+Size: L Depends: M10 Status: DONE
+Refs: design/07, design/12 (sections 3.1 and 3.2), tech/04-quality (budgets)
+
+Goal: owner, 2027-01-01: "Improve busy-ness of the maps. It seems that most of the NPC players are at Dawnmeadow, spread the population and activity in various places."
+Found: 37% of the days of Travelers from the other lands were sent to Dawnmeadow, and about half of the Travelers on a road stood still, because the path search could not see past the ground around the player.
+Spread: fewer days away from home, in lands that suit their level, and more sessions kept. Dawnmeadow keeps about 20 of an evening. Each other land has 5 to 8 (it had 2 or 3).
+On the roads: 37 waysides over the eight lands, where Travelers hunt, gather, camp and rest. Trips follow the real roads, a player in the way is stepped around, and a Waystone trip ends at the stone.
+Field raids: when no guild or group of friends forms, whoever is about joins.
+Kept: the save's shape, the pace of world chat, the cap of 30 on screen. The Unwritten is left alone.
+Acceptance: `tests/sim/busyLands.test.ts`: every way is open ground end to end, counts per land through a week, beginners stay in low lands, walkers keep walking, caps hold. The crowd's step costs no more than before.
+Follow-ups: only Dawnmeadow and Ironvale have field raids. None of it has been tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

@@ -1,6 +1,7 @@
-import { place as at } from '../../../people/kit';
+import { place as at, waysidePlaces } from '../../../people/kit';
 import type { PlaceDef } from '../../../people/placeTypes';
 import { PLACE_SPOTS } from './placeSpots';
+import { WAYSIDE_SPOTS } from './ways';
 
 /**
  * Where people spend their hours (POW-M4-12, regions/01-dawnmeadow sections 4 and 9). A place is a
@@ -52,8 +53,10 @@ export const PLACES: Readonly<Record<string, PlaceDef>> = Object.fromEntries(
     hearth('gate_n', 'gate_n', false),
     // The woods-edge camp (M6-23), last so the saved place indices of the others hold.
     at('wayside.woods_camp', 'wayside', false),
+    // The waysides out in the land (POW-M12-16), last so the saved place indices hold.
+    ...waysidePlaces(WAYSIDE_SPOTS),
   ].map((p) => {
-    const spot = PLACE_SPOTS[p.id];
+    const spot = PLACE_SPOTS[p.id] ?? WAYSIDE_SPOTS[p.id];
     return [p.id, spot ? { ...p, spot } : p];
   }),
 );
