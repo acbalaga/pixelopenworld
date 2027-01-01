@@ -23,6 +23,7 @@ import { rippling } from '../mireWater';
 import type { SimState } from '../state';
 import { crownBossDone, crownBossTurn } from './bossCrown';
 import { underSim } from '../under/hook';
+import { settle } from '../roof';
 import { desertBossDone, desertBossTurn, type Hands } from './bossDesert';
 
 const TILE = 16;
@@ -129,6 +130,7 @@ function summon(state: SimState, id: EntityId, call: Summon): EntityId[] {
       solid !== 0 ? Math.round(at.x) : x,
       solid !== 0 ? Math.round(at.y) + 8 : y,
     );
+    settle(state, c);
     emit(state.events, { type: 'spawned', id: c, creature: call.creature });
     out.push(c);
   }

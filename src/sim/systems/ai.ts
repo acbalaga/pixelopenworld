@@ -13,6 +13,7 @@ import { dirStep, SUBPX, type Vec } from '../kernel/fixed';
 import { int } from '../kernel/rng';
 import type { Ai, SimState } from '../state';
 import { nudge } from './movement';
+import { outOfRock } from '../roof';
 import { sightBlocked } from '../elements';
 import { TECHNIQUE_BALANCE as TB } from '../../content/balance/techniques';
 import { crowned } from '../combat/knowledge';
@@ -419,6 +420,7 @@ function step(state: SimState, id: EntityId, mayAttack: boolean): void {
   const pos = getComp(state.entities, id, 'pos');
   const pools = getComp(state.entities, id, 'pools');
   const def = ai ? findCreature(ai.creature) : undefined;
+  outOfRock(state, id);
   const me = centerPx(state, id);
   if (!ai || !f || !pos || !pools || !def || !me) return;
   if (f.state === 'dead') return;

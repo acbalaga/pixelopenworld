@@ -16,6 +16,7 @@ import { currentWeather, dayIndex, dayPhase } from '../time';
 import { lowWindow } from '../tide';
 import { spawnTicks } from '../weatherEffects';
 import { keptOff } from '../undercroft';
+import { settle } from '../roof';
 import { farSim } from '../far/hook';
 
 /**
@@ -111,6 +112,7 @@ function spawnOne(
       : spawnCreature(state, def.creature, x, y, id);
     if (def.step) applyStep(state, c, def.step);
     if (def.far) farSim(state)?.dress(state, c, def.far);
+    settle(state, c);
     sp.members.push(c);
     sp.timer = 0;
     delete sp.clearedDay;

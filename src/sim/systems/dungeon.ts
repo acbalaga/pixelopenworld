@@ -27,6 +27,7 @@ import type { SimState } from '../state';
 import { currentWeather, dayPhase, minuteOfDay, tideLow } from '../time';
 import { floodedAt, heightAtRow, isLowestTide } from '../tide';
 import { snuffed } from '../undercroft';
+import { settle } from '../roof';
 import { pointsOf } from '../skills';
 import { onStilts } from '../stilts';
 import { ITEMS } from '../../content/items';
@@ -159,7 +160,9 @@ function spawnWave(state: SimState, at: Vec, creature: string, count: number): E
         state.world.solidAt(Math.floor(x / TILE), Math.floor((y - 4) / TILE)) !== 0
       )
         continue;
-      out.push(spawnCreature(state, creature, x, y));
+      const id = spawnCreature(state, creature, x, y);
+      settle(state, id);
+      out.push(id);
       break;
     }
   }

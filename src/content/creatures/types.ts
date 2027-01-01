@@ -9,8 +9,8 @@ import type { FarTwist } from '../world/unwritten/twists';
  * - skirmisher: strikes, then backs off before coming in again.
  * - guard: holds ground within its `tether` of home and never follows past it.
  * - swarm: small and many. One that notices alerts every packmate within its pack radius.
- * - flyer: crosses water, cliffs and walls.
- * - burrower: tunnels toward its target unhurtable, rises to strike, sinks again.
+ * - flyer: crosses water, cliffs and walls. In a dungeon, walls stop it (`sim/roof.ts`).
+ * - burrower: tunnels toward its target unhurtable, rises to strike, sinks again. Walls as for a flyer.
  */
 export type Archetype =
   | 'chaser'

@@ -341,6 +341,22 @@ describe('companions', () => {
     expect(back.taming.active).toBe(1);
   });
 
+  it('catch up beside you, and never inside a wall', () => {
+    const r = withCompanion('creature.fox');
+    const at = r.s.entities.comps.pos[r.me]!;
+    const TILE = 16 * 256;
+    // A wall one tile to the east, as at the side of a dungeon room.
+    const wall = Math.floor(at.x / TILE) + 1;
+    r.s.world = { solidAt: (x: number) => (x === wall ? 1 : 0) };
+    const id = companionBody(r.s)!;
+    const pet = r.s.entities.comps.pos[id]!;
+    const b = r.s.entities.comps.body[id]!;
+    pet.x = at.x - 60 * TILE;
+    r.run(1);
+    expect(Math.hypot(pet.x - at.x, pet.y - at.y)).toBeLessThan(2 * TILE);
+    expect(pet.x + (b.w >> 1)).toBeLessThanOrEqual(wall * TILE);
+  });
+
   it('count a day out with you toward hearts, once a day', () => {
     const r = withCompanion('creature.fox');
     expect(activeCompanion(r.s)!.goodDays).toBe(1);

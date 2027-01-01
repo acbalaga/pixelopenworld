@@ -9,10 +9,11 @@ import { WHITE_FAWN_FLAG } from '../content/pois/whisperwoodSingularSites';
 import { centerPx, foes, newFighter, nearestInArc, startAttack } from './combat/fighter';
 import { destroy, getComp, isAlive, setComp, spawn, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
-import { dirStep, px, SUBPX } from './kernel/fixed';
+import { dirStep, px, SUBPX, type Vec } from './kernel/fixed';
 import { stableSlots } from './homestead';
 import { ridingClimber } from './mount';
 import { mastered } from './combat/knowledge';
+import { clearOfWalls, inRock } from './roof';
 import { pointsOf } from './skills';
 import type { SimState } from './state';
 import { contextTarget } from './systems/interact';
@@ -670,6 +671,21 @@ export function secondCompanion(state: SimState): Companion | null {
   return id === undefined ? null : (state.taming.owned.find((c) => c.id === id) ?? null);
 }
 
+/** Stands a companion `dx`, `dy` px from the player's middle, or where the player is if that is in a wall. */
+function putBeside(state: SimState, id: EntityId, mp: Vec, dx: number, dy: number): void {
+  const pos = getComp(state.entities, id, 'pos');
+  const body = getComp(state.entities, id, 'body');
+  if (!pos || !body) return;
+  const at = { x: px(mp.x + dx), y: px(mp.y + dy) };
+  const to = clearOfWalls(
+    state,
+    inRock(state, at, body) ? { x: px(mp.x), y: px(mp.y + 4) } : at,
+    body,
+  );
+  pos.x = to.x;
+  pos.y = to.y;
+}
+
 /** Its body: it follows, takes no blow and strikes none, and is never saved. */
 function secondAtHeel(state: SimState, me: EntityId | null): void {
   const c = me !== null && mastered(state, me, 'skill.taming') ? secondCompanion(state) : null;
@@ -688,6 +704,7 @@ function secondAtHeel(state: SimState, me: EntityId | null): void {
     setComp(state.entities, id, 'vel', { x: 0, y: 0 });
     setComp(state.entities, id, 'body', { w: px(def.bodyW), h: px(def.bodyH), solid: false });
     setComp(state.entities, id, 'interactable', { kind: 'companion:second' });
+    putBeside(state, id, mp, -16, 12);
     state.secondRt = { ent: id, cid: c.id };
   }
   const id = state.secondRt!.ent;
@@ -696,8 +713,7 @@ function secondAtHeel(state: SimState, me: EntityId | null): void {
   if (!here || !pos) return;
   const d = Math.hypot(mp.x - here.x, mp.y - here.y);
   if (d > T.fight.catchUpPx) {
-    pos.x = px(mp.x - 16);
-    pos.y = px(mp.y + 12);
+    putBeside(state, id, mp, -16, 12);
   } else if (d > T.fight.followPx + 14) stepTo(state, id, mp, d > 72);
 }
 
@@ -730,6 +746,7 @@ export function tamingSystem(state: SimState): void {
     const def = findCreature(c.kind);
     if (!def) return;
     const ent = spawnBody(state, c, { x: mp.x + 14, y: mp.y + 10 });
+    putBeside(state, ent, mp, 14, 10);
     rt = state.companionRt = {
       ent,
       cid: c.id,
@@ -765,8 +782,7 @@ export function tamingSystem(state: SimState): void {
     return;
   }
   if (Math.hypot(mp.x - here.x, mp.y - here.y) > T.fight.catchUpPx) {
-    pos.x = px(mp.x + 14);
-    pos.y = px(mp.y + 10);
+    putBeside(state, rt.ent, mp, 14, 10);
     return;
   }
   if (c.role === 'fight') fight(state, c, rt, me);
