@@ -285,11 +285,12 @@ describe('the shallows bake', () => {
     // Both when POW-M10-04 set the old writing out, and Whisperwood's fallen giant came down off the cliffs.
     // Dawnmeadow's when POW-M12-12 put a sign by the shepherd's hut, and a berry bush and a hare by the
     // Lark bridge: chunks 3-7, 7-5 and 7-6.
-    dawnmeadow: 'b24d3dbc1cc6fc2f0676ecf1ca11ad4cb1b51003ac149df36ee27e58b6a3fded',
+    // Both when POW-M9-35 gave every way in its own drawing, broke the arch at Fernside and moved the inn's cellar.
+    dawnmeadow: '3ccd6417ac9a7e8f5a31acf1e3235e82d382a26136bdc7b36203a9a9082687fe',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
     // And when POW-M9-02 opened the three ways to Sunken Mire: chunks 0-8, 4-10 and 5-10.
-    whisperwood: '3b632ca1a7016309c85b4272f12ae410bcc5d39e98eb31370ffcff01eadb8f09',
+    whisperwood: '5074dcc6049942d3d3115605e848696b5e230ca2240d8e7dff250fb8d736690f',
   };
   const hashOf = (id: string): string => {
     const files = bakeRegion(REGION_SPECS[id], STAMPS);

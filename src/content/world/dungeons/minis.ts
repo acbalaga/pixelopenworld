@@ -26,6 +26,7 @@ import {
 } from './parts';
 import { WAYS_WEST } from './west';
 import { UNDERCROFT, UNDERCROFT_STAIRS } from '../undercroftStairs';
+import { LOOKS } from './looks';
 
 export { MINI_CELL };
 /** The Undercroft's stair behind the Inn Cellar. */
@@ -45,6 +46,7 @@ const mini = miniMaker({
 // ---- m1 Inn Cellar: a grain rat swarm, and barrels that roll until a rack stops them. ----
 const m1 = mini({
   n: 'm1',
+  mouth: LOOKS.trapdoor,
   maps: {
     c1: [
       '#############',

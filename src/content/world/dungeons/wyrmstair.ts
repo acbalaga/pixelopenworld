@@ -18,6 +18,7 @@ import { roomMaps } from './draw';
 import { chest, gate } from './parts';
 import type { DungeonEdge } from './types';
 import { POOL_FISH, WYRMSTAIR_ORIGIN } from './wyrmstairPool';
+import { LOOKS } from './looks';
 
 export { WYRMSTAIR_ORIGIN };
 /** The mouth: the stair's door in the foot's wall (stamps/saltreach `WYRMSTAIR_DOOR`, foot at 200, 26). */
@@ -255,6 +256,7 @@ export const WYRMSTAIR_BUILT = defineDungeon({
     exit: M.at('w1', 'X'),
     kind: 'fixture.wy_mouth',
     exitKind: 'fixture.wy_exit',
+    more: LOOKS.opening,
   },
   def: {
     skills: [],
@@ -270,6 +272,7 @@ export const WYRMSTAIR_BUILT = defineDungeon({
       at: WYRMSTAIR_YARD_DOOR,
       kind: 'fixture.wy_yard',
       outKind: 'fixture.wy_yard_out',
+      look: LOOKS.steps,
     },
     {
       room: 'w6',
@@ -277,6 +280,7 @@ export const WYRMSTAIR_BUILT = defineDungeon({
       at: WYRMSTAIR_GOAT_DOOR,
       kind: 'fixture.wy_keepers',
       outKind: 'fixture.wy_keepers_out',
+      look: LOOKS.steps,
     },
   ],
   parts: [

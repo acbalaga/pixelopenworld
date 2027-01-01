@@ -29,19 +29,19 @@ export const CR_MINI_ORIGIN = { x: 0, y: 18 * 32 } as const;
  * bottom middle.
  */
 export const CR_MOUTHS: Readonly<Record<string, { stamp?: string; x: number; y: number }>> = {
-  cm1: { stamp: 'cr_mouth_court', x: 105, y: 256 },
-  cm2: { stamp: 'cr_mouth_court', x: 181, y: 320 },
-  cm3: { stamp: 'cr_mouth_court', x: 315, y: 288 },
-  cm4: { stamp: 'cr_mouth_hedge', x: 84, y: 128 },
-  cm5: { stamp: 'cr_mouth_hedge', x: 120, y: 189 },
-  cm6: { stamp: 'cr_mouth_wood', x: 345, y: 120 },
-  cm7: { stamp: 'cr_mouth_wood', x: 307, y: 264 },
-  cm8: { stamp: 'cr_mouth_drift', x: 90, y: 111 },
-  cm9: { stamp: 'cr_mouth_drift', x: 295, y: 58 },
-  cm10: { stamp: 'cr_mouth_storm', x: 317, y: 74 },
+  cm1: { stamp: 'way_cm1', x: 105, y: 256 },
+  cm2: { stamp: 'way_cm2', x: 181, y: 320 },
+  cm3: { stamp: 'way_cm3', x: 315, y: 288 },
+  cm4: { stamp: 'way_cm4', x: 84, y: 128 },
+  cm5: { stamp: 'way_cm5', x: 120, y: 189 },
+  cm6: { stamp: 'way_cm6', x: 345, y: 120 },
+  cm7: { stamp: 'way_cm7', x: 307, y: 264 },
+  cm8: { stamp: 'way_cm8', x: 90, y: 111 },
+  cm9: { stamp: 'way_cm9', x: 295, y: 58 },
+  cm10: { stamp: 'way_cm10', x: 317, y: 74 },
   // In the undercity's own wall.
   cm11: { x: 195, y: 389 },
-  cm12: { stamp: 'cr_mouth_gilt', x: 250, y: 224 },
+  cm12: { stamp: 'way_cm12', x: 250, y: 224 },
 };
 
 export const crMouthPortal = (n: string): { x: number; y: number } => {

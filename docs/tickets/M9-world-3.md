@@ -241,6 +241,20 @@ Kept: a technique on a button whose weapon is not in hand stays there, is refuse
 Acceptance: `tests/unit/honestHands.test.ts`: the playtest as it was played; a hundred random walks through every weapon, off-hand piece and loadout; every technique not earned is still found, on a button and in the other loadout; the pools after a Path and after both ways to mend; a save the live game had flagged reads as sealed, with or without a loadout swap and wherever its wand came from, and one that is still wrong is flagged again at once.
 Follow-ups: none.
 
+### POW-M9-35 Every way in has its own drawing, and none is a sham
+
+Size: M Depends: M9-24 Status: DONE
+
+Goal: owner, 2027-01-01, from the G10 playtest: "Whisperwood dungeon below the inn: it's access is right between the gate fence, update and change it accordingly or move it somewhere more secret within the Whisperwood town", "Variety of dungeon entrance drawings", and "Fernwood dungeon entrance bug? I can't enter. Or is there's a secret behind it?".
+The one that could not be entered: the arch at Fernside was scenery drawn with the very tile a real entrance uses, and nothing lay behind it. It is a broken arch now, seen through and walked through. A second one, over the water, is a fallen den.
+The inn: the way down stood in the yard, a step inside the gate, with nothing drawn on it. It is a low door under the town's roots now, up the blind alley west of the yard and open from the south only. Nutshells lead there, and the innkeeper says one line about them. An older save lets the old door go (`content/world/movedObjects.ts`).
+Drawings: every dungeon on its land's surface has its own (`content/sprites/gen/entrances`), in storybook shading and made for its place. A dungeon's definition names its picture (`dungeons/looks.ts`, `stamps/mouths.ts`).
+Ways nobody could see: 33 entrances and back doors inside had nothing drawn on the tile that takes you through. Each has a trapdoor, steps, a hatch or an opening now.
+Found on the way: the test that holds the first land to the art a first visit has read each tile as its neighbour in the list. Put right, it names a rail and two dressed walls that came only with Ironvale's art, so a new character could see holes there until it arrived. They are in the shared art now (`tests/unit/artGroups.test.ts`).
+Kept: the save's shape, every dungeon, what is in it, and where every other way in stands. Tiles that held the old arch take the same room as before.
+Acceptance: `tests/unit/entrances.test.ts`: a picture each and no two alike; every way in can be seen; no land has the dark doorway as scenery; the Fernside arch can be walked through; the inn's gate is free, and its cellar is reached from the south only.
+Follow-ups: five crossings on the Crown's cliffs, ways between lands and not dungeons, have no door drawn. None of it has been tried on a phone.
+
 ### POW-M9-30 The quest audit's faults, and a talk that offers only what is there
 
 Size: L Depends: M8-25, M9-05 Status: DONE

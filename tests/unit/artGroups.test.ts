@@ -54,7 +54,8 @@ describe('which art a start waits for (POW-M12-11)', () => {
       for (const o of c.objects) kinds.add(o.kind);
     }
     expect(used.size).toBeGreaterThan(50);
-    const names = [...used].filter((t) => t > 0).map((t) => TILESET[t] as string);
+    // A tile's number is one more than its place in the list: 0 is no tile.
+    const names = [...used].filter((t) => t > 0).map((t) => TILESET[t - 1] as string);
     for (const n of names) {
       const g = groupOf(manifest.tiles[n]?.sprite ?? '');
       if (g && !home.has(g)) wrong.add(`tile ${n}: ${g}`);

@@ -21,6 +21,7 @@ import { roomMaps, type RoomKeys } from './draw';
 import { chest, gate, lever, reading, skilled } from './parts';
 import type { DungeonEdge } from './types';
 import type { FixtureDef } from '../fixtures';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.forge_of_ash';
 /** Set when the master smith's chest is opened: the Master's Anvil Thread asks for it (POW-M8-10). */
@@ -318,6 +319,7 @@ export function forgeOfAshAt(mouth: { x: number; y: number }) {
       exit: M.at('f1', 'X'),
       kind: 'fixture.fa_mouth',
       exitKind: 'fixture.fa_exit',
+      more: LOOKS.opening,
     },
     def: {
       // Tide and the valves both crust the runs, so no skill is needed; Smithing opens a side way.

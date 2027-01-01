@@ -55,6 +55,8 @@ export interface DoorSpec {
   outKind: string;
   /** The in-room portal stays behind a slab until a creature of this kind falls (a way out that a boss guards). */
   unlockedBy?: string;
+  /** How the end outside is drawn, when nothing round it says there is a way in (POW-M9-35). */
+  look?: Pick<FixtureDef, 'sprite' | 'flat'>;
 }
 
 export interface DungeonSpec {
@@ -368,7 +370,7 @@ export function defineDungeon(spec: DungeonSpec) {
               }
             : {}),
         },
-        { kind: d.outKind, type: 'portal', to: d.kind, arrive: [0, 24], at: d.at },
+        { kind: d.outKind, type: 'portal', to: d.kind, arrive: [0, 24], at: d.at, ...d.look },
       );
     }
     return out;

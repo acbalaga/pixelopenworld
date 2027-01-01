@@ -10,6 +10,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
 import { bell, chest, flood, lever, reading, skilled } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.greywater';
 export const GREYWATER_ORIGIN = { x: 0, y: 14 * 32 } as const;
@@ -243,6 +244,7 @@ export const greywaterAt = (at: {
       exit: M.at('g1', 'X'),
       kind: 'fixture.gc_mouth',
       exitKind: 'fixture.gc_exit',
+      more: LOOKS.steps,
     },
     def: {
       skills: [],
@@ -259,6 +261,7 @@ export const greywaterAt = (at: {
         at: at.yard,
         kind: 'fixture.gc_out',
         outKind: 'fixture.gc_yard',
+        look: LOOKS.steps,
         unlockedBy: 'creature.veiled_stag',
       },
       {
@@ -268,6 +271,7 @@ export const greywaterAt = (at: {
         at: at.toll,
         kind: 'fixture.gc_toll',
         outKind: 'fixture.reed_toll',
+        look: LOOKS.steps,
       },
     ],
     parts: [

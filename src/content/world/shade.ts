@@ -12,6 +12,8 @@ const TALL: Readonly<Record<string, number>> = {
   red_cliff_top: 3,
   cliff_door: 3,
   cliff_window: 3,
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].map((n) => [`way_gm${n}`, 2.5])),
+  way_side: 2,
   ironpalm_0_trunk: 3,
   ironpalm_1_trunk: 3,
   cactus_0: 1.5,

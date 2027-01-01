@@ -13,6 +13,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
 import { chest, gate, plate } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.stacks';
 export const STACKS_ORIGIN = { x: 0, y: 16 * 32 } as const;
@@ -227,6 +228,7 @@ export const stacksAt = (mouth: { x: number; y: number }) =>
       exit: M.at('k1', 'X'),
       kind: 'fixture.sk_mouth',
       exitKind: 'fixture.sk_exit',
+      more: LOOKS.rope,
     },
     def: {
       skills: [],

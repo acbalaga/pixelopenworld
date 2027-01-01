@@ -14,6 +14,7 @@ import { defineDungeon, type RoomSpec } from './build';
 import { roomMaps } from './draw';
 import { block, chest, gate, lever, plate } from './parts';
 import type { DungeonEdge } from './types';
+import { LOOKS } from './looks';
 
 const ID = 'dungeon.merrow';
 export const MERROW_ORIGIN = { x: 0, y: 14 * 32 } as const;
@@ -240,6 +241,7 @@ export const merrowAt = (mouth: { x: number; y: number }) =>
       exit: M.at('m1', 'X'),
       kind: 'fixture.mr_mouth',
       exitKind: 'fixture.mr_exit',
+      more: LOOKS.hold,
       // A rib of the wreck stands right below the hole.
       out: [16, 24],
     },

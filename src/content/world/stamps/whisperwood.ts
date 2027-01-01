@@ -227,6 +227,18 @@ function mossgate(): StampV2 {
   b.place('fixture.oven', 14, 51);
   b.place('fixture.mirror', 16, 52);
   b.place('fixture.mailbox', 6, 54);
+  // The inn's old cellar door (mini-dungeon wm1), under the ring of roots at the back of the yard: up a blind
+  // alley that is open only from the south. Something has left a trail of shells to it.
+  b.object(2, 50, 'tile.way_wm1').object(3, 50, 'tile.way_side');
+  for (const [x, y] of [
+    [20, 54],
+    [17, 57],
+    [13, 56],
+    [9, 57],
+    [5, 56],
+    [3, 54],
+  ] as const)
+    b.detail(x, y, 'tile.nutshells');
 
   // The Bough Market: Osric's counter, two day stalls, the market terminal, a lane in front.
   hollow(b, 44, 57, 9, 5, 4, "Osric's counter facade");

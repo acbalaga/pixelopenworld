@@ -113,13 +113,13 @@ function kindOfTile(def: string): number {
     return Cell.Tree;
   if (/^tile\.roof_/.test(def)) return Cell.Roof;
   if (
-    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_|abbey_|pilgrim_gate|frozen_beacon|old_wall|old_column|cliff_door|cliff_window|gd_solid|mirror_gate|read_gate|crown_column|gilt_pillar|cr_solid|balustrade_|crown_arch)/.test(
+    /^tile\.(wall_|fence_|root_[hvk]|bole_|lighthouse_|sealed_|gate_pier|iron_door|brick_|forge_chimney_|weir_|bell_shaft|bell_foot|row_|abbey_|pilgrim_gate|frozen_beacon|old_wall|old_column|cliff_door|cliff_window|gd_solid|mirror_gate|read_gate|crown_column|gilt_pillar|cr_solid|balustrade_|crown_arch|way_|arch_broken)/.test(
       def,
     )
   )
     return Cell.Wall;
   if (
-    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire|red_cliff|red_rock|glass_spire|sand_bank|salt_stack|crown_cliff|crown_rock|storm_spire|black_|grey_cliff|red_pillar|stone_log)/.test(
+    /^tile\.(rock|cave_wall|mine_|white_stone|sea_stack|salt_heap|quarry_|spoil_|cairn|ice_wall|peat_face|reedwall|snow_cliff|snow_rock|ice_spire|red_cliff|red_rock|glass_spire|sand_bank|salt_stack|crown_cliff|crown_rock|storm_spire|black_|grey_cliff|red_pillar|stone_log|den_fallen)/.test(
       def,
     )
   )

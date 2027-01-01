@@ -16,7 +16,7 @@ import type { DungeonEdge } from './types';
 const ID = 'dungeon.undermill';
 export const UNDERMILL_ORIGIN = { x: 9 * 32, y: 12 * 32 } as const;
 /** Where it opens: the old sluice door below Millbrook's mill, on the path to the south. */
-export const UNDERMILL_MOUTH = { stamp: 'dg_mouth_arch', x: 284, y: 129 } as const;
+export const UNDERMILL_MOUTH = { stamp: 'way_um', x: 284, y: 129 } as const;
 
 /** The rooms as they lie. Capitals are the two ends of a way between rooms. */
 const M = roomMaps({

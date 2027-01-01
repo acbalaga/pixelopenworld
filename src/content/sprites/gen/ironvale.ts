@@ -1249,9 +1249,12 @@ function brokenLamp(): SpriteDef {
  * (POW-M12-11, `tests/unit/artGroups.test.ts`).
  */
 const ALSO_AT_HOME: ReadonlySet<string> = new Set([
+  'tile.rail_h',
   'tile.rail_v',
   'tile.steam_vent',
   'tile.gate_pier',
+  'tile.wall_dressed',
+  'tile.wall_dressed_rampart',
   'tile.wall_dressed_window',
   'tile.wall_dressed_door',
 ]);
