@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { shot, watchProblems } from './helpers';
 
 // POW-M5-10: the market terminal on Hearthford's market street, an item with its sparkline and
@@ -45,5 +45,42 @@ test('the terminal shows prices, a sparkline and sellers, and lists from the bag
       .scrollIntoViewIfNeeded();
     await shot(page, 'm5-10-listing');
   }
+  expect(problems.pageErrors).toEqual([]);
+});
+
+// POW-M9-32: iOS zooms in on, or slides the page to, whatever is tapped twice unless it says not to, and
+// the market was left off the screen. No browser here does that, so this asks what each thing says.
+test('a double tap leaves the market where it is', async ({ page }) => {
+  const problems = await watchProblems(page);
+  await page.goto('/?region=dawnmeadow&at=200,209&seed=3&foes=0&nosave=1&kit=dev&localtime=20:30');
+  await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true', { timeout: 60_000 });
+  await page.waitForTimeout(3000);
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(150);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.press('KeyE');
+  const sheet = page.locator('.pow-market .pow-part-sheet');
+  await expect(sheet).toBeVisible();
+  // `auto` is the one answer that lets the browser take a double tap for itself.
+  const takes = (): Promise<string[]> =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('body, body *')]
+        .filter((e) => getComputedStyle(e).touchAction === 'auto')
+        .map((e) => `${e.tagName}.${e.getAttribute('class') ?? ''}`),
+    );
+  const twice = async (at: Locator): Promise<void> => {
+    const box = (await at.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.touchscreen.tap(x, y);
+    await page.touchscreen.tap(x, y);
+    await page.waitForTimeout(400);
+    await expect(sheet).toBeVisible();
+    expect(await takes()).toEqual([]);
+    expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0]);
+  };
+  await twice(sheet.locator('.pow-market-pick .pow-icon').first());
+  for (const tab of ['Sell', 'Browse'])
+    await twice(sheet.getByRole('button', { name: tab, exact: true }));
+  await twice(sheet.locator('.pow-market-pick .pow-icon').nth(2));
   expect(problems.pageErrors).toEqual([]);
 });
