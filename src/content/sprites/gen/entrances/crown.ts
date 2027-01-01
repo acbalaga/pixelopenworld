@@ -1,6 +1,33 @@
 import { blade, box, disc, line } from '../draw';
 import { rng, shadedEllipse, type Img, type Tones4 } from '../img';
-import { BARK, BONE, BRICK, DARK, FLAME, FOOT, ICE, LEAF, METAL, MID, PALE, ROSE, SOOT, STONE, STRAW, VIOLET, WATER, WOOD, crag, gable, heap, hole, masonry, trunk, turf, type Ways } from './kit';
+import {
+  BARK,
+  BONE,
+  BRICK,
+  DARK,
+  FLAME,
+  FOOT,
+  ICE,
+  LEAF,
+  METAL,
+  MID,
+  PALE,
+  ROSE,
+  SOOT,
+  STONE,
+  STRAW,
+  VIOLET,
+  WATER,
+  WOOD,
+  crag,
+  gable,
+  heap,
+  hole,
+  masonry,
+  trunk,
+  turf,
+  type Ways,
+} from './kit';
 
 const WHITE: Tones4 = [2, 19, 31, PALE];
 const GILT: Tones4 = [44, 45, 46, 47];
@@ -81,7 +108,8 @@ export const CROWN_WAYS: Ways = {
     for (let y = 20; y < FOOT; y += 3)
       for (const s of [-1, 1]) {
         const n = 2 + Math.floor(r() * 4);
-        for (let i = 0; i < n; i++) im.set(MID + s * (8 - i) - (s > 0 ? 1 : 0), y + (i >> 1), LEAF[1 + (i % 2)]!);
+        for (let i = 0; i < n; i++)
+          im.set(MID + s * (8 - i) - (s > 0 ? 1 : 0), y + (i >> 1), LEAF[1 + (i % 2)]!);
       }
   },
   // The Seed Vault: a glass lantern of a house, and one pot by the door.

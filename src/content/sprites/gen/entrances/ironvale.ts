@@ -1,6 +1,30 @@
 import { dots, line, ring } from '../draw';
 import { shadedEllipse, type Img } from '../img';
-import { BARK, BRICK, DARK, FLAME, FOOT, LEAF, METAL, MID, PALE, SNOW, STONE, STRAW, WATER, WOOD, boards, crag, frame, heap, hole, hut, masonry, turf, type Ways } from './kit';
+import {
+  BARK,
+  BRICK,
+  DARK,
+  FLAME,
+  FOOT,
+  LEAF,
+  METAL,
+  MID,
+  PALE,
+  SNOW,
+  STONE,
+  STRAW,
+  WATER,
+  WOOD,
+  boards,
+  crag,
+  frame,
+  heap,
+  hole,
+  hut,
+  masonry,
+  turf,
+  type Ways,
+} from './kit';
 
 /** An iron wheel on its side, or half in the ground. */
 function wheel(im: Img, x: number, y: number, r: number): void {
@@ -29,7 +53,13 @@ export const IRONVALE_WAYS: Ways = {
   },
   // Ashhawk Spire: a needle of dark rock with a stair cut in it, feathers and droppings all down it.
   im4: (im) => {
-    crag(im, (x, y) => y <= FOOT && Math.abs(x - MID) < 7 + y * 0.32 + Math.sin(y * 0.5) * 1.5, STONE, 511, 8);
+    crag(
+      im,
+      (x, y) => y <= FOOT && Math.abs(x - MID) < 7 + y * 0.32 + Math.sin(y * 0.5) * 1.5,
+      STONE,
+      511,
+      8,
+    );
     hole(im, 12, 17, { rim: STONE[3], tread: STONE });
     shadedEllipse(im, 25, 4, 9, 3.5, BARK);
     for (const x of [18, 22, 29, 33]) line(im, x, 3, x + (x < MID ? -3 : 3), 0, WOOD[2]);
@@ -116,17 +146,26 @@ export const IRONVALE_WAYS: Ways = {
       im.rect(17, y, 32, y, WOOD[2]);
     }
     line(im, 11, 15, 38, 27, WOOD[0]);
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) line(im, MID + s * 12 + i, 20, MID + s * 21 + i, FOOT, WOOD[1]);
+    for (const s of [-1, 1])
+      for (let i = 0; i < 3; i++) line(im, MID + s * 12 + i, 20, MID + s * 21 + i, FOOT, WOOD[1]);
   },
   // Cart Graveyard: a shed mouth with wheels and a tipped cart in front of it.
   im11: (im) => {
-    hut(im, 17, 21, 6, (a, b, c, d) => boards(im, a, b, c, d, [METAL[0], METAL[0], METAL[1], METAL[2]], 3), BARK);
+    hut(
+      im,
+      17,
+      21,
+      6,
+      (a, b, c, d) => boards(im, a, b, c, d, [METAL[0], METAL[0], METAL[1], METAL[2]], 3),
+      BARK,
+    );
     hole(im, 18, 21, { round: 0, rim: WOOD[1] });
     im.rect(21, 36, 21, FOOT, METAL[2]);
     im.rect(28, 36, 28, FOOT, METAL[2]);
     wheel(im, 7, 40, 5);
     wheel(im, 13, 42, 3);
-    for (let i = 0; i < 9; i++) im.rect(36 + i, 33 + (i >> 1), 37 + i, 43, i % 4 === 0 ? BRICK[0] : BRICK[2]);
+    for (let i = 0; i < 9; i++)
+      im.rect(36 + i, 33 + (i >> 1), 37 + i, 43, i % 4 === 0 ? BRICK[0] : BRICK[2]);
     wheel(im, 41, 43, 2);
   },
   // Pass Shelter: a stone storm hut, dug in to the eaves, a lamp in the window for whoever is late.

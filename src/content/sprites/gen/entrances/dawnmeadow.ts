@@ -1,6 +1,40 @@
 import { box, disc, dots, line, ring } from '../draw';
 import { rng, shadedEllipse, Img } from '../img';
-import { BARK, BONE, BRICK, DARK, FLAME, FOOT, H, LEAF, METAL, MID, PALE, ROSE, SOOT, STONE, STRAW, W, WATER, WOOD, boards, cave, crag, dolmen, frame, gable, heap, hole, lantern, litter, masonry, mound, slit, tower, type Ways } from './kit';
+import {
+  BARK,
+  BONE,
+  BRICK,
+  DARK,
+  FLAME,
+  FOOT,
+  H,
+  LEAF,
+  METAL,
+  MID,
+  PALE,
+  ROSE,
+  SOOT,
+  STONE,
+  STRAW,
+  W,
+  WATER,
+  WOOD,
+  boards,
+  cave,
+  crag,
+  dolmen,
+  frame,
+  gable,
+  heap,
+  hole,
+  lantern,
+  litter,
+  masonry,
+  mound,
+  slit,
+  tower,
+  type Ways,
+} from './kit';
 
 export const DAWNMEADOW_WAYS: Ways = {
   // Badger Sett: turned earth, and a low round hole worn smooth.

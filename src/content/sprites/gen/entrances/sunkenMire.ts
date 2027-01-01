@@ -1,6 +1,35 @@
 import { blade, disc, line } from '../draw';
 import { shadedEllipse, Img, type Tones4 } from '../img';
-import { BARK, BONE, DARK, FLAME, FOOT, H, LEAF, METAL, MID, PALE, PEAT, SOOT, STONE, STRAW, VIOLET, W, WATER, WOOD, boards, crag, dolmen, heap, hole, hut, masonry, mound, turf, type Ways } from './kit';
+import {
+  BARK,
+  BONE,
+  DARK,
+  FLAME,
+  FOOT,
+  H,
+  LEAF,
+  METAL,
+  MID,
+  PALE,
+  PEAT,
+  SOOT,
+  STONE,
+  STRAW,
+  VIOLET,
+  W,
+  WATER,
+  WOOD,
+  boards,
+  crag,
+  dolmen,
+  heap,
+  hole,
+  hut,
+  masonry,
+  mound,
+  turf,
+  type Ways,
+} from './kit';
 
 /** A few reeds with brown heads. */
 function reeds(im: Img, at: readonly (readonly [number, number])[]): void {
@@ -18,7 +47,8 @@ export const SUNKEN_MIRE_WAYS: Ways = {
     for (let x = 1; x < 49; x++) {
       const k = (x - MID) / 24;
       const top = 20 + Math.round(k * k * 20);
-      for (let y = top; y <= FOOT; y++) im.set(x, y, t[(y - top) % 6 === 5 ? 0 : y - top < 2 ? 3 : x > 38 ? 1 : 2]!);
+      for (let y = top; y <= FOOT; y++)
+        im.set(x, y, t[(y - top) % 6 === 5 ? 0 : y - top < 2 ? 3 : x > 38 ? 1 : 2]!);
     }
     im.rect(23, 15, 27, 20, t[1]);
     im.rect(5, 15, 45, 17, null);
@@ -37,7 +67,8 @@ export const SUNKEN_MIRE_WAYS: Ways = {
     const inside = heap(20, 33, 601);
     const part = new Img(W, H);
     masonry(part, 0, 0, W - 1, H - 1, PEAT, 602, 5);
-    for (let y = 0; y <= FOOT; y++) for (let x = 0; x < W; x++) if (inside(x, y)) im.set(x, y, part.get(x, y));
+    for (let y = 0; y <= FOOT; y++)
+      for (let x = 0; x < W; x++) if (inside(x, y)) im.set(x, y, part.get(x, y));
     hole(im, 13, 17, { rim: STONE[1] });
     im.rect(21, 43, 28, 44, FLAME[0]);
     for (const [x, y] of [
@@ -120,7 +151,8 @@ export const SUNKEN_MIRE_WAYS: Ways = {
     im.rect(4, 15, 42, 15, METAL[0]);
     hole(im, 14, 25, { round: 0, rim: METAL[3] });
     im.rect(23, 17, 26, 18, WATER[3]);
-    for (let y = 36; y <= FOOT; y++) for (let x = 5; x < 15; x++) if ((x * 7 + y * 3) % 11 < (y - 34) * 0.7) im.set(x, y, LEAF[1]);
+    for (let y = 36; y <= FOOT; y++)
+      for (let x = 5; x < 15; x++) if ((x * 7 + y * 3) % 11 < (y - 34) * 0.7) im.set(x, y, LEAF[1]);
   },
   // Crake's Attic: a hut on short posts, every inch of it hung with something that rings.
   mm12: (im) => {

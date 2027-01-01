@@ -1,7 +1,24 @@
 import { blade, dots, line, ring } from '../draw';
 import { Img, outlined, rng, shadedEllipse, type Tones4, toSprite } from '../img';
 import type { SpriteDef } from '../../types';
-import { BARK, BONE, DARK, FLAME, FOOT, H, LEAF, METAL, PALE, SAND, SOOT, STONE, STRAW, W, WATER, WOOD } from './kit';
+import {
+  BARK,
+  BONE,
+  DARK,
+  FLAME,
+  FOOT,
+  H,
+  LEAF,
+  METAL,
+  PALE,
+  SAND,
+  SOOT,
+  STONE,
+  STRAW,
+  W,
+  WATER,
+  WOOD,
+} from './kit';
 
 /*
  * The ways in that lie in the ground (POW-M9-35): a hatch, a stair or a hole on the tile a player steps on,

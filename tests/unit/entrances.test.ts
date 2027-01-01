@@ -30,14 +30,18 @@ describe('the ways into the dungeons', () => {
   it('can all be seen: a picture on the tile, or something drawn round it', () => {
     const bare: string[] = [];
     for (const d of ALL_BUILT_DUNGEONS) {
-      if (d.def.region === 'undercroft') continue;
-      const { grid } = ground(d.def.region);
-      const ways = [d.spec.mouth, ...(d.spec.doors ?? []).map((o) => ({ at: o.at, kind: o.outKind }))];
+      const { region } = d.def;
+      if (region === undefined || region === 'undercroft') continue;
+      const { grid } = ground(region);
+      const ways = [
+        d.spec.mouth,
+        ...(d.spec.doors ?? []).map((o) => ({ at: o.at, kind: o.outKind })),
+      ];
       for (const { at, kind } of ways) {
         // A hoist's foot or a tower's chimney stands behind it. Flat ground and a fence do not count.
         const behind = TILESET[(grid.objectAt(at.x, at.y - 1) || 0) - 1];
         const shown = FIXTURES[kind]?.sprite !== undefined || behind !== undefined;
-        if (at.y < surfaceOf(d.def.region) && !shown) bare.push(kind);
+        if (at.y < surfaceOf(region) && !shown) bare.push(kind);
       }
     }
     expect(bare).toEqual([]);

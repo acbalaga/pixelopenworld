@@ -1,6 +1,37 @@
 import { blade, disc, dots, line, ring } from '../draw';
 import { domeLight, rng, shadedEllipse, toneStep, type Img, type Tones4 } from '../img';
-import { BARK, BONE, DARK, FLAME, FOOT, LEAF, METAL, MID, PALE, SOOT, STONE, STRAW, VIOLET, W, WATER, WOOD, boards, crag, dolmen, frame, gable, heap, hole, hut, lantern, masonry, mound, trunk, turf, type Ways } from './kit';
+import {
+  BARK,
+  BONE,
+  DARK,
+  FLAME,
+  FOOT,
+  LEAF,
+  METAL,
+  MID,
+  PALE,
+  SOOT,
+  STONE,
+  STRAW,
+  VIOLET,
+  W,
+  WATER,
+  WOOD,
+  boards,
+  crag,
+  dolmen,
+  frame,
+  gable,
+  heap,
+  hole,
+  hut,
+  lantern,
+  masonry,
+  mound,
+  trunk,
+  turf,
+  type Ways,
+} from './kit';
 
 /** A toadstool: a stalk and a spotted cap. */
 function cap(im: Img, x: number, foot: number, r: number, tall: number, t: Tones4): void {
@@ -24,7 +55,13 @@ function roots(im: Img, w: number, h: number, t: Tones4): void {
         const a = (i / 40) * (Math.PI / 2);
         const x = MID + s * (Math.sin(a) * (w / 2 + 2 + k * 4)) - (s < 0 ? 1 : 0);
         const y = FOOT - Math.cos(a) * (h + 2 + k * 3);
-        im.rect(Math.round(x), Math.round(y), Math.round(x) + 1, Math.round(y) + 1, t[k % 2 ? 1 : 2]);
+        im.rect(
+          Math.round(x),
+          Math.round(y),
+          Math.round(x) + 1,
+          Math.round(y) + 1,
+          t[k % 2 ? 1 : 2],
+        );
         im.set(Math.round(x), Math.round(y), t[3 - (k % 2)]!);
       }
 }
@@ -35,7 +72,8 @@ export const WHISPERWOOD_WAYS: Ways = {
     const inside = heap(23, 24, 201);
     for (let y = 0; y <= FOOT; y++)
       for (let x = 1; x <= 49; x++)
-        if (inside(x, y)) im.set(x, y, BARK[(x + (y >> 1)) % 5 === 0 ? 0 : (x * 3 + y) % 7 < 3 ? 2 : 1]!);
+        if (inside(x, y))
+          im.set(x, y, BARK[(x + (y >> 1)) % 5 === 0 ? 0 : (x * 3 + y) % 7 < 3 ? 2 : 1]!);
     hole(im, 12, 15, { round: 8 });
     roots(im, 12, 15, BARK);
     turf(im, LEAF, 202);
@@ -76,7 +114,8 @@ export const WHISPERWOOD_WAYS: Ways = {
       [16, 20],
       [34, 20],
     ] as const)
-      for (let k = 0; k < 4; k++) line(im, x, y, x + (x < MID ? 1 : -1) * (3 + k * 3), 33 - k * 4, METAL[3]);
+      for (let k = 0; k < 4; k++)
+        line(im, x, y, x + (x < MID ? 1 : -1) * (3 + k * 3), 33 - k * 4, METAL[3]);
     for (let k = 1; k < 4; k++) {
       line(im, 16, 20 + k * 4, 16 + k * 3, 20, METAL[2]);
       line(im, 34, 20 + k * 4, 34 - k * 3, 20, METAL[2]);
@@ -117,7 +156,8 @@ export const WHISPERWOOD_WAYS: Ways = {
     for (let k = 0; k < 70; k++) {
       const x = 12 + Math.floor(r() * 26);
       const y = 30 + Math.floor(r() * 16);
-      if (im.get(x, y) !== DARK && im.get(x, y) !== SOOT && Math.abs(x - MID) > 6) im.set(x, y, LEAF[2]);
+      if (im.get(x, y) !== DARK && im.get(x, y) !== SOOT && Math.abs(x - MID) > 6)
+        im.set(x, y, LEAF[2]);
     }
   },
   // Sunken Boathouse: its doors stand in the water it was built beside.
@@ -153,7 +193,11 @@ export const WHISPERWOOD_WAYS: Ways = {
       for (let x = 0; x < W; x++)
         if (inside(x, y)) {
           const k = toneStep(domeLight((x - MID) / 21, (y - 26) / 24));
-          im.set(x, y, WOOD[(y + Math.round(Math.sin(x * 0.3) * 2)) % 6 === 0 ? 0 : Math.min(2, k)]!);
+          im.set(
+            x,
+            y,
+            WOOD[(y + Math.round(Math.sin(x * 0.3) * 2)) % 6 === 0 ? 0 : Math.min(2, k)]!,
+          );
         }
     hole(im, 13, 17, { rim: WOOD[3] });
     shadedEllipse(im, 36, 37, 6, 8, STRAW);
@@ -184,7 +228,8 @@ export const WHISPERWOOD_WAYS: Ways = {
   wm8: (im) => {
     masonry(im, 8, 24, 41, FOOT, STONE, 281, 4);
     im.rect(15, 27, 34, FOOT, DARK);
-    for (let k = 0; k < 5; k++) im.rect(15, FOOT - k * 4, 34, FOOT - k * 4 + 1, STONE[Math.max(0, 2 - (k >> 1))]!);
+    for (let k = 0; k < 5; k++)
+      im.rect(15, FOOT - k * 4, 34, FOOT - k * 4 + 1, STONE[Math.max(0, 2 - (k >> 1))]!);
     im.rect(8, 24, 41, 24, STONE[3]);
     im.rect(39, 6, 41, 24, WOOD[1]);
     im.rect(39, 6, 39, 24, WOOD[3]);
@@ -246,7 +291,8 @@ export const WHISPERWOOD_WAYS: Ways = {
   wm12: (im) => {
     trunk(im, 13, 0, BARK, 321);
     hole(im, 11, 18, { rim: WOOD[3] });
-    for (let k = 0; k < 5; k++) im.rect(k % 2 ? 13 : 33, 3 + k * 6, k % 2 ? 17 : 37, 4 + k * 6, WOOD[2]);
+    for (let k = 0; k < 5; k++)
+      im.rect(k % 2 ? 13 : 33, 3 + k * 6, k % 2 ? 17 : 37, 4 + k * 6, WOOD[2]);
     for (const [x, y, rx] of [
       [8, 5, 8],
       [43, 9, 7],

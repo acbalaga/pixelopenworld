@@ -1,6 +1,37 @@
 import { blade, box, disc, line, ring } from '../draw';
 import { shadedEllipse } from '../img';
-import { BONE, BRICK, DARK, FLAME, FOOT, H, ICE, LEAF, METAL, MID, PALE, ROSE, SAND, SOOT, STONE, STRAW, W, WATER, WOOD, boards, cellar, crag, heap, hole, hut, lantern, masonry, slit, tower, type Ways } from './kit';
+import {
+  BONE,
+  BRICK,
+  DARK,
+  FLAME,
+  FOOT,
+  H,
+  ICE,
+  LEAF,
+  METAL,
+  MID,
+  PALE,
+  ROSE,
+  SAND,
+  SOOT,
+  STONE,
+  STRAW,
+  W,
+  WATER,
+  WOOD,
+  boards,
+  cellar,
+  crag,
+  heap,
+  hole,
+  hut,
+  lantern,
+  masonry,
+  slit,
+  tower,
+  type Ways,
+} from './kit';
 
 export const SALTREACH_WAYS: Ways = {
   // Harbor Cellar: the ice store under the quay, its doors thrown back and cold coming off it.
@@ -17,7 +48,14 @@ export const SALTREACH_WAYS: Ways = {
   },
   // Rope Loft: a tall tarred front, a boom out over the door and a load on it.
   sm2: (im) => {
-    hut(im, 15, 16, 1, (a, b, c, d) => boards(im, a, b, c, d, [SOOT, WATER[0], METAL[0], METAL[1]], 4), BRICK);
+    hut(
+      im,
+      15,
+      16,
+      1,
+      (a, b, c, d) => boards(im, a, b, c, d, [SOOT, WATER[0], METAL[0], METAL[1]], 4),
+      BRICK,
+    );
     hole(im, 14, 19, { round: 0, rim: BONE[2] });
     im.rect(20, 17, 30, 23, DARK);
     im.rect(20, 17, 30, 17, BONE[2]);

@@ -1,6 +1,32 @@
 import { disc, dots, line } from '../draw';
 import { rng, shadedEllipse, Img } from '../img';
-import { BARK, BONE, BRICK, DARK, FOOT, H, ICE, METAL, MID, PALE, SNOW, STONE, STRAW, W, WATER, WOOD, boards, crag, heap, hole, hut, masonry, mound, trunk, type Ways } from './kit';
+import {
+  BARK,
+  BONE,
+  BRICK,
+  DARK,
+  FOOT,
+  H,
+  ICE,
+  METAL,
+  MID,
+  PALE,
+  SNOW,
+  STONE,
+  STRAW,
+  W,
+  WATER,
+  WOOD,
+  boards,
+  crag,
+  heap,
+  hole,
+  hut,
+  masonry,
+  mound,
+  trunk,
+  type Ways,
+} from './kit';
 
 /** Snow lying along the top of whatever is drawn. */
 function snowcap(im: Img, seed: number, deep = 3, from = 0, to = W): void {
@@ -25,7 +51,8 @@ export const FROSTSPINE_WAYS: Ways = {
     hut(im, 19, 20, 4, (a, b, c, d) => boards(im, a, b, c, d, WOOD, 4), BARK);
     snowcap(im, 701);
     hole(im, 18, 21, { round: 0, rim: WOOD[0] });
-    for (let i = 0; i < 8; i++) im.rect(34 + i, 25 + (i >> 1), 34 + i, FOOT, i % 4 === 0 ? WOOD[0] : WOOD[2]);
+    for (let i = 0; i < 8; i++)
+      im.rect(34 + i, 25 + (i >> 1), 34 + i, FOOT, i % 4 === 0 ? WOOD[0] : WOOD[2]);
     line(im, 35, 27, 41, 43, WOOD[0]);
     for (const x of [10, 15, 20]) shadedEllipse(im, x, 43, 3.5, 2.4, BONE);
   },
@@ -125,7 +152,14 @@ export const FROSTSPINE_WAYS: Ways = {
   },
   // Sledmaker's Folly: a shed front with runners for a porch.
   fm10: (im) => {
-    hut(im, 16, 20, 5, (a, b, c, d) => boards(im, a, b, c, d, [BRICK[0], BRICK[1], BRICK[1], BRICK[2]], 4), WOOD);
+    hut(
+      im,
+      16,
+      20,
+      5,
+      (a, b, c, d) => boards(im, a, b, c, d, [BRICK[0], BRICK[1], BRICK[1], BRICK[2]], 4),
+      WOOD,
+    );
     snowcap(im, 781);
     hole(im, 15, 20, { round: 0, rim: WOOD[3] });
     for (const s of [-1, 1]) {
@@ -143,7 +177,8 @@ export const FROSTSPINE_WAYS: Ways = {
     const inside = heap(17, 33, 791);
     const part = new Img(W, H);
     masonry(part, 0, 0, W - 1, H - 1, STONE, 792, 4);
-    for (let y = 0; y <= FOOT; y++) for (let x = 0; x < W; x++) if (inside(x, y)) im.set(x, y, part.get(x, y));
+    for (let y = 0; y <= FOOT; y++)
+      for (let x = 0; x < W; x++) if (inside(x, y)) im.set(x, y, part.get(x, y));
     snowcap(im, 793, 2);
     hole(im, 11, 13, { round: 0, rim: WOOD[1] });
     im.rect(17, 30, 32, 32, STONE[3]);

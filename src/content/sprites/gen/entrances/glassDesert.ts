@@ -1,6 +1,31 @@
 import { box, dots, line } from '../draw';
 import { shadedEllipse, type Img } from '../img';
-import { BONE, BRICK, DARK, FLAME, FOOT, METAL, MID, PALE, RED, ROSE, SALT, SAND, SOOT, STRAW, VIOLET, W, WATER, WOOD, crag, heap, hole, lantern, masonry, type Ways } from './kit';
+import {
+  BONE,
+  BRICK,
+  DARK,
+  FLAME,
+  FOOT,
+  METAL,
+  MID,
+  PALE,
+  RED,
+  ROSE,
+  SALT,
+  SAND,
+  SOOT,
+  STRAW,
+  VIOLET,
+  W,
+  WATER,
+  WOOD,
+  crag,
+  heap,
+  hole,
+  lantern,
+  masonry,
+  type Ways,
+} from './kit';
 
 /** Sand blown against the foot, either side of the door. */
 function drifted(im: Img): void {
@@ -29,7 +54,8 @@ export const GLASS_DESERT_WAYS: Ways = {
     masonry(im, 5, 30, 44, FOOT, SAND, 801, 4);
     masonry(im, 10, 25, 39, 30, SAND, 802, 4);
     im.rect(15, 28, 34, FOOT, DARK);
-    for (let k = 0; k < 4; k++) im.rect(15, FOOT - k * 4, 34, FOOT - k * 4 + 1, SAND[Math.max(0, 2 - k)]!);
+    for (let k = 0; k < 4; k++)
+      im.rect(15, FOOT - k * 4, 34, FOOT - k * 4 + 1, SAND[Math.max(0, 2 - k)]!);
     for (const x of [11, 37]) im.rect(x, 9, x + 1, 27, WOOD[2]);
     im.rect(8, 12, 41, 14, WOOD[1]);
     im.rect(8, 12, 41, 12, WOOD[3]);
@@ -64,7 +90,15 @@ export const GLASS_DESERT_WAYS: Ways = {
   // The Antlion Farm: a cone of loose sand with a plank over the edge of it.
   gm3: (im) => {
     shadedEllipse(im, 25, 33, 24, 13, SAND);
-    for (let k = 0; k < 6; k++) shadedEllipse(im, 25, 34 + k, 20 - k * 3, 10 - k * 1.5, k % 2 ? [SAND[0], SAND[0], SAND[1], SAND[1]] : [SAND[0], SAND[1], SAND[1], SAND[2]]);
+    for (let k = 0; k < 6; k++)
+      shadedEllipse(
+        im,
+        25,
+        34 + k,
+        20 - k * 3,
+        10 - k * 1.5,
+        k % 2 ? [SAND[0], SAND[0], SAND[1], SAND[1]] : [SAND[0], SAND[1], SAND[1], SAND[2]],
+      );
     shadedEllipse(im, 25, 40, 9, 6, [DARK, DARK, DARK, DARK]);
     im.rect(19, 41, 31, FOOT, DARK);
     for (let i = 0; i < 4; i++) line(im, 6, 22 + i, 24, 36 + i, WOOD[i === 0 ? 3 : 1]);
@@ -108,11 +142,18 @@ export const GLASS_DESERT_WAYS: Ways = {
   },
   // Whispering Slot: two red walls that nearly touch, a bell hung between them.
   gm6: (im) => {
-    crag(im, (x, y) => heap(25, 46, 841)(x, y) && Math.abs(x - MID - Math.sin(y * 0.2) * 3) > 3 + y * 0.06, RED, 842, 9);
+    crag(
+      im,
+      (x, y) => heap(25, 46, 841)(x, y) && Math.abs(x - MID - Math.sin(y * 0.2) * 3) > 3 + y * 0.06,
+      RED,
+      842,
+      9,
+    );
     for (let y = 8; y <= FOOT; y++) {
       const mid = MID + Math.sin(y * 0.2) * 3;
       const w = 3 + y * 0.06;
-      for (let x = Math.ceil(mid - w); x <= mid + w; x++) im.set(x, y, x < mid - w + 1.5 ? SOOT : DARK);
+      for (let x = Math.ceil(mid - w); x <= mid + w; x++)
+        im.set(x, y, x < mid - w + 1.5 ? SOOT : DARK);
     }
     im.rect(20, 11, 32, 12, WOOD[1]);
     im.rect(25, 13, 28, 16, STRAW[2]);

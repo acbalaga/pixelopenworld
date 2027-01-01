@@ -1,16 +1,6 @@
-import { box, disc, dots, line, ring } from '../draw';
-import {
-  domeLight,
-  Img,
-  layCourses,
-  rng,
-  shadedEllipse,
-  type Tones4,
-  toneStep,
-} from '../img';
+import { domeLight, Img, layCourses, rng, shadedEllipse, type Tones4, toneStep } from '../img';
 
 /** What the pictures of the ways in are drawn with (`./index`). */
-
 
 export const W = 50;
 export const H = 48;
@@ -86,7 +76,10 @@ export function heap(rx: number, ry: number, seed: number, cx = MID): Test {
     if (y > FOOT) return false;
     const a = Math.atan2(FOOT - y, x - cx);
     const edge =
-      1 + 0.06 * Math.sin(a * 5 + wob[0]!) + 0.05 * Math.sin(a * 9 + wob[1]!) + 0.03 * Math.sin(a * 15 + wob[2]!);
+      1 +
+      0.06 * Math.sin(a * 5 + wob[0]!) +
+      0.05 * Math.sin(a * 9 + wob[1]!) +
+      0.03 * Math.sin(a * 15 + wob[2]!);
     return Math.hypot((x - cx) / rx, (y - FOOT) / ry) <= edge;
   };
 }
@@ -170,7 +163,14 @@ export function boards(
 }
 
 /** A gable roof of straight courses, its ridge at `top`, `over` px past the walls at the eaves. */
-export function gable(im: Img, x0: number, x1: number, top: number, eaves: number, t: Tones4): void {
+export function gable(
+  im: Img,
+  x0: number,
+  x1: number,
+  top: number,
+  eaves: number,
+  t: Tones4,
+): void {
   const mid = (x0 + x1) / 2;
   const half = (x1 - x0) / 2;
   for (let y = top; y <= eaves; y++) {
@@ -226,8 +226,8 @@ export function mound(im: Img, rx: number, ry: number, t: Tones4, seed: number):
     if (c === null || !inside(x, y + 2)) continue;
     const i = t.indexOf(c);
     if (i < 0) continue;
-    im.set(x, y, t[Math.min(3, i + 1)]);
-    im.set(x, y + 1, t[Math.max(0, i - 1)]);
+    im.set(x, y, t[Math.min(3, i + 1)] ?? c);
+    im.set(x, y + 1, t[Math.max(0, i - 1)] ?? c);
   }
 }
 
@@ -261,7 +261,14 @@ export function trunk(im: Img, half: number, top: number, t: Tones4, seed: numbe
 }
 
 /** A square tower with its door at the foot. */
-export function tower(im: Img, half: number, top: number, t: Tones4, seed: number, crenels = true): void {
+export function tower(
+  im: Img,
+  half: number,
+  top: number,
+  t: Tones4,
+  seed: number,
+  crenels = true,
+): void {
   masonry(im, MID - half, top + 4, MID + half - 1, FOOT, t, seed);
   im.rect(MID - half - 2, top + 4, MID + half + 1, top + 6, t[2]);
   im.rect(MID - half - 2, top + 4, MID + half + 1, top + 4, t[3]);
@@ -356,4 +363,3 @@ export function dolmen(im: Img, t: Tones4, seed: number, w = 12, h = 17): void {
     im.set(MID + i, FOOT - h, t[0]);
   }
 }
-
