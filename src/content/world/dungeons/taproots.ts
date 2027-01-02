@@ -27,7 +27,7 @@ import {
   liftParts,
   shyRoot,
   spring,
-  STAIR_DOWN,
+  stairDown,
   strongbox,
   thirstyRoot,
   tucked,
@@ -302,7 +302,7 @@ export const TAPROOTS = defineDungeon({
     exit: M.at('t1', 'X'),
     kind: 'fixture.uc2_mouth',
     exitKind: 'fixture.uc2_exit',
-    more: STAIR_DOWN,
+    more: stairDown(2),
   },
   doors: [liftDoor(2, 't7', M.at('t7', 'Y'))],
   def: {

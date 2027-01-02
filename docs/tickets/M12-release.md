@@ -369,6 +369,21 @@ Kept: every price, pay rate, limit and cap.
 Acceptance: `tests/unit/homeWorks.test.ts`: planning, a first layout that fits, moving and taking down with the books closed. `tests/unit/ownLand.test.ts`: the marks, the Waystone's trip, the signs and crates, the steps, where workers stand, and the page tapped through. `tests/unit/schema82.test.ts`: the migration from a real save of the version before. `tests/e2e/homestead.spec.ts` and `routines.spec.ts` in a real browser.
 Design queries: design/06 gives up to eight places at work through Leadership and Paths, and the game gives three at most. Tiers of a pen, a workshop and a Waystone are looks only, up to 2,600 coin. Whether a full homestead's pay needs a cap is still open. Not tried on a phone.
 
+### POW-M12-37 Stairs cut into their own ground
+
+Size: M Depends: M12-34 Status: DONE
+Refs: tech/03-asset-pipeline (Art bible)
+
+Goal: owner, 2027-01-02, with the stairwell in Hearthford's square circled: "Make this more subtle and also the ladders where this originates, draw it a little better", and "also other stairwells like that across the world".
+Found: the 18 stairs down to and inside the Undercroft shared one picture, a grey box with a pale rim, and the bake gave it a shadow as if it stood up. Their other ends were the same box with the steps the other way round. The Crown's eight stairs and eight ways in with plain steps were drawn the same way.
+Down: a stairwell is cut into what it lies in (`content/sprites/gen/stairwells.ts`): its edge and first step are the cobble, slate, sand, boards or roots round it, its steps lose the light as they go, and it has no frame and no shadow. One picture for each ground: eight lands, the inn's cellar, nine depths, the Crown's old streets, and steps in cobble, dirt and slate.
+Up: a flight of steps between two walls to an arch with light in it, as high as a doorway, in the cellars' brick and in the Crown's stone. Whoever is on a stair or a ladder up is drawn in front of it.
+Left as they were, as they already look like what they are: mine ladders, trapdoors, the iron plate, ship's hatches, the root hole, burrow, rope, tide well and sluice, and the desert's hatches.
+Past the edge: the two shared pictures change there too. Nothing about how it plays does.
+Kept: every place, size to the touch, way and number, and the save's shape (schema 83).
+Acceptance: `tests/unit/stairwells.test.ts`: every stair down lies flat with no shadow, meets the ground it is in with that ground's own colors, still shows its dark and its steps, and every picture is used. `tests/unit/entrances.test.ts`: every way in still has a picture.
+Not tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

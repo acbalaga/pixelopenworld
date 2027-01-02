@@ -1,9 +1,9 @@
 import { blade, dots, line, ring } from '../draw';
 import { Img, outlined, rng, shadedEllipse, type Tones4, toSprite } from '../img';
+import { stepWays } from '../stairwells';
 import type { SpriteDef } from '../../types';
 import {
   BARK,
-  BONE,
   DARK,
   FLAME,
   FOOT,
@@ -38,18 +38,12 @@ const lies = (id: string, draw: (im: Img) => void): SpriteDef => {
   return toSprite(`prop.way_${id}`, 'dungeon', [CX, CY + 6], { base: outlined(im) });
 };
 
-/** A square hole with a rim, and `steps` going down into it. */
-function well(im: Img, hw: number, hh: number, rim: Tones4, steps: Tones4 | null): void {
+/** A square hole with a rim. */
+function well(im: Img, hw: number, hh: number, rim: Tones4): void {
   im.rect(CX - hw - 2, CY - hh - 2, CX + hw + 1, CY + hh + 1, rim[2]);
   im.rect(CX - hw - 2, CY - hh - 2, CX + hw + 1, CY - hh - 2, rim[3]);
   im.rect(CX - hw - 2, CY + hh + 1, CX + hw + 1, CY + hh + 1, rim[1]);
   im.rect(CX - hw, CY - hh, CX + hw - 1, CY + hh - 1, DARK);
-  if (!steps) return;
-  const n = Math.floor((hh * 2) / 3);
-  for (let k = 0; k < n; k++) {
-    const y = CY + hh - 1 - k * 3;
-    im.rect(CX - hw, y - 1, CX + hw - 1, y, steps[Math.max(0, 3 - k)]!);
-  }
 }
 
 /** A rope ladder or a wooden one going down out of sight. */
@@ -121,26 +115,17 @@ function fallenDen(): SpriteDef {
 export const flatWays = (): SpriteDef[] => [
   // A trapdoor laid back on its hinges, a ladder under it.
   lies('trapdoor', (im) => {
-    well(im, 7, 6, WOOD, null);
+    well(im, 7, 6, WOOD);
     ladder(im, 10, 17, 7, 17, WOOD);
     for (let x = 5; x < 23; x++) im.rect(x, 1, x, 5, WOOD[x % 4 === 1 ? 0 : 2]);
     im.rect(5, 1, 22, 1, WOOD[3]);
     im.rect(7, 2, 8, 4, METAL[1]);
     im.rect(19, 2, 20, 4, METAL[1]);
   }),
-  // Stone steps down.
-  lies('steps', (im) => well(im, 8, 8, STONE, STONE)),
-  // Brick steps with a brass rail.
-  lies('vault', (im) => {
-    well(im, 8, 8, BONE, BONE);
-    im.rect(4, 2, 5, 21, STRAW[1]);
-    im.rect(4, 2, 4, 21, STRAW[3]);
-    im.rect(22, 2, 23, 21, STRAW[1]);
-    im.rect(22, 2, 22, 21, STRAW[2]);
-  }),
+  ...stepWays(),
   // An iron plate slid half off its frame.
   lies('plate', (im) => {
-    well(im, 8, 8, METAL, null);
+    well(im, 8, 8, METAL);
     ladder(im, 8, 12, 5, 19, METAL);
     im.rect(15, 2, 26, 20, METAL[1]);
     im.rect(15, 2, 26, 2, METAL[3]);
@@ -170,7 +155,7 @@ export const flatWays = (): SpriteDef[] => [
   }),
   // A ship's hatch: a raised coaming, half its boards gone.
   lies('hold', (im) => {
-    well(im, 9, 7, BARK, null);
+    well(im, 9, 7, BARK);
     for (const x of [5, 9]) {
       im.rect(x, 5, x + 2, 18, WOOD[1]);
       im.rect(x, 5, x, 18, WOOD[3]);
@@ -227,7 +212,7 @@ export const flatWays = (): SpriteDef[] => [
   }),
   // A sluice: a wooden trough in the deck with its gate up, and water running under it.
   lies('sluice', (im) => {
-    well(im, 9, 7, WOOD, null);
+    well(im, 9, 7, WOOD);
     im.rect(5, 12, 22, 18, WATER[0]);
     im.rect(7, 14, 12, 14, WATER[2]);
     im.rect(14, 16, 19, 16, WATER[2]);

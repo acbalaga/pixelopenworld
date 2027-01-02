@@ -10,6 +10,8 @@ const lies = (id: string): Look => ({ sprite: `prop.way_${id}`, flat: true });
 export const LOOKS = {
   trapdoor: lies('trapdoor'),
   steps: lies('steps'),
+  stepsDirt: lies('steps_dirt'),
+  stepsSlate: lies('steps_slate'),
   vault: lies('vault'),
   plate: lies('plate'),
   roots: lies('roots'),

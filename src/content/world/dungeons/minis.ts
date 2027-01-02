@@ -111,7 +111,7 @@ const m1 = mini({
     {
       kind: 'fixture.cross_uc_dawnmeadow_dawnmeadow',
       type: 'portal',
-      sprite: 'prop.uc_stair_down',
+      sprite: 'prop.uc_stair_inn',
       flat: true,
       cross: { region: UNDERCROFT, ...INN_STAIR.down },
     },

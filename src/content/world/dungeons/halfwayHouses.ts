@@ -18,7 +18,7 @@ import {
   lampFlag,
   liftDoor,
   liftParts,
-  STAIR_DOWN,
+  stairDown,
   strongbox,
   tucked,
 } from './undercroftParts';
@@ -274,7 +274,7 @@ export const HALFWAY = defineDungeon({
     exit: M.at('s1', 'X'),
     kind: 'fixture.uc5_mouth',
     exitKind: 'fixture.uc5_exit',
-    more: STAIR_DOWN,
+    more: stairDown(5),
   },
   doors: [liftDoor(5, 's4', M.at('s4', 'Y'))],
   def: { skills: [], entrance: 's1', region: 'undercroft', estMinutes: 60 },

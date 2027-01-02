@@ -25,7 +25,7 @@ import {
   liftParts,
   pan,
   scale,
-  STAIR_DOWN,
+  stairDown,
   stonePile,
   strongbox,
   tucked,
@@ -315,7 +315,7 @@ export const WEIGHING_ROOMS = defineDungeon({
     exit: M.at('w1', 'X'),
     kind: 'fixture.uc8_mouth',
     exitKind: 'fixture.uc8_exit',
-    more: STAIR_DOWN,
+    more: stairDown(8),
   },
   doors: [liftDoor(8, 'w7', M.at('w7', 'Y'))],
   def: {

@@ -25,7 +25,7 @@ import {
   liftDoor,
   liftParts,
   lodestone,
-  STAIR_DOWN,
+  stairDown,
   strongbox,
   tucked,
 } from './undercroftParts';
@@ -349,7 +349,7 @@ export const LODESTONE_HALLS = defineDungeon({
     exit: M.at('m1', 'X'),
     kind: 'fixture.uc6_mouth',
     exitKind: 'fixture.uc6_exit',
-    more: STAIR_DOWN,
+    more: stairDown(6),
   },
   doors: [liftDoor(6, 'm6', M.at('m6', 'Y'))],
   def: {

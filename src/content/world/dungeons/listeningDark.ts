@@ -23,7 +23,7 @@ import {
   left,
   liftDoor,
   liftParts,
-  STAIR_DOWN,
+  stairDown,
   strongbox,
   tucked,
 } from './undercroftParts';
@@ -225,7 +225,7 @@ export const LISTENING_DARK = defineDungeon({
     exit: M.at('e1', 'X'),
     kind: 'fixture.uc7_mouth',
     exitKind: 'fixture.uc7_exit',
-    more: STAIR_DOWN,
+    more: stairDown(7),
   },
   doors: [liftDoor(7, 'e6', M.at('e6', 'Y'))],
   def: { skills: [], entrance: 'e1', region: 'undercroft', estMinutes: 60 },

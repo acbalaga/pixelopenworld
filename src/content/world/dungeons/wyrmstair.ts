@@ -280,7 +280,7 @@ export const WYRMSTAIR_BUILT = defineDungeon({
       at: WYRMSTAIR_GOAT_DOOR,
       kind: 'fixture.wy_keepers',
       outKind: 'fixture.wy_keepers_out',
-      look: LOOKS.steps,
+      look: LOOKS.stepsDirt,
     },
   ],
   parts: [

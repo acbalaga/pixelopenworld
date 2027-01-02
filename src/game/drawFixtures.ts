@@ -118,6 +118,11 @@ export function createFixtures(
         spriteFrame(own?.sprite ?? def.sprite, frame),
         x + (own?.dx ?? 0),
         y,
+        false,
+        1,
+        1,
+        // Whoever is on a stair or a ladder is in front of it, not behind (POW-M12-37).
+        def.sprite.endsWith('_up') ? -TILE_PX : 0,
       );
       // A sign hangs where it was put (POW-M9-07).
       const sign = drawn.now?.signSprite(f.fed?.[0]);
