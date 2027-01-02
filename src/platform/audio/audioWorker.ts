@@ -48,7 +48,10 @@ async function work(): Promise<void> {
   busy = false;
 }
 
-self.addEventListener('message', (e: MessageEvent<SoundRequest | { type: 'effects' | 'back' }>) => {
+/** `back` only brings samples home: there is nothing to do with them. */
+type Ask = SoundRequest | { type: 'effects' } | { type: 'back' };
+
+self.addEventListener('message', (e: MessageEvent<Ask>) => {
   const m = e.data;
   if (m.type === 'back') return;
   if (m.type === 'effects')
