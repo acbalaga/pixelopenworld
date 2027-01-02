@@ -12,7 +12,7 @@ The site and its Worker deploy through Cloudflare's Git integration (Workers Bui
 6. Non-production branch deploy command (previews): `npx wrangler versions upload`
 7. Leave "Builds for non-production branches" enabled. Every PR branch then gets a preview URL.
 8. Environment variables: none needed. Node version comes from `.nvmrc`.
-9. Optional: attach a custom domain under the Worker's Settings, Domains & Routes.
+9. Optional: attach a custom domain under the Worker's Settings, Domains & Routes. Read [Moving to another address](#moving-to-another-address) first.
 
 `npm run build` runs `vite build` with the Cloudflare Vite plugin. It writes the static client to `dist/client` and the Worker plus a generated `wrangler.json` to `dist/pixelopenworld`. The root `wrangler.jsonc` is redirected there by the plugin, so `wrangler deploy` picks up the built output.
 
@@ -22,6 +22,22 @@ The site and its Worker deploy through Cloudflare's Git integration (Workers Bui
 - Everything else is static assets with single page app fallback to `index.html`.
 - Security headers for static responses come from `public/_headers`. The same values for API responses live in `src/shared/headers.ts`. Keep the two in step with tech/02 "Client hardening".
 - `/assets/*` (hashed) is cached for a year, immutable. `/` and `/index.html` are `no-cache`.
+
+## Moving to another address
+
+A browser keeps a save under the address it was made at. The same game at a new address starts with no character, and the old address still holds the one the player had. So a move is an address added, never one replaced.
+
+1. Add the domain in the dashboard (Settings, Domains & Routes). Do not add `routes` to `wrangler.jsonc` for it: with routes there, wrangler turns the `workers.dev` address off on the next deploy unless `workers_dev` is `true`. It is set to `true` in that file for this reason.
+2. Do not redirect the old address. A redirect would stand between players and their saves. It would also miss whoever has the game installed, because the installed copy opens from its own cache.
+3. Leave the old address running, on the same build, for as long as anybody may still have a save there. Safari may clear a site that was not visited for seven days of browsing, unless it was added to the home screen, so players should be told early.
+
+What a player does, once for each device:
+
+1. Open the game where they always have, log in, and use Menu, System, **Export save file**. Check that the file is in Downloads or Files before going on.
+2. Open the new address and choose **Import save file** on the title screen. The seal comes along as it was.
+3. Install the game again from the new address, and remove the old copy from the home screen last, because its save goes with it.
+
+What does not come along: settings, the app icon that was picked, and the map downloaded for offline play. From the import on the two copies are two games, and only the one that is played goes forward.
 
 ## Optional: keep the seal material out of the repository
 

@@ -6,6 +6,7 @@ dist
 test-results
 playwright-report
 e2e-screenshots
+.vitest
 *.whl
 .env
 .env.*

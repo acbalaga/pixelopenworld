@@ -24,7 +24,9 @@ Cloudflare platform details change. Any ticket touching `wrangler` config, bindi
 /
   index.html
   src/
-    main.ts                 boot, wires everything
+    main.ts                 the shell: splash, icon, then the game
+    shell/                  the splash, painted before the game's code arrives
+    game/                   starts the game and runs its loop (`world.ts`)
     sim/                    PURE. Deterministic game logic. No platform access.
       kernel/               entity store, scheduler, rng, fixed-point helpers, events
       systems/              movement, combat, skills, ai, crafting, economy, travelers, ...
@@ -47,7 +49,7 @@ Cloudflare platform details change. Any ticket touching `wrangler` config, bindi
     dev/                    debug overlay, viewers, editors. Stripped from production.
   worker/
     index.ts                routes (health, time), static asset fallthrough
-  tools/                    bake-assets, bake-world, validate-content, pacing-ledger, sim-bot
+  tools/                    the bakes, the release checks, the fight simulator, the play bot, reports
   baked/                    committed bake output (atlases, chunks, manifests)
   tests/
     unit/ sim/ e2e/ fixtures/

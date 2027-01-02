@@ -6,19 +6,21 @@
 
 <p align="center">
   <b>A pixel RPG that pretends to be an MMO.</b><br>
-  Mobile first, runs in the browser, plays offline. You become what you spend your time doing.
+  Runs in the browser, made for a phone held in one hand, and plays offline.
 </p>
 
 <p align="center">
   <a href="https://github.com/acbalaga/pixelopenworld/actions/workflows/ci.yml"><img src="https://github.com/acbalaga/pixelopenworld/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/status-in%20development-orange" alt="Status: in development">
+  <img src="https://img.shields.io/badge/status-playtest-orange" alt="Status: playtest">
   <img src="https://img.shields.io/badge/runtime%20dependencies-0-brightgreen" alt="Zero runtime dependencies">
   <img src="https://img.shields.io/badge/ads%20%C2%B7%20accounts%20%C2%B7%20analytics-none-blue" alt="No ads, accounts or analytics">
 </p>
 
 ---
 
-You log into a world that feels like a living online game, full of other "players" with their own lives. They log in and out on their own schedules, gather in the square, argue in chat, and wander off to work the fields. None of them are real, and nobody tells you what the world is. You find out, or you don't.
+You log in and the square is busy. Somebody is selling bread, two people are arguing in chat, and a party is leaving for the woods without you. They keep their own hours, and they go on with their evening after you log out. None of them are real people. It is a single-player game.
+
+Nobody hands you a class or a main quest. You can fight, or you can spend a month as the best cook in Hearthford. What you do is what you get good at, and the world starts to treat you accordingly.
 
 <table>
   <tr>
@@ -37,83 +39,79 @@ You log into a world that feels like a living online game, full of other "player
 
 <p align="center"><sub>Drawn by the game's own code from the current development build, phone portrait.</sub></p>
 
-## The game
+## What is in it
 
-- **Classless.** No classes and no levels. A skill wakes up the first time you use it and grows from there. A cook, a cartographer and a duelist are all complete lives.
-- **A world that lives without you.** 240 simulated Travelers keep schedules, form parties and guilds, trade on a market, duel in the Pit and send you mail.
-- **Found, not told.** The world has a hidden layer. The game never explains it.
-- **One thumb, any clock.** Portrait-first touch controls. A three minute session and a three hour session both move you forward.
-- **A storybook in pixels.** 16 px tiles and a 64-color palette, with soft shadows, colored outlines, and menus on parchment in wood frames.
-- **Everything generated from this repo.** Every sprite, tile, tune and sound effect is built from data in `src/content/`. No asset packs.
+- **A continent to walk:** eight lands, from the meadows around Hearthford to the mountains and the old capital, with what lies under them, and open country past the edge of the map that has no end.
+- **36 skills and no classes.** A skill wakes up the first time you use it and grows with use. Cooking, mapmaking, fishing, taming and trading are full careers, with their own trials and their own people who care.
+- **240 Travelers** who keep schedules, form parties and guilds, trade on a market that moves without you, climb the rankings, and write to you if you get on.
+- **A life outside of fighting:** crops, animals, a house and a homestead, festivals, friendships, and hired hands who carry on while the game is closed.
+- **More than one way past most gates.** If you can't beat what guards the door, there is often a cliff, a boat, a song or a conversation.
+- **Something under the surface.** The game never brings it up. You can finish a long, full game and not notice.
+
+A three minute session gets something done. Seeing everything takes around 180 hours by our own count.
+
+Every sprite, tile, tune and sound is generated from data in this repository. There are no asset packs, no game framework and no runtime dependencies. There are also no ads, purchases, accounts or analytics. Your save stays on your device, encrypted, and you can export it to a file.
 
 > [!WARNING]
-> **Spoilers.** This repository contains the whole design, including the hidden layer the game is built around. `docs/design/08-lore-SPOILERS.md` and `docs/tickets/M10-hidden-layer.md` give the mystery away. Other design docs, content data and tests can hint at it too. If you want to play the game the way it is meant to be played, play first and read later.
+> **This repository spoils the game.** It holds the whole design, the answer to its mystery included. `docs/design/08-lore-SPOILERS.md`, `docs/tickets/M10-hidden-layer.md` and `src/content/lore/` give it away outright. `docs/design/17-the-unwritten.md`, the region docs, the dialogue and the tests hint at it or spoil places worth finding. If you mean to play, play first.
 
-## Status
+## Where it stands
 
-| Milestone  | What it delivers                                                                                        | State       |
-| ---------- | ------------------------------------------------------------------------------------------------------- | ----------- |
-| M0 to M2   | Engine, first playable slice, save security                                                             | Done        |
-| M3         | Core RPG: skills, gathering, crafting, combat                                                           | Done        |
-| M4         | World tech and the first region, Dawnmeadow                                                             | Done        |
-| M5         | The simulated MMO crowd                                                                                 | Done        |
-| M6         | Life systems: farming, cooking, fishing, animals, taming, homes, relationships, shops, the harvest fair | Done        |
-| M7         | Automation: hired hands, routines, combat tactics, progress while you are away                          | Done        |
-| M8         | Three more regions: Whisperwood, Saltreach with its boats, and Ironvale                                 | Done        |
-| M9         | Four more regions, from Sunken Mire to the Crown                                                        | In progress |
-| M10 to M12 | The hidden layer, the frontier, release                                                                 | Planned     |
+The whole world is built and playable, and it is being playtested. Version 1.0 is next.
 
-The full roadmap is in [docs/tickets/](docs/tickets/README.md).
+| Milestone | What it delivered                                                            | State                            |
+| --------- | ---------------------------------------------------------------------------- | -------------------------------- |
+| M0 to M2  | Engine, first playable slice, save security                                  | Done                             |
+| M3        | Skills, gathering, crafting, combat                                          | Done                             |
+| M4, M5    | The first land, Dawnmeadow, and the crowd that lives in it                   | Done                             |
+| M6, M7    | Farming, homes, animals, friendships, shops; then hired hands and automation | Done                             |
+| M8, M9    | The other seven lands, and what lies under them                              | Done                             |
+| M10       | The hidden layer                                                             | Done                             |
+| M11       | The country past the edge of the map, outposts, caravans                     | Built, in its playtest (gate 11) |
+| M12       | Balance, accessibility, device testing, release                              | Under way                        |
 
-## Give feedback
+Each milestone is broken into tickets in [docs/tickets/](docs/tickets/README.md).
 
-Input is welcome, through issues and discussions rather than code.
+## Tell us how it went
+
+Notes from people who played are worth more here than code.
 
 | You have                     | Open                                                                                                      |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
-| A bug                        | [Bug report](../../issues/new?template=bug_report.yml)                                                    |
 | Notes from a play session    | [Playtest note](../../issues/new?template=playtest_feedback.yml)                                          |
+| A bug                        | [Bug report](../../issues/new?template=bug_report.yml)                                                    |
 | An idea or a design critique | [Design idea](../../issues/new?template=design_idea.yml), or a thread in [Discussions](../../discussions) |
+| A security problem           | [Report it privately](SECURITY.md), not in an issue                                                       |
 
-Code pull requests are not accepted for now. [CONTRIBUTING.md](CONTRIBUTING.md) explains why and what makes feedback most useful.
+Code pull requests are not accepted for now. [CONTRIBUTING.md](CONTRIBUTING.md) says why.
 
 ## Run it locally
 
-Needs Node 22 (see `.nvmrc`).
+You need Node 22 or newer.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-`npm run verify` runs lint, typecheck, unit tests, the build and the release checks (seal, PWA, pacing, dependencies). `npm run e2e` runs the Playwright smoke tests.
+`npm run verify` runs the lint, the types, the unit tests, the build and the release checks. `npm run e2e` runs the browser tests, which need Playwright's Chromium (`npx playwright install chromium`).
 
 ## How it is built
 
-The game is built ticket by ticket from a fixed plan in `docs/`. AI coding agents write most of the code, one ticket per pull request, under the rules in [CLAUDE.md](CLAUDE.md). The owner sets direction, playtests at each gate, and approves every merge.
+It is TypeScript on a 2D canvas, with a small Cloudflare Worker that serves the files and tells the time. The game's rules live in `src/sim/`, which never touches the browser, a clock or a random number it was not given. That is what lets the same code settle the time you were away, check a save for made-up numbers, and run thousands of test fights from the command line.
 
-| If you are               | Read                                                                                |
-| ------------------------ | ----------------------------------------------------------------------------------- |
-| Curious about the game   | [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md)                                          |
-| Curious about the design | [docs/design/](docs/design/) (`08-lore-SPOILERS.md` spoils the whole game)          |
-| Curious about the tech   | [docs/tech/](docs/tech/)                                                            |
-| An implementing agent    | [CLAUDE.md](CLAUDE.md), then your ticket in [docs/tickets/](docs/tickets/README.md) |
+AI coding agents write most of the code, one ticket to a pull request, against a written plan and the rules in [CLAUDE.md](CLAUDE.md). The owner sets the direction, plays every build at its gate, and approves every merge.
 
-<details>
-<summary><b>Fixed decisions</b></summary>
-
-- Portrait-first, one-thumb play. Phones play upright; tablets and desktops play in any orientation.
-- Top-down real-time action combat.
-- Single-player with a simulated MMO population. No real multiplayer.
-- Classless. Skills grow by use. Identity emerges from play.
-- Handcrafted continent plus an endless procedural frontier.
-- All art and audio generated from data in this repo. No external asset packs.
-- Custom TypeScript engine on Canvas 2D. No game framework, no runtime dependencies.
-- Deployed on Cloudflare (Worker with static assets). Free. No ads, no purchases, no accounts, no analytics.
-- Saves are encrypted on device and integrity-checked on load. Export files are sealed. Everything is client-side. The save scheme deters casual editing; it is not meant to stop a determined programmer (see [docs/ops/security-review.md](docs/ops/security-review.md)).
-
-</details>
+| To read about                   | Start with                                                           |
+| ------------------------------- | -------------------------------------------------------------------- |
+| The plan, and why it is so      | [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md)                           |
+| The design                      | [docs/design/](docs/design/), with the warning above in mind         |
+| The engine and the save         | [docs/tech/](docs/tech/)                                             |
+| What the save can't protect     | [docs/ops/security-review.md](docs/ops/security-review.md)           |
+| Working on a ticket as an agent | [CLAUDE.md](CLAUDE.md), then [docs/tickets/](docs/tickets/README.md) |
 
 ## License
 
-No license is granted. The source is published so people can read it and give feedback. All rights are reserved by the owner. You may not copy, modify, redistribute or host the code, art data or game content without written permission.
+No license is granted. The source is published so that people can read it and give feedback, and all rights are reserved by the owner. You may not copy, modify, redistribute or host the code, art, data or game content without written permission.
+
+The one thing here that is not ours is the reading font, [Atkinson Hyperlegible](src/assets/fonts/README.md) by the Braille Institute of America, used under the SIL Open Font License.

@@ -6,6 +6,9 @@
   "name": "pixelopenworld",
   "compatibility_date": "2026-11-01",
   "main": "./worker/index.ts",
+  // The default while there are no routes. Said out loud, so that a route added here one day cannot
+  // turn off the address players have their saves under (docs/ops/deploy.md, Moving to another address).
+  "workers_dev": true,
   "assets": {
     "not_found_handling": "single-page-application",
     // /api/* always goes to the Worker. Everything else is static assets with SPA fallback.
