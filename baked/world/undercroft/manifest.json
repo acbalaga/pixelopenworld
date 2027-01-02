@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "undercroft",
-  "hash": "e7337edb3c3265fa",
+  "hash": "1f8b6d43016ce02a",
   "seed": 20260909,
   "chunks": {
     "w": 12,
@@ -768,7 +768,7 @@
       "file": "chunk-3-10.bin",
       "cx": 3,
       "cy": 10,
-      "hash": "9d974baf11ea5cb6"
+      "hash": "cd448900879cfbce"
     },
     {
       "file": "chunk-4-10.bin",

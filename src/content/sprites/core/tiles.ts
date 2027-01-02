@@ -28,6 +28,8 @@ const terrain: TileDef[] = [
     tags: ['diggable', 'flammable'],
   },
   { ...ground, id: 'tile.dirt', sprite: 'tile.dirt', frame: 'base', tags: ['diggable'] },
+  { ...ground, id: 'tile.dirt_1', sprite: 'tile.dirt_1', frame: 'base', tags: ['diggable'] },
+  { ...ground, id: 'tile.dirt_2', sprite: 'tile.dirt_2', frame: 'base', tags: ['diggable'] },
   {
     ...ground,
     id: 'tile.water',
@@ -127,6 +129,8 @@ const slice: TileDef[] = [
   solidTile('tile.barrel', { tags: ['flammable'] }),
   solidTile('tile.sign_post', { tags: ['flammable'] }),
   solidTile('tile.board', { tags: ['flammable'] }),
+  solidTile('tile.town_well'),
+  solidTile('tile.solid'),
 ];
 
 /** Dawnmeadow's own tiles (M4-04): thatch and timber, the town wall, barley, hay and reeds. */

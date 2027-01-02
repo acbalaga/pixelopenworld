@@ -12,7 +12,15 @@ export interface SettingsBackend {
   write(value: Settings): Promise<void>;
 }
 
-const NUMBERS = ['textScale', 'hudScale', 'buttonScale', 'hudOpacity'] as const;
+const NUMBERS = [
+  'textScale',
+  'hudScale',
+  'buttonScale',
+  'hudOpacity',
+  'musicVolume',
+  'effectsVolume',
+  'uiVolume',
+] as const;
 const BOOLEANS = [
   'reducedMotion',
   'haptics',

@@ -228,7 +228,8 @@ describe('migrations', () => {
     expect(s.entities.comps.avatar[me]!.handle).toBe('Traveler');
     expect(s.entities.comps.journal[me]!.hint).toBeNull();
     expect(s.entities.comps.journal[me]!.hints).toEqual(
-      expect.arrayContaining(HINTS.map((h) => h.id)),
+      // All there were then. What came later shows once (POW-M12-31).
+      expect.arrayContaining(HINTS.map((h) => h.id).filter((id) => id !== 'hint.free')),
     );
     // Everything else is untouched: remove the new fields and the old hash comes back.
     s.entities.comps.avatar[me] = { ...s.entities.comps.avatar[me]!, handle: undefined as never };

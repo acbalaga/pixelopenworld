@@ -1,5 +1,6 @@
 import type { SpriteDef } from '../types';
 import { Img, toSprite } from './img';
+import { axe, hammer, spear } from './gearShapes';
 import {
   BRONZE,
   COPPER,
@@ -109,17 +110,6 @@ function sword(name: string, blade: Ramp, extra: Dots): SpriteDef {
   });
 }
 
-function spear(name: string, shaft: Ramp, head: Ramp, extra: Dots): SpriteDef {
-  return icon(name, (im) => {
-    line(im, 2, 10, 8, 4, shaft[2]);
-    line(im, 3, 10, 9, 4, shaft[1]);
-    im.rect(8, 1, 10, 3, head[3]);
-    im.set(10, 1, head[2]);
-    im.set(8, 3, head[1]);
-    dots(im, extra);
-  });
-}
-
 function pick(name: string, head: Ramp, bind: number): SpriteDef {
   return icon(name, (im) => {
     line(im, 3, 10, 8, 3, WOOD[2]);
@@ -137,21 +127,6 @@ function pick(name: string, head: Ramp, bind: number): SpriteDef {
   });
 }
 
-function axe(name: string, head: Ramp, bind: number): SpriteDef {
-  return icon(name, (im) => {
-    line(im, 2, 10, 8, 2, WOOD[2]);
-    line(im, 3, 10, 9, 2, WOOD[1]);
-    im.rect(5, 1, 9, 4, head[2]);
-    im.rect(4, 2, 4, 5, head[3]);
-    im.rect(8, 4, 10, 5, head[1]);
-    im.rect(5, 1, 7, 2, head[3]);
-    dots(im, [
-      [4, 8, bind],
-      [5, 7, bind],
-    ]);
-  });
-}
-
 function sickle(name: string, blade: Ramp, bind: number): SpriteDef {
   return icon(name, (im) => {
     line(im, 2, 10, 5, 6, WOOD[2]);
@@ -164,20 +139,6 @@ function sickle(name: string, blade: Ramp, bind: number): SpriteDef {
       [3, 8, bind],
       [4, 7, bind],
       [10, 5, blade[1]],
-    ]);
-  });
-}
-
-function hammer(name: string, head: Ramp, bind: number): SpriteDef {
-  return icon(name, (im) => {
-    line(im, 3, 10, 8, 4, WOOD[2]);
-    line(im, 4, 10, 9, 4, WOOD[1]);
-    im.rect(5, 1, 10, 4, head[2]);
-    im.rect(5, 1, 10, 1, head[3]);
-    im.rect(9, 3, 10, 4, head[1]);
-    dots(im, [
-      [5, 8, bind],
-      [6, 7, bind],
     ]);
   });
 }
@@ -393,20 +354,10 @@ export const DISTINCT_ICONS: readonly SpriteDef[] = [
   sword('sword_bronze', BRONZE, [[4, 5, 46]]),
   sword('sword_iron', METAL, [[6, 7, 31]]),
   sword('sword_steel', STEELB, [[3, 5, 3]]),
-  spear('spear_ash', WOOD, METAL, []),
-  spear('spear_hunter', TAN, METAL, [
-    [7, 3, 30],
-    [7, 4, 30],
-  ]),
-  spear('spear_iron', METAL, METAL, [
-    [8, 4, 31],
-    [9, 4, 31],
-    [10, 4, 31],
-  ]),
-  spear('spear_steel', STONE, STEELB, [
-    [7, 0, 3],
-    [11, 2, 3],
-  ]),
+  spear('spear_ash', WOOD, METAL, WOOD[0]),
+  spear('spear_hunter', TAN, METAL, LEAF[1], 'feathers'),
+  spear('spear_iron', WOOD, STEELB, WATER[1], 'lugs'),
+  spear('spear_steel', STONE, STEELB, FIRE[1], 'broad'),
   pick('pick_copper', COPPER, COPPER[1]),
   pick('pick_iron', METAL, METAL[1]),
   axe('axe_copper', COPPER, COPPER[1]),

@@ -233,7 +233,7 @@ A small glyph in the System tab and on the login screen shows trust state: Intac
 - Assist options from 04-combat. Tactics assist as an input alternative.
 - Captions for meaningful sounds (off-screen telegraph cues appear as edge indicators).
 - All Menu and dialogue UI is DOM, so it is screen-reader navigable with proper roles and labels. The action world is not, and this is documented in Help.
-- Volume sliders for music, effects, ambience, UI. Game is fully playable muted.
+- Volume sliders for music, effects, and UI, and for ambience once there is some. Game is fully playable muted.
 
 ## Startup
 

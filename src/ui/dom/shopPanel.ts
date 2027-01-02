@@ -37,7 +37,7 @@ import {
   type SellShow,
   type SellSort,
 } from '../menu/shopModel';
-import { el, pickOne, put, tradeList, type TradeList, type TradeRow } from './parts';
+import { el, iconTabs, pickOne, put, tradeList, type TradeList, type TradeRow } from './parts';
 
 /** The player's own marks, kept in the UI settings and not in the save. */
 export interface TradePrefs {
@@ -50,6 +50,7 @@ export interface TradePrefs {
 }
 
 type Tab = 'buy' | 'sell' | 'buyback' | 'repair';
+const TAB_ICON = { buy: 'coin', sell: 'up', buyback: 'back', repair: 'tools' } as const;
 const n = (x: number): string => String(x);
 
 /** What to say when no more can be picked. `any` is false when not even one fits. */
@@ -558,29 +559,25 @@ export class ShopPanel {
       return;
     }
 
-    const tabs = el('div', 'pow-shop-tabs');
-    tabs.setAttribute('role', 'tablist');
     const names: readonly Tab[] = shop.assay
       ? ['sell', 'buyback']
       : shop.repairs
         ? ['buy', 'sell', 'buyback', 'repair']
         : ['buy', 'sell', 'buyback'];
-    for (const t of names) {
-      const b = el('button', 'pow-tab', S.shop[t]);
-      b.type = 'button';
-      b.dataset.key = `tab-${t}`;
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(this.tab === t));
-      b.addEventListener('click', () => {
+    const tabs = iconTabs({
+      label: S.shop.title,
+      key: 'tab',
+      value: this.tab,
+      options: names.map((t) => ({ value: t, label: S.shop[t], icon: TAB_ICON[t] })),
+      onPick: (t) => {
         if (this.tab === t) return;
         this.tab = t;
         this.basket.clear();
         this.msg = '';
         this.undo = 0;
         this.render(true);
-      });
-      tabs.appendChild(b);
-    }
+      },
+    });
     const purse = el(
       'p',
       'pow-hint pow-trade-purse',

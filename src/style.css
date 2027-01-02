@@ -224,7 +224,7 @@ body {
 .pow-tablet,
 .pow-party-frames,
 .pow-minimap {
-  --ui-text: var(--pal-6);
+  --ui-text: var(--pal-3);
   --ui-muted: var(--pal-2);
   --ui-accent: var(--pal-47);
   --ui-name: var(--pal-14);
@@ -644,6 +644,30 @@ body {
   text-align: left;
   cursor: pointer;
 }
+/* A switch looks like one: the knob sits right and the track fills when it is on. */
+.pow-toggle[role='switch'] {
+  flex-wrap: nowrap;
+}
+.pow-toggle[role='switch']::after {
+  content: '';
+  flex: none;
+  box-sizing: border-box;
+  width: 42px;
+  height: 24px;
+  border: 2px solid var(--ui-line);
+  background: linear-gradient(90deg, var(--ui-line) 45%, var(--ui-well) 45%);
+}
+.pow-toggle[role='switch'][aria-checked='true']::after {
+  border-color: var(--ui-sel);
+  background: linear-gradient(90deg, var(--ui-sel) 55%, var(--ui-sel-text) 55%);
+}
+.pow-toggle .pow-setting-val {
+  min-width: 2em;
+  text-align: right;
+}
+.pow-toggle[aria-checked='false'] .pow-setting-val {
+  color: var(--ui-muted);
+}
 .pow-seg {
   display: flex;
   gap: calc(var(--px) * 1);
@@ -869,10 +893,6 @@ body {
 .pow-shop-coin {
   color: var(--ui-accent);
   white-space: nowrap;
-}
-.pow-shop-tabs {
-  display: flex;
-  gap: calc(var(--px) * 1);
 }
 .pow-shop-msg {
   min-height: 1.5em;
@@ -2443,9 +2463,9 @@ body {
 }
 .pow-doll {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: calc(var(--px) * 3);
+  gap: calc(var(--px) * 2);
   margin-bottom: calc(var(--px) * 3);
 }
 .pow-doll-col {
@@ -4342,7 +4362,7 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   text-align: left;
 }
 .pow-tactics-set-name {
-  color: var(--ui-name);
+  color: var(--ui-accent);
 }
 .pow-tactics-set-go {
   color: var(--ui-accent);
@@ -4446,7 +4466,7 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 }
 .pow-group-title {
   margin: calc(var(--px) * 5) 0 calc(var(--px) * 2);
-  color: var(--ui-name);
+  color: var(--ui-accent);
 }
 .pow-card-actions {
   display: flex;
@@ -4520,7 +4540,7 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 4px 6px 3px;
+  padding: 4px 3px 3px;
   font: inherit;
   color: var(--ui-text);
   background: var(--ui-paper);
@@ -4615,9 +4635,6 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   padding: 0;
   border: 0;
 }
-.pow-doll .pow-gear-btn {
-  flex-wrap: nowrap;
-}
 .pow-gear-btn.pow-empty {
   color: var(--ui-muted);
   background: transparent;
@@ -4627,6 +4644,11 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
 .pow-gear-btn > .pow-cell-mark {
   right: 3px;
   left: auto;
+}
+/* Beside the picture while the longest word fits, under it when it would not. */
+.pow-doll .pow-gear-text {
+  flex: 1 1 4.4em;
+  line-height: 1.2;
 }
 .pow-gear-text {
   min-width: 0;
@@ -4763,7 +4785,7 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   margin: calc(var(--px) * 1) 0;
 }
 .pow-quiver-title {
-  color: var(--ui-name);
+  color: var(--ui-accent);
 }
 .pow-cell-mark {
   position: absolute;

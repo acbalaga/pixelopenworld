@@ -38,6 +38,12 @@ function rounded(im: Img, x0: number, y0: number, x1: number, y1: number, c: num
   im.rect(x0, y0 + 1, x1, y1 - 1, c);
 }
 
+/** Rounds the top of a head, which shows on anyone without hair. */
+function crown(im: Img, x0: number, x1: number, top: number): void {
+  for (const x of [x0, x1]) im.set(x, top + 1, null);
+  for (const x of [x0 + 1, x1 - 1]) im.set(x, top, null);
+}
+
 /**
  * The near arm in profile, row by row from the shoulder to the hand, slanting to where the hand is.
  * Calls `row` with the x of the arm's left pixel (it is three wide) down to row `to`.
@@ -99,7 +105,8 @@ function bodyLayer(b: BodyType, p: Pose): Img {
       im.set(i === 0 ? x0 + 1 : x0, y0 + 6, i === 0 ? SK.shade : SK.main);
     }
     rounded(im, 7, top, 16, jaw, SK.main);
-    im.rect(16, top + 1, 16, jaw - 1, SK.shade);
+    crown(im, 7, 16, top);
+    im.rect(16, top + 2, 16, jaw - 1, SK.shade);
     im.rect(9, jaw, 15, jaw, SK.shade);
     im.set(15, jaw - 1, SK.shade);
     if (p.dir === 'down') {
@@ -127,6 +134,7 @@ function bodyLayer(b: BodyType, p: Pose): Img {
       if (t === 1) im.set(x, y, SK.shade);
     });
     rounded(im, 8, top, 16, jaw, SK.main);
+    crown(im, 8, 16, top);
     im.rect(10, jaw, 15, jaw, SK.shade);
     im.rect(14, top + 4, 14, top + 5, EYE);
     // Nose, ear and cheek.

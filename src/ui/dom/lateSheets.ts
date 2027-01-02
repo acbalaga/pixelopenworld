@@ -1,3 +1,10 @@
+import { drawCraftStep, drawCraftWork } from '../../render/craftStep';
+import { crownFrame, drawCrownBoss } from '../../render/crownRooms';
+import { CrownView, falling } from '../../render/crownView';
+import * as desertRooms from '../../render/desertRooms';
+import { DesertView, manyfoldOthers } from '../../render/desertView';
+import * as dungeonFx from '../../render/dungeonFx';
+
 /**
  * The Menu and every sheet a tap in the world opens, as one chunk off the start path (POW-M12-11).
  * Only `game/world.ts` imports this, and only with a dynamic `import()`: whatever here is also
@@ -21,3 +28,17 @@ export { RailSheet } from './railSheet';
 export { StallSheet } from './stallSheet';
 export { TalkSheet } from './talk';
 export { TravelerCard } from './travelerCard';
+
+/** What the world draws only in a craft, a dungeon or a far land, so a start does not wait for it. */
+export const lateDraw = {
+  ...dungeonFx,
+  ...desertRooms,
+  drawCraftStep,
+  drawCraftWork,
+  crownFrame,
+  drawCrownBoss,
+  CrownView,
+  DesertView,
+  falling,
+  manyfoldOthers,
+};

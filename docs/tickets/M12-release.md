@@ -274,6 +274,23 @@ Scope: a land is one of the game's own (`platform/world/packs.ts`, `makers.ts`),
 Kept: the save format, and every honest save.
 Acceptance: `tests/unit/importRefusal.test.ts` and `tests/unit/packLoader.test.ts`. 12,000 damaged saves, from today's schema and sixteen older ones, go through the import with no freeze and none that the title could not open.
 
+### POW-M12-31 One look: ground, houses, icons and settings
+
+Size: L Depends: M12-07A, M12-07C Status: DONE
+Refs: design/09-ui-ux (Accessibility), tech/03-asset-pipeline (Storybook shading)
+
+Goal: owner, 2027-01-01: "Full public-ready audit, deslop, and update" with "improvements on: UI and UX, game art".
+Found, by effect times reach out of 25: every land ends in square steps (25); open ground shows its tile (20); names over people cover each other and run under buttons (16); starter icons that read as something else, a spear as a spoon, a skirt as a jar, bread as a gold bar (16); no volume sliders, which design/09 asks for (16); a house front is one panel laid again on every row (12); the "?" over a person cannot be read (12); Hearthford's well is eight barrels round one tile of water (12); a switch in System looks like a line of text (10).
+Ground (`render/groundEdge.ts`, `render/groundPaint.ts`, `content/world/groundLook.ts`): where two grounds meet, each px goes to the nearer one, so corners round and the line wanders a little. An edge line, foam or a rim at water, a shaded bank, and wide soft patches of light and shade over open ground. Worked out once, when a chunk is painted. Boards, cave and dungeon floors, and ground whose squares are part of a puzzle keep them. What stops a walker is the tile, as before.
+Houses (`content/world/facades.ts`, `sprites/gen/facades.ts`): the row under the roof has its shade and windows over the ones below, and a beam carries the upper floor. Picked when a chunk is drawn, so the map is the same.
+Icons (`sprites/gen/gearShapes.ts`): spears, axes, hammers, wands, hoods, caps, skirts, rings, the wooden dagger, the wool cap and bread, at every tier. The marks over people are larger.
+Names (`render/nameTags.ts`): the nearest people are named first, a name that would cover another waits, one at the edge of the screen stays whole, and titles show on people close by.
+Hints: one is about the world and not the controls: nothing here has to be done.
+Settings: volumes for music, effects, and menus and notices, each with a sample. Switches look like switches. Headings are one color. Icons on a shop's tabs.
+Kept: the save's shape, collision, every number. Hearthford's well stands where the barrels were, one row shallower.
+Acceptance: `tests/unit/ground-edge.test.ts`: a picture never more than five px from its tile, and the same px from either side of a border. `tests/unit/facades.test.ts`, `tests/unit/name-tags.test.ts`, `tests/unit/volumes.test.ts`, `tests/unit/theme.test.ts`.
+Follow-ups: no ambience slider until there is ambience. Colorblind presets and captions stay with POW-M12-02. Not tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT
