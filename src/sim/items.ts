@@ -27,6 +27,7 @@ import { destroy, getComp, query, setComp, spawn, type EntityId } from './kernel
 import { emit } from './kernel/events';
 import type { Command } from './kernel/commands';
 import { SUBPX } from './kernel/fixed';
+import { landfall } from './floors';
 import { hasShield } from './combat/guard';
 import { learnedFlag, syncSignature } from './combat/knowledge';
 import { learnTechnique } from './combat/techniques';
@@ -239,7 +240,7 @@ export function rollDrops(rng: Rng, drops: readonly DropDef[]): { item: string; 
   return out;
 }
 
-/** Leaves an item lying at a feet position (sub-pixel units). It pops out for a few ticks. */
+/** Leaves an item lying at a feet position (sub-pixel units), or beside the drop it would fall in. It pops out for a few ticks. */
 export function spawnPickup(
   state: SimState,
   item: string,
@@ -249,7 +250,7 @@ export function spawnPickup(
   stack?: ItemStack,
 ): EntityId {
   const id = spawn(state.entities);
-  setComp(state.entities, id, 'pos', { x, y });
+  setComp(state.entities, id, 'pos', landfall(state, x, y));
   setComp(state.entities, id, 'pickup', {
     item,
     qty,

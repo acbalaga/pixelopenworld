@@ -339,6 +339,20 @@ Kept: the save's shape, every number outside sound, the volume sliders, the cap 
 Acceptance: `tests/unit/music.test.ts`: every phrase fills its bars in its own scale and ends at home, no two melodies alike, every track in range and between 30 and 90 s, a loop whole and never clipped, instruments in tune, every effect heard and short, and what is heard where and when. `tests/unit/audio.test.ts`: nothing before the first tap, silence when hidden, fades, resume, mute, voices, and every sound the game names exists. `tests/e2e/devtools.spec.ts`: `/dev/audio` plays a track in a real browser.
 Follow-ups: tech/03's Audio section still describes the old synth and tracker, for a planning change. Music past the edge, after Gate G11. Ambience (wind, water, birds) is not built. POW-M12-06 keeps its coverage check and a listen on a phone speaker. Not tried on a phone.
 
+### POW-M12-36 A drop stops you
+
+Size: M Depends: M12-34 Status: DONE
+Refs: tech/02-save-security
+
+Goal: owner, 2027-01-02, with a picture of his character standing in the dark beside a stair: "I shouldn't suppose to stand on these kinds of cells it defeats the purpose of the stairs beside it".
+Found: the step that cuts the baked rooms into chunks left out the layer a drop is drawn in, so all 49 rooms with one, in nine lands, had plain floor there (1,466 tiles). The tests walked rooms built another way, with the drops shut, so none of them saw it.
+Drops: shut, as they were drawn to be. Nothing else in the baked world changed. No room had to be redrawn: every dungeon's walk, from its mouth to the end and out, was already made with the drops shut, and it is now checked that the rooms the game loads are those rooms.
+Stairs: a climb ends in the middle of the tile past the stairs. It used to carry a climber two tiles from where they stood, which could leave them half over the edge. The Long Rope no longer takes anybody along the edge into the drop.
+What falls: loot, and anything dropped or stolen that is let go over a drop, lands on the side the player is on.
+Saves: schema 82. Travel is refused in a dungeon, so somebody who had walked over a drop could have been shut in behind it. A save made inside a dungeon that has a drop wakes at that dungeon's way in, once. So does a rest taken in one. What is opened, held, worn and learned stays as it was.
+Acceptance: `tests/unit/dungeonDrops.test.ts`: every tile of every dungeon room in the baked chunks against the rooms the walks use, a walk, a dodge and a shove at an edge, climbs both ways from either side of the stairs, the Long Rope, what falls, and older saves on a drop, past one, resting past one and clear of any. `tests/sim/dungeonWalks.test.ts`: every dungeon to its end and out.
+Not tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

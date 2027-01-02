@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "whisperwood",
-  "hash": "4aa67cc16f849798",
+  "hash": "5ba72a048ff5a172",
   "seed": 20260202,
   "chunks": {
     "w": 12,
@@ -1025,19 +1025,19 @@
       "file": "chunk-4-12.bin",
       "cx": 4,
       "cy": 12,
-      "hash": "109c1b62d8d136e9"
+      "hash": "a00781a85a55b0fb"
     },
     {
       "file": "chunk-5-12.bin",
       "cx": 5,
       "cy": 12,
-      "hash": "6c4de9de7906d922"
+      "hash": "87886996ec4722eb"
     },
     {
       "file": "chunk-6-12.bin",
       "cx": 6,
       "cy": 12,
-      "hash": "77a18ac5850fc41c"
+      "hash": "5e02f1c594ca33b8"
     },
     {
       "file": "chunk-7-12.bin",
@@ -1049,13 +1049,13 @@
       "file": "chunk-8-12.bin",
       "cx": 8,
       "cy": 12,
-      "hash": "88a3336caaee5f28"
+      "hash": "64caed2850729ff1"
     },
     {
       "file": "chunk-9-12.bin",
       "cx": 9,
       "cy": 12,
-      "hash": "4780d7090e15692c"
+      "hash": "fa271f4aa08de7eb"
     },
     {
       "file": "chunk-10-12.bin",
@@ -1079,7 +1079,7 @@
       "file": "chunk-1-13.bin",
       "cx": 1,
       "cy": 13,
-      "hash": "83fcc376f266f345"
+      "hash": "5d6ff7d8f6a1f146"
     },
     {
       "file": "chunk-2-13.bin",
@@ -1109,7 +1109,7 @@
       "file": "chunk-6-13.bin",
       "cx": 6,
       "cy": 13,
-      "hash": "7e5ce6523e9a94eb"
+      "hash": "d126851aee899273"
     },
     {
       "file": "chunk-7-13.bin",
@@ -1199,13 +1199,13 @@
       "file": "chunk-9-14.bin",
       "cx": 9,
       "cy": 14,
-      "hash": "b8aa4ed6623500a5"
+      "hash": "70d0cde2d13a5ec2"
     },
     {
       "file": "chunk-10-14.bin",
       "cx": 10,
       "cy": 14,
-      "hash": "10b6231ad1a98242"
+      "hash": "55d8644758dc7515"
     },
     {
       "file": "chunk-11-14.bin",
@@ -1271,13 +1271,13 @@
       "file": "chunk-9-15.bin",
       "cx": 9,
       "cy": 15,
-      "hash": "f43489bda482bd06"
+      "hash": "0fc184bd41e64805"
     },
     {
       "file": "chunk-10-15.bin",
       "cx": 10,
       "cy": 15,
-      "hash": "aa314181bdd7b4ee"
+      "hash": "e74718ab808a4abf"
     },
     {
       "file": "chunk-11-15.bin",

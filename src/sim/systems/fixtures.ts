@@ -26,7 +26,7 @@ import { wearsAccessory } from '../accessories';
 import { applyStatus } from '../statuses';
 import type { SimState } from '../state';
 import { overlapsSolid, type Box, type CollisionGrid } from './collision';
-import { heldUp } from '../floors';
+import { heldUp, pastLedge } from '../floors';
 import { contextTarget } from './interact';
 import { useRailFixture } from '../railRide';
 import { ridingClimber } from '../mount';
@@ -499,14 +499,15 @@ function useFeedingPool(state: SimState, who: EntityId, id: EntityId): void {
   }
 }
 
-/** Climbs a ledge: Athletics and Stamina buy two tiles in the direction the avatar faces. */
+/** Climbs a ledge: Athletics and Stamina carry the avatar to the tile past it, the way they face. */
 function useLedge(state: SimState, who: EntityId, id: EntityId): void {
   const f = getComp(state.entities, id, 'fixture');
   const def = f ? FIXTURES[f.kind] : undefined;
+  const ledge = getComp(state.entities, id, 'pos');
   const pos = getComp(state.entities, who, 'pos');
   const pools = getComp(state.entities, who, 'pools');
   const a = getComp(state.entities, who, 'avatar');
-  if (!def?.climb || !pos || !pools || !a) return;
+  if (!def?.climb || !ledge || !pos || !pools || !a) return;
   // A climbing mount takes the ledge: no check, and the rider spends nothing.
   const goat = def.climb.mount === true && ridingClimber(state);
   if (!goat && pointsOf(state, who, def.climb.skill) < def.climb.points) {
@@ -520,12 +521,14 @@ function useLedge(state: SimState, who: EntityId, id: EntityId): void {
     emit(state.events, { type: 'denied', id: who, reason: 'stamina' });
     return;
   }
-  const step = { 0: [0, -1], 2: [1, 0], 4: [0, 1], 6: [-1, 0] }[a.facing as 0 | 2 | 4 | 6] ?? [
-    0, -1,
-  ];
+  const to = pastLedge(state, ledge, dirStep(a.facing));
+  if (!to) {
+    emit(state.events, { type: 'denied', id: who, reason: 'requires' });
+    return;
+  }
   pools.sta -= cost;
-  pos.x += px(step[0]! * 32);
-  pos.y += px(step[1]! * 32);
+  pos.x = to.x;
+  pos.y = to.y;
   emit(state.events, { type: 'climbed', who, id });
 }
 

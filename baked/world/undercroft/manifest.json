@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "undercroft",
-  "hash": "6b97af2868951f0d",
+  "hash": "1abceb4b45362472",
   "seed": 20260909,
   "chunks": {
     "w": 12,
@@ -84,7 +84,7 @@
       "file": "chunk-9-0.bin",
       "cx": 9,
       "cy": 0,
-      "hash": "3f769a22d2fcc784"
+      "hash": "8125de3d33e26f72"
     },
     {
       "file": "chunk-10-0.bin",
@@ -132,7 +132,7 @@
       "file": "chunk-5-1.bin",
       "cx": 5,
       "cy": 1,
-      "hash": "0cc2298561d1dc6c"
+      "hash": "9b142d60fa73d417"
     },
     {
       "file": "chunk-6-1.bin",
@@ -462,7 +462,7 @@
       "file": "chunk-0-6.bin",
       "cx": 0,
       "cy": 6,
-      "hash": "ff5611ce9f323155"
+      "hash": "9640562e9c3b74fa"
     },
     {
       "file": "chunk-1-6.bin",
@@ -504,7 +504,7 @@
       "file": "chunk-7-6.bin",
       "cx": 7,
       "cy": 6,
-      "hash": "f79e34c61bc73e53"
+      "hash": "22ce93ed968c0375"
     },
     {
       "file": "chunk-8-6.bin",

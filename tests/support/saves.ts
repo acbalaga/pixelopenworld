@@ -282,5 +282,7 @@ export function withPairSlot(sim: string): string {
   const s = deserializeState(sim);
   for (const inv of s.entities.comps.inventory)
     if (inv) inv.equipment = { ...inv.equipment, accessory2: null };
+  // And schema 82 marks a save from when the dungeons' drops could be walked over (POW-M12-36).
+  s.overDrops = true;
   return serializeState(s);
 }

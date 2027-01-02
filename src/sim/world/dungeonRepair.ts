@@ -15,6 +15,7 @@
 import { derived } from '../../content/registry';
 import { builtDungeonsOf } from '../../content/world/dungeons/loaded';
 import { FIXTURES, type FixtureDef } from '../../content/world/fixtures';
+import { tilesetId } from '../../content/world/tileset';
 import { countItem } from '../items';
 import { destroy, getComp, query, type EntityId } from '../kernel/entities';
 import { px, type Vec } from '../kernel/fixed';
@@ -38,6 +39,8 @@ interface Room {
   y1: number;
   /** Where whoever comes into the room stands, in sub-pixel units. */
   landing: Vec;
+  /** The dungeon's own way in, for one with a drop in any of its rooms. */
+  mouth?: Vec;
 }
 
 interface Layout {
@@ -49,6 +52,9 @@ interface Layout {
   /** Locked doors and the chest of the same dungeon that holds the key. */
   locks: { dungeon: string; door: string; chest: string; key: string }[];
 }
+
+/** Every drop has an edge along its top, so a room with one has this tile. */
+const LIP = tilesetId('tile.dg_chasm_lip');
 
 const layouts = derived(() => new Map<string, Layout>());
 
@@ -66,6 +72,7 @@ function addDungeon(out: Layout, d: Built): void {
   const id = d.def.id;
   const cell = d.spec.cell ?? CHUNK_TILES;
   const portals = d.fixtures();
+  const first = out.rooms.length;
   d.spec.rooms.forEach((r, i) => {
     const o = d.roomOrigin(r.id);
     // Rooms are drawn two tiles into their cell.
@@ -101,6 +108,10 @@ function addDungeon(out: Layout, d: Built): void {
       out.places.set(place, [...(out.places.get(place) ?? []), { tx, ty }]);
     }
   });
+  if (d.stamps.some((s) => Object.values(s.legend).some((c) => c.detail === LIP))) {
+    const mouth = out.rooms[first + d.spec.rooms.findIndex((r) => r.id === d.def.entrance)];
+    if (mouth) for (const r of out.rooms.slice(first)) r.mouth = mouth.landing;
+  }
   const kinds = [...out.places.keys()].filter((k) => k.startsWith(`${id} `));
   for (const k of kinds) {
     const door = k.slice(id.length + 1);
@@ -115,6 +126,46 @@ function addDungeon(out: Layout, d: Built): void {
 
 const roomAtTile = (l: Layout, tx: number, ty: number): Room | undefined =>
   l.rooms.find((r) => tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1);
+
+/**
+ * For a save from when the drops could be walked over (POW-M12-36): whoever is in a dungeon that has one
+ * wakes at its way in, once, with their companion and what lay round them. They may stand on a drop, or
+ * past one with no way back, and nobody can travel out of a dungeon. Everything opened stays open.
+ *
+ * The host runs it before the ground is streamed in, so the ground it loads is where they wake.
+ */
+export function offTheDrops(state: SimState): void {
+  if (!state.overDrops) return;
+  state.overDrops = undefined;
+  const c = state.entities.comps;
+  const l = layoutOf(currentRegion(state));
+  const roomOf = (p: Vec): Room | undefined => {
+    const { tx, ty } = footTile(p);
+    return roomAtTile(l, tx, ty);
+  };
+  const me = query(state.entities, 'avatar', 'pos')[0];
+  if (me === undefined) return;
+  // Where they last rested can be past one too.
+  const rest = roomOf(c.avatar[me]!.respawn)?.mouth;
+  if (rest) c.avatar[me]!.respawn = { ...rest };
+  const room = roomOf(c.pos[me]!);
+  if (!room?.mouth) return;
+  for (const id of query(state.entities, 'pos')) {
+    const p = c.pos[id]!;
+    const at = roomOf(p);
+    if (at?.dungeon !== room.dungeon) continue;
+    const mine = id === me || c.interactable[id]?.kind.startsWith('companion:');
+    if (mine || (at === room && (c.pickup[id] || c.echo[id]))) {
+      p.x = room.mouth.x;
+      p.y = room.mouth.y;
+    } else if (c.ai[id]) {
+      // Back where it lives, which is never over a drop.
+      p.x = c.ai[id].home.x;
+      p.y = c.ai[id].home.y;
+    }
+  }
+  arriveAt(state, me, true);
+}
 
 /** True for a piece whose open state is something the player did, and that stays done. */
 function lasting(def: FixtureDef | undefined): boolean {

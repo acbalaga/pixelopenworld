@@ -94,6 +94,8 @@ export class Grid {
                 ? Solid.Full
                 : collisionOfCell({
                     ground: c.ground[j] as number,
+                    // A dungeon's drop is drawn in this layer, and shut by it (POW-M12-36).
+                    detail: c.detail[j] as number,
                     object: c.object[j] as number,
                   });
           }
