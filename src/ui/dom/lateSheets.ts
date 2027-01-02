@@ -1,4 +1,8 @@
 import { drawCraftStep, drawCraftWork } from '../../render/craftStep';
+import { crownFrame, drawCrownBoss } from '../../render/crownRooms';
+import { CrownView, falling } from '../../render/crownView';
+import * as desertRooms from '../../render/desertRooms';
+import { DesertView, manyfoldOthers } from '../../render/desertView';
 import * as dungeonFx from '../../render/dungeonFx';
 
 /**
@@ -25,5 +29,16 @@ export { StallSheet } from './stallSheet';
 export { TalkSheet } from './talk';
 export { TravelerCard } from './travelerCard';
 
-/** What the world draws only in a craft or a dungeon, so a start does not wait for it. */
-export const lateDraw = { ...dungeonFx, drawCraftStep, drawCraftWork };
+/** What the world draws only in a craft, a dungeon or a far land, so a start does not wait for it. */
+export const lateDraw = {
+  ...dungeonFx,
+  ...desertRooms,
+  drawCraftStep,
+  drawCraftWork,
+  crownFrame,
+  drawCrownBoss,
+  CrownView,
+  DesertView,
+  falling,
+  manyfoldOthers,
+};

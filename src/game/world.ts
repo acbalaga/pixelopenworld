@@ -115,10 +115,10 @@ import { fairOnAt, summerOnAt, winterOnAt } from '../sim/fairDay';
 import { companionDrawList, sweepAt } from '../sim/taming';
 import { mastered } from '../sim/combat/knowledge';
 import { glints } from '../sim/glint';
-import { tamingToast } from '../ui/menu/companionsModel';
+import { tamingToast } from '../ui/menu/tamingToast';
 import { caravanToast } from '../ui/menu/caravanWords';
 import { homesteadToast, penName } from '../ui/menu/homesteadModel';
-import { fairToast } from '../ui/menu/fairModel';
+import { fairToast } from '../ui/menu/fairToast';
 import { FISHING as FISH_BAL } from '../content/balance/fishing';
 import { FISH_STRINGS } from '../content/strings/fishing';
 import { FURNITURE_STRINGS } from '../content/strings/furniture';
@@ -263,20 +263,9 @@ import { drawCommitMarks, drawWarnings } from '../render/warning';
 import { ChunkRenderer, TILE_PX } from '../render/chunks';
 import { lightLevel, skyOverlays } from '../render/grade';
 import { LightIndex } from '../render/lights';
-import {
-  betweenTheTwo,
-  bossShows,
-  desertFixture,
-  drawNoonRoom,
-  inTheGlass,
-  signSprite,
-} from '../render/desertRooms';
-import { crownFrame, drawCrownBoss } from '../render/crownRooms';
 import { CROWN_JUMP, UNDERCROFT } from '../content/world/undercroftStairs';
 import { PIECE_LINES } from '../content/strings/itemsUndercroft';
 import { drawHeed, isUnder, jarLight, underView } from '../render/under/hook';
-import { CrownView, falling } from '../render/crownView';
-import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
 import { INDOOR_LIGHT, LIGHTS, type LightDef } from '../content/world/atmosphere';
 import type { FxFixture, FxPen } from '../render/dungeonFx';
@@ -1289,7 +1278,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     ay: number,
     safe: { y: number; h: number },
   ): void => {
-    const camp = desertView.campBox(ax, ay);
+    const camp = desertView.now?.campBox(ax, ay);
     if (!camp) return;
     const L = LANDMARK_BALANCE;
     const h = iconOf('mark.mirage');
@@ -1704,10 +1693,10 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         (def.type === 'decor' && !def.size)
           ? Layer.Detail
           : Layer.Objects;
-      const own = desertFixture(state, id, now);
+      const own = drawn.now?.desertFixture(state, id, now);
       if (own && own.sprite !== def.sprite) frame = 'base';
       if (def.kind === PILLAR) frame = pillarFrame(state, id);
-      frame = crownFrame(state, id, frame);
+      frame = drawn.now?.crownFrame(state, id, frame) ?? frame;
       frame = underView()?.frame(state, id, frame) ?? frame;
       renderer.drawSprite(
         layer,
@@ -1716,7 +1705,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         y,
       );
       // A sign hangs where it was put (POW-M9-07).
-      const sign = signSprite(f.fed?.[0]);
+      const sign = drawn.now?.signSprite(f.fed?.[0]);
       if (sign && def.type === 'slot')
         renderer.drawSprite(Layer.Objects, spriteFrame(sign, 'base'), x, y - 6);
     }
@@ -1730,8 +1719,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     rect: (...a) => renderer.drawRect(...a),
     light: (...a) => renderer.drawLight(...a),
   };
-  const desertView = new DesertView(state);
-  const crownView = new CrownView(state);
+  const desertView = sheets.make((m) => new m.lateDraw.DesertView(state));
+  const crownView = sheets.make((m) => new m.lateDraw.CrownView(state));
   /** The fixtures of a room by tile, as the dungeon drawings want them. */
   const fixturesIn = (r: { x0: number; y0: number; x1: number; y1: number }): FxFixture[] => {
     const out: FxFixture[] = [];
@@ -1934,7 +1923,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(atlas.image(h), atlas.srcX(h) + 4, atlas.srcY(h) + 3, 16, 16, 0, 0, 16, 16);
   };
-  // Drawings that wait for the sheets' code: a craft's steps, and what moves in a dungeon's rooms.
+  // Drawings that wait for the sheets' code: a craft's steps, and what only dungeons and far lands show.
   const drawn = sheets.make((m) => m.lateDraw);
   const menu = sheets.make(
     (l) =>
@@ -2902,7 +2891,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     }
     // Off the edge of the Crown (POW-M9-08): down and away, small and then gone.
     if (id === who && state.drift?.fall !== undefined) {
-      const { drop, alpha } = falling(state.drift.fall);
+      const { drop, alpha } = drawn.now?.falling(state.drift.fall) ?? { drop: 0, alpha: 1 };
       renderer.drawSprite(
         Layer.Detail,
         atlas.animFrame(a, t),
@@ -2914,8 +2903,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       return;
     }
     // In a room with a glass in it, everybody is there twice (POW-M9-07).
-    const twin = dead ? null : inTheGlass(state, id, facing);
-    const shows = bossShows(state, id);
+    const twin = dead ? null : drawn.now?.inTheGlass(state, id, facing);
+    const shows = drawn.now?.bossShows(state, id);
     if (twin) {
       const g = animOf(shows ? spriteId.replace('creature.', 'fx.') : spriteId, name, twin.facing);
       renderer.drawSprite(
@@ -2936,7 +2925,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     // Manyfold shows as five, and only one of the five has a shadow (POW-M9-06). So does the Noon Lion.
     if ((spriteId === 'creature.manyfold' || shows === 'five') && !dead) {
       const b = animOf(spriteId.replace('creature.', 'fx.'), name, facing);
-      for (const o of manyfoldOthers(now))
+      for (const o of drawn.now?.manyfoldOthers(now) ?? [])
         renderer.drawSprite(
           Layer.Objects,
           atlas.animFrame(b, t),
@@ -3388,7 +3377,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
                 frostLine(CROWN_STRINGS.call[e.ok ? 'ok' : (e.why ?? 'far')]);
               else if (e.type === 'boltComing') {
                 if (!e.drawn) frostLine(CROWN_STRINGS.bolt);
-              } else if (e.type === 'boltStruck') crownView.strike(e.x, e.y, now);
+              } else if (e.type === 'boltStruck') crownView.now?.strike(e.x, e.y, now);
               else if (e.type === 'stepGone' && e.who === who)
                 frostLine(CROWN_STRINGS.stepGone.replace('{n}', String(e.amount)));
               else if (e.type === 'dialTurned' && e.who === who) {
@@ -4045,7 +4034,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         const under = !fly && state.dive?.who === who ? divePoint(state.dive) : null;
         if (under) camera.follow(under.x / 256, under.y / 256 - 14, dt);
         else {
-          const middle = fly ? null : betweenTheTwo(state, who, (h) => camera.shows(h));
+          const middle = fly ? null : drawn.now?.betweenTheTwo(state, who, (h) => camera.shows(h));
           camera.follow(pxX, (middle ?? pxY) - 14, dt);
         }
         const shake = feedback.shake(now);
@@ -4083,12 +4072,12 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           );
           const working = drawnRoom ? fixturesIn(room) : [];
           if (drawnRoom) drawn.now?.drawDungeonFloor(fxPen, drawnRoom, working, now);
-          crownView.drawDrift(fxPen, view, now, settings.get().reducedMotion);
-          desertView.drawShade(fxPen, view);
+          crownView.now?.drawDrift(fxPen, view, now, settings.get().reducedMotion);
+          desertView.now?.drawShade(fxPen, view);
           if (state.region === UNWRITTEN) farView()?.ground(renderer, state, now);
           drawFixtures(now);
-          desertView.drawMirages(fxPen, who, now, settings.get().reducedMotion);
-          crownView.drawWarning(fxPen);
+          desertView.now?.drawMirages(fxPen, who, now, settings.get().reducedMotion);
+          crownView.now?.drawWarning(fxPen);
           if (drawnRoom && !dark) drawn.now?.drawWind(fxPen, working, now);
           else if (farLandNow(state) === 'white_fells')
             drawn.now?.drawWind(fxPen, fixturesIn(room), now);
@@ -4098,8 +4087,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           drawSummerDressing();
           drawWinterDressing();
           drawClouds(now);
-          if (drawnRoom) drawNoonRoom(fxPen, state, who, now);
-          if (drawnRoom) drawCrownBoss(fxPen, state, now);
+          if (drawnRoom) drawn.now?.drawNoonRoom(fxPen, state, who, now);
+          if (drawnRoom) drawn.now?.drawCrownBoss(fxPen, state, now);
           if (state.cameIn) {
             delete state.cameIn;
             const b = BOAT_TIERS.map((t) => state.boats.owned[t]).find((o) => o);
@@ -4338,8 +4327,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           const gy = camera.y + shake.y;
           drawLandmarks(pxX, pxY - 8);
           drawCampMarker(gx, gy, pxX, pxY, vp.current.safe);
-          desertView.drawSmoke(fxPen, now, settings.get().reducedMotion);
-          crownView.drawBolts(fxPen, view, now, settings.get().reducedMotion);
+          desertView.now?.drawSmoke(fxPen, now, settings.get().reducedMotion);
+          crownView.now?.drawBolts(fxPen, view, now, settings.get().reducedMotion);
           weatherFx.draw(renderer, gx, gy, sky, now);
           const sky2 = skyOverlays(state.worldTick, sky);
           if (sky2.multiply)
