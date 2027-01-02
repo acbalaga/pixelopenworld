@@ -9,7 +9,7 @@ import { frontAt } from '../src/content/world/facades';
 import { GRASS_VARIANTS, TERRAINS, TILESET } from '../src/content/world/tileset';
 import type { Atlas } from '../src/render/atlas';
 import { GroundWindow } from '../src/render/groundEdge';
-import { GroundPainter } from '../src/render/groundPaint';
+import { GroundPainter, STRIP } from '../src/render/groundPaint';
 import { CHUNK_TILES, decodeChunk, tileIndex, type Chunk } from '../src/sim/world/chunk';
 import { farChunk } from '../src/sim/world/far';
 import { TileWorld } from '../src/sim/world/world';
@@ -155,11 +155,14 @@ const ground = new GroundWindow(cx0, cy0, Math.max(cx1 - cx0, cy1 - cy0), (tx, t
 for (let ty = cy0; ty < cy1; ty++) {
   for (let tx = cx0; tx < cx1; tx++) {
     const t = world.terrainAt(tx, ty);
-    if (t === 0) continue;
-    const hash = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 7;
+    const slot = (tx - cx0) % STRIP;
     const [px, py] = [(tx - cx0) * 16, (ty - cy0) * 16];
-    for (const n of picturesOf(t, hash)) blit(pictures[n]!.sprite, pictures[n]!.frame, px, py);
-    painter.paint(pen, ground, tx - cx0, ty - cy0, { tx, ty, px, py, hash, phase: 0 }, t);
+    if (t !== 0) {
+      const hash = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 7;
+      for (const n of picturesOf(t, hash)) blit(pictures[n]!.sprite, pictures[n]!.frame, px, py);
+      painter.paint([pen], ground, tx - cx0, ty - cy0, { terrain: t, tx, ty, px, py, hash }, slot);
+    }
+    if (slot === STRIP - 1 || tx === cx1 - 1) painter.drawTones([pen], px - slot * 16, py);
   }
 }
 const fronts = {

@@ -319,8 +319,9 @@ Address: `docs/ops/deploy.md` says how the game moves to another address without
 Pictures: the square, the woods and the night street in the README are drawn again with the new ground and sizes.
 Code: `startGame` was one function of some 4,000 lines. `src/game/world.ts` keeps the start and the loop, and each thing it used to do (drawing the ground, the people, the light, the controls, the notices, saving) has a file of its own beside it. Helpers that were written out in several places have one copy. Signals nothing listened to, types nothing used and a test result that was committed by accident are gone.
 Test: the night storm frame test sets its pace by a clear day on the same machine, so a slow machine no longer fails it and a slow storm still does.
+Speed: the curved edges and patches of light (POW-M12-31) made a chunk of ground about seven times the work to paint, so a slow machine could show one frame of 100 ms while crossing a region fast. The same picture now takes half the drawing calls and two thirds of the sums, and chunks have up to 4 ms of a light frame where they had 2.
 Keys: two test keys from before the Menu are gone. R gave a random new look, on top of the second quick item it is for, and G wore the next gear.
-Unchanged: play, looks, prices and the save format, but for those two keys. Checked by running the game from before and after through the same 23 scenes and comparing every drawing call, page and state.
+Unchanged: play, looks, prices and the save format, but for those two keys. The ground was compared px by px in all eight lands, the Undercroft and the two test maps. Checked by running the game from before and after through the same 23 scenes and comparing every drawing call, page and state.
 
 ### POW-M12-08 Device matrix QA
 

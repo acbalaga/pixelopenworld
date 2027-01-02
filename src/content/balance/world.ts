@@ -16,8 +16,8 @@ export const WORLD_TUNABLES = {
   bedReachPx: 40,
   /** How much of a bedroll's Rested a night at a rest point gives (POW-M5-25), as a share of its length. */
   campRestedShare: 0.5,
-  /** Terrain painting spends at most this many ms of a frame on offscreen chunk layers (M4-03). */
-  paintBudgetMs: 2,
+  /** Terrain painting spends at most this many ms of a frame on offscreen chunk layers (M4-03). Too few, and a chunk comes into view half painted and is finished in one long frame (POW-M12-33). */
+  paintBudgetMs: 4,
   /** Painting only uses what is left of this much frame time (ms) after the previous frame's own work, so a heavy frame is never made heavier. */
   paintFrameCapMs: 9,
   /** Fetches in flight at once while streaming chunks. */
