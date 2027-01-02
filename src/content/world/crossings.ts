@@ -41,7 +41,8 @@ export interface Crossing {
   look?: Pick<FixtureDef, 'sprite' | 'flat' | 'present' | 'fall'>;
 }
 
-const STAIR = { sprite: 'prop.uc_stair_down', flat: true } as const;
+/** Each land's stair is cut into its own ground (POW-M12-37). */
+const stairIn = (region: string) => ({ sprite: `prop.uc_stair_${region}`, flat: true }) as const;
 
 /**
  * The land's ends of the ways down to the Undercroft (POW-M9-09). Their other ends stand in its own rooms
@@ -53,7 +54,7 @@ const DOWN: readonly Crossing[] = [
     region: s.region,
     ...s.at,
     to: { region: UNDERCROFT, ...s.down },
-    look: STAIR,
+    look: stairIn(s.region),
   })),
   // The lift shaft's own stair, by Hearthford's square, once a lift runs.
   {
@@ -61,7 +62,7 @@ const DOWN: readonly Crossing[] = [
     region: 'dawnmeadow',
     ...SHAFT_STAIR.up,
     to: { region: UNDERCROFT, ...SHAFT_STAIR.down },
-    look: { ...STAIR, present: { from: SHAFT_FLAG } },
+    look: { ...stairIn('dawnmeadow'), present: { from: SHAFT_FLAG } },
   },
   // A plank off the edge of the palace's island. It is a long way down, and there is no way back up it.
   {

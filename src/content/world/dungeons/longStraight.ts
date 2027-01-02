@@ -21,7 +21,7 @@ import {
   left,
   liftDoor,
   liftParts,
-  STAIR_DOWN,
+  stairDown,
   strongbox,
   tucked,
 } from './undercroftParts';
@@ -188,7 +188,7 @@ export const LONG_STRAIGHT = defineDungeon({
     exit: M.at('c1', 'X'),
     kind: 'fixture.uc9_mouth',
     exitKind: 'fixture.uc9_exit',
-    more: STAIR_DOWN,
+    more: stairDown(9),
   },
   doors: [liftDoor(9, 'c5', M.at('c5', 'Y'))],
   def: { skills: [], entrance: 'c1', region: 'undercroft', estMinutes: 55 },

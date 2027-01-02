@@ -266,5 +266,8 @@ export const strongbox = (
     needs: { skill: 'skill.tinkering', points },
   });
 
-/** The look of a stair going down through a floor. */
-export const STAIR_DOWN = { sprite: 'prop.uc_stair_down', flat: true } as const;
+/** The look of the stair down to depth `n`, in the floor of the one above it. */
+export const stairDown = (n: number): Pick<FixtureDef, 'sprite' | 'flat'> => ({
+  sprite: `prop.uc_stair_${n}`,
+  flat: true,
+});

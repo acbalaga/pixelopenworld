@@ -20,7 +20,7 @@ import {
   left,
   liftDoor,
   liftParts,
-  STAIR_DOWN,
+  stairDown,
   strongbox,
   tucked,
 } from './undercroftParts';
@@ -255,7 +255,7 @@ export const THE_BOTTOM = defineDungeon({
     exit: M.at('z1', 'X'),
     kind: 'fixture.uc10_mouth',
     exitKind: 'fixture.uc10_exit',
-    more: STAIR_DOWN,
+    more: stairDown(10),
   },
   doors: [liftDoor(10, 'z7', M.at('z7', 'Y'))],
   def: {

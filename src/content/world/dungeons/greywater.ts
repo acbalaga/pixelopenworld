@@ -261,7 +261,7 @@ export const greywaterAt = (at: {
         at: at.yard,
         kind: 'fixture.gc_out',
         outKind: 'fixture.gc_yard',
-        look: LOOKS.steps,
+        look: LOOKS.stepsDirt,
         unlockedBy: 'creature.veiled_stag',
       },
       {
@@ -271,7 +271,7 @@ export const greywaterAt = (at: {
         at: at.toll,
         kind: 'fixture.gc_toll',
         outKind: 'fixture.reed_toll',
-        look: LOOKS.steps,
+        look: LOOKS.stepsDirt,
       },
     ],
     parts: [

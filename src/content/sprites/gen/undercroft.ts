@@ -1,6 +1,7 @@
 import { ring, line as seg } from './draw';
 import type { SpriteDef } from '../types';
 import { Img, outlined, rng, shadedEllipse, type Tones4, toSprite } from './img';
+import { cellarStairUp, depthStairs, landStairs } from './stairwells';
 import { WOOD, LEAF, WATER, STONE, FLAME, METAL, GOLD } from './tones';
 
 /*
@@ -61,25 +62,6 @@ const fire = (im: Img, x: number, y: number, h: number): void => {
     const w = Math.max(0, Math.round((1 - Math.abs(i - h * 0.3) / (h * 0.75)) * h * 0.32));
     im.rect(x - w, y - i, x + w, y - i, i < h * 0.3 ? FLAME[1] : FLAME[2]);
     if (w > 0) im.rect(x - w + 1, y - i, x + w - 1, y - i, i < h * 0.55 ? FLAME[3] : FLAME[2]);
-  }
-};
-
-/** A stair seen from above in a hole in the floor: each step darker than the one before, or the other way up. */
-const stair = (im: Img, down: boolean): void => {
-  im.rect(1, 1, 22, 20, STONE[1]);
-  im.rect(1, 1, 22, 1, STONE[3]);
-  im.rect(1, 1, 1, 20, STONE[2]);
-  const steps = [STONE[3], STONE[2], STONE[1], STONE[0], SOOT, DARK];
-  steps.forEach((c, i) => {
-    // Six steps, the near one lit: down goes away from the light, up comes out of it.
-    const y = down ? 17 - i * 3 : 2 + i * 3;
-    im.rect(4, y, 19, y + 1, down ? c : steps[5 - i]!);
-    im.rect(4, y + 2, 19, y + 2, SOOT);
-  });
-  if (!down) {
-    // Light from up there comes down the first few.
-    im.rect(8, 3, 15, 4, FLAME[3]);
-    im.rect(6, 5, 17, 5, GOLD[3]);
   }
 };
 
@@ -273,7 +255,8 @@ const wick = (im: Img, on: boolean, n: number): void => {
 
 export const undercroftSprites = (): SpriteDef[] => [
   // ---- What stands in the lands above
-  many('stair_down', 24, 22, { base: (im) => stair(im, true) }, ABOVE, [12, 18]),
+  ...landStairs(),
+  ...depthStairs(),
   many(
     'ledge',
     16,
@@ -311,7 +294,7 @@ export const undercroftSprites = (): SpriteDef[] => [
     if (on) fire(im, 9, 14, 6);
     else im.set(8, 9, PALE);
   }),
-  one('stair_up', 24, 22, (im) => stair(im, false)),
+  cellarStairUp(),
   one('shut_door', 22, 30, (im) => {
     // One slab, one line round it, and no handle, no hinge and no keyhole.
     im.rect(1, 1, 20, 28, STONE[1]);

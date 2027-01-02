@@ -223,7 +223,7 @@ const mm4 = mini({
 // ---- mm5 Bell Tower Stair: down through the flooded floors, one breath each. The small bell lies at the bottom. ----
 const mm5 = mini({
   n: 'mm5',
-  mouth: LOOKS.steps,
+  mouth: LOOKS.stepsSlate,
   maps: {
     b1: [
       '###########',

@@ -26,7 +26,7 @@ import {
   liftParts,
   shoal,
   shoalDial,
-  STAIR_DOWN,
+  stairDown,
   strongbox,
   stones,
   tucked,
@@ -308,7 +308,7 @@ export const UNDERLAKE = defineDungeon({
     exit: M.at('l1', 'X'),
     kind: 'fixture.uc4_mouth',
     exitKind: 'fixture.uc4_exit',
-    more: STAIR_DOWN,
+    more: stairDown(4),
   },
   doors: [liftDoor(4, 'l6', M.at('l6', 'Y'))],
   def: {

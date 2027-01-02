@@ -37,6 +37,7 @@ export const CROWN_FIXTURES: readonly FixtureDef[] = [
       kind: stairHeadKind(s.id),
       type: 'portal',
       sprite: 'prop.cr_stair_down',
+      flat: true,
       to: stairFootKind(s.id),
       arrive: [0, 26],
       at: s.head,
