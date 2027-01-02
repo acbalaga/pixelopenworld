@@ -3,7 +3,8 @@
  * anybody's feet, except where one of these is. `systems/mover` works out where they are each tick, and carries what is on one.
  */
 import { Solid } from './world/chunk';
-import { SUBPX } from './kernel/fixed';
+import { getComp, query } from './kernel/entities';
+import { px as toPx, SUBPX, type Vec } from './kernel/fixed';
 import type { SimState } from './state';
 import { blocks, moveBoxSolid, TILE_FX, type Box, type CollisionGrid } from './systems/collision';
 
@@ -75,4 +76,39 @@ export function floorMove(
     return b;
   };
   return along(along(from, dx, true), dy, false);
+}
+
+const at = (w: CollisionGrid, x: number, y: number): number =>
+  w.solidAt(Math.floor(x / TILE_FX), Math.floor((y - 1) / TILE_FX));
+
+/**
+ * Where a climb comes out: the middle of the tile past a ledge, the way the climber faces. Null where
+ * that is a wall or a drop, so nobody is set down in one (POW-M12-36).
+ */
+export function pastLedge(state: SimState, ledge: Vec, d: { x: number; y: number }): Vec | null {
+  const to = { x: ledge.x + d.x * TILE_FX, y: ledge.y + d.y * TILE_FX - toPx(2) };
+  return state.world && !footing(state, state.world, to.x, to.y - 1) ? null : to;
+}
+
+/** How finely the way from a drop to the avatar is looked along, sub-pixels. */
+const LOOK = 4 * SUBPX;
+
+/**
+ * Where something let go over a drop comes to rest: on the first ground toward the avatar, who could not
+ * walk out to it (POW-M12-36). Anything over ground stays where it is.
+ */
+export function landfall(state: SimState, x: number, y: number): Vec {
+  const w = state.world;
+  const me = query(state.entities, 'avatar', 'pos')[0];
+  const to = me === undefined ? undefined : getComp(state.entities, me, 'pos');
+  if (!w || !to || at(w, x, y) !== Solid.Chasm) return { x, y };
+  const n = Math.ceil(Math.hypot(to.x - x, to.y - y) / LOOK);
+  for (let i = 1; i <= n; i++) {
+    const p = {
+      x: Math.round(x + ((to.x - x) * i) / n),
+      y: Math.round(y + ((to.y - y) * i) / n),
+    };
+    if (at(w, p.x, p.y) === Solid.None) return p;
+  }
+  return { x, y };
 }

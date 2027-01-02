@@ -4,10 +4,12 @@ import { MOVED_OBJECTS } from '../../src/content/world/movedObjects';
 import { REGION_SPECS } from '../../src/content/world/regions/index';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
 import { isPresent } from '../../src/sim/fixturePresent';
+import { footing } from '../../src/sim/floors';
 import { Dir, SUBPX, type Direction } from '../../src/sim/kernel/fixed';
 import { createDemoState } from '../../src/sim/state';
 import { contextTarget } from '../../src/sim/systems/interact';
 import { spawnFixture } from '../../src/sim/systems/fixtures';
+import { moverSystem } from '../../src/sim/systems/mover';
 import { newStream, streamSystem } from '../../src/sim/world/stream';
 import { MAPPED_REGIONS, ground } from '../support/doorWalk';
 
@@ -56,7 +58,8 @@ function buried(region: string, hour: number): string[] {
       [-5, -1],
       [5, -1],
     ].every(
-      ([dx, dy]) => grid.solidAt(Math.floor((px + dx!) / 16), Math.floor((py + dy!) / 16)) === 0,
+      // Some of a drop is under a floor that hangs there, with what is on it.
+      ([dx, dy]) => footing(s, grid, (px + dx!) * SUBPX, (py + dy!) * SUBPX),
     );
   const out: string[] = [];
   for (let cy = 0; cy < chunks.h; cy++)
@@ -67,6 +70,7 @@ function buried(region: string, hour: number): string[] {
       if (objs.length === 0) continue;
       c.pos[me] = feetAt(cx * 32 + 16, cy * 32 + 16);
       streamSystem(s);
+      moverSystem(s);
       for (const o of objs) {
         const x = cx * 32 + o.x;
         const y = cy * 32 + o.y;

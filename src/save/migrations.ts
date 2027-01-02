@@ -1166,6 +1166,15 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
    * its workers go on as they were.
    */
   80: (old) => ({ ...old, schema: 81, sim: serializeState(deserializeState(old.sim)) }),
+  /**
+   * 81 to 82 (POW-M12-36): the drops in the dungeons could be walked over, so a save may stand on one, or
+   * past one with no way back. Whoever is in such a dungeon wakes at its way in, once (`offTheDrops`).
+   */
+  81: (old) => {
+    const sim = deserializeState(old.sim);
+    sim.overDrops = true;
+    return { ...old, schema: 82, sim: serializeState(sim) };
+  },
 };
 
 /** The part of a raw sim that the second accessory slot touches. */

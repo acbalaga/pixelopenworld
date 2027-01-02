@@ -960,6 +960,8 @@ export interface SimState {
   bolt?: { x: number; y: number; at: number; drawn: boolean } | undefined;
   /** Its dungeons, transient: the floors that hang over a drop now (px), and ticks stood on a fleeting step. */
   floors?: readonly { x0: number; y0: number; x1: number; y1: number }[] | undefined;
+  /** A save from when a dungeon's drops could be walked over (POW-M12-36). Gone once `offTheDrops` has seen to it. */
+  overDrops?: true | undefined;
   stoodOn?: Record<number, number> | undefined;
   /** The Glass Desert's dungeons (POW-M9-07), transient: the rooms nothing stirs in, and the ones woken. */
   hushed?: readonly string[] | undefined;
@@ -1246,6 +1248,7 @@ function persistent(state: SimState): Omit<
     lore: hasLore(state.lore) ? state.lore : undefined,
     // Written only once the player has been out there (POW-M11-07).
     far: hasFar(state.far) ? state.far : undefined,
+    overDrops: state.overDrops,
     form: state.form?.on ? state.form : undefined,
     // Written only while a pool is held clean, so an older save reads as it did.
     mire: state.mire.cleared.length > 0 ? state.mire : undefined,

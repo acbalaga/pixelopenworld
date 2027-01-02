@@ -134,7 +134,7 @@ import { litFor } from '../sim/systems/dungeon';
 import { rideProgress } from '../sim/systems/lift';
 import { feetTile } from '../sim/tide';
 import { CHUNK_TILES } from '../sim/world/chunk';
-import { fitDungeons } from '../sim/world/dungeonRepair';
+import { fitDungeons, offTheDrops } from '../sim/world/dungeonRepair';
 import { fitLand } from '../sim/world/landRepair';
 import { newStream } from '../sim/world/stream';
 import { chunkOfPx } from '../sim/world/window';
@@ -693,6 +693,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   const worldClock = createWorldClock(params, clock, worldEpoch);
   state.worldTick = worldClock.tick();
   const origin = !restored && !hasAt ? entry?.origin : undefined;
+  if (restored) offTheDrops(state);
   const { spawnTile, wake } = await chooseStart({
     state,
     regionId,
