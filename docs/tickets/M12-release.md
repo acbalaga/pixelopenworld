@@ -350,7 +350,7 @@ Drops: shut, as they were drawn to be. Nothing else in the baked world changed. 
 Stairs: a climb ends in the middle of the tile past the stairs. It used to carry a climber two tiles from where they stood, which could leave them half over the edge. The Long Rope no longer takes anybody along the edge into the drop.
 What falls: loot, and anything dropped or stolen that is let go over a drop, lands on the side the player is on.
 Saves: schema 82. Travel is refused in a dungeon, so somebody who had walked over a drop could have been shut in behind it. A save made inside a dungeon that has a drop wakes at that dungeon's way in, once. So does a rest taken in one. What is opened, held, worn and learned stays as it was.
-Acceptance: `tests/sim/dungeonDrops.test.ts`: every tile of every dungeon room in the baked chunks against the rooms the walks use, a walk, a dodge and a shove at an edge, climbs both ways from either side of the stairs, the Long Rope, what falls, and older saves on a drop, past one, resting past one and clear of any. `tests/sim/dungeonWalks.test.ts`: every dungeon to its end and out.
+Acceptance: `tests/unit/dungeonDrops.test.ts`: every tile of every dungeon room in the baked chunks against the rooms the walks use, a walk, a dodge and a shove at an edge, climbs both ways from either side of the stairs, the Long Rope, what falls, and older saves on a drop, past one, resting past one and clear of any. `tests/sim/dungeonWalks.test.ts`: every dungeon to its end and out.
 Not tried on a phone.
 
 ### POW-M12-08 Device matrix QA
