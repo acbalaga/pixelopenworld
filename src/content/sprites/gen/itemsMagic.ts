@@ -1,4 +1,5 @@
 import type { SpriteDef } from '../types';
+import { wand } from './gearShapes';
 import {
   COPPER,
   CREAM,
@@ -22,6 +23,8 @@ import {
 const ASH: Ramp = [16, 17, 18, 19];
 const PINE: Ramp = [4, 8, 9, 5];
 const LARCH: Ramp = [20, 21, 22, 23];
+/** Darker, so a larch wand is not an ironpalm one. */
+const LARCH_WAND: Ramp = [24, 20, 41, 22];
 const BOAK: Ramp = [0, 24, 32, 45];
 const CLOUD: Ramp = [15, 43, 3, 3];
 const COBALT: Ramp = [12, 13, 14, 15];
@@ -34,22 +37,6 @@ const PALM: Ramp = [10, 11, 46, 47];
 const STAR: Ramp = [16, 40, 41, 42];
 const CROWN: Ramp = [18, 19, 31, 3];
 const SKYSTEEL: Ramp = [13, 14, 39, 3];
-
-/** A short stick with a thick grip, a star of the stone's color at the tip and sparks round it. */
-const wand = (name: string, wood: Ramp, gem: Ramp): SpriteDef =>
-  icon(name, (im) => {
-    line(im, 5, 7, 7, 5, wood[2]);
-    im.rect(2, 8, 4, 10, wood[1]);
-    im.rect(2, 8, 3, 9, wood[2]);
-    im.set(2, 8, wood[3]);
-    im.rect(7, 3, 10, 3, gem[2]);
-    im.rect(8, 1, 9, 5, gem[2]);
-    im.rect(8, 2, 9, 3, gem[3]);
-    im.set(10, 4, gem[1]);
-    im.set(4, 2, gem[2]);
-    im.set(10, 8, gem[2]);
-    im.set(5, 4, gem[1]);
-  });
 
 /** A full-length staff with a round stone held in a crook. */
 const staff = (name: string, wood: Ramp, gem: Ramp): SpriteDef =>
@@ -85,7 +72,7 @@ export const MAGIC_ICONS: readonly SpriteDef[] = [
   wand('wand_oak', WOOD, LEAF),
   wand('wand_ash', ASH, ROSE),
   wand('wand_black_pine', PINE, PEARL),
-  wand('wand_larch', LARCH, VIOLET),
+  wand('wand_larch', LARCH_WAND, VIOLET),
   wand('wand_bog_oak', BOAK, GOLD),
   wand('wand_cloud_pine', CLOUD, WATER),
   wand('wand_ironpalm', PALM, FIRE),

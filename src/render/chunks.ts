@@ -1,19 +1,13 @@
 import { WORLD_TUNABLES } from '../content/balance/world';
 import { SUN_PATCHES } from '../content/sprites/storybook';
-import {
-  BANKED_WATER,
-  GRASS_GROWS_OVER,
-  GRASS_VARIANTS,
-  OVER_WATER,
-  TERRAINS,
-  TILESET,
-  Terrain,
-  isCanopyTile,
-} from '../content/world/tileset';
+import { frontAt } from '../content/world/facades';
+import { GRASS_VARIANTS, TERRAINS, TILESET, Terrain, isCanopyTile } from '../content/world/tileset';
 import { NB, blobIndex } from '../shared/autotile';
 import { CHUNK_TILES, tileIndex, type Chunk } from '../sim/world/chunk';
 import type { TileWorld } from '../sim/world/world';
 import type { Atlas } from './atlas';
+import { GroundWindow } from './groundEdge';
+import { GroundPainter } from './groundPaint';
 import { Layer, type Renderer } from './renderer';
 
 /** Tile edge in logical px. */
@@ -37,6 +31,7 @@ const STEPS_PER_PHASE = CHUNK_TILES * SEGMENTS * 2;
 /** A chunk being painted a few steps at a time. */
 interface PaintJob {
   chunk: Chunk;
+  ground: GroundWindow;
   canvases: HTMLCanvasElement[];
   ctxs: CanvasRenderingContext2D[];
   /** Steps painted so far, counting both passes of every phase. */
@@ -50,18 +45,8 @@ const CANOPY_FADE_PX = 44;
 /** One grass tile in this many has a sun patch on it. */
 const SUN_EVERY = 11;
 
-/** The eight neighbors of a tile: offset, and its bit in a blob mask. */
-const AROUND: readonly (readonly [number, number, number])[] = [
-  [0, -1, NB.N],
-  [1, -1, NB.NE],
-  [1, 0, NB.E],
-  [1, 1, NB.SE],
-  [0, 1, NB.S],
-  [-1, 1, NB.SW],
-  [-1, 0, NB.W],
-  [-1, -1, NB.NW],
-];
-const ALL_AROUND = 0xff;
+/** The blob frame with its own ground on every side. */
+const WHOLE = 46;
 
 /** Fades roofs and canopies that an entity stands under. State is kept only while a fade is active. */
 export class OverheadFader {
@@ -104,10 +89,10 @@ export class ChunkRenderer {
   /** Whether what stands on a tile was cut down for now (the Long Grass, design/17). */
   cut: ((tx: number, ty: number) => boolean) | null = null;
   private whitecaps: number[] = [];
-  /** Storybook ground (D38): shaded banks, grass over stone, and sun patches. */
-  private bank: number[] = [];
-  private lip: number[] = [];
+  private readonly painter: GroundPainter;
   private sun: number[] = [];
+  /** Pictures of house walls that are not on the lowest row, by tile, found when a chunk is painted. */
+  private readonly fronts = new WeakMap<Chunk, ReadonlyMap<number, number>>();
   private readonly tidal = new WeakMap<Chunk, boolean>();
   /** Chunks painted since creation. Painting is the expensive step and happens once per chunk. */
   chunksBuilt = 0;
@@ -128,6 +113,7 @@ export class ChunkRenderer {
     private readonly world: TileWorld,
     tiles: Readonly<Record<string, TileSprite>>,
   ) {
+    this.painter = new GroundPainter(atlas, (t, hash, phase) => this.pictures(t, hash, phase));
     this.tileFrame = TILESET.map((id, i) => {
       const t = tiles[id];
       if (!t) throw new Error(`tile ${id} missing from the manifest`);
@@ -155,10 +141,6 @@ export class ChunkRenderer {
         return [];
       }
     });
-    const blobSet = (sprite: string): number[] =>
-      Array.from({ length: 47 }, (_, i) => atlas.frame(sprite, `b${String(i).padStart(2, '0')}_0`));
-    this.bank = blobSet('auto.bank');
-    this.lip = blobSet('auto.grass_lip');
     this.sun = Array.from({ length: SUN_PATCHES }, (_, i) => atlas.frame(`fx.sun_${i}`, 'base'));
     for (const t of TERRAINS) {
       if (!t.overlay) continue;
@@ -201,7 +183,35 @@ export class ChunkRenderer {
       canvases.push(canvas);
       ctxs.push(ctx);
     }
-    return { chunk, canvases, ctxs, step: 0, total: phases * STEPS_PER_PHASE };
+    const ground = new GroundWindow(
+      chunk.cx * CHUNK_TILES,
+      chunk.cy * CHUNK_TILES,
+      CHUNK_TILES,
+      (tx, ty) => this.world.terrainAt(tx, ty),
+    );
+    this.fronts.set(chunk, this.findFronts(chunk));
+    return { chunk, ground, canvases, ctxs, step: 0, total: phases * STEPS_PER_PHASE };
+  }
+
+  private findFronts(chunk: Chunk): ReadonlyMap<number, number> {
+    const layer = (of: 'object' | 'overhead', tx: number, ty: number): number => {
+      const c = this.world.chunk(Math.floor(tx / CHUNK_TILES), Math.floor(ty / CHUNK_TILES));
+      if (!c) return 0;
+      return c[of][tileIndex(tx - c.cx * CHUNK_TILES, ty - c.cy * CHUNK_TILES)] as number;
+    };
+    const map = {
+      object: (tx: number, ty: number) => layer('object', tx, ty),
+      roofed: (tx: number, ty: number) => layer('overhead', tx, ty) !== 0,
+    };
+    const out = new Map<number, number>();
+    for (let y = 0; y < CHUNK_TILES; y++)
+      for (let x = 0; x < CHUNK_TILES; x++) {
+        const i = tileIndex(x, y);
+        if (chunk.object[i] === 0) continue;
+        const look = frontAt(map, chunk.cx * CHUNK_TILES + x, chunk.cy * CHUNK_TILES + y);
+        if (look) out.set(i, this.atlas.frame(look[0], look[1]));
+      }
+    return out;
   }
 
   /**
@@ -219,7 +229,7 @@ export class ChunkRenderer {
       const row = Math.floor(seg / SEGMENTS);
       const x0 = (seg % SEGMENTS) * SEGMENT;
       const ctx = job.ctxs[phase] as CanvasRenderingContext2D;
-      if (pass === 0) this.paintGround(job.chunk, ctx, row, x0, phase);
+      if (pass === 0) this.paintGround(job, ctx, row, x0, phase);
       else this.paintDetail(job.chunk, ctx, row, x0);
       job.step++;
       if (job.step < job.total && performance.now() >= deadline) return false;
@@ -229,60 +239,53 @@ export class ChunkRenderer {
   }
 
   private paintGround(
-    chunk: Chunk,
+    { chunk, ground }: PaintJob,
     ctx: CanvasRenderingContext2D,
     y: number,
     x0: number,
     phase: number,
   ): void {
     for (let x = x0; x < x0 + SEGMENT; x++) {
-      const i = tileIndex(x, y);
       const tx = chunk.cx * CHUNK_TILES + x;
       const ty = chunk.cy * CHUNK_TILES + y;
-      const terrain = chunk.ground[i] as number;
+      const terrain = chunk.ground[tileIndex(x, y)] as number;
       if (terrain === 0) continue;
       const hash = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 7;
-      const base = this.bases.get(terrain) ?? this.grass;
-      this.draw(ctx, base[hash % base.length] as number, x * TILE_PX, y * TILE_PX);
-      const info = this.terrainInfo[terrain];
-      if (info?.overlay) {
-        const frames = this.blob.get(info.key) as number[];
-        const idx = blobIndex(this.world.neighborMask(tx, ty, terrain));
-        this.draw(
-          ctx,
-          frames[idx * info.overlay.phases + (phase % info.overlay.phases)] as number,
-          x * TILE_PX,
-          y * TILE_PX,
-        );
-      }
-      if (BANKED_WATER.has(terrain) || OVER_WATER.has(terrain)) continue;
-      const nearby = this.around(chunk, x, y);
-      if (GRASS_GROWS_OVER.has(terrain) && nearby.grass !== ALL_AROUND)
-        this.draw(ctx, this.lip[blobIndex(nearby.grass)] as number, x * TILE_PX, y * TILE_PX);
-      if (nearby.water !== ALL_AROUND)
-        this.draw(ctx, this.bank[blobIndex(nearby.water)] as number, x * TILE_PX, y * TILE_PX);
+      const px = x * TILE_PX;
+      const py = y * TILE_PX;
+      for (const h of this.pictures(terrain, hash, phase)) this.draw(ctx, h, px, py);
+      this.painter.paint(ctx, ground, x, y, { tx, ty, px, py, hash, phase }, terrain);
     }
   }
 
-  private readonly near = { grass: ALL_AROUND, water: ALL_AROUND };
   /**
-   * Which neighbors of a tile are not grass and not banked water, as blob masks. Inside the chunk
-   * they are read straight from its layer, since every painted tile asks.
+   * The pictures of a tile of one ground through and through, from the lowest up. Water has gaps in
+   * its picture where the sand or the peat under it shows.
    */
-  private around(chunk: Chunk, x: number, y: number): { grass: number; water: number } {
-    const inside = x > 0 && y > 0 && x < CHUNK_TILES - 1 && y < CHUNK_TILES - 1;
-    let grass = 0;
-    let water = 0;
-    for (const [dx, dy, bit] of AROUND) {
-      const t = inside
-        ? (chunk.ground[tileIndex(x + dx, y + dy)] as number)
-        : this.world.terrainAt(chunk.cx * CHUNK_TILES + x + dx, chunk.cy * CHUNK_TILES + y + dy, 0);
-      if (t !== Terrain.Grass) grass |= bit;
-      if (!BANKED_WATER.has(t)) water |= bit;
-    }
-    this.near.grass = grass;
-    this.near.water = water;
-    return this.near;
+  private pictures(terrain: number, hash: number, phase: number): readonly number[] {
+    const info = this.terrainInfo[terrain];
+    const own = this.bases.get(terrain);
+    const base = own ?? this.grass;
+    const under = base[hash % base.length] as number;
+    if (!info?.overlay) return [under];
+    const frames = this.blob.get(info.key) as number[];
+    const over = frames[WHOLE * info.overlay.phases + (phase % info.overlay.phases)] as number;
+    return own ? [under, over] : [over];
+  }
+
+  /** Is a tile's every neighbor open grass. */
+  private inGrass(chunk: Chunk, x: number, y: number): boolean {
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++)
+        if (
+          this.world.terrainAt(
+            chunk.cx * CHUNK_TILES + x + dx,
+            chunk.cy * CHUNK_TILES + y + dy,
+            0,
+          ) !== Terrain.Grass
+        )
+          return false;
+    return true;
   }
 
   private paintDetail(chunk: Chunk, ctx: CanvasRenderingContext2D, y: number, x0: number): void {
@@ -293,7 +296,7 @@ export class ChunkRenderer {
         chunk.ground[i] === Terrain.Grass &&
         chunk.object[i] === 0 &&
         chunk.overhead[i] === 0 &&
-        this.around(chunk, x, y).grass === 0
+        this.inGrass(chunk, x, y)
       ) {
         const tx = chunk.cx * CHUNK_TILES + x;
         const ty = chunk.cy * CHUNK_TILES + y;
@@ -594,6 +597,7 @@ export class ChunkRenderer {
     const ty0 = Math.floor(camY / TILE_PX) - 1;
     const ty1 = Math.floor((camY + viewH) / TILE_PX) + 4;
     let chunk: Chunk | undefined;
+    let fronts: ReadonlyMap<number, number> | undefined;
     let chunkX = NaN;
     let chunkY = NaN;
     for (let ty = ty0; ty <= ty1; ty++) {
@@ -604,6 +608,7 @@ export class ChunkRenderer {
           chunkX = cx;
           chunkY = cy;
           chunk = this.world.chunk(cx, cy);
+          fronts = chunk ? this.fronts.get(chunk) : undefined;
         }
         if (!chunk) continue;
         const i = tileIndex(tx - chunk.cx * CHUNK_TILES, ty - chunk.cy * CHUNK_TILES);
@@ -616,7 +621,7 @@ export class ChunkRenderer {
           const handle =
             anim >= 0
               ? this.atlas.animFrame(anim, phase * 500 + ((tx * 131 + ty * 71) % 400))
-              : (this.tileFrame[o - 1] as number);
+              : (fronts?.get(i) ?? (this.tileFrame[o - 1] as number));
           r.drawSprite(Layer.Objects, handle, ax, ay);
         }
         const h = chunk.overhead[i] as number;

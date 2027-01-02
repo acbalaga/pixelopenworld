@@ -25,6 +25,7 @@ import { UI_STRINGS as S } from '../../content/strings/ui';
 import {
   HUD_OPACITY_RANGE,
   HUD_SCALE_RANGE,
+  VOLUME_RANGE,
   BUTTON_SCALE_RANGE,
   TEXT_SCALE_RANGE,
 } from '../../platform/settings';
@@ -1140,6 +1141,14 @@ export class MenuSheet {
       () => st.get().muted,
       (v) => st.set({ muted: v }),
     );
+    for (const key of ['musicVolume', 'effectsVolume', 'uiVolume'] as const)
+      slider(
+        sys[key],
+        VOLUME_RANGE,
+        () => st.get()[key],
+        (v) => st.set({ [key]: v }),
+        0.05,
+      );
     toggle(
       sys.haptics,
       () => st.get().haptics,

@@ -1,11 +1,12 @@
 import { FONT_SPRITES } from '../fonts';
 import { propRock } from './core/props';
 import { CORE_TILES } from './core/tiles';
-import { tileDirt, tileGrass0, tileGrass1, tileGrass2, tileWater } from './core/terrain';
+import { DIRT_TILES, tileGrass0, tileGrass1, tileGrass2, tileWater } from './core/terrain';
 import { autotileSprite } from './gen/autotile';
 import { creatureSprites } from './gen/creatures';
 import { cropSprites } from './gen/crops';
-import { groundShadeSprites } from './gen/groundShade';
+import { facadeSprites } from './gen/facades';
+import { sunSprites } from './gen/groundShade';
 import { animalSprites } from './gen/animals';
 import { dollLayers } from './gen/dolls';
 import { ITEM_ICONS } from './gen/items';
@@ -69,10 +70,9 @@ export const SPRITES: readonly SpriteDef[] = [
   tileGrass0,
   tileGrass1,
   tileGrass2,
-  tileDirt,
+  ...DIRT_TILES,
   tileWater,
   propRock,
-  autotileSprite({ id: 'auto.dirt', source: tileDirt, frames: ['base'], rim: 4 }),
   autotileSprite({
     id: 'auto.water',
     source: tileWater,
@@ -80,7 +80,8 @@ export const SPRITES: readonly SpriteDef[] = [
     rim: 12,
     bank: SHADOW,
   }),
-  ...groundShadeSprites(),
+  ...sunSprites(),
+  ...facadeSprites(),
   ...natureSprites(),
   ...nodeSprites(),
   ...worldSprites(),

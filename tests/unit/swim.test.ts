@@ -286,7 +286,8 @@ describe('the shallows bake', () => {
     // Dawnmeadow's when POW-M12-12 put a sign by the shepherd's hut, and a berry bush and a hare by the
     // Lark bridge: chunks 3-7, 7-5 and 7-6.
     // Both when POW-M9-35 gave every way in its own drawing, broke the arch at Fernside and moved the inn's cellar.
-    dawnmeadow: '3ccd6417ac9a7e8f5a31acf1e3235e82d382a26136bdc7b36203a9a9082687fe',
+    // Dawnmeadow's when POW-M12-31 built Hearthford a well: chunk 5-6.
+    dawnmeadow: '518f418bb3f394f652e0b21a555dc941f3a09377129a3bdd2bd07d0a7452c202',
     // Taken again when POW-M8-09 part C placed Whisperwood's fishing spots and the goat ledges, and
     // when POW-M8-10 placed the Singulars' sites (the fairy ring, Mother Agaric's pot and the rest).
     // And when POW-M9-02 opened the three ways to Sunken Mire: chunks 0-8, 4-10 and 5-10.

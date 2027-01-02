@@ -4,6 +4,7 @@ import { animalIcons } from './animalIcons';
 import { furnitureSprites } from './furniture';
 import type { SpriteDef } from '../types';
 import { Img, toSprite } from './img';
+import { PLAIN_ICONS, axe, band, cap, hammer, hood, ring, skirt, spear } from './gearShapes';
 import { DISTINCT_ICONS } from './itemsDistinct';
 import {
   BRONZE,
@@ -92,16 +93,6 @@ function herb(name: string, leaf: Ramp): SpriteDef {
 
 // ---- Builders for the tier 1 to 2 set (M3-05). Each is a small template tinted by a ramp. ----
 
-export function spear(name: string, shaft: Ramp, head: Ramp): SpriteDef {
-  return icon(name, (im) => {
-    line(im, 2, 10, 8, 4, shaft[2]);
-    line(im, 3, 10, 9, 4, shaft[1]);
-    im.rect(8, 1, 10, 3, head[3]);
-    im.set(10, 1, head[2]);
-    im.set(8, 3, head[1]);
-  });
-}
-
 export function shield(name: string, face: Ramp, rim: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(2, 2, 9, 8, face[2]);
@@ -131,16 +122,6 @@ export function helm(name: string, c: Ramp, crest = false): SpriteDef {
   });
 }
 
-export function hood(name: string, c: Ramp): SpriteDef {
-  return icon(name, (im) => {
-    disc(im, 6, 5, 4, c);
-    im.rect(2, 6, 9, 10, c[2]);
-    im.rect(2, 6, 3, 9, c[3]);
-    im.rect(8, 7, 9, 10, c[1]);
-    im.rect(4, 6, 7, 8, c[0]);
-  });
-}
-
 export function trousers(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(2, 1, 9, 4, c[2]);
@@ -152,16 +133,6 @@ export function trousers(name: string, c: Ramp): SpriteDef {
   });
 }
 
-export function skirt(name: string, c: Ramp): SpriteDef {
-  return icon(name, (im) => {
-    im.rect(3, 1, 8, 2, c[0]);
-    im.rect(3, 3, 8, 6, c[2]);
-    im.rect(2, 7, 9, 10, c[2]);
-    im.rect(2, 3, 4, 10, c[3]);
-    im.rect(7, 5, 9, 10, c[1]);
-  });
-}
-
 export function mail(name: string, c: Ramp): SpriteDef {
   return icon(name, (im) => {
     im.rect(3, 2, 8, 9, c[2]);
@@ -170,14 +141,6 @@ export function mail(name: string, c: Ramp): SpriteDef {
     for (let y = 3; y <= 9; y += 2)
       for (let x = 3 + (y % 4 === 3 ? 1 : 0); x <= 8; x += 2) im.set(x, y, c[3]);
     im.rect(5, 2, 6, 2, c[0]);
-  });
-}
-
-export function ring(name: string, band: Ramp, gem: Ramp): SpriteDef {
-  return icon(name, (im) => {
-    disc(im, 6, 7, 3, band);
-    im.rect(5, 6, 7, 8, null);
-    disc(im, 6, 3, 1, gem);
   });
 }
 
@@ -220,17 +183,6 @@ export function pick(name: string, head: Ramp, grip?: Ramp): SpriteDef {
   });
 }
 
-export function axe(name: string, head: Ramp): SpriteDef {
-  return icon(name, (im) => {
-    line(im, 2, 10, 8, 2, WOOD[2]);
-    line(im, 3, 10, 9, 2, WOOD[1]);
-    im.rect(5, 1, 9, 4, head[2]);
-    im.rect(4, 2, 4, 5, head[3]);
-    im.rect(8, 4, 10, 5, head[1]);
-    im.rect(5, 1, 7, 2, head[3]);
-  });
-}
-
 export function sickle(name: string, blade: Ramp, grip?: Ramp): SpriteDef {
   return icon(name, (im) => {
     line(im, 2, 10, 5, 6, grip ? grip[2] : WOOD[2]);
@@ -249,16 +201,6 @@ export function rod(name: string, c: Ramp): SpriteDef {
     line(im, 10, 1, 10, 7, STONE[3]);
     disc(im, 10, 8, 1, FIRE);
     im.rect(2, 8, 3, 9, c[3]);
-  });
-}
-
-export function hammer(name: string, head: Ramp): SpriteDef {
-  return icon(name, (im) => {
-    line(im, 3, 10, 8, 4, WOOD[2]);
-    line(im, 4, 10, 9, 4, WOOD[1]);
-    im.rect(5, 1, 10, 4, head[2]);
-    im.rect(5, 1, 10, 1, head[3]);
-    im.rect(9, 3, 10, 4, head[1]);
   });
 }
 
@@ -577,12 +519,6 @@ const BASE_ICONS: readonly SpriteDef[] = [
   tallConifer('node_larch_tall', [9, 10, 11, 47], LARCH),
   tallStump('node_stump_pine', [4, 1, 16, 5]),
   tallStump('node_stump_larch', LARCH),
-  icon('dagger_wood', (im) => {
-    line(im, 8, 3, 5, 7, WOOD[2]);
-    line(im, 9, 4, 6, 8, WOOD[1]);
-    line(im, 7, 3, 4, 6, WOOD[3]);
-    line(im, 3, 7, 5, 9, WOOD[0]);
-  }),
   sword('sword_rusty', RUST),
   sword('sword_iron', METAL),
   icon('spear_ash', (im) => {
@@ -612,17 +548,7 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(5, 2, 6, 5, VIOLET[0]);
     im.rect(5, 8, 6, 8, GOLD[2]);
   }),
-  icon('cap_wool', (im) => {
-    disc(im, 6, 6, 4, ROSE);
-    im.rect(1, 7, 10, 9, ROSE[1]);
-    im.rect(2, 7, 4, 8, ROSE[3]);
-    disc(im, 6, 1, 1, ROSE);
-  }),
-  icon('ring_copper', (im) => {
-    disc(im, 6, 7, 3, FIRE);
-    im.rect(5, 6, 7, 8, null);
-    disc(im, 6, 3, 1, GOLD);
-  }),
+  ring('ring_copper', COPPER, GOLD),
   herb('sunwort', GOLD),
   herb('dewmint', LEAF),
   berries('berry_red', FIRE),
@@ -671,14 +597,6 @@ const BASE_ICONS: readonly SpriteDef[] = [
     im.rect(3, 7, 5, 8, ROSE[2]);
   }),
   dish('hearty_stew', FIRE),
-  icon('dish_bread', (im) => {
-    im.rect(2, 4, 9, 8, GOLD[2]);
-    im.rect(3, 3, 8, 3, GOLD[2]);
-    im.rect(2, 4, 5, 5, GOLD[3]);
-    im.rect(2, 8, 9, 8, GOLD[1]);
-    line(im, 4, 4, 5, 6, GOLD[1]);
-    line(im, 7, 4, 8, 6, GOLD[1]);
-  }),
   icon('honey_cake', (im) => {
     im.rect(2, 6, 9, 9, GOLD[1]);
     im.rect(2, 4, 9, 6, GOLD[3]);
@@ -787,9 +705,6 @@ const BASE_ICONS: readonly SpriteDef[] = [
   // ---- Tier 1 to 2 set (M3-05) ----
   sword('sword_bronze', BRONZE),
   sword('sword_steel', STEEL),
-  spear('spear_hunter', WOOD, STEEL),
-  spear('spear_iron', WOOD, METAL),
-  spear('spear_steel', ROSE, STEEL),
   buckler('shield_buckler', WOOD),
   icon('slag', (im) => {
     im.rect(2, 6, 9, 10, STONE[0]);
@@ -1455,7 +1370,7 @@ const BASE_ICONS: readonly SpriteDef[] = [
   hood('hood_silk', SILK),
   tunic('robe_silk', SILK),
   skirt('skirt_silk', SILK),
-  hood('cap_leather', GOLD),
+  cap('cap_leather', GOLD),
   tunic('jerkin_leather', GOLD, false),
   trousers('chaps_leather', GOLD),
   hood('hood_hide', WOOD),
@@ -1470,17 +1385,13 @@ const BASE_ICONS: readonly SpriteDef[] = [
   amulet('amulet_bone', WOOD, CREAM),
   charm('charm_sun', GOLD),
   belt('belt_leather', LEATHER),
-  ring('band_iron', METAL, STONE),
+  band('band_iron', METAL),
   pick('pick_copper', COPPER),
   pick('pick_iron', METAL),
-  axe('axe_copper', COPPER),
-  axe('axe_iron', METAL),
   sickle('sickle_copper', COPPER),
   sickle('sickle_iron', METAL),
   rod('rod_ash', WOOD),
   rod('rod_yew', GOLD),
-  hammer('hammer_copper', COPPER),
-  hammer('hammer_iron', METAL),
   berries('nightshade', VIOLET),
   mushroom('glowcap', WATER),
   fiber('hide_rough', WOOD),
@@ -1647,10 +1558,10 @@ const BASE_ICONS: readonly SpriteDef[] = [
   hood('hood_heat', FIRE),
   tunic('robe_heat', FIRE),
   skirt('skirt_heat', FIRE),
-  hood('cap_sharkskin', SHARK),
+  cap('cap_sharkskin', SHARK),
   tunic('jerkin_sharkskin', SHARK, false),
   trousers('chaps_sharkskin', SHARK),
-  hood('cap_heavy', [32, 33, 34, 35]),
+  cap('cap_heavy', [32, 33, 34, 35]),
   tunic('jerkin_heavy', [32, 33, 34, 35], false),
   trousers('chaps_heavy', [32, 33, 34, 35]),
   helm('helm_cobalt', COBALT, true),
@@ -1660,12 +1571,7 @@ const BASE_ICONS: readonly SpriteDef[] = [
   mail('cuirass_deepiron', DEEPIRON),
   trousers('greaves_deepiron', DEEPIRON),
   // Accessories.
-  icon('ring_pearl', (im) => {
-    disc(im, 6, 7, 3, COBALT);
-    disc(im, 6, 7, 1, [0, 0, 0, 0]);
-    im.set(6, 7, null);
-    disc(im, 6, 3, 2, [2, 39, 3, 3]);
-  }),
+  ring('ring_pearl', COBALT, [18, 39, 3, 3]),
   charm('charm_sea_glass', LEAF),
   icon('belt_rope', (im) => {
     for (let x = 1; x <= 10; x++) im.set(x, 5 + (x % 2), CREAM[x % 2 === 0 ? 3 : 2]);
@@ -2165,6 +2071,7 @@ const REDRAWN = new Set(DISTINCT_ICONS.map((s) => s.id));
 export const ITEM_ICONS: readonly SpriteDef[] = [
   ...BASE_ICONS.filter((s) => !REDRAWN.has(s.id)),
   ...DISTINCT_ICONS,
+  ...PLAIN_ICONS,
   ...farmIcons(),
   ...animalIcons(),
   ...dishIcons(),

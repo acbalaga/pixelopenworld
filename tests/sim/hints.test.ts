@@ -142,9 +142,20 @@ describe('contextual hints', () => {
     expect(r.ended('done')).toContain('hint.dodge');
   });
 
-  it('menu: appears after a minute and a half of play, and the interface clears it', () => {
+  it('free: comes once the player is under way, goes as they walk on, and never comes back', () => {
     const r = rig();
     seenAll(r, ['hint.move']);
+    r.jump(15 * 30);
+    r.tick();
+    expect(r.shown()).toBe('hint.free');
+    r.run(12 * 30 + 2);
+    expect(r.shown()).toBeNull();
+    expect(seen(r)).toContain('hint.free');
+  });
+
+  it('menu: appears after a minute and a half of play, and the interface clears it', () => {
+    const r = rig();
+    seenAll(r, ['hint.move', 'hint.free']);
     r.tick();
     expect(r.shown()).toBeNull();
     r.jump(90 * 30);

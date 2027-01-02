@@ -9,6 +9,7 @@
 //   ?skip=1     go past the title
 //   ?fly=1      no collision, fast, no creatures, no saving
 //   ?auto=1     fly a fixed loop without input (for the frame-rate check)
+import { followVolumes } from '../platform/audio/volumes';
 import { cloudDabs, flameDabs, markDabs } from '../render/cloudArt';
 import { findCreature, findNpc, npcTable, hasPack } from '../content/registry';
 import { fixtureFrame, openingFrame } from '../render/fixtureFrame';
@@ -114,15 +115,14 @@ import { fairOnAt, summerOnAt, winterOnAt } from '../sim/fairDay';
 import { companionDrawList, sweepAt } from '../sim/taming';
 import { mastered } from '../sim/combat/knowledge';
 import { glints } from '../sim/glint';
-import { tamingToast } from '../ui/menu/companionsModel';
+import { tamingToast } from '../ui/menu/tamingToast';
 import { caravanToast } from '../ui/menu/caravanWords';
 import { homesteadToast, penName } from '../ui/menu/homesteadModel';
-import { fairToast } from '../ui/menu/fairModel';
+import { fairToast } from '../ui/menu/fairToast';
 import { FISHING as FISH_BAL } from '../content/balance/fishing';
 import { FISH_STRINGS } from '../content/strings/fishing';
 import { FURNITURE_STRINGS } from '../content/strings/furniture';
 import { PIECE_BY_ID } from '../content/furniture/pieces';
-import { drawCraftStep, drawCraftWork } from '../render/craftStep';
 import {
   drawGatherMeter,
   drawSongMeter,
@@ -221,6 +221,7 @@ import { TEST_BUILD, testParams } from '../shared/build';
 import { findAvatar } from '../shared/summary';
 import { CombatFeedback } from '../render/feedback';
 import type { SkillFx } from '../render/skillFx';
+import { NameTags, TAG_LINE, keepOut, type NameTag } from '../render/nameTags';
 import { shotSprite } from '../render/shots';
 import { PanelCache } from '../ui/panel';
 import { drawCanvasButton, type ButtonKit } from '../ui/hud/canvasButton';
@@ -262,35 +263,12 @@ import { drawCommitMarks, drawWarnings } from '../render/warning';
 import { ChunkRenderer, TILE_PX } from '../render/chunks';
 import { lightLevel, skyOverlays } from '../render/grade';
 import { LightIndex } from '../render/lights';
-import {
-  betweenTheTwo,
-  bossShows,
-  desertFixture,
-  drawNoonRoom,
-  inTheGlass,
-  signSprite,
-} from '../render/desertRooms';
-import { crownFrame, drawCrownBoss } from '../render/crownRooms';
 import { CROWN_JUMP, UNDERCROFT } from '../content/world/undercroftStairs';
 import { PIECE_LINES } from '../content/strings/itemsUndercroft';
 import { drawHeed, isUnder, jarLight, underView } from '../render/under/hook';
-import { CrownView, falling } from '../render/crownView';
-import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
 import { INDOOR_LIGHT, LIGHTS, type LightDef } from '../content/world/atmosphere';
-import {
-  drawBeams,
-  drawDarkness,
-  drawDungeonFloor,
-  drawDungeonMood,
-  drawExit,
-  drawSpark,
-  drawWind,
-  fxRoom,
-  knowsExits,
-  type FxFixture,
-  type FxPen,
-} from '../render/dungeonFx';
+import type { FxFixture, FxPen } from '../render/dungeonFx';
 import { traceBeams } from '../sim/systems/beams';
 import { BEACON_LIT_FLAG, LANDMARK_BALANCE } from '../content/balance/landmarks';
 import { TIME, type Weather, WEATHER } from '../content/balance/time';
@@ -653,6 +631,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   const renderer = new Canvas2DRenderer(canvas);
   renderer.setAtlas(atlas);
   const camera = new Camera(worldW, worldH);
+  const nameTags = new NameTags();
   const chunkRenderer = new ChunkRenderer(atlas, world, m.tiles);
   chunkRenderer.beyondEdge = streamer.beyondEdge;
   // Lights that map tiles make (torches, lit windows) are indexed as chunks arrive (M4-09).
@@ -1299,7 +1278,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     ay: number,
     safe: { y: number; h: number },
   ): void => {
-    const camp = desertView.campBox(ax, ay);
+    const camp = desertView.now?.campBox(ax, ay);
     if (!camp) return;
     const L = LANDMARK_BALANCE;
     const h = iconOf('mark.mirage');
@@ -1714,10 +1693,10 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         (def.type === 'decor' && !def.size)
           ? Layer.Detail
           : Layer.Objects;
-      const own = desertFixture(state, id, now);
+      const own = drawn.now?.desertFixture(state, id, now);
       if (own && own.sprite !== def.sprite) frame = 'base';
       if (def.kind === PILLAR) frame = pillarFrame(state, id);
-      frame = crownFrame(state, id, frame);
+      frame = drawn.now?.crownFrame(state, id, frame) ?? frame;
       frame = underView()?.frame(state, id, frame) ?? frame;
       renderer.drawSprite(
         layer,
@@ -1726,7 +1705,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         y,
       );
       // A sign hangs where it was put (POW-M9-07).
-      const sign = signSprite(f.fed?.[0]);
+      const sign = drawn.now?.signSprite(f.fed?.[0]);
       if (sign && def.type === 'slot')
         renderer.drawSprite(Layer.Objects, spriteFrame(sign, 'base'), x, y - 6);
     }
@@ -1740,8 +1719,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     rect: (...a) => renderer.drawRect(...a),
     light: (...a) => renderer.drawLight(...a),
   };
-  const desertView = new DesertView(state);
-  const crownView = new CrownView(state);
+  const desertView = sheets.make((m) => new m.lateDraw.DesertView(state));
+  const crownView = sheets.make((m) => new m.lateDraw.CrownView(state));
   /** The fixtures of a room by tile, as the dungeon drawings want them. */
   const fixturesIn = (r: { x0: number; y0: number; x1: number; y1: number }): FxFixture[] => {
     const out: FxFixture[] = [];
@@ -1944,6 +1923,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(atlas.image(h), atlas.srcX(h) + 4, atlas.srcY(h) + 3, 16, 16, 0, 0, 16, 16);
   };
+  // Drawings that wait for the sheets' code: a craft's steps, and what only dungeons and far lands show.
+  const drawn = sheets.make((m) => m.lateDraw);
   const menu = sheets.make(
     (l) =>
       new l.MenuSheet(root, {
@@ -2378,8 +2359,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     return { x: Math.round(p.x * k + camera.x), y: Math.round(p.y * k + camera.y) };
   });
 
-  audio.setMuted('master', settings.get().muted);
-  settings.subscribe((st) => audio.setMuted('master', st.muted));
+  followVolumes(audio, settings);
   const feedback = new CombatFeedback({ hit: INK, crit: GOLD, hurt: HURT });
   /** The player has been told their bolts are weak, and has not had Focus to spare since. */
   let dimTold = false;
@@ -2911,7 +2891,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     }
     // Off the edge of the Crown (POW-M9-08): down and away, small and then gone.
     if (id === who && state.drift?.fall !== undefined) {
-      const { drop, alpha } = falling(state.drift.fall);
+      const { drop, alpha } = drawn.now?.falling(state.drift.fall) ?? { drop: 0, alpha: 1 };
       renderer.drawSprite(
         Layer.Detail,
         atlas.animFrame(a, t),
@@ -2923,8 +2903,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       return;
     }
     // In a room with a glass in it, everybody is there twice (POW-M9-07).
-    const twin = dead ? null : inTheGlass(state, id, facing);
-    const shows = bossShows(state, id);
+    const twin = dead ? null : drawn.now?.inTheGlass(state, id, facing);
+    const shows = drawn.now?.bossShows(state, id);
     if (twin) {
       const g = animOf(shows ? spriteId.replace('creature.', 'fx.') : spriteId, name, twin.facing);
       renderer.drawSprite(
@@ -2945,7 +2925,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     // Manyfold shows as five, and only one of the five has a shadow (POW-M9-06). So does the Noon Lion.
     if ((spriteId === 'creature.manyfold' || shows === 'five') && !dead) {
       const b = animOf(spriteId.replace('creature.', 'fx.'), name, facing);
-      for (const o of manyfoldOthers(now))
+      for (const o of drawn.now?.manyfoldOthers(now) ?? [])
         renderer.drawSprite(
           Layer.Objects,
           atlas.animFrame(b, t),
@@ -3397,7 +3377,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
                 frostLine(CROWN_STRINGS.call[e.ok ? 'ok' : (e.why ?? 'far')]);
               else if (e.type === 'boltComing') {
                 if (!e.drawn) frostLine(CROWN_STRINGS.bolt);
-              } else if (e.type === 'boltStruck') crownView.strike(e.x, e.y, now);
+              } else if (e.type === 'boltStruck') crownView.now?.strike(e.x, e.y, now);
               else if (e.type === 'stepGone' && e.who === who)
                 frostLine(CROWN_STRINGS.stepGone.replace('{n}', String(e.amount)));
               else if (e.type === 'dialTurned' && e.who === who) {
@@ -4054,7 +4034,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         const under = !fly && state.dive?.who === who ? divePoint(state.dive) : null;
         if (under) camera.follow(under.x / 256, under.y / 256 - 14, dt);
         else {
-          const middle = fly ? null : betweenTheTwo(state, who, (h) => camera.shows(h));
+          const middle = fly ? null : drawn.now?.betweenTheTwo(state, who, (h) => camera.shows(h));
           camera.follow(pxX, (middle ?? pxY) - 14, dt);
         }
         const shake = feedback.shake(now);
@@ -4068,7 +4048,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           ? undefined
           : state.region === UNWRITTEN
             ? farView()?.room(feetTile(apos).x, feetTile(apos).y)
-            : fxRoom(room.id);
+            : drawn.now?.fxRoom(room.id);
         const view = { x: camera.x, y: camera.y, w: renderer.width, h: renderer.height };
         if (tunnel) {
           renderer.drawRect(
@@ -4091,23 +4071,24 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             dt,
           );
           const working = drawnRoom ? fixturesIn(room) : [];
-          if (drawnRoom) drawDungeonFloor(fxPen, drawnRoom, working, now);
-          crownView.drawDrift(fxPen, view, now, settings.get().reducedMotion);
-          desertView.drawShade(fxPen, view);
+          if (drawnRoom) drawn.now?.drawDungeonFloor(fxPen, drawnRoom, working, now);
+          crownView.now?.drawDrift(fxPen, view, now, settings.get().reducedMotion);
+          desertView.now?.drawShade(fxPen, view);
           if (state.region === UNWRITTEN) farView()?.ground(renderer, state, now);
           drawFixtures(now);
-          desertView.drawMirages(fxPen, who, now, settings.get().reducedMotion);
-          crownView.drawWarning(fxPen);
-          if (drawnRoom && !dark) drawWind(fxPen, working, now);
-          else if (farLandNow(state) === 'white_fells') drawWind(fxPen, fixturesIn(room), now);
+          desertView.now?.drawMirages(fxPen, who, now, settings.get().reducedMotion);
+          crownView.now?.drawWarning(fxPen);
+          if (drawnRoom && !dark) drawn.now?.drawWind(fxPen, working, now);
+          else if (farLandNow(state) === 'white_fells')
+            drawn.now?.drawWind(fxPen, fixturesIn(room), now);
           if (drawnRoom && !dark && working.some((f) => FIXTURES[f.kind]?.type === 'beam'))
-            drawBeams(fxPen, traceBeams(state).runs, now);
+            drawn.now?.drawBeams(fxPen, traceBeams(state).runs, now);
           drawFairDressing();
           drawSummerDressing();
           drawWinterDressing();
           drawClouds(now);
-          if (drawnRoom) drawNoonRoom(fxPen, state, who, now);
-          if (drawnRoom) drawCrownBoss(fxPen, state, now);
+          if (drawnRoom) drawn.now?.drawNoonRoom(fxPen, state, who, now);
+          if (drawnRoom) drawn.now?.drawCrownBoss(fxPen, state, now);
           if (state.cameIn) {
             delete state.cameIn;
             const b = BOAT_TIERS.map((t) => state.boats.owned[t]).find((o) => o);
@@ -4243,6 +4224,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             });
             crowdViews.sort((a, b) => a.y - b.y || a.slot - b.slot);
           }
+          const labels: NameTag[] = [];
+          const overHead = new Map<number, number>();
           for (const tv of crowdViews) {
             const doll = travelerDoll(tv.slot, tv.look);
             const a = animOf(doll, tv.anim, tv.face);
@@ -4257,19 +4240,39 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
               physicalMmPerLogicalPx: vp.current.mmPerLogicalPx,
             });
             if (font.renderer !== 'pixel') continue;
-            const sx = wx - Math.round(camera.x + shake.x);
             const head = wy + tv.dy - Math.round(camera.y + shake.y) - atlas.originY(frame) - 2;
+            overHead.set(tv.slot, head);
+            if (names)
+              labels.push({
+                slot: tv.slot,
+                x: wx - Math.round(camera.x + shake.x),
+                y: head,
+                name: atlas.width(fonts.small.bake(tv.handle, INK, DARK)),
+                title: tv.title ? atlas.width(fonts.small.bake(tv.title, GREY, DARK)) : 0,
+              });
+          }
+          const placed = nameTags.place(
+            labels,
+            { x: apos.x / 256 - camera.x, y: apos.y / 256 - camera.y },
+            { w: renderer.width, h: renderer.height },
+            keepOut(vp.current.safe, vp.current.dpr / vp.current.scale),
+          );
+          for (const tv of crowdViews) {
+            const head = overHead.get(tv.slot);
+            if (head === undefined) continue;
+            const sx = Math.round(tv.x) - Math.round(camera.x + shake.x);
             // Baked labels: one draw each (the outline is part of the sprite), centered over the head.
-            let y = head - 9;
-            if (names) {
-              if (tv.title) {
+            let y = head - TAG_LINE;
+            const tag = placed.get(tv.slot);
+            if (tag) {
+              if (tag.title) {
                 const lh = fonts.small.bake(tv.title, GREY, DARK);
-                renderer.drawSprite(Layer.Hud, lh, sx - (atlas.width(lh) >> 1), y);
-                y -= 9;
+                renderer.drawSprite(Layer.Hud, lh, tag.x - (atlas.width(lh) >> 1), y);
+                y -= TAG_LINE;
               }
               const nh = fonts.small.bake(tv.handle, INK, DARK);
-              renderer.drawSprite(Layer.Hud, nh, sx - (atlas.width(nh) >> 1), y);
-              y -= 9;
+              renderer.drawSprite(Layer.Hud, nh, tag.x - (atlas.width(nh) >> 1), y);
+              y -= TAG_LINE;
             }
             // Asleep: a small z that floats up and down beside the head (M5-31).
             if (tv.asleep) {
@@ -4324,8 +4327,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           const gy = camera.y + shake.y;
           drawLandmarks(pxX, pxY - 8);
           drawCampMarker(gx, gy, pxX, pxY, vp.current.safe);
-          desertView.drawSmoke(fxPen, now, settings.get().reducedMotion);
-          crownView.drawBolts(fxPen, view, now, settings.get().reducedMotion);
+          desertView.now?.drawSmoke(fxPen, now, settings.get().reducedMotion);
+          crownView.now?.drawBolts(fxPen, view, now, settings.get().reducedMotion);
           weatherFx.draw(renderer, gx, gy, sky, now);
           const sky2 = skyOverlays(state.worldTick, sky);
           if (sky2.multiply)
@@ -4418,7 +4421,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         }
         // A dungeon's own air, and the lamps, fires and glowing things that push it back (POW-M8-12).
         if (drawnRoom && !outdoors && !dark) {
-          drawDungeonMood(fxPen, drawnRoom, view);
+          drawn.now?.drawDungeonMood(fxPen, drawnRoom, view);
           const glow = (x: number, y: number, def: LightDef): void =>
             renderer.drawLight(
               Layer.Grade,
@@ -4465,11 +4468,12 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         if (dark && !tunnel) {
           const here = { x: pxX, y: pxY - 10 };
           const deaf = underView()?.dark(fxPen, state, view, here, settings.get().longSounds);
-          if (!deaf) drawDarkness(fxPen, view, here, DARK);
-          const exits = knowsExits(pathMods(state, who));
+          if (!deaf) drawn.now?.drawDarkness(fxPen, view, here, DARK);
+          const exits = drawn.now?.knowsExits(pathMods(state, who));
           for (const f of drawnRoom ? fixturesIn(room) : [])
-            if (FIXTURES[f.kind]?.glows) drawSpark(fxPen, f, now);
-            else if (exits && FIXTURES[f.kind]?.type === 'portal') drawExit(fxPen, f, now);
+            if (FIXTURES[f.kind]?.glows) drawn.now?.drawSpark(fxPen, f, now);
+            else if (exits && FIXTURES[f.kind]?.type === 'portal')
+              drawn.now?.drawExit(fxPen, f, now);
         }
         underView()?.over(fxPen, state, now, settings.get().oddHint);
         drawHeed(fxPen, state, { x: pxX, y: pxY - 10 }, now);
@@ -4851,7 +4855,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             stepGeom = { ...r, k: v.dpr / v.scale };
             const t = state.tick - cs.start;
             const still = settings.get().reducedMotion;
-            draw = (rr) => drawCraftStep(rr, r, view, t, still, waits);
+            draw = (rr) => drawn.now?.drawCraftStep(rr, r, view, t, still, waits);
             // One short line in the strip under it: how it is played, then how each stroke went.
             const waits = stepWaits(cs);
             // How it is played, from the press that starts it until the first stroke is judged.
@@ -4881,7 +4885,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           } else if (meterNow && 'work' in meterNow) {
             const r = meterRect(anchor, mvp, 'track');
             const { done, n, of } = meterNow.work;
-            draw = (rr) => drawCraftWork(rr, r, done);
+            draw = (rr) => drawn.now?.drawCraftWork(rr, r, done);
             if (of > 1)
               craftText = () =>
                 fonts.small.draw(
