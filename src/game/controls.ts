@@ -4,10 +4,9 @@ import { ITEM_STRINGS } from '../content/strings/items';
 import { emptyRecord, type ButtonId } from '../platform/input/actions';
 import { attachInput } from '../platform/input/dom';
 import { buttonAt, inRect, type Rect } from '../platform/input/layout';
-import { StepPointer } from '../platform/input/stepPointer';
 import { moveNeedle } from '../render/actionMeter';
 import { activeStep } from '../sim/crafting';
-import { PRESS_STEPS, TAP_STEPS, needleStart, stepWaits } from '../sim/craftSteps';
+import { PRESS_STEPS, TAP_STEPS, handDown, needleStart, stepWaits } from '../sim/craftSteps';
 import type { Command } from '../sim/kernel/commands';
 import { pressPlays } from '../sim/pressPlays';
 import { quickItem, quickNext, quickSecond, quickSlotOf } from '../ui/hud/quickSlot';
@@ -58,9 +57,10 @@ export interface ControlDeps {
 export function createControls({ state, who, settings }: Scene, deps: ControlDeps) {
   const { canvas, input, pad, router, send } = deps;
   // The minigames read the fingers directly: a press anywhere plays them.
-  const stepPtr = new StepPointer();
-  let holdSent = false;
-  let reelSent = false;
+  const stepPtr = input.sampler.fingers;
+  /** What the step and the line were last told of the hand, or null before either is read. */
+  let holdSent: boolean | null = null;
+  let reelSent: boolean | null = null;
   /** The needle of a trace or a rune (POW-M9-12), and the craft it belongs to. */
   let needle = { x: 500, y: 500, craft: -1 };
   /** The next tap on the world was a minigame's press, so it picks no target. */
@@ -82,7 +82,9 @@ export function createControls({ state, who, settings }: Scene, deps: ControlDep
       pad.context && inRect(pad.context, p)
         ? 'context'
         : buttonAt(input.layout(), p, CONTEXT_HIDDEN);
-    stepPtr.land(e.pointerId, p.x, p.y, hit && pad.buttons.has(hit) ? hit : null, onPanel);
+    const button = hit && pad.buttons.has(hit) ? hit : null;
+    // The first finger on the glass is the primary one: no other is down, whatever was last heard.
+    stepPtr.land(e.pointerId, p.x, p.y, button, onPanel, e.isPrimary);
   });
   canvas.addEventListener('pointermove', (e) => {
     const p = local(e);
@@ -90,7 +92,6 @@ export function createControls({ state, who, settings }: Scene, deps: ControlDep
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
     canvas.addEventListener(type, (e) => stepPtr.lift(e.pointerId));
-  window.addEventListener('blur', () => stepPtr.drop());
 
   /** A craft's step owns the pointer (POW-M9-12): no walking, no flick and no button under the thumb. */
   const playStep = (rec: InputRecord, craft: CraftSession, step: StepKind): void => {
@@ -103,6 +104,8 @@ export function createControls({ state, who, settings }: Scene, deps: ControlDep
       if (stepPtr.downs > 0) send({ type: 'craftStep' });
     } else if (PRESS_STEPS.has(step)) {
       const want = stepPtr.down || input.sampler.keyboard.contextHeld();
+      // A craft loaded from a save can have the hand down with no finger there.
+      holdSent ??= handDown(craft);
       if (want !== holdSent) {
         holdSent = want;
         send({ type: 'craftHold', on: want });
@@ -135,13 +138,14 @@ export function createControls({ state, who, settings }: Scene, deps: ControlDep
       rec.dodge = null;
       rec.targetTap = null;
       const want = stepPtr.down || input.sampler.keyboard.contextHeld();
+      reelSent ??= fish0.hold;
       if (want !== reelSent) {
         reelSent = want;
         send({ type: 'reel', on: want });
       }
-    } else if (reelSent) {
-      reelSent = false;
-      send({ type: 'reel', on: false });
+    } else {
+      if (reelSent) send({ type: 'reel', on: false });
+      reelSent = null;
     }
   };
   /** The quick slots (G4 playtest): a tap uses the item, a long press steps the first one on. */
@@ -172,7 +176,7 @@ export function createControls({ state, who, settings }: Scene, deps: ControlDep
     const step = activeStep(state, who);
     if (craft && step) playStep(rec, craft, step);
     else {
-      holdSent = false;
+      holdSent = null;
       // A swing, a bite, a held out hand and a song: a press on open ground is the context button's,
       // as the finger lands (POW-M12-15). The same tap picks no target when it lifts.
       if (stepPtr.free > 0 && pressPlays(state, who)) {

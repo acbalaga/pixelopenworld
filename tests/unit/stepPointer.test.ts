@@ -39,4 +39,16 @@ describe('the fingers a minigame reads', () => {
     p.drop();
     expect(p.down).toBe(false);
   });
+  it('a finger alone on the glass lets go of any whose lift was never heard (POW-M12-39)', () => {
+    const p = new StepPointer();
+    p.land(1, 0, 0, null, false, true);
+    p.land(2, 9, 9, null, false);
+    p.land(3, 5, 5, null, false, true);
+    p.lift(3);
+    expect(p.down).toBe(false);
+    p.land(4, 5, 5, null, false, true);
+    // The Menu is no press, and still says that nothing else is down.
+    p.land(5, 5, 5, 'menu', false, true);
+    expect(p.down).toBe(false);
+  });
 });

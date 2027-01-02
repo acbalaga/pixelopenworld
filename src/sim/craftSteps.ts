@@ -134,6 +134,10 @@ function gradeMarks(marks: readonly Mark[], n: number): number {
 export const stepWaits = (s: Pick<StepInput, 'taps' | 'samples' | 'holdFrom'>): boolean =>
   s.taps.length === 0 && s.samples === undefined && s.holdFrom === undefined;
 
+/** The hand is down on a step that is held: the saw, the flame or the oven. */
+export const handDown = (s: Pick<StepInput, 'taps' | 'holdFrom' | 'holdTo'>): boolean =>
+  s.taps.length % 2 === 1 || (s.holdFrom !== undefined && s.holdTo === undefined);
+
 /** The step ends when nobody has touched it for this long after the press that started it. */
 const untouched = (s: StepInput, t: number): boolean => t > C.idle && !s.taps.some((x) => x > 0);
 

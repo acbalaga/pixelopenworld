@@ -27,8 +27,19 @@ export class StepPointer {
     return this.on.size > 0;
   }
 
-  /** A finger lands. `button` is the button shown under it, if any. */
-  land(id: number, x: number, y: number, button: ButtonId | null, onPanel: boolean): void {
+  /**
+   * A finger lands. `button` is the button shown under it, if any. `alone` says it is the only one on
+   * the glass, so any other still counted here lifted unheard (POW-M12-39): it is let go of.
+   */
+  land(
+    id: number,
+    x: number,
+    y: number,
+    button: ButtonId | null,
+    onPanel: boolean,
+    alone = false,
+  ): void {
+    if (alone) this.drop();
     if (button && OWN.has(button)) return;
     this.on.set(id, { x, y });
     this.lead = id;
@@ -52,7 +63,7 @@ export class StepPointer {
     if (this.on.delete(id)) this.ups++;
   }
 
-  /** Lets go of every finger: the page lost them. */
+  /** Lets go of every finger: the page lost them, or a sheet opened and will take their lifts. */
   drop(): void {
     this.on.clear();
   }
