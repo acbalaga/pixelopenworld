@@ -4,9 +4,11 @@ import { packValue, unpackValue } from '../../src/save/binary';
 import { exportBytes, planImport } from '../../src/save/exportImport';
 import { migrate } from '../../src/save/migrations';
 import { unplayable } from '../../src/save/playable';
+import { packs } from '../../src/platform/world/packs';
 import { loadCommitted } from '../../src/save/seal/registry';
 import type { SealSource } from '../../src/save/seal/source';
 import type { SavePlain } from '../../src/save/types';
+import { canonical } from '../../src/sim/state';
 import { LOOK, honestPlain, honestState, plainFor } from '../support/saves';
 
 /**
@@ -19,15 +21,9 @@ const source = async (): Promise<SealSource> => {
   return { current: 1, fragments: async (v) => (v === 1 ? v1 : null) };
 };
 const LANDS = ['dawnmeadow', 'whisperwood', 'saltreach'];
-const open = async (plain: SavePlain) => {
+const open = async (plain: SavePlain, hasLand = (r: string) => LANDS.includes(r)) => {
   const src = await source();
-  return planImport(
-    await exportBytes(plain, src),
-    src,
-    () => 0,
-    undefined,
-    (r) => LANDS.includes(r),
-  );
+  return planImport(await exportBytes(plain, src), src, () => 0, undefined, hasLand);
 };
 const FIXTURES = new URL('../fixtures/saves/', import.meta.url);
 
@@ -38,6 +34,34 @@ describe('a backup file the game could not start on', () => {
     await expect(open(plainFor(s))).rejects.toMatchObject({ code: 'unplayable' });
     s.place = 'saltreach';
     await expect(open(plainFor(s))).resolves.toBeDefined();
+  });
+
+  it('is refused when its land is a word every object answers to', async () => {
+    const s = honestState();
+    for (const word of ['constructor', 'valueOf']) {
+      s.place = word;
+      const file = open(plainFor(s), (r) => packs.has(r));
+      await expect(file, word).rejects.toMatchObject({ code: 'unplayable' });
+    }
+    s.place = 'saltreach';
+    await expect(open(plainFor(s), (r) => packs.has(r))).resolves.toBeDefined();
+  });
+
+  it.each([
+    ['more things than could ever be counted', { entities: { capacity: 1e308 } }],
+    ['a count that is not one', { entities: { capacity: 2.5 } }],
+    ['a list of Travelers that only says how long it is', { travelers: { length: 1e9 } }],
+  ])('is refused, and at once, for %s', async (_what, part) => {
+    const plain = honestPlain();
+    const sim = JSON.parse(plain.sim) as { entities: object };
+    const more = 'entities' in part ? part.entities : {};
+    const broken = { ...sim, ...part, entities: { ...sim.entities, ...more } };
+    // Old files are brought up to date first, so each goes through as today's and as an early one.
+    for (const schema of [plain.schema, 6])
+      await expect(
+        open({ ...plain, schema, sim: canonical(broken) }),
+        `schema ${schema}`,
+      ).rejects.toMatchObject({ code: 'unplayable' });
   });
 
   it.each([

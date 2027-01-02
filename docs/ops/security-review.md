@@ -55,6 +55,15 @@ The whole tree, the Worker, the build, CI and the git history were read again, a
 
 Accepted: a file made with the right key and possible numbers still imports (T3), as does one whose game state goes wrong later in play. The player gets back to the title from there, and the save that was replaced is kept on the device.
 
+## Third review, for the public-ready audit (POW-M12-30, 2027-01-02)
+
+What merged after the second review (the Unwritten, outposts, caravans, accessories, bounties, icons) was read again, and 12,000 more altered saves went through the import, from today's schema and sixteen older ones. Two kinds of file got past it:
+
+1. **A land named by a word every object answers to** passed the check for lands the build has. It replaced the save, and no start after it worked. Lands are now looked up by their own names only, on the import and on every start, so a device already in that state opens again.
+2. **A count of things, or of Travelers, too large to walk through** froze the page before the player was asked anything. Both are refused at once.
+
+In every case the save that was there before is still kept on the device. `importRefusal.test.ts` and `packLoader.test.ts` hold each case.
+
 ## Gate G2 result
 
 Owner run, 2026-11-17. Every section of `docs/ops/gate-g2.md` passed except section 4 step 4 (two or three days in airplane mode), which needs real days and was still running.

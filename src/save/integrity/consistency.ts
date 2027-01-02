@@ -203,7 +203,7 @@ function bountyLooksRight(def: RequestDef, id: string): boolean {
     def.kind === 'bounty' &&
     def.id === id &&
     id.startsWith(`bounty.${board}.`) &&
-    board in FAR_BOUNTY.boards &&
+    Object.hasOwn(FAR_BOUNTY.boards, board) &&
     def.solutions.length === 1 &&
     def.solutions[0]?.steps.length === 1 &&
     o?.kind === 'defeat' &&
@@ -211,7 +211,7 @@ function bountyLooksRight(def: RequestDef, id: string): boolean {
     o.creature !== undefined &&
     creatureName(o.creature) !== undefined &&
     o.twist !== undefined &&
-    o.twist in FAR_TWISTS &&
+    Object.hasOwn(FAR_TWISTS, o.twist) &&
     h !== undefined &&
     Number.isSafeInteger(h.x) &&
     Number.isSafeInteger(h.y) &&
