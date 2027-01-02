@@ -3,6 +3,7 @@ import type { Command } from '../../sim/kernel/commands';
 import { emptyRecord, quantizeDir, type ButtonId, type InputRecord } from './actions';
 import { GamepadState, type PadSnapshot } from './gamepad';
 import { KeyboardState } from './keyboard';
+import { StepPointer } from './stepPointer';
 import { TouchController } from './touch';
 
 /** Stick magnitude at or above this counts as full extent (sprint hold). */
@@ -14,6 +15,8 @@ const TECH: ButtonId[] = ['tech1', 'tech2', 'tech3', 'tech4'];
 export class InputSampler {
   readonly keyboard = new KeyboardState();
   readonly gamepad = new GamepadState();
+  /** The fingers as the minigames read them. */
+  readonly fingers = new StepPointer();
   /** A finger was already holding the quick slot last sample, so its long press has fired. */
   private quickHeld = false;
 
@@ -26,6 +29,7 @@ export class InputSampler {
   releaseAll(): void {
     this.keyboard.reset();
     this.touch.releaseAll();
+    this.fingers.drop();
   }
 
   /** Call once per sim tick. Clears all edge events. */

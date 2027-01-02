@@ -210,6 +210,19 @@ Kept: the save's shape, the pace of world chat, the cap of 30 on screen. The Unw
 Acceptance: `tests/sim/busyLands.test.ts`: every way is open ground end to end, counts per land through a week, beginners stay in low lands, walkers keep walking, caps hold. The crowd's step costs no more than before.
 Follow-ups: only Dawnmeadow and Ironvale have field raids. None of it has been tried on a phone.
 
+### POW-M12-39 A lifted finger lets go
+
+Size: S Depends: M12-15 Status: DONE
+Refs: design/09-ui-ux (Action meters), docs/proposals/g6a-playtest-1.md
+
+Goal: owner, 2027-01-02: "Woodwork minigame bug, the action is always pressed".
+Found: a sheet that opens under a finger takes that finger's lift, and the page never hears of it (POW-M5-23, and the walk that never stopped at G6a). Walking up to a bench with one thumb and opening it with the other does that. Since POW-M12-15 the minigames count every finger by its own number, so one lost lift left a finger down until the page was loaded again, and no later press or release could clear it. The stick and the buttons were let go of when a sheet opened. These fingers were not. Before that ticket there was one yes or no, which the next release put right.
+Fixed: the fingers of the minigames are let go of with the keys, the stick and the buttons: when a sheet opens, when the page loses focus and when it goes to the background. A finger that lands alone on the glass lets go of any still counted, so a lift lost any other way lasts until the next touch and no longer.
+The same fault elsewhere: the saw, the flame and the oven are held, and so is a fish on the line, and all four read the same fingers. A step or a line loaded from a save with the hand down is now let go of, where it stayed down until the next press. The steps that are tapped or traced, the swings, the bite, the held out hand and the song count a finger as it lands, so a lost lift never pressed them.
+Kept: how every step is judged, and the save's shape.
+Acceptance: `tests/unit/heldPress.test.ts` plays the page's own listeners over the sim for the saw, the flame, the oven and the line: held while a finger is down and only then, a lift taken by a sheet, the background, a lift lost for no reason, two fingers, and a hand down in a loaded save. `tests/unit/stepPointer.test.ts`: a finger alone on the glass.
+Follow-ups: the touch buttons keep a finger the same way between sheets, which shows only on a held Guard. Which event took the lift on the owner's phone is not known. Not tried on a phone.
+
 ### POW-M12-20 Accessories for every build
 
 Size: L Depends: M9-22 Status: DONE
