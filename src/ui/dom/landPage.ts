@@ -62,11 +62,16 @@ function start(state: SimState, who: number, on: Site): { x: number; y: number }
   return { x: on.stone.x + 4, y: on.stone.y + 4 };
 }
 
-/** What the page shows, for the Menu's redraw check. */
+/**
+ * What the page shows, for the Menu's redraw check. A desk with nothing in hand looks the same as no desk
+ * at all, so drawing the page never asks for it to be drawn again under the player's finger.
+ */
 export function landSignature(state: SimState, who: number, on = homeSite(state)): unknown {
   const p = getComp(state.entities, who, 'pos');
+  const d = desk?.site === on.id ? desk : null;
+  if (d) settle(state, who, on, d);
   return [
-    desk,
+    d && (d.placing || d.open !== null) ? d : null,
     on.built.map((b) => [b.id, b.tier, b.x, b.y, builtCard(state, who, on, b)]),
     planView(state, who, on),
     nextSteps(state, who, on),

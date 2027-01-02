@@ -262,6 +262,25 @@ describe('the homestead page, tapped through', () => {
     expect(s.homestead).not.toHaveProperty('plan');
   });
 
+  it('draws itself once for each thing that changes, never again under a finger', () => {
+    menu.open('chronicle');
+    // What is drawn right after the tap is still there after the Menu has looked for news.
+    const steady = (key: string): void => {
+      at(key)!.click();
+      if (sent.length > 0) {
+        stepWorld(s, me, { commands: sent.splice(0), worldTick: s.tick });
+        menu.refresh();
+      }
+      const drawn = page.body.querySelector('.pow-homestead');
+      expect(drawn, key).not.toBeNull();
+      for (let i = 0; i < 3; i++) menu.refresh();
+      expect(page.body.querySelector('.pow-homestead') === drawn, key).toBe(true);
+    };
+    for (const k of ['page-home', 'kind-plot', 'nudge-right', 'land-build', 'land-cancel'])
+      steady(k);
+    steady('open-plots-1');
+  });
+
   it('places, raises, moves and takes down with a tap each', () => {
     menu.open('chronicle');
     tap('page-home');
