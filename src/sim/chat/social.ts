@@ -324,7 +324,6 @@ export function askFriend(c: Ctx, h: Helpers, slot: number, d: () => number): vo
     'friend:request',
     { category: 'request', chips: REQUEST_CHIPS },
   );
-  emit(state.events, { type: 'friendChanged', slot, change: 'requested' });
 }
 
 /** Those who come on by the clock (POW-M10-06): once a week the first thing they say is the same. */
@@ -452,7 +451,6 @@ function answerRequest(c: Ctx, h: Helpers, slot: number): void {
       'friend:accepted',
       null,
     );
-    emit(c.state.events, { type: 'friendChanged', slot, change: 'added' });
   } else {
     saySocial(
       c,
@@ -464,7 +462,6 @@ function answerRequest(c: Ctx, h: Helpers, slot: number): void {
       'friend:declined',
       null,
     );
-    emit(c.state.events, { type: 'friendChanged', slot, change: 'declined' });
   }
 }
 
@@ -523,20 +520,16 @@ export function processInbox(c: Ctx, h: Helpers): void {
     if (it.type === 'friend') {
       if (it.op === 'request') {
         if (isFriend(life) || (life.flags & FLAG.met) === 0) continue;
-        emit(c.state.events, { type: 'friendChanged', slot, change: 'requested' });
         life.flags |= FLAG.requestOut;
         if (crowd.online[slot] === 1) answerRequest(c, h, slot);
       } else if (it.op === 'remove') {
         if (!isFriend(life)) continue;
         removeFriend(life);
-        emit(c.state.events, { type: 'friendChanged', slot, change: 'removed' });
       } else if ((life.flags & FLAG.requestIn) !== 0) {
         life.flags &= ~FLAG.requestIn;
         c.chat.asked.delete(slot);
-        if (it.op === 'accept' && friendSlots(c.state).length < FRIENDS.max) {
+        if (it.op === 'accept' && friendSlots(c.state).length < FRIENDS.max)
           makeFriends(life, c.real);
-          emit(c.state.events, { type: 'friendChanged', slot, change: 'added' });
-        } else emit(c.state.events, { type: 'friendChanged', slot, change: 'declined' });
       }
       continue;
     }
@@ -579,11 +572,9 @@ export function processInbox(c: Ctx, h: Helpers): void {
       life.flags &= ~FLAG.requestIn;
       c.chat.asked.delete(slot);
       makeFriends(life, c.real);
-      emit(c.state.events, { type: 'friendChanged', slot, change: 'added' });
     } else if (it.chip === 'friend.no' || it.chip === 'duel.no') {
       life.flags &= ~FLAG.requestIn;
       c.chat.asked.delete(slot);
-      emit(c.state.events, { type: 'friendChanged', slot, change: 'declined' });
     }
     const text = replyFor(it.chip, t, d, c.player);
     if (text === null || crowd.online[slot] !== 1) continue;

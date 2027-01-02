@@ -499,7 +499,6 @@ function useFeedingPool(state: SimState, who: EntityId, id: EntityId): void {
   }
   if (fed.length >= pool.fish.length) {
     f.open = true;
-    emit(state.events, { type: 'poolFilled', id, who });
   }
 }
 

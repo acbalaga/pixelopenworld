@@ -252,7 +252,7 @@ describe('the map system', () => {
     const { s } = world();
     mapSystem(s);
     addNote(s, 3, 4, 'camp');
-    hearRumor(s, 0, 'rumor.quarry_crane');
+    hearRumor(s, 'rumor.quarry_crane');
     const back = deserializeState(serializeState(s));
     expect(back.map).toEqual(s.map);
   });

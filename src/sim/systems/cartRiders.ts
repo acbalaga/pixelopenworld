@@ -55,7 +55,6 @@ export function seatCreature(
     dir,
     v: 0,
   };
-  emit(state.events, { type: 'cartRidden', id });
 }
 
 /** True while a creature rides a cart. */
@@ -68,7 +67,6 @@ function throwOff(state: SimState, id: EntityId): void {
   (state.cartRideEnded ??= {})[id] = state.tick;
   applyStatus(state, id, 'dazed', id, { ticks: B.stunTicks });
   applyStatus(state, id, 'rooted', id, { ticks: B.stunTicks });
-  emit(state.events, { type: 'cartThrown', id });
   const ai = getComp(state.entities, id, 'ai');
   if (!ai || !findCreature(ai.creature)?.railCharger) return;
   // The crash: open to hits while it lies there, and a third of its Health gone.
@@ -80,7 +78,6 @@ function throwOff(state: SimState, id: EntityId): void {
     f.dv = { x: 0, y: 0 };
     emit(state.events, { type: 'staggerBreak', id });
   }
-  emit(state.events, { type: 'cartCrash', id });
   const pools = getComp(state.entities, id, 'pools');
   if (pools) drain(state, id, Math.ceil((pools.hpMax * B.crashPct) / 100), id, 'hazard');
 }

@@ -11,7 +11,6 @@ import { findCreature } from '../../content/registry';
 import { FIXTURES } from '../../content/world/fixtures';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import { getComp, query, type EntityId } from '../kernel/entities';
-import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import type { SimState } from '../state';
 import { flameOut } from '../flame';
@@ -111,7 +110,6 @@ export function gustSystem(state: SimState): void {
     const calmed = f.calm === beat || shut;
     f.open = warning(t) && !calmed;
     if (!blowing(t) || calmed) continue;
-    if (t === 0) emit(state.events, { type: 'gustBlew', id, dir: def.gust.dir });
     const [sx, sy] = STEP[def.gust.dir] as [number, number];
     for (const e of movable(state)) {
       const p = getComp(state.entities, e, 'pos')!;
@@ -122,7 +120,6 @@ export function gustSystem(state: SimState): void {
       if (def.gust.crossing && t === 0 && getComp(state.entities, e, 'avatar')) {
         p.x += def.gust.crossing.dx * TILE * SUBPX;
         p.y += def.gust.crossing.dy * TILE * SUBPX;
-        emit(state.events, { type: 'gustCarried', id, who: e });
         continue;
       }
       if (def.gust.crossing) continue;

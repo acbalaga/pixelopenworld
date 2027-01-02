@@ -400,7 +400,6 @@ export function cancelListing(state: SimState, who: EntityId, id: number): boole
   const l = m.listings.splice(i, 1)[0]!;
   const left = addItem(inv, l.item, l.qty);
   if (left > 0) spawnPickup(state, l.item, left, p.x, p.y);
-  emit(state.events, { type: 'marketCancelled', id, item: l.item, qty: l.qty });
   return true;
 }
 

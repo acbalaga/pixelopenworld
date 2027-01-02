@@ -366,7 +366,6 @@ export function bossSystem(state: SimState): void {
         if (b.done.includes(s.id) || !s.requires.every((r) => b.done.includes(r))) continue;
         if (stepDone(state, s.done, who)) {
           b.done.push(s.id);
-          emit(state.events, { type: 'bossObjective', id, boss: def.id, step: s.id });
         }
       }
       if (def.objective.steps.every((s) => b.done.includes(s.id))) {

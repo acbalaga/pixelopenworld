@@ -47,7 +47,6 @@ export function answerKeeper(state: SimState, who: EntityId, answer: 'keep' | 'r
     emit(state.events, { type: 'flagSet', who, flag: formFlag('echo') });
   }
   loreFor(state).keeper = { answer, day: state.worldTick / DAY_TICKS, from };
-  emit(state.events, { type: 'keeperAnswered', who, answer });
 }
 const KEEPER_ROOM = 'room.shut_8';
 

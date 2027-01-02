@@ -164,7 +164,6 @@ export function postOrder(
   const id = (m.nextOrderId ??= 1);
   m.nextOrderId = id + 1;
   orders.push({ id, item, qty, price, got: 0, refund: 0 });
-  emit(state.events, { type: 'orderPosted', id, item, qty, price });
   return true;
 }
 
@@ -177,7 +176,6 @@ export function cancelOrder(state: SimState, who: EntityId, id: number): boolean
   o.qty = 0;
   if (back > 0) earnCoin(state, who, back, 'marketRefund');
   if (o.got === 0 && o.refund === 0) orders.splice(orders.indexOf(o), 1);
-  emit(state.events, { type: 'orderCancelled', id });
   return true;
 }
 
@@ -199,7 +197,6 @@ export function collectOrder(state: SimState, who: EntityId, id: number): boolea
     o.refund = 0;
   }
   if (o.qty === 0) orders.splice(orders.indexOf(o), 1);
-  emit(state.events, { type: 'orderCollected', id });
   return true;
 }
 

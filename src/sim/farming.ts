@@ -247,7 +247,6 @@ export function till(state: SimState, who: EntityId, i: number): boolean {
   p.tilled = true;
   p.emptySince = state.worldTick;
   p.at = state.worldTick;
-  emit(state.events, { type: 'farmed', who, plot: i, op: 'till' });
   return true;
 }
 
@@ -282,7 +281,6 @@ export function plant(state: SimState, who: EntityId, i: number, slot: number): 
     state.farm.known.push(c.id);
     if (pod) emit(state.events, { type: 'seedLearned', who, crop: c.id });
   }
-  emit(state.events, { type: 'farmed', who, plot: i, op: 'plant', crop: c.id });
   return true;
 }
 
@@ -298,7 +296,6 @@ export function water(state: SimState, who: EntityId, i: number): boolean {
   p.watered = state.worldTick;
   p.wetFor = Math.floor((F.waterDays * DAY_TICKS * (100 + (thumb ? F.greenThumbPct : 0))) / 100);
   state.farm.water--;
-  emit(state.events, { type: 'farmed', who, plot: i, op: 'water' });
   return true;
 }
 
@@ -335,7 +332,6 @@ export function fertilize(state: SimState, who: EntityId, i: number): boolean {
     p.soil++;
   }
   removeItem(inv, fert, 1);
-  emit(state.events, { type: 'farmed', who, plot: i, op: 'fertilize' });
   return true;
 }
 

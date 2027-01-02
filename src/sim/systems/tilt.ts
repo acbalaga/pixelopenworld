@@ -111,7 +111,6 @@ export function tiltSystem(state: SimState): void {
     const side = sideFor(port, starboard, FIXTURES[f.kind]?.tilt?.margin);
     if ((f.tilt ?? 'level') !== side) {
       f.tilt = side;
-      emit(state.events, { type: 'deckTilted', id, to: side });
       openOnTip(state, r);
     }
     if (side === 'level') continue;

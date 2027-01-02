@@ -169,7 +169,6 @@ export function leaving(state: SimState, id: EntityId, ai: Ai): boolean {
   if (f) f.invuln = Math.max(f.invuln, 2);
   if (v) v.x = v.y = 0;
   if (--ai.leave > 0) return true;
-  emit(state.events, { type: 'foeGone', id });
   destroy(state.entities, id);
   return true;
 }

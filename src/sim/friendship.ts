@@ -336,5 +336,4 @@ export function friendSystem(state: SimState): void {
   for (const b of f.basket) b.qty = Math.min(b.qty, 99);
   waterFree(state, state.home.house);
   f.routineDay = d;
-  emit(state.events, { type: 'partnerRoutine', npc: f.partner, days });
 }

@@ -87,7 +87,6 @@ function blast(state: SimState, id: EntityId, at: Vec): void {
   if (!f) return;
   f.open = true;
   f.until = state.worldTick + B.refillTicks;
-  emit(state.events, { type: 'firedampBlast', id });
   for (const u of query(state.entities, 'fighter', 'pos')) {
     if (!standing(state, u)) continue;
     const c = unitAt(state, u);
@@ -113,7 +112,6 @@ export function firedampSystem(state: SimState): void {
     if (state.worldTick < (f.until ?? 0)) continue;
     f.open = false;
     delete f.until;
-    emit(state.events, { type: 'firedampRefilled', id });
   }
   // Pockets an Ember hit landed in since the last run (`firedampLight`).
   const lit = state.firedampLit;

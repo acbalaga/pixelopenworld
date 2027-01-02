@@ -404,7 +404,6 @@ export function postListing(state: SimState, activity: string): boolean {
   if (p.members.length >= PARTY.max) return false;
   p.listing = { activity, posted: state.crowd.lastMinute };
   p.activity ??= activity;
-  emit(state.events, { type: 'partyPosted', activity });
   return true;
 }
 

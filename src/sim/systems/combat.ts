@@ -318,7 +318,6 @@ function respawn(state: SimState, id: EntityId): void {
   a.winded = false;
   arriveAt(state, id);
   applyStatus(state, id, 'shaken');
-  emit(state.events, { type: 'respawned', id });
 }
 
 /** Walking onto an Echo recovers its coin. */

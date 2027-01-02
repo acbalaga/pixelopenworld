@@ -519,7 +519,6 @@ export function dealDamage(state: SimState, dst: EntityId, h: HitInfo): void {
   // Living gas takes an Ember hit as fuel (POW-M8-08 part B1): what it would lose, it gains.
   if (h.elem === 'ember' && amount > 0 && isGas(state, dst)) {
     pools.hp = Math.min(pools.hpMax, pools.hp + amount);
-    emit(state.events, { type: 'gasFed', id: dst, amount });
     return;
   }
   // In a duel neither side can fall (M5-12): health stops at 1 for the two of them.

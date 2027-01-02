@@ -95,6 +95,5 @@ export function setTactics(state: SimState, who: EntityId, rules: readonly Tacti
     return false;
   }
   state.automation.tactics = { rules: rules.map((r) => ({ ...r })) };
-  emit(state.events, { type: 'tacticsSaved', who, rules: rules.length });
   return true;
 }

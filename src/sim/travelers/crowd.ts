@@ -927,7 +927,6 @@ function login(state: SimState, crowd: Crowd, t: TravelerIdentity): void {
     const to = 1 + Math.floor(hash01(crowd.seed, t.slot, 802, crowd.day) * GUILDS.length);
     if (to !== life.guild) {
       life.guild = to;
-      emit(state.events, { type: 'travelerSwitchedGuild', slot: t.slot, guild: to });
     }
   }
   // A Traveler who plays in another region today logs in at its square (POW-M8-10 part B: the move
