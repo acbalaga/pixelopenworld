@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { INPUT_TUNABLES as T } from '../../src/content/balance/input';
 import { TouchController } from '../../src/platform/input/touch';
@@ -183,6 +185,23 @@ describe('sources share one action layer', () => {
     s.keyboard.keyDown('Digit3'); // auto-repeat while held
     expect(s.sample(1).technique[2]).toBe(false);
     expect(s.sample(2).techniqueHeld[2]).toBe(true);
+  });
+
+  it('R uses the second quick item and nothing else, and G does nothing', () => {
+    const s = sampler();
+    s.keyboard.keyDown('KeyR');
+    expect(s.sample(0).quick2).toBe(true);
+    const idle = sampler().sample(0);
+    const g = sampler();
+    g.keyboard.keyDown('KeyG');
+    expect(g.sample(0)).toEqual(idle);
+    // The loop hears one letter itself: T, to talk. Two test keys once sat beside it (R: a random new
+    // look, G: the next gear), and R met the second quick item (POW-M12-33).
+    const game = join(__dirname, '..', '..', 'src', 'game');
+    const heard = readdirSync(game).flatMap(
+      (f) => readFileSync(join(game, f), 'utf8').match(/Key[A-Z](?=['"])/g) ?? [],
+    );
+    expect(heard).toEqual(['KeyT']);
   });
 
   it('space dodges toward the current heading', () => {

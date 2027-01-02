@@ -31,7 +31,6 @@ import { WEATHER, type Weather } from '../content/balance/time';
 import { UI_BALANCE } from '../content/balance/ui';
 import { randomDoll, type DollSpec } from '../content/dolls/parts';
 import { FONTS } from '../content/fonts';
-import { ITEMS } from '../content/items';
 import { indexed, packsFor } from '../content/regionIndex';
 import { SKILLS } from '../content/skills';
 import { ORIGIN_STRINGS } from '../content/strings/origins';
@@ -732,20 +731,6 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     }
   }
   if (import.meta.env.DEV && !restored) giveKit(params, state, who);
-  // Demo keys until the Menu exists (M1-06): G wear the next piece of gear. F is the quick slot now.
-  window.addEventListener('keydown', (e) => {
-    if (e.repeat) return;
-    const inv = state.entities.comps.inventory[who];
-    if (!inv) return;
-    if (e.code === 'KeyR') {
-      baseDoll = randomDoll(rand);
-      dressPlayer(inv.equipment);
-    } else if (e.code === 'KeyG') {
-      const slot = inv.slots.findIndex((x) => x && ITEMS[x.item]?.equip);
-      if (slot >= 0) pendingCommands.push({ type: 'equip', slot });
-    }
-  });
-
   // The inn mirror (M4-19): the setup editor again, minus the origin. Free.
   const mirror = new MirrorPanel(root, {
     current: () => baseDoll,
