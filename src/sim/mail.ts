@@ -178,5 +178,6 @@ export function claimLetter(state: SimState, who: EntityId, id: number): boolean
     if (l.item !== '' && l.qty > 0) give(state, who, l.item, l.qty, 'mailGift');
     if (l.coin > 0) earnCoin(state, who, l.coin, 'mailGift');
   }
+  emit(state.events, { type: 'mailClaimed', id: l.id, who });
   return true;
 }

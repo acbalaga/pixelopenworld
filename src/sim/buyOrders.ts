@@ -197,6 +197,7 @@ export function collectOrder(state: SimState, who: EntityId, id: number): boolea
     o.refund = 0;
   }
   if (o.qty === 0) orders.splice(orders.indexOf(o), 1);
+  emit(state.events, { type: 'orderCollected', id });
   return true;
 }
 

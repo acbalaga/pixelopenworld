@@ -107,7 +107,7 @@ describe('map model', () => {
 
   it('draws a rumor off the true spot, and drops it when the real place is found', () => {
     const { s, me } = game();
-    hearRumor(s, 'rumor.quarry_crane');
+    hearRumor(s, me, 'rumor.quarry_crane');
     const before = mapView(s, me, ctx).places;
     expect(before).toHaveLength(1);
     expect(before[0]).toMatchObject({ kind: 'rumor' });
@@ -120,7 +120,7 @@ describe('map model', () => {
 
   it('keeps a rumor to its own region', () => {
     const { s, me } = game();
-    hearRumor(s, 'rumor.mill_sails');
+    hearRumor(s, me, 'rumor.mill_sails');
     expect(mapView(s, me, { ...ctx, region: 'whisperwood' }).places).toEqual([]);
   });
 

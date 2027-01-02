@@ -109,9 +109,9 @@ function buildStamp(): Plugin {
   };
 }
 
-/** Chunks a start in the first land never runs: the other lands' packs and code. */
+/** Chunks a start in the first land never runs: the other lands' packs and code, and the band by hand. */
 const NOT_AT_START =
-  /src\/content\/regions\/(?!dawnmeadow\/)[a-z0-9_]+\/pack\.ts$|src\/platform\/(under|far)\.ts$|src\/sim\/world\/far\/index\.ts$/;
+  /src\/content\/regions\/(?!dawnmeadow\/)[a-z0-9_]+\/pack\.ts$|src\/platform\/(under|far)\.ts$|src\/sim\/world\/far\/index\.ts$|src\/platform\/audio\/maker\.ts$/;
 
 /** Files the worker may fetch after a first visit has started. Anything not known to be so is not. */
 function laterFiles(bundle: Rolldown.OutputBundle): Set<string> {

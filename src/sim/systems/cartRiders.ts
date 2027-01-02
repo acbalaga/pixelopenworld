@@ -78,6 +78,7 @@ function throwOff(state: SimState, id: EntityId): void {
     f.dv = { x: 0, y: 0 };
     emit(state.events, { type: 'staggerBreak', id });
   }
+  emit(state.events, { type: 'cartCrash', id });
   const pools = getComp(state.entities, id, 'pools');
   if (pools) drain(state, id, Math.ceil((pools.hpMax * B.crashPct) / 100), id, 'hazard');
 }

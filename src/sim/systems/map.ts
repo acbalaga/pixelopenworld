@@ -205,8 +205,9 @@ export function removeNote(state: SimState, id: number): boolean {
 }
 
 /** Records a rumor the avatar was told. Unknown ids and repeats change nothing. */
-export function hearRumor(state: SimState, id: string): boolean {
+export function hearRumor(state: SimState, who: EntityId, id: string): boolean {
   if (!findMapRumor(id) || state.map.rumors.includes(id)) return false;
   state.map.rumors.push(id);
+  emit(state.events, { type: 'rumorHeard', who, rumor: id });
   return true;
 }

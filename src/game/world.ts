@@ -43,6 +43,7 @@ import { UNWRITTEN } from '../content/world/unwritten/region';
 import { HUB_STONES, WAYSTONES } from '../content/world/waystones';
 import type { DevOverlay } from '../dev/overlay';
 import { attachAudioLifecycle, createGameAudio } from '../platform/audio';
+import { Listener } from '../platform/audio/scene';
 import {
   TrustedClock,
   browserClockEnv,
@@ -465,6 +466,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   // Audio exists from the start so the first tap, on the title screen, can unlock it.
   const audio = createGameAudio();
   attachAudioLifecycle(audio);
+  audio.setMusic('music.title', 0);
+  const listener = new Listener(audio);
   // The DOM layer comes up first: the title and setup screens are DOM too.
   const root = createOverlay();
   // A phone held sideways is covered by the upright card, and the world holds behind it (D35).
@@ -1212,6 +1215,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       live.fadeAt = now;
     }
     streamer.update(chunkOfPx(x), chunkOfPx(y));
+    if (!fly) listener.frame(state, who, room, now);
     loadAhead(x, y, now);
     // Under the water the view follows the diver, not the body left at the hole (POW-M9-02).
     const under = !fly && state.dive?.who === who ? divePoint(state.dive) : null;

@@ -85,6 +85,7 @@ function blast(state: SimState, id: EntityId, at: Vec): void {
   if (!f) return;
   f.open = true;
   f.until = state.worldTick + B.refillTicks;
+  emit(state.events, { type: 'firedampBlast', id });
   for (const u of query(state.entities, 'fighter', 'pos')) {
     if (!standing(state, u)) continue;
     const c = unitAt(state, u);

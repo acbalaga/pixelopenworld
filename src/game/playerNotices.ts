@@ -1,3 +1,4 @@
+import { NODES } from '../content/items/recipes';
 import { ITEMS_BALANCE } from '../content/balance/items';
 import { FORM_IDS, formFlag } from '../content/forms';
 import { PIECE_BY_ID } from '../content/furniture/pieces';
@@ -333,10 +334,15 @@ export function createPlayerNotices(scene: Scene, deps: PlayerNoticeDeps) {
     quaySheet.now?.onEvent(e);
     if (board.now) board.now.onEvent(e);
     else board.do((l) => l.onEvent(e));
-    const sfx = sfxFor(e, who, (id) => {
-      const c = state.entities.comps.ai[id]?.creature;
-      return c ? findCreature(c)?.sounds : undefined;
-    });
+    const sfx = sfxFor(
+      e,
+      who,
+      (id) => {
+        const c = state.entities.comps.ai[id]?.creature;
+        return c ? findCreature(c)?.sounds : undefined;
+      },
+      (node) => NODES[state.entities.comps.node[node]?.kind ?? '']?.tag,
+    );
     if (sfx) deps.audio.playSfx(sfx);
     const h = hapticFor(e, who);
     if (h !== null) vibrate(h, settings.get().haptics);

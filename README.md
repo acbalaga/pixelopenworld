@@ -50,7 +50,7 @@ Nobody hands you a class or a main quest. You can fight, or you can spend a mont
 
 A three minute session gets something done. Seeing everything should take around 180 hours, by our own estimate.
 
-Every sprite, tile and sound is generated from data in this repository. There are no asset packs, no game framework and no runtime dependencies. There are also no ads, purchases, accounts or analytics. Your save stays on your device, encrypted, and you can export it to a file.
+Every sprite, tile, tune and sound is generated from data in this repository. There are no asset packs, no game framework and no runtime dependencies. There are also no ads, purchases, accounts or analytics. Your save stays on your device, encrypted, and you can export it to a file.
 
 > [!WARNING]
 > **This repository spoils the game.** It holds the whole design, the answer to its mystery included. `docs/design/08-lore-SPOILERS.md`, `docs/tickets/M10-hidden-layer.md` and `src/content/lore/` give it away outright. `docs/design/17-the-unwritten.md`, the region docs, the dialogue and the tests hint at it or spoil places worth finding. If you mean to play, play first.

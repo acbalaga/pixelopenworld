@@ -421,6 +421,8 @@ export type SimEvent =
   | { type: 'blockSolved'; id: number; block: number }
   | { type: 'switchChanged'; id: number; on: boolean }
   | { type: 'wallBroken'; id: number; kind: string }
+  /** A rail charger crashed into a buffer (POW-M8-08 part B1). */
+  | { type: 'cartCrash'; id: number }
   | { type: 'arenaStarted'; id: number; wave: number }
   | { type: 'arenaCleared'; id: number }
   | { type: 'shortcutWrongSide'; id: number; who: number }
@@ -473,9 +475,10 @@ export type SimEvent =
   /** A quay stall opened (stall counted north to south) and a good bought from it (C2e). */
   | { type: 'quayOpened'; id: number; who: number; stall: number }
   | { type: 'quayBought'; who: number; stall: number; item: string; qty: number; coin: number }
-  /** Buy orders (C2d): a Traveler order filled, a player order bought into. */
+  /** Buy orders (C2d): a Traveler order filled, a player order bought into, collected. */
   | { type: 'orderFilled'; who: number; item: string; qty: number; coin: number; slot: number }
   | { type: 'orderBought'; id: number; item: string; qty: number; coin: number }
+  | { type: 'orderCollected'; id: number }
   /** The player's shop (M6-11): a sale, a done command (license, rent, stock, ...), a refusal. */
   | {
       type: 'shopSold';
@@ -555,7 +558,16 @@ export type SimEvent =
   | { type: 'pitCheer'; slot: number; for: number }
   | { type: 'pitBoardOpened'; id: number; who: number }
   | { type: 'pitHonor'; tier: number }
-  /** Farming (M6-02): a plot was harvested, refused; the lease; the can; a giant. */
+  /** A firedamp pocket went off (POW-M8-08 part B1). */
+  | { type: 'firedampBlast'; id: number }
+  /** Farming (M6-02): a plot was worked, harvested, refused; the lease; the can; a giant. */
+  | {
+      type: 'farmed';
+      who: number;
+      plot: number;
+      op: 'till' | 'plant' | 'water' | 'fertilize';
+      crop?: string;
+    }
   | {
       type: 'harvested';
       who: number;
@@ -596,8 +608,9 @@ export type SimEvent =
   | { type: 'pensLeased'; who: number; pens: number; weeks: number; coin: number }
   /** The party finder in the square was used (M5-07). */
   | { type: 'partyBoardOpened'; id: number; who: number }
-  /** A letter arrived (M5-12). */
+  /** A letter arrived, or a letter's gift was claimed (M5-12). */
   | { type: 'mailArrived'; slot: number }
+  | { type: 'mailClaimed'; id: number; who: number }
   /** A stack of crates slid aside for good (M5-29). */
   | { type: 'slideOpened'; id: number; who: number }
   | { type: 'tabletRead'; id: number; who: number }
@@ -678,6 +691,8 @@ export type SimEvent =
       /** A boat that crosses too, and the dock or landing it lies at on the far side. */
       boat?: { tier: import('../../content/balance/boats').BoatTierId; berth: string };
     }
+  /** A rumor was told to the avatar (M4-06). */
+  | { type: 'rumorHeard'; who: number; rumor: string }
   /** The avatar took a portal. Render fades and snaps the camera. */
   | { type: 'talkStarted'; who: number; npc: string }
   | { type: 'requestStarted'; who: number; request: string }

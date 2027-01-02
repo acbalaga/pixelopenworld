@@ -194,6 +194,7 @@ export function createSheets(scene: Scene, deps: SheetDeps) {
         },
         onOpenChange: (open) => {
           note('menu', open);
+          audio.playSfx(open ? 'sfx.ui_open' : 'sfx.ui_close');
           if (open) {
             // One sheet at a time (G4 playtest): the Menu sits over a station, shop or board panel
             // that is still open, so the Menu would seem not to open. The panel closes instead.
