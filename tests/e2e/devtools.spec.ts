@@ -55,7 +55,11 @@ test('/dev/audio plays an effect and a track', async ({ page }) => {
   await page.goto('/dev/audio');
   await page.getByRole('button', { name: 'sfx.chime' }).click();
   await expect(page.locator('#pow-dev-audio')).toContainText('context running');
-  await page.getByRole('button', { name: /Play music.theme/ }).click();
+  await page.getByRole('button', { name: 'music.home' }).click();
+  // The worker makes the tune first.
+  await expect(page.locator('#pow-dev-audio')).toContainText('playing music.home', {
+    timeout: 20_000,
+  });
   await shot(page, '13-dev-audio');
   expect(problems.pageErrors).toEqual([]);
 });

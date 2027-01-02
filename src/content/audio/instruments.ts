@@ -1,0 +1,197 @@
+import type { BandDef, InstrumentDef } from './types';
+
+/**
+ * The storybook band (POW-M12-34, owner 2027-01-02: "Storybook"): lute, harp, flute, fiddle, low
+ * strings and hand drums. Every number here is a sound the audio worker makes; there are no recordings.
+ */
+export const INSTRUMENTS = {
+  lute: { kind: 'pluck', ring: 2.6, bright: 0.42, pick: 0.2, body: 1 },
+  oud: { kind: 'pluck', ring: 1.5, bright: 0.34, pick: 0.12, body: 1 },
+  harp: { kind: 'pluck', ring: 3.6, bright: 0.28, pick: 0.35, body: 0.4 },
+  low: { kind: 'pluck', ring: 2.4, bright: 0.16, pick: 0.3, body: 0.8, damp: 0.12 },
+  dulcimer: {
+    kind: 'struck',
+    modes: [
+      [1, 1, 1],
+      [2.003, 0.6, 0.7],
+      [3.01, 0.34, 0.5],
+      [4.03, 0.2, 0.35],
+      [5.05, 0.1, 0.25],
+    ],
+    ring: 1.9,
+    soft: 3600,
+    knock: 0.3,
+  },
+  chime: {
+    kind: 'struck',
+    modes: [
+      [1, 1, 1],
+      [2.76, 0.35, 0.5],
+      [5.4, 0.16, 0.25],
+    ],
+    ring: 2.2,
+    soft: 5000,
+  },
+  /** A plucked comb under a lid. */
+  box: {
+    kind: 'struck',
+    modes: [
+      [1, 1, 1],
+      [3.0, 0.16, 0.4],
+      [6.2, 0.1, 0.16],
+    ],
+    ring: 1.5,
+    soft: 6000,
+    knock: 0.12,
+  },
+  flute: { kind: 'blown', harm: [1, 0.34, 0.1, 0.03], breath: 0.16, attack: 0.06, release: 0.12 },
+  whistle: {
+    kind: 'blown',
+    harm: [1, 0.18, 0.12, 0.02],
+    breath: 0.1,
+    attack: 0.03,
+    release: 0.07,
+    vib: 1.2,
+  },
+  /** Low and breathy, for dark and wide places. */
+  bass_flute: { kind: 'blown', harm: [1, 0.5, 0.2, 0.06], breath: 0.3, attack: 0.1, release: 0.2 },
+  /** A squeezebox or a cane pipe: odd harmonics, no breath. */
+  reed: {
+    kind: 'blown',
+    harm: [0.62, 0.22, 0.5, 0.14, 0.26, 0.08, 0.12],
+    breath: 0.03,
+    attack: 0.035,
+    release: 0.07,
+    vib: 0.6,
+  },
+  fiddle: { kind: 'bowed', n: 2, spread: 0.0015, cut: 2600, attack: 0.07, release: 0.14 },
+  strings: { kind: 'bowed', n: 5, spread: 0.005, cut: 1300, attack: 0.45, release: 0.8 },
+  cello: { kind: 'bowed', n: 3, spread: 0.003, cut: 1100, attack: 0.16, release: 0.3 },
+  chop: {
+    kind: 'bowed',
+    n: 4,
+    spread: 0.004,
+    cut: 1900,
+    attack: 0.012,
+    release: 0.07,
+    vib: 0,
+    bite: 0.9,
+  },
+  frame: { kind: 'skin', hz: 98, drop: 0.5, ring: 0.75, slap: 0.4, tone: 1500 },
+  rim: { kind: 'skin', hz: 210, drop: 0.2, ring: 0.16, slap: 0.5, tone: 2600 },
+  big: { kind: 'skin', hz: 66, drop: 0.9, ring: 1.1, slap: 0.5, tone: 1000, gain: 1.15 },
+  goblet: { kind: 'skin', hz: 120, drop: 0.7, ring: 0.5, slap: 0.35, tone: 2000 },
+  clap: { kind: 'hiss', hz: 1500, q: 1.2, attack: 0.001, ring: 0.09 },
+  shaker: { kind: 'hiss', hz: 4600, q: 1.4, attack: 0.02, ring: 0.05 },
+  /** A hammer on iron, a long way down the street. */
+  anvil: {
+    kind: 'struck',
+    modes: [
+      [1, 0.7, 0.5],
+      [2.41, 1, 0.8],
+      [3.9, 0.6, 0.5],
+      [5.8, 0.3, 0.3],
+    ],
+    ring: 0.9,
+    soft: 4200,
+    knock: 0.2,
+  },
+  drip: {
+    kind: 'struck',
+    modes: [
+      [1, 1, 1],
+      [1.5, 0.3, 0.3],
+    ],
+    ring: 0.35,
+  },
+} as const satisfies Readonly<Record<string, InstrumentDef>>;
+export type InstrumentId = keyof typeof INSTRUMENTS;
+
+/** Who plays where. */
+export const BANDS = {
+  road: {
+    lead: 'flute',
+    second: 'fiddle',
+    pluck: 'lute',
+    bright: 'chime',
+    drum: 'frame',
+    tick: 'rim',
+    shake: 'shaker',
+    hall: { t60: 1.7, dark: 4200, wet: 0.5 },
+  },
+  harbor: {
+    lead: 'reed',
+    second: 'fiddle',
+    pluck: 'lute',
+    bright: 'chime',
+    drum: 'frame',
+    tick: 'clap',
+    shake: 'shaker',
+    hall: { t60: 1.4, dark: 4400, wet: 0.4 },
+  },
+  forge: {
+    lead: 'fiddle',
+    second: 'flute',
+    pluck: 'dulcimer',
+    bright: 'anvil',
+    drum: 'big',
+    tick: 'rim',
+    shake: 'shaker',
+    hall: { t60: 1.9, dark: 3200, wet: 0.5 },
+  },
+  marsh: {
+    lead: 'bass_flute',
+    second: 'cello',
+    pluck: 'harp',
+    bright: 'drip',
+    drum: 'frame',
+    tick: 'rim',
+    shake: 'shaker',
+    hall: { t60: 2.6, dark: 2600, wet: 0.7 },
+    beat: 0.6,
+  },
+  snow: {
+    lead: 'whistle',
+    second: 'flute',
+    pluck: 'harp',
+    bright: 'chime',
+    drum: 'frame',
+    tick: 'rim',
+    shake: 'shaker',
+    hall: { t60: 3, dark: 5200, wet: 0.65 },
+    beat: 0.5,
+  },
+  sand: {
+    lead: 'reed',
+    second: 'flute',
+    pluck: 'oud',
+    bright: 'chime',
+    drum: 'goblet',
+    tick: 'clap',
+    shake: 'shaker',
+    hall: { t60: 1.3, dark: 3600, wet: 0.35 },
+    harmony: false,
+  },
+  court: {
+    lead: 'fiddle',
+    second: 'flute',
+    pluck: 'harp',
+    bright: 'box',
+    drum: 'frame',
+    tick: 'rim',
+    shake: 'shaker',
+    hall: { t60: 2.8, dark: 4600, wet: 0.6 },
+    beat: 0.55,
+  },
+  deep: {
+    lead: 'bass_flute',
+    second: 'cello',
+    pluck: 'harp',
+    bright: 'drip',
+    drum: 'big',
+    tick: 'rim',
+    shake: 'shaker',
+    hall: { t60: 3.4, dark: 2200, wet: 0.8 },
+    beat: 0.6,
+  },
+} as const satisfies Readonly<Record<string, BandDef & Partial<Record<string, unknown>>>>;

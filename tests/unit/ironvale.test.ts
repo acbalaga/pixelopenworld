@@ -34,11 +34,7 @@ import { OATHHOLD_SIZE } from '../../src/content/world/stamps/ironvale';
 import { Terrain, TILESET } from '../../src/content/world/tileset';
 import { HUB_STONES, WAYSTONES } from '../../src/content/world/waystones';
 import { REGION_MORNING, REGION_WEATHER } from '../../src/content/world/weather';
-import {
-  IRONVALE_DAY_TRACK,
-  IRONVALE_NIGHT_TRACK,
-  REGION_MUSIC,
-} from '../../src/content/audio/music';
+import { LAND_MUSIC } from '../../src/content/audio/tracks';
 import { LIGHTS } from '../../src/content/world/atmosphere';
 import { NODES } from '../../src/content/items/recipes';
 import { roomAt } from '../../src/content/world/rooms';
@@ -513,17 +509,11 @@ describe('the weather and the music', () => {
     expect(REGION_MORNING['ironvale']).toBeUndefined();
   });
 
-  it('has a day and a night track, with every channel of a pattern the same length', () => {
-    expect(REGION_MUSIC['ironvale']).toEqual({
-      day: IRONVALE_DAY_TRACK.id,
-      night: IRONVALE_NIGHT_TRACK.id,
+  it('has a day and a night track', () => {
+    expect(LAND_MUSIC['ironvale']).toMatchObject({
+      day: 'music.ironvale_day',
+      night: 'music.ironvale_night',
     });
-    for (const t of [IRONVALE_DAY_TRACK, IRONVALE_NIGHT_TRACK])
-      for (const [id, p] of Object.entries(t.patterns))
-        expect(
-          p.reduce((n, s) => n + Number(s.split(':')[1] ?? 1), 0),
-          `${t.id} ${id}`,
-        ).toBe(t.rowsPerPattern);
   });
 });
 

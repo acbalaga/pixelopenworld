@@ -141,6 +141,7 @@ import { NEEDLE_STEPS, PRESS_STEPS, TAP_STEPS, needleStart, stepWaits } from '..
 import { pressPlays } from '../sim/pressPlays';
 import type { SaveTime } from '../save/types';
 import { attachAudioLifecycle, createGameAudio } from '../platform/audio';
+import { Listener } from '../platform/audio/scene';
 import { browserSettingsEnv, MAX_KEPT, MAX_WATCHED, SettingsStore } from '../platform/settings';
 import {
   createSettingsBackend,
@@ -664,6 +665,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   // Audio exists from the start so the first tap, on the title screen, can unlock it.
   const audio = createGameAudio();
   attachAudioLifecycle(audio);
+  audio.setMusic('music.title', 0);
+  const listener = new Listener(audio);
   // The DOM layer comes up first: the title and setup screens are DOM too.
   const root = createOverlay();
   // A phone held sideways is covered by the upright card, and the world holds behind it (D35).
@@ -2044,6 +2047,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         },
         onOpenChange: (open) => {
           menuOpen = open;
+          audio.playSfx(open ? 'sfx.ui_open' : 'sfx.ui_close');
           if (open) {
             // One sheet at a time (G4 playtest): the Menu sits over a station, shop or board panel
             // that is still open, so the Menu would seem not to open. The panel closes instead.
@@ -3975,10 +3979,15 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             quaySheet.now?.onEvent(e);
             if (board.now) board.now.onEvent(e);
             else board.do((l) => l.onEvent(e));
-            const sfx = sfxFor(e, who, (id) => {
-              const c = state.entities.comps.ai[id]?.creature;
-              return c ? findCreature(c)?.sounds : undefined;
-            });
+            const sfx = sfxFor(
+              e,
+              who,
+              (id) => {
+                const c = state.entities.comps.ai[id]?.creature;
+                return c ? findCreature(c)?.sounds : undefined;
+              },
+              (node) => NODES[state.entities.comps.node[node]?.kind ?? '']?.tag,
+            );
             if (sfx) audio.playSfx(sfx);
             const h = hapticFor(e, who);
             if (h !== null) vibrate(h, settings.get().haptics);
@@ -4014,6 +4023,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           }
         }
         streamer.update(chunkOfPx(pxX), chunkOfPx(pxY));
+        if (!fly) listener.frame(state, who, room, now);
         // A portal whose far side is in a chunk that is not loaded (the Rootway, under the region)
         // gets that ground loaded while the avatar is still near it, so the step through is instant.
         if (now > nextPortalScan) {

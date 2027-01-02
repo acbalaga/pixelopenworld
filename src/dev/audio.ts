@@ -1,5 +1,5 @@
-import { THEME_TRACK } from '../content/audio/music';
 import { SFX } from '../content/audio/sfx';
+import { TRACKS } from '../content/audio/tracks';
 import type { BusId } from '../content/audio/types';
 import { attachAudioLifecycle, createGameAudio } from '../platform/audio';
 import { el, mountDevPage } from './page';
@@ -15,39 +15,37 @@ export function startAudioPage(): void {
 
   const status = el('p');
   const refresh = (): void => {
-    status.textContent = `context ${engine.ready ? 'running' : 'locked (tap anything)'}, voices ${engine.voiceCount()}`;
+    const m = engine.playing;
+    status.textContent =
+      `context ${engine.ready ? 'running' : 'locked (tap anything)'}, voices ${engine.voiceCount()}, ` +
+      (m ? `playing ${m.id}, ${m.rounds.toFixed(1)} times round` : 'no music');
   };
   setInterval(refresh, 250);
   refresh();
   main.appendChild(status);
 
-  main.appendChild(el('h2', undefined, 'Effects'));
-  const sfx = el('div', 'dev-bar');
-  for (const def of SFX) {
-    const b = el('button', undefined, def.id);
-    b.type = 'button';
-    b.addEventListener('click', () => {
-      engine.unlock();
-      engine.playSfx(def.id);
-    });
-    sfx.appendChild(b);
-  }
-  main.appendChild(sfx);
-
-  main.appendChild(el('h2', undefined, 'Music'));
-  const music = el('div', 'dev-bar');
-  const play = el('button', undefined, `Play ${THEME_TRACK.id}`);
-  play.type = 'button';
-  play.addEventListener('click', () => {
-    engine.unlock();
-    engine.playTrack(THEME_TRACK.id);
-  });
-  const stop = el('button', undefined, 'Stop');
-  stop.type = 'button';
-  stop.addEventListener('click', () => engine.stopMusic());
-  music.appendChild(play);
-  music.appendChild(stop);
-  main.appendChild(music);
+  const shelf = (title: string, ids: readonly string[], play: (id: string) => void): void => {
+    main.appendChild(el('h2', undefined, title));
+    const bar = el('div', 'dev-bar');
+    for (const id of ids) {
+      const b = el('button', undefined, id);
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        engine.unlock();
+        play(id);
+      });
+      bar.appendChild(b);
+    }
+    main.appendChild(bar);
+  };
+  shelf('Music', ['Stop', ...TRACKS.map((t) => t.id)], (id) =>
+    engine.setMusic(id === 'Stop' ? null : id, 1, true),
+  );
+  shelf(
+    'Effects',
+    SFX.map((s) => s.id),
+    (id) => engine.playSfx(id),
+  );
 
   main.appendChild(el('h2', undefined, 'Volume'));
   for (const bus of BUSES) {

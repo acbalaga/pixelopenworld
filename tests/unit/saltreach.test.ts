@@ -21,7 +21,7 @@ import {
 } from '../../src/content/world/stamps/portBrine';
 import { HUB_STONES, WAYSTONES } from '../../src/content/world/waystones';
 import { REGION_WEATHER, DEFAULT_WEATHER } from '../../src/content/world/weather';
-import { REGION_MUSIC } from '../../src/content/audio/music';
+import { LAND_MUSIC } from '../../src/content/audio/tracks';
 import { blocks } from '../../src/sim/systems/collision';
 import { CHUNK_TILES, Solid, decodeChunk, type Chunk } from '../../src/sim/world/chunk';
 import { bakeRegion } from '../../tools/bake-world/bake';
@@ -346,7 +346,7 @@ describe('the weather and the music', () => {
   });
 
   it('has a day and a night track', () => {
-    expect(REGION_MUSIC['saltreach']).toEqual({
+    expect(LAND_MUSIC['saltreach']).toMatchObject({
       day: 'music.saltreach_day',
       night: 'music.saltreach_night',
     });

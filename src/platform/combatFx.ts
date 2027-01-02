@@ -1,4 +1,5 @@
 import { ATTACKS } from '../content/combat/attacks';
+import { STATUSES } from '../content/combat/statuses';
 import type { SimEvent } from '../sim/kernel/events';
 
 /** The warning sound at the start of each creature attack, which is the start of its telegraph. */
@@ -43,6 +44,160 @@ function attackSfx(attack: string): string | null {
   return def.shape.kind === 'circle' ? 'sfx.slam' : 'sfx.creature_growl';
 }
 
+/** What leaves the player's own hand, by the weapon's family and the element in it. */
+const ELEMENT_SFX: Readonly<Record<string, string>> = {
+  ember: 'sfx.fire',
+  tide: 'sfx.water',
+  gale: 'sfx.wind',
+  stone: 'sfx.earth',
+  mending: 'sfx.light',
+  hexing: 'sfx.dark',
+};
+function swingSfx(attack: string): string | null {
+  const def = ATTACKS[attack];
+  if (!def || def.family === 'creature') return null;
+  const element = def.element ?? def.projectile?.element ?? '';
+  if (ELEMENT_SFX[element]) return ELEMENT_SFX[element];
+  if (def.family === 'archery') return 'sfx.bow';
+  if (def.family === 'magic') return 'sfx.cast';
+  return def.family === 'heavy' || def.heavy ? 'sfx.swing_heavy' : 'sfx.swing';
+}
+
+/** One stroke of the work at a node, by its craft. */
+const WORK_SFX: Readonly<Record<string, string>> = {
+  logging: 'sfx.chop',
+  mining: 'sfx.pick',
+  foraging: 'sfx.rustle',
+  fishing: 'sfx.reel',
+};
+
+/** What lands on a body and stays there. */
+const STATUS_SFX: Readonly<Record<string, string>> = {
+  burning: 'sfx.burn',
+  chilled: 'sfx.frost',
+  frozen: 'sfx.frost',
+  wet: 'sfx.plop',
+};
+
+/**
+ * What the player does or is given, and the sound of it (POW-M12-34). Only theirs: a Traveler's coin
+ * makes no noise in the player's ear.
+ */
+const OWN_SFX: { readonly [K in SimEvent['type']]?: string } = {
+  itemPickedUp: 'sfx.pickup',
+  itemReturned: 'sfx.pickup',
+  itemStolen: 'sfx.error',
+  bagFull: 'sfx.error',
+  equipped: 'sfx.equip',
+  unequipped: 'sfx.equip',
+  loadoutSwapped: 'sfx.equip',
+  eaten: 'sfx.eat',
+  campMeal: 'sfx.eat',
+  repaired: 'sfx.hammer',
+  mended: 'sfx.hammer',
+  brokenDown: 'sfx.hammer',
+  craftFailed: 'sfx.error',
+  recipeDiscovered: 'sfx.done',
+  recipeBought: 'sfx.coin',
+  lessonTaken: 'sfx.coin',
+  bought: 'sfx.coin',
+  boughtBack: 'sfx.coin',
+  sold: 'sfx.coin',
+  haggleWon: 'sfx.coin',
+  innPaid: 'sfx.coin',
+  quayBought: 'sfx.coin',
+  fairBought: 'sfx.coin',
+  animalBought: 'sfx.coin',
+  leased: 'sfx.coin',
+  pensLeased: 'sfx.coin',
+  shopDenied: 'sfx.error',
+  fishBaited: 'sfx.plop',
+  gatherBite: 'sfx.bite',
+  fishHooked: 'sfx.splash',
+  fishLost: 'sfx.plop',
+  fishLanded: 'sfx.done',
+  harvested: 'sfx.rustle',
+  potHarvested: 'sfx.rustle',
+  canFilled: 'sfx.splash',
+  milled: 'sfx.dig',
+  tended: 'sfx.rustle',
+  goodsCollected: 'sfx.pickup',
+  furniturePlaced: 'sfx.door',
+  furnitureMoved: 'sfx.door',
+  furnitureStored: 'sfx.door',
+  homeBuilt: 'sfx.made',
+  houseBought: 'sfx.great',
+  deedGiven: 'sfx.great',
+  outpostClaimed: 'sfx.great',
+  caravanIn: 'sfx.coin',
+  talkStarted: 'sfx.note',
+  giftGiven: 'sfx.note',
+  heartsUp: 'sfx.rank',
+  friendUnlock: 'sfx.quest',
+  requestStarted: 'sfx.quest',
+  requestStep: 'sfx.note',
+  requestReady: 'sfx.rank',
+  requestCompleted: 'sfx.done',
+  trialOffered: 'sfx.quest',
+  trialPassed: 'sfx.great',
+  skillAwakened: 'sfx.done',
+  techniqueLearned: 'sfx.done',
+  manualRead: 'sfx.done',
+  dungeonCleared: 'sfx.great',
+  singularStep: 'sfx.quest',
+  singularDone: 'sfx.great',
+  worldFirst: 'sfx.great',
+  bagGrew: 'sfx.made',
+  waystoneAttuned: 'sfx.chime',
+  tamed: 'sfx.done',
+  befriended: 'sfx.done',
+  tameFed: 'sfx.eat',
+  creatureFed: 'sfx.eat',
+  tameFailed: 'sfx.error',
+  mailClaimed: 'sfx.pickup',
+  mailOpened: 'sfx.mail',
+  rumorHeard: 'sfx.note',
+  signRead: 'sfx.ui_open',
+  songPlayed: 'sfx.done',
+  songFailed: 'sfx.error',
+  fairRibbon: 'sfx.great',
+  climbed: 'sfx.step_stone',
+  lanternHung: 'sfx.chime',
+  storageMoved: 'sfx.pickup',
+  woke: 'sfx.heal',
+};
+/** What the whole town would hear. */
+const ANY_SFX: { readonly [K in SimEvent['type']]?: string } = {
+  mailArrived: 'sfx.mail',
+  tideBell: 'sfx.bell',
+  blizzardBell: 'sfx.bell',
+  charmBell: 'sfx.bell',
+  orderFilled: 'sfx.coin',
+  orderCollected: 'sfx.coin',
+  marketListed: 'sfx.note',
+  marketBought: 'sfx.coin',
+  marketSold: 'sfx.coin',
+  guildGoalDone: 'sfx.done',
+  worldEventStarted: 'sfx.bell',
+  bossPhase: 'sfx.slam',
+  bossResolved: 'sfx.great',
+  arenaCleared: 'sfx.done',
+  firedampBlast: 'sfx.slam',
+  cartCrash: 'sfx.slam',
+  blockSolved: 'sfx.chime',
+  shortcutOpened: 'sfx.door',
+};
+const FARM_SFX = {
+  till: 'sfx.dig',
+  plant: 'sfx.plant',
+  fertilize: 'sfx.plant',
+  water: 'sfx.splash',
+} as const;
+
+/** Whose event it is, where it says. */
+const ownerOf = (e: SimEvent): number | undefined =>
+  'who' in e ? (e.who as number) : 'id' in e ? (e.id as number) : undefined;
+
 /** What the Undercroft's own happenings sound like, where it isn't the plain chime. */
 const UNDER_SFX: Readonly<Record<string, string>> = {
   snuffed: 'sfx.error',
@@ -73,10 +228,12 @@ export function sfxFor(
   playerId: number,
   /** The creature behind an entity id, so each kind has its own voice (M4-05). */
   voiceOf?: (id: number) => { notice: string; die: string } | undefined,
+  /** The craft of a node, by its entity id: an axe and a pick do not sound alike. */
+  craftOf?: (node: number) => string | undefined,
 ): string | null {
   switch (e.type) {
     case 'attackStarted':
-      return attackSfx(e.attack);
+      return attackSfx(e.attack) ?? (e.id === playerId ? swingSfx(e.attack) : null);
     case 'noticed':
       return voiceOf?.(e.id)?.notice ?? 'sfx.creature_notice';
     case 'creatureWarn':
@@ -86,10 +243,28 @@ export function sfxFor(
     case 'projectileLaunched':
       return e.owner === playerId ? null : 'sfx.spit';
     case 'damageDealt':
+      if (e.dst === playerId) return 'sfx.hurt';
       return e.heavy || e.crit || e.bonus ? 'sfx.hit_heavy' : 'sfx.hit_light';
+    case 'gatherStarted':
     case 'gatherSwing':
-    case 'gatherResolved':
-      return e.id === playerId && e.sweet ? 'sfx.hit_light' : null;
+    case 'gatherResolved': {
+      if (e.id !== playerId) return null;
+      const craft = craftOf?.(e.node) ?? '';
+      // A hook lands its fish with a sound of its own.
+      return craft === 'fishing' ? null : (WORK_SFX[craft] ?? 'sfx.rustle');
+    }
+    case 'farmed':
+      return e.who === playerId ? FARM_SFX[e.op] : null;
+    case 'crafted':
+      return e.id === playerId && e.source === 'manual' && !e.run?.more ? 'sfx.made' : null;
+    case 'skillRankUp':
+      if (e.id !== playerId) return null;
+      return e.mastery ? 'sfx.great' : e.points % 5 === 0 ? 'sfx.rank' : null;
+    case 'statusApplied':
+      return e.refreshed ? null : (STATUS_SFX[e.status] ?? null);
+    case 'healed':
+      // What mends slowly, as a dish does, tells no more than the bar does.
+      return e.id === playerId && !(e.tag in STATUSES) ? 'sfx.heal' : null;
     // The step's own sounds (POW-M9-12): a pump of the bellows, and each stroke by how it went.
     case 'craftTap':
       return e.id === playerId && e.step === 'bellows' ? 'sfx.oar' : null;
@@ -97,15 +272,10 @@ export function sfxFor(
       if (e.id !== playerId) return null;
       if (e.step === 'quench') return e.how === 2 ? 'sfx.chime' : 'sfx.splash';
       if (e.how === 0) return 'sfx.step';
-      return e.step === 'strike'
-        ? e.how === 2
-          ? 'sfx.hit_heavy'
-          : 'sfx.hit_light'
-        : e.how === 2
-          ? 'sfx.pickup'
-          : 'sfx.hit_light';
-    case 'perfectDodge':
+      return e.step === 'strike' ? 'sfx.hammer' : e.how === 2 ? 'sfx.pickup' : 'sfx.hit_light';
     case 'parried':
+      return 'sfx.parry';
+    case 'perfectDodge':
     case 'foeSettled':
       return 'sfx.chime';
     // The third technique band (POW-M8-09 part B).
@@ -137,7 +307,7 @@ export function sfxFor(
     case 'rallyTipped':
       return e.who === playerId ? 'sfx.pickup' : null;
     case 'dodgeStarted':
-      return 'sfx.step';
+      return e.id === playerId ? 'sfx.dodge' : null;
     case 'swimSplash':
     case 'dive':
     case 'poolCleared':
@@ -182,9 +352,6 @@ export function sfxFor(
       return e.who === playerId ? 'sfx.hit_heavy' : null;
     case 'offering':
       return e.who !== playerId ? null : e.missing.length > 0 ? 'sfx.error' : 'sfx.chime';
-    case 'charmBell':
-    case 'blizzardBell':
-      return 'sfx.chime';
     // Its dungeons (POW-M9-05).
     case 'slid':
       return e.who === playerId ? 'sfx.sail' : null;
@@ -263,13 +430,14 @@ export function sfxFor(
     case 'denied':
       return e.id === playerId ? 'sfx.error' : null;
     case 'echoRecovered':
-      return 'sfx.pickup';
+      return 'sfx.chest';
     case 'died':
-      return e.team === 1 ? (voiceOf?.(e.id)?.die ?? 'sfx.creature_die') : 'sfx.hit_heavy';
+      if (e.team === 1) return voiceOf?.(e.id)?.die ?? 'sfx.creature_die';
+      return e.id === playerId ? 'sfx.fall' : 'sfx.hit_heavy';
     case 'staggerBreak':
-      return 'sfx.ui_open';
+      return 'sfx.stagger';
     case 'blocked':
-      return e.who === playerId ? 'sfx.hit_light' : null;
+      return e.who === playerId ? 'sfx.block' : null;
     case 'guardBroken':
       return e.who === playerId ? 'sfx.hit_heavy' : null;
     case 'liftCalled':
@@ -291,12 +459,13 @@ export function sfxFor(
     case 'liftArrived':
       return e.who === playerId ? 'sfx.slam' : null;
     case 'doorOpened':
+      return 'sfx.door';
     case 'gateOpened':
       return 'sfx.slam';
     case 'doorLocked':
       return 'sfx.error';
     case 'chestOpened':
-      return 'sfx.pickup';
+      return 'sfx.chest';
     case 'wallBroken':
       return 'sfx.slam';
     case 'blockPushed':
@@ -312,9 +481,9 @@ export function sfxFor(
     case 'traveled':
       return 'sfx.chime';
     case 'pathEarned':
-      return e.who === playerId ? 'sfx.chime' : null;
+      return e.who === playerId ? 'sfx.great' : null;
     default:
-      return null;
+      return ANY_SFX[e.type] ?? (ownerOf(e) === playerId ? (OWN_SFX[e.type] ?? null) : null);
   }
 }
 

@@ -308,6 +308,22 @@ Kept: the save's shape, every number, houses, icons in every menu, and all that 
 Acceptance: `tests/unit/trueSizes.test.ts`: each land's creatures in order of size, no picture far over its body, towns, pens and boats against a person, what lies on the ground, and a save under each piece that grew.
 Follow-ups: the sizes past the edge, after Gate G11. Not tried on a phone.
 
+### POW-M12-34 The storybook band
+
+Size: L Depends: M12-31 Status: DONE
+Refs: tech/03-asset-pipeline (Audio), design/10-content-budget (Production volume)
+
+Goal: owner, 2027-01-02, on the music: "The track themselves." Of three styles he heard, he picked "Storybook" (lute, flute, fiddle, hand drum), then "add the accompanying SFX while you're at it".
+Found: 17 tracks of 6 to 17 seconds of plain tones, and nothing in the game played any of them. There were 23 effects: most creatures shared one growl, and most work, statuses, steps and menus had none.
+The band: plucked, struck, blown and bowed instruments, hand drums and a small hall, all made from numbers in `content/audio/instruments.ts`. No recordings, no packages.
+The tunes: 16 melodies written as phrases and chords (`content/audio/tunes.ts`). Each is set for the place it is heard in (`content/audio/tracks.ts`): 44 tracks of half a minute to 80 seconds. A land's day, night, town and fight share its melody.
+Where: the title, each land by day and night, towns, homes and rooms, the sea, dungeons, fights, great foes and the fair. After two rounds the music rests for 50 s and the place is heard alone. It waits before it changes, so a step through a gate or a brush with one creature changes nothing. Dark rooms that listen are silent, and so is all that stands past the edge, until Gate G11.
+The effects: 96 in the same hand: steps by ground, swings by weapon, casts by element, a call and a death for each kind of creature, statuses, each kind of work, coins, pages, doors, levels, menus.
+Cost: a worker makes each tune and effect once as plain sound, so a frame only asks where the player is, four times a second. A tune takes 0.5 to 2 s in the worker, and about three are kept. Music set to zero makes nothing.
+Kept: the save's shape, every number outside sound, the volume sliders, the cap of 16 voices, and the first visit's budget.
+Acceptance: `tests/unit/music.test.ts`: every phrase fills its bars in its own scale and ends at home, no two melodies alike, every track in range and between 30 and 90 s, a loop whole and never clipped, instruments in tune, every effect heard and short, and what is heard where and when. `tests/unit/audio.test.ts`: nothing before the first tap, silence when hidden, fades, resume, mute, voices, and every sound the game names exists. `tests/e2e/devtools.spec.ts`: `/dev/audio` plays a track in a real browser.
+Follow-ups: tech/03's Audio section still describes the old synth and tracker, for a planning change. Music past the edge, after Gate G11. Ambience (wind, water, birds) is not built. POW-M12-06 keeps its coverage check and a listen on a phone speaker. Not tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT
