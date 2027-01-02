@@ -3,8 +3,8 @@ import { makeSound, SOUND_ORDER, type SoundReply, type SoundRequest } from './ma
 
 /**
  * Plays the scores into samples, away from the game's own thread (POW-M12-34). The tune asked for last
- * comes first, since it is the one that is wanted now. Effects are made one at a time with a rest as long
- * as the work between, so a phone that has just opened the game keeps its other cores for the game.
+ * comes first, since it is the one that is wanted now. Effects are made one at a time with a rest twice as
+ * long as the work between, so a phone that has just opened the game keeps its cores for the game.
  */
 const jobs: SoundRequest[] = [];
 let busy = false;
@@ -42,15 +42,17 @@ async function work(): Promise<void> {
     if (job.type === 'tune') await handOver(reply);
     else {
       post(reply);
-      await rest(performance.now() - began);
+      await rest((performance.now() - began) * 2);
     }
   }
   busy = false;
 }
 
-self.addEventListener('message', (e: MessageEvent<SoundRequest | { type: 'effects' }>) => {
-  if (e.data.type === 'effects')
+self.addEventListener('message', (e: MessageEvent<SoundRequest | { type: 'effects' | 'back' }>) => {
+  const m = e.data;
+  if (m.type === 'back') return;
+  if (m.type === 'effects')
     jobs.push(...SOUND_ORDER.map((id) => ({ type: 'effect', id }) as const));
-  else jobs.push(e.data);
+  else jobs.push(m);
   if (!busy) void work();
 });

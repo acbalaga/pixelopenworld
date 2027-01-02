@@ -45,7 +45,13 @@ function soundSource(): {
     if (!post)
       try {
         const w = new Worker(new URL('./audioWorker.ts', import.meta.url), { type: 'module' });
-        w.onmessage = (e: MessageEvent<SoundReply>) => take(e.data);
+        w.onmessage = (e: MessageEvent<SoundReply>) => {
+          take(e.data);
+          // Sent back, the samples leave this thread's memory at once. Left here they would pile up, tens of
+          // MB with each new tune, until the browser stops the game to clear them out.
+          const back = e.data.sides.map((s) => s.buffer as ArrayBuffer);
+          if (back.length > 0) w.postMessage({ type: 'back' }, back);
+        };
         post = (x) => w.postMessage(x);
       } catch {
         post = byHand();
