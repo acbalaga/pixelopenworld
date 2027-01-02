@@ -739,20 +739,34 @@ body {
   flex-direction: column;
   gap: calc(var(--px) * 2);
 }
-/* Save recovery and the unsupported browser message (M2-01). Clear text, centered. */
-.pow-recover,
-.pow-unsupported {
+/* Cards that stop the game for a word: time away, sleep, the road, a save brought in, brought back or
+   deleted, a browser that cannot keep one (POW-M12-38). Each is a .pow-panel too, which gives it the
+   paper, the frame, the text size and the touch. */
+.pow-pause {
+  gap: calc(var(--px) * 4);
+  padding: calc(var(--px) * 4);
+}
+.pow-pause h2 {
+  margin: 0;
+  font-size: 1.25em;
+}
+/* In the middle. The card shown in sleep stays low, with the world in view above it. */
+.pow-pause:not(.pow-sleep) {
   top: 50%;
   bottom: auto;
   transform: translate(-50%, -50%);
-  padding: calc(var(--px) * 4);
-  color: var(--ui-text);
-  background: var(--ui-paper);
-  border: 1px solid var(--ui-line);
-  font-size: calc(1rem * var(--text-scale, 1));
-  line-height: 1.4;
-  overflow-y: auto;
+  /* Centered, so the larger of the two insets is kept clear at both ends. */
+  max-height: calc(
+    100% - 2 * max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)) - var(--px) * 8
+  );
   z-index: 50;
+}
+.pow-travel {
+  text-align: center;
+}
+/* It comes before the layer that gives the rest their font. */
+.pow-unsupported {
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
 }
 .pow-recover-body,
 .pow-recover-reasons {
@@ -760,6 +774,22 @@ body {
 }
 .pow-recover-reasons {
   padding-left: 1.2em;
+}
+/* A long list scrolls by itself: the title and Collect all stay in view. */
+.pow-welcome ul {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.pow-welcome li {
+  padding: calc(var(--px) * 3) 0;
+  border-top: 1px solid var(--ui-line);
+}
+.pow-welcome .pow-button {
+  flex: none;
 }
 .pow-talk-head,
 .pow-shop-head {
@@ -1942,30 +1972,17 @@ body {
   margin: 0;
   min-height: 1.4em;
 }
-.pow-import,
-.pow-reminder {
-  top: 50%;
-  bottom: auto;
-  transform: translate(-50%, -50%);
-  padding: calc(var(--px) * 4);
-  color: var(--ui-text);
-  background: var(--ui-paper);
-  border: 1px solid var(--ui-line);
-  font-size: calc(1rem * var(--text-scale, 1));
-  line-height: 1.4;
-  overflow-y: auto;
-  z-index: 50;
-}
 .pow-reminder {
   position: fixed;
   left: 50%;
-  top: auto;
   bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
   transform: translateX(-50%);
   width: min(calc(100% - var(--px) * 4), 28rem);
+  z-index: 50;
   display: flex;
   flex-direction: column;
   gap: calc(var(--px) * 2);
+  padding: calc(var(--px) * 4);
 }
 .pow-reminder p {
   margin: 0;

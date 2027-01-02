@@ -2,8 +2,10 @@ import { fill } from '../../shared/text';
 import { ACTIVITIES } from '../../content/automation/activities';
 import { AUTOMATION as A } from '../../content/balance/automation';
 import { ITEMS } from '../../content/items';
+import { ITEM_STRINGS } from '../../content/strings/items';
 import { PATROL_STRINGS as PS } from '../../content/strings/patrol';
 import { WELCOME_STRINGS as W } from '../../content/strings/welcome';
+import { el, put } from './parts/dom';
 import type { SettleReport } from '../../sim/settle';
 
 /** "2 h 5 min" or "40 min". */
@@ -12,15 +14,17 @@ export function awayText(ms: number): string {
   return m >= 60 ? fill(W.hours, { h: Math.floor(m / 60), m: m % 60 }) : fill(W.minutes, { m });
 }
 
-const nameOf = (item: string): string =>
-  ITEMS[item]?.id.replace(/^item\./, '').replace(/_/g, ' ') ?? item;
+const nameOf = (item: string): string => ITEM_STRINGS[ITEMS[item]?.nameKey ?? ''] ?? item;
+
+/** The line for one of a thing, or for any other count. */
+const count = (line: readonly [string, string], n: number, v = {}): string =>
+  fill(line[n === 1 ? 0 : 1], { n, ...v });
 
 /** The welcome-back panel's Patrol section (POW-M7-06): zone, kills, goods. */
 export function patrolLines(p: NonNullable<SettleReport['patrol']>): string[] {
   const zone = PS.zones[p.zone] ?? p.zone;
   const out = [
-    PS.welcome.head,
-    fill(p.kills > 0 ? PS.welcome.kills : PS.welcome.none, { zone, kills: p.kills }),
+    p.kills > 0 ? count(PS.welcome.kills, p.kills, { zone }) : fill(PS.welcome.none, { zone }),
   ];
   const goods = Object.entries(p.items)
     .filter(([, n]) => n > 0)
@@ -55,9 +59,9 @@ export function welcomeLines(
     out.push(line.trim());
   }
   if (report.patrol) out.push(...patrolLines(report.patrol));
-  if (report.ripe > 0) out.push(fill(W.ripe, { n: report.ripe }));
-  if (report.penGoods > 0) out.push(fill(W.pens, { n: report.penGoods }));
-  if (report.mail > 0) out.push(fill(W.mail, { n: report.mail }));
+  if (report.ripe > 0) out.push(count(W.ripe, report.ripe));
+  if (report.penGoods > 0) out.push(count(W.pens, report.penGoods));
+  if (report.mail > 0) out.push(count(W.mail, report.mail));
   return out;
 }
 
@@ -67,26 +71,20 @@ export function showWelcomeBack(
   report: SettleReport,
   capHours: number,
 ): Promise<void> {
-  const box = document.createElement('div');
-  box.className = 'pow-sheet pow-welcome';
+  const box = el('div', 'pow-panel pow-sheet pow-pause pow-welcome');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', W.title);
-  const h = document.createElement('h2');
-  h.className = 'pow-sheet-title';
-  h.textContent = W.title;
-  box.appendChild(h);
-  for (const text of welcomeLines(report, capHours)) {
-    const p = document.createElement('p');
-    p.className = 'pow-recover-body';
-    p.textContent = text;
-    box.appendChild(p);
+  const [away, ...rest] = welcomeLines(report, capHours);
+  // A row for each worker and each thing waiting. Who or what it is about stands out.
+  const list = el('ul');
+  for (const text of rest) {
+    const at = text.indexOf(':') + 1;
+    put(list, put(el('li'), el('b', '', text.slice(0, at)), el('span', '', text.slice(at))));
   }
-  const go = document.createElement('button');
+  const go = el('button', 'pow-button pow-primary', W.collect);
   go.type = 'button';
-  go.className = 'pow-button';
-  go.textContent = W.collect;
-  box.appendChild(go);
+  put(box, el('h2', '', W.title), el('p', 'pow-recover-body', away), list, go);
   root.appendChild(box);
   go.focus();
   return new Promise((resolve) => {
