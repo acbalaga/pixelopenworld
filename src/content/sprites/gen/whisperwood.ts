@@ -1,5 +1,6 @@
 import type { SpriteDef } from '../types';
 import { Img, leafMass, outlined, rng, shadedEllipse, speckle, type Tones4, toSprite } from './img';
+import { WOOD, LEAF, WATER, STONE, FLAME } from './tones';
 
 /*
  * Whisperwood's own art (POW-M8-02, regions/02-whisperwood): giant surface roots and the arches
@@ -8,12 +9,6 @@ import { Img, leafMass, outlined, rng, shadedEllipse, speckle, type Tones4, toSp
  * props, the Fog Ring's white stones, and the far sights. Seeded like the other generators, so the
  * same code is the same art. Light from the top left (tech/03 art bible).
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
-const STONE: Tones4 = [16, 17, 18, 19];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const FLAME: Tones4 = [20, 21, 22, 23];
 const STRAW: Tones4 = [44, 45, 46, 47];
 const PALE = 3;
 const DARK = 0;

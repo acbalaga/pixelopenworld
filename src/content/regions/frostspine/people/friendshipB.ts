@@ -1,10 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 | 75 = 75) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed } from '../../../people/needs';
 
 /** Yrsa, Nils, Dorte, Magnus, Astrid, Jonas, Signe. Text only. The last four may become partners. */
 export const FRIENDS_B: readonly FriendDef[] = [
@@ -40,7 +35,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         line: 'I heard you playing down in the court. I rang the hour a little late, so as not to step on it.',
       },
       {
-        if: [passed('gale')],
+        if: [passed('gale', 75)],
         line: 'The bell swung by itself when you came up the hill. I think it was being polite.',
       },
     ],
@@ -90,7 +85,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         line: 'I copied a bend of the road from your map. I have put your name by it. It is a very good bend.',
       },
       {
-        if: [passed('athletics')],
+        if: [passed('athletics', 75)],
         line: 'You got to the top that fast? But then you cannot have looked at anything!',
       },
     ],

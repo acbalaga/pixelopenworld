@@ -21,6 +21,7 @@ import { equip, give } from '../../src/sim/items';
 import { Dir, type Direction } from '../../src/sim/kernel/fixed';
 import { createDemoState } from '../../src/sim/state';
 import { stepWorld } from '../../src/sim/step';
+import { f1, median } from './stats';
 
 /**
  * The damaging techniques of the third band (POW-M8-09B), each beside the band 15 technique of its
@@ -101,12 +102,6 @@ const TIERS: readonly SimTier[] = [2, 3, 4];
 export function runTier34(seeds: number, out: string, write: boolean): void {
   const par = SKILLS_BALANCE.challenge.parRank;
   const targets = TARGETS.filter((c) => CREATURES[c]?.tier === 3 && !TIER4_PAR.has(c));
-  const median = (xs: number[]): number | null => {
-    if (xs.length === 0) return null;
-    const a = [...xs].sort((x, y) => x - y);
-    return a[Math.floor(a.length / 2)] as number;
-  };
-  const f1 = (n: number | null): string => (n === null ? 'never' : n.toFixed(1));
   const rows: string[] = [];
   const atPar = { cells: 0, inBand: 0, fell: 0, fights: 0 };
   for (const b of BUILDS)

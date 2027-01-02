@@ -21,11 +21,7 @@ import { siteOf } from '../../src/sim/world/far/places';
 import { FarBot } from '../../tests/support/farBot';
 import { plainFor, T0 } from '../../tests/support/saves';
 import '../../tests/support/content';
-
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+import { arg } from '../args';
 const HOURS = Number(arg('--hours') ?? 30);
 /** An in-game hour is 120 real seconds. */
 const HOUR_TICKS = 120 * 30;

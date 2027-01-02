@@ -32,6 +32,7 @@ import type { District, Placement, RegionSpec, TilePoint } from '../types';
 import { GLASS_DESERT_CLUSTERS } from './clusters';
 import { GLASS_DESERT_MIRAGES } from './mirages';
 import { CHUNKS, ZONE_OF } from './zones';
+import { keeper } from '../placing';
 
 /*
  * The Glass Desert (POW-M9-06, regions/07-glass-desert). 12 x 12 chunks of land on one level, and four
@@ -455,10 +456,7 @@ const districts: District[] = MIRAGE_PARTS.map((p) => ({
 /** The mask cells a stamp or a road stands on, with a few tiles to spare. */
 function keptCells(): Set<number> {
   const out = new Set<number>();
-  const keep = (x0: number, y0: number, x1: number, y1: number): void => {
-    for (let y = Math.floor(y0 / 8); y <= Math.floor(y1 / 8); y++)
-      for (let x = Math.floor(x0 / 8); x <= Math.floor(x1 / 8); x++) out.add(y * 48 + x);
-  };
+  const keep = keeper(out);
   for (const o of Object.values(AT)) keep(o.x - 4, o.y - 4, o.x + 32, o.y + 29);
   for (const o of CAMPS) keep(o.x - 4, o.y - 4, o.x + 44, o.y + 36);
   for (const o of RUINS) keep(o.x - 4, o.y - 4, o.x + 24, o.y + 20);

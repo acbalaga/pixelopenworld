@@ -12,6 +12,7 @@ import { FRIEND_LIST } from './people/friendship';
 import { SPOKEN } from './people/spoken';
 import { IV_EVERY } from './requests/authored';
 import { CANARY_FLAGS, COLD_FORGE_FLAGS } from '../../pois/ironvaleSingularSites';
+import { doll } from '../../dolls/townsfolk';
 
 /**
  * Ironvale's people as NPCs (POW-M8-08 part C1, regions/04-ironvale section 9): how each looks,
@@ -19,29 +20,6 @@ import { CANARY_FLAGS, COLD_FORGE_FLAGS } from '../../pois/ironvaleSingularSites
  * their requests and Thread stages and the assay office. Text is in `STRINGS` below. No em dashes;
  * nothing here explains the hidden layer.
  */
-
-const doll = (
-  body: DollSpec['body'],
-  skin: DollSpec['skin'],
-  hair: DollSpec['hair'],
-  hairColor: DollSpec['hairColor'],
-  top: DollSpec['top'],
-  topColor: DollSpec['topColor'],
-  bottom: DollSpec['bottom'],
-  bottomColor: DollSpec['bottomColor'],
-  mainHand: DollSpec['mainHand'] = 'none',
-): DollSpec => ({
-  body,
-  skin,
-  hair,
-  hairColor,
-  top,
-  topColor,
-  bottom,
-  bottomColor,
-  mainHand,
-  offHand: 'none',
-});
 
 /** id, name, look. The order is the region index's: it is load-bearing for Traveler handles. */
 export const LOOKS: readonly [string, string, DollSpec][] = [

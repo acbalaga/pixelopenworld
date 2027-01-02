@@ -1,6 +1,7 @@
 import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { IV_YARD } from './yards';
+import { vigil } from './vigil';
 
 /**
  * Ironvale's secrets (POW-M8-08 part C2, regions/04-ironvale section 13). The four return-visit
@@ -58,13 +59,6 @@ export const IV_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: IV_GORGE_AT.y + IV_YARD.gap.y,
   },
 ];
-
-const vigil = (
-  kind: string,
-  flag: string,
-  more: Omit<NonNullable<FixtureDef['secret']>, 'flag' | 'radius'> = {},
-  radius = 32,
-): FixtureDef => ({ kind, type: 'vigil', secret: { radius, flag, ...more } });
 
 const bell = (kind: string, group: string, i: number): FixtureDef => ({
   kind,

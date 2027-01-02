@@ -19,11 +19,8 @@ import { MOVEMENT } from '../../src/content/balance/movement';
 import { ROOTWAY } from '../../src/content/world/dungeons/rootway';
 import { BUILDS } from './builds';
 import { runScript, type Encounter, type ScriptResult } from './harness';
-
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+import { arg } from '../args';
+import { median } from './stats';
 const SEEDS = Number(arg('--seeds') ?? 40);
 const OUT = arg('--out') ?? 'reports/fight-sim-rootway.md';
 
@@ -56,12 +53,6 @@ interface Row {
   /** Median seconds of a won run. */
   median: number | null;
 }
-
-const median = (xs: number[]): number | null => {
-  if (xs.length === 0) return null;
-  const a = [...xs].sort((x, y) => x - y);
-  return a[Math.floor(a.length / 2)] as number;
-};
 
 function run(label: string, make: (seed: number) => ScriptResult): Row {
   let wins = 0;

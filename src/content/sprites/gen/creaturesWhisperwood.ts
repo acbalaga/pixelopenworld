@@ -9,6 +9,7 @@ import {
   quadMaker,
   wispMaker,
 } from './creatureShapes';
+import { WOOD, WATER, STONE, VIOLET, BARK } from './tones';
 
 /**
  * Whisperwood's creatures (POW-M8-03), drawn with Dawnmeadow's parametric shapes in the wood's
@@ -16,16 +17,10 @@ import {
  * `region-2` atlas, so the core atlas keeps its room. The same rules hold: light from the top
  * left, a 1 px outline added to every frame, no more than three tones a material.
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
 const FOLIAGE: Tones4 = [8, 9, 10, 11];
 const MOSS: Tones4 = [8, 9, 9, 10];
-const STONE: Tones4 = [16, 17, 18, 19];
 const FOG: Tones4 = [17, 18, 19, 3];
-const VIOLET: Tones4 = [24, 25, 26, 27];
 const OCHRE: Tones4 = [44, 45, 46, 47];
-const BARK: Tones4 = [32, 33, 34, 35];
-const WATER: Tones4 = [12, 13, 14, 15];
 const FIRE: Tones4 = [20, 21, 22, 23];
 const PALE: Tones4 = [2, 3, 3, 3];
 

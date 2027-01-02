@@ -3,6 +3,7 @@ import type { AuthoredRequest } from '../../../requests/authored';
 import type { ThreadDef } from '../../../requests/types';
 import { WEIR_BUILT } from '../../../world/dungeons/sunkenMire';
 import { deliver, flag, KNOWN_STILTWATER, quietly, reach, use } from './shared';
+import { stagesFrom } from '../../../requests/parts';
 
 /**
  * Sunken Mire's quest lines (POW-M9-03 part B, regions/05-sunken-mire section 10): longer jobs of
@@ -15,14 +16,6 @@ import { deliver, flag, KNOWN_STILTWATER, quietly, reach, use } from './shared';
  *
  * Voice: plain, dry, no lore. No em dashes. Titles are at most 24 characters.
  */
-
-type Stage = Omit<AuthoredRequest, 'thread' | 'giver'>;
-const stages = (thread: string, giver: string, list: Stage[]): AuthoredRequest[] =>
-  list.map((s, i) => ({
-    ...s,
-    giver,
-    thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
-  }));
 
 export const SM_THREADS: readonly ThreadDef[] = [
   {
@@ -69,7 +62,7 @@ export const SM_THREADS: readonly ThreadDef[] = [
 ];
 
 export const SM_THREAD_STAGES: readonly AuthoredRequest[] = [
-  ...stages('thread.water_climbs', 'npc.hettie', [
+  ...stagesFrom('thread.water_climbs', 'npc.hettie', [
     {
       key: 'water_posts',
       row: 't1',
@@ -143,7 +136,7 @@ export const SM_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.night_post', 'npc.lisbet', [
+  ...stagesFrom('thread.night_post', 'npc.lisbet', [
     {
       key: 'post_first',
       row: 't2',
@@ -224,7 +217,7 @@ export const SM_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.last_cure', 'npc.silas', [
+  ...stagesFrom('thread.last_cure', 'npc.silas', [
     {
       key: 'cure_root',
       row: 't3',
@@ -308,7 +301,7 @@ export const SM_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.peat_kept', 'npc.agnes', [
+  ...stagesFrom('thread.peat_kept', 'npc.agnes', [
     {
       key: 'peat_figure',
       row: 't4',
@@ -381,7 +374,7 @@ export const SM_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.last_planks', 'npc.col', [
+  ...stagesFrom('thread.last_planks', 'npc.col', [
     {
       key: 'planks_timber',
       row: 't5',

@@ -98,7 +98,6 @@ export function startSong(state: SimState, who: EntityId, id: string, contest = 
     taps: [],
     contest,
   };
-  emit(state.events, { type: 'songStarted', who, song: id });
 }
 
 export function performCommand(

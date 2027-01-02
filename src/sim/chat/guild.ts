@@ -83,7 +83,6 @@ export function guildInvites(c: Ctx, h: Helpers): void {
       guildName(g),
     );
     whisper(c, h, t.slot, text, friend ? 'guild.invite' : 'guild.officer', GUILD_CHIPS, d);
-    emit(state.events, { type: 'guildInvited', slot: t.slot, guild: g });
     return;
   }
 }
@@ -115,7 +114,6 @@ export function guildAsk(c: Ctx, h: Helpers, slot: number): void {
   c.chat.guildInvites.set(slot, g);
   const text = pick(GUILD_WHISPERS.invite, t.temper, d).replace('{guild}', guildName(g));
   whisper(c, h, slot, text, 'guild.invite', GUILD_CHIPS, d);
-  emit(state.events, { type: 'guildInvited', slot, guild: g });
 }
 
 /** The player answered an invitation chip. True when they joined. */

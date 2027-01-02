@@ -1,6 +1,5 @@
-import { fork } from 'node:child_process';
+import { runShare, runShares } from './shares';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
 import { dirname } from 'node:path';
 import type { AccessoryKind } from '../../src/content/balance/accessories';
 import { SKILLS_BALANCE } from '../../src/content/balance/skills';
@@ -97,38 +96,14 @@ function runJob(j: Job, seeds: number): Got {
   return { mid: won[won.length >> 1] ?? null, fell: rs.filter((r) => r.died).length };
 }
 
-/** One share of the jobs, sent back to the run that asked for it. */
-export function runAccessoriesPart(seeds: number, part: string): Promise<void> {
-  const [i, n] = part.split('/').map(Number) as [number, number];
-  const got = jobs()
-    .filter((_, k) => k % n === i)
-    .map((j) => [keyOf(j), runJob(j, seeds)] as const);
-  return new Promise((done) => process.send!(got, () => done()));
-}
+const SHARED = { flag: '--accessories', jobs, keyOf, run: runJob };
 
-/** Every job over the machine's cores, this same script started once for each with its share. */
-async function runAll(seeds: number): Promise<Map<string, Got>> {
-  const n = Math.max(1, availableParallelism());
-  const parts = await Promise.all(
-    Array.from(
-      { length: n },
-      (_, i) =>
-        new Promise<[string, Got][]>((done, fail) => {
-          const args = ['--accessories', '--seeds', String(seeds), '--part', `${i}/${n}`];
-          const child = fork(process.argv[1] as string, args);
-          let got: [string, Got][] | null = null;
-          child.on('message', (m) => (got = m as [string, Got][]));
-          child.on('exit', (code) =>
-            got && code === 0 ? done(got) : fail(new Error(`part ${i} ended with ${code}`)),
-          );
-        }),
-    ),
-  );
-  return new Map(parts.flat());
-}
+/** One share of the jobs, for the run that asked for it. */
+export const runAccessoriesPart = (seeds: number, part: string): Promise<void> =>
+  runShare(SHARED, seeds, part);
 
 export async function runAccessories(seeds: number, out: string, write: boolean): Promise<void> {
-  const got = await runAll(seeds);
+  const got = await runShares(SHARED, seeds);
   const rows = builds.flatMap((b) => {
     const at = (kit: number, boss: number): Got => got.get(keyOf({ build: b.id, kit, boss }))!;
     return kitsOf(b).map((kit, k) => {

@@ -1,6 +1,7 @@
 import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { FOG_RING_KEY_FLAG } from '../world/dungeons/flags';
+import { vigil } from './vigil';
 
 /**
  * Whisperwood's secrets (POW-M8-03C3, regions/02-whisperwood section 13). The four return-visit
@@ -19,13 +20,6 @@ export const WW_DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
   // The Greywater Causeway: the toll-keeper's room, by the Reedwalk from outside.
   { id: 'greywater_toll_room' },
 ];
-
-const vigil = (
-  kind: string,
-  flag: string,
-  more: Omit<NonNullable<FixtureDef['secret']>, 'flag' | 'radius'> = {},
-  radius = 32,
-): FixtureDef => ({ kind, type: 'vigil', secret: { radius, flag, ...more } });
 
 export const WW_SECRET_FIXTURES: readonly FixtureDef[] = [
   chest('ww_glade', { items: [{ item: 'item.dew_vial', qty: 3 }], coin: 140 }, 'secret.ww_glade'),

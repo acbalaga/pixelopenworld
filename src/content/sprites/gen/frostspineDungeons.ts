@@ -1,6 +1,7 @@
 import type { SpriteDef } from '../types';
 import { fill } from './groundKit';
 import { Img, outlined, rng, shadedEllipse, type Tones4, toSprite } from './img';
+import { WOOD, WATER, STONE, FLAME, METAL, BARK } from './tones';
 
 /*
  * The working parts of Frostspine's dungeons (POW-M9-05 part A): slick ice, hearths and flame bowls,
@@ -12,12 +13,6 @@ const GROUP = 'region-6' as const;
 const DARK = 0;
 const SOOT = 1;
 const PALE = 3;
-const WOOD: Tones4 = [4, 5, 6, 7];
-const WATER: Tones4 = [12, 13, 14, 15];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const METAL: Tones4 = [28, 29, 30, 31];
-const BARK: Tones4 = [32, 33, 34, 35];
 const STRAW: Tones4 = [44, 45, 46, 47];
 const SNOW: Tones4 = [METAL[2], WATER[3], METAL[3], PALE];
 

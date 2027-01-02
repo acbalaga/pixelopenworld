@@ -1,5 +1,6 @@
 import { Solid } from '../world/chunk';
 import { floorDiv } from '../world/world';
+import { overlap as boxesOverlap } from './box';
 
 /** Tile edge in sub-pixel units (16 px at 1/256 px). */
 export const TILE_FX = 16 * 256;
@@ -120,10 +121,6 @@ export function moveBox(grid: CollisionGrid, box: Box, dx: number, dy: number): 
     }
   }
   return { x, y, w, h };
-}
-
-function boxesOverlap(a: Box, b: Box): boolean {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
 /**

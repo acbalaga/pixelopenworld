@@ -3,6 +3,7 @@ import { CR_SITES } from '../../../pois/crownRequestSites';
 import type { AuthoredRequest } from '../../../requests/authored';
 import type { ThreadDef } from '../../../requests/types';
 import { deliver, KNOWN_CROWN, use } from './shared';
+import { stagesFrom } from '../../../requests/parts';
 
 /**
  * The Crown's quest lines (POW-M9-08, regions/08-the-crown): longer jobs of 45 to 60 minutes, told in
@@ -14,14 +15,6 @@ import { deliver, KNOWN_CROWN, use } from './shared';
  *
  * Voice: plain, dry, no lore. No em dashes. Titles are at most 24 characters.
  */
-
-type Stage = Omit<AuthoredRequest, 'thread' | 'giver'>;
-const stages = (thread: string, giver: string, list: Stage[]): AuthoredRequest[] =>
-  list.map((s, i) => ({
-    ...s,
-    giver,
-    thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
-  }));
 
 export const CR_THREADS: readonly ThreadDef[] = [
   {
@@ -59,7 +52,7 @@ export const CR_THREADS: readonly ThreadDef[] = [
 ];
 
 export const CR_THREAD_STAGES: readonly AuthoredRequest[] = [
-  ...stages('thread.fire_in_middle', 'npc.winifred', [
+  ...stagesFrom('thread.fire_in_middle', 'npc.winifred', [
     {
       key: 'cr_fire_pot',
       row: 't1',
@@ -165,7 +158,7 @@ export const CR_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.off_duty', 'npc.aldous', [
+  ...stagesFrom('thread.off_duty', 'npc.aldous', [
     {
       key: 'duty_boards',
       row: 't2',
@@ -240,7 +233,7 @@ export const CR_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.same_stone', 'npc.hester', [
+  ...stagesFrom('thread.same_stone', 'npc.hester', [
     {
       key: 'stone_chalk',
       row: 't3',
@@ -314,7 +307,7 @@ export const CR_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.eleven_home', 'npc.winifred', [
+  ...stagesFrom('thread.eleven_home', 'npc.winifred', [
     {
       key: 'home_sack',
       row: 't4',

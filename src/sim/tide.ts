@@ -300,7 +300,6 @@ function sweepCreatures(state: SimState, lo: number, hi: number): void {
     if (held) continue;
     const band = tideBandOf(state, Math.floor(p.x / SUBPX / 16), ty);
     if (band <= lo || band > hi) continue;
-    emit(state.events, { type: 'tideSplash', x: p.x / SUBPX, y: p.y / SUBPX });
     destroy(state.entities, id);
   }
 }

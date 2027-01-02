@@ -1,4 +1,5 @@
 import type { Placement } from '../types';
+import { at } from '../placing';
 
 /**
  * The Crown's gathering spots (POW-M9-08), in region tiles. Every open chunk holds two groups, off the
@@ -7,7 +8,6 @@ import type { Placement } from '../types';
  * kept them. After those come the drift's islands and the streets under them, where the fish are too
  * (their waters are placed by their stamps).
  */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 export const CROWN_CLUSTERS: readonly Placement[] = [
   at('node.skystone_vein', 38, 60),

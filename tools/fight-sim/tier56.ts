@@ -9,6 +9,7 @@ import { bossRow } from './bossRow';
 import { BUILDS, type SimTier } from './builds';
 import { fight } from './harness';
 import { BANDS, STEP_OF, TARGETS, TIER4_PAR, TIER5_PAR, TIER6_PAR } from './targets';
+import { f1, median } from './stats';
 
 /**
  * Tiers 5 and 6 of the gear curve (POW-M9-10A). This measures the step itself first: each build at par in tier 4, 5 and 6 gear against
@@ -23,9 +24,6 @@ export function runTier56(seeds: number, out: string, write: boolean): void {
   const targets = TARGETS.filter(
     (c) => TIER4_PAR.has(c) && ROLES[c] !== 'boss' && ROLES[c] !== 'miniboss',
   );
-  const median = (xs: number[]): number | null =>
-    xs.length === 0 ? null : ([...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] as number);
-  const f1 = (n: number | null): string => (n === null ? 'never' : n.toFixed(1));
   const sum: Record<number, { t: number; n: number; fell: number; fights: number }> = {};
   for (const t of STEPS) sum[t] = { t: 0, n: 0, fell: 0, fights: 0 };
   const rows: string[] = [];

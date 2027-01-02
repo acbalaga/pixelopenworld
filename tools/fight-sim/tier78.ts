@@ -10,6 +10,7 @@ import { bossRow } from './bossRow';
 import { BUILDS, type SimTier } from './builds';
 import { fight } from './harness';
 import { BANDS, STEP_OF, TIER6_PAR, TIER7_PAR, TIER8_PAR } from './targets';
+import { f1, median } from './stats';
 
 /**
  * Tiers 7 and 8 of the gear curve (POW-M9-10B): each build at par in tier 6, 7 and 8 gear against
@@ -18,10 +19,6 @@ import { BANDS, STEP_OF, TIER6_PAR, TIER7_PAR, TIER8_PAR } from './targets';
  * time, and the Crown's (POW-M9-08) at tier 8 par.
  */
 const STEPS: readonly SimTier[] = [6, 7, 8];
-
-const median = (xs: number[]): number | null =>
-  xs.length === 0 ? null : ([...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)] as number);
-const f1 = (n: number | null): string => (n === null ? 'never' : n.toFixed(1));
 
 /** Every build at a tier's par against a roster, one at a time, held to the target bands. */
 export function atPar(

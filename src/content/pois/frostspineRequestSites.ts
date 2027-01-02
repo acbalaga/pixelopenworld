@@ -1,6 +1,7 @@
 import { site } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { flameBowl, shrine } from '../world/dungeons/parts';
+import { all } from './sites';
 
 /**
  * Places Frostspine's requests and quest lines send people to (POW-M9-05 part B). Region tiles. Most
@@ -38,9 +39,6 @@ export const FS_SITES = {
 /** The flame that burns on the summit, and the bowl of the Great Hearth it is carried to. */
 export const FS_SUMMIT_FIRE = 'fixture.fs_summit_fire';
 export const FS_HEARTH_BOWL = 'fixture.fs_hearth_bowl';
-
-const all = (kind: string, spots: readonly (readonly [number, number])[]) =>
-  spots.map(([x, y]) => ({ kind, x, y }));
 
 export const FS_REQUEST_SITES: readonly { kind: string; x: number; y: number }[] = [
   // The guesthouse yard, round the cellar hatch (r2).

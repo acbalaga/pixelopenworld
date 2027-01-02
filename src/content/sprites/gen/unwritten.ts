@@ -1,6 +1,8 @@
 import type { SpriteDef } from '../types';
 import { Img, outlined, rng, shadedEllipse, type Tones4, toSprite } from './img';
 import { fill, scatter, wrap } from './groundKit';
+import { LEAF, STONE, FLAME, METAL } from './tones';
+import { spriteKit } from './kit';
 
 /*
  * The Unwritten's own art (POW-M11-02, design/17): grass taller than whoever walks in it, a wood turned to
@@ -13,10 +15,6 @@ const GROUP = 'region-10' as const;
 const DARK = 0;
 const SOOT = 1;
 const PALE = 3;
-const LEAF: Tones4 = [8, 9, 10, 11];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const METAL: Tones4 = [28, 29, 30, 31];
 const STRAW: Tones4 = [44, 45, 46, 47];
 /** Black rock: near black, with cold light on it. */
 const BLACK: Tones4 = [DARK, 16, 28, 17];
@@ -28,11 +26,7 @@ const MUD: Tones4 = [33, 5, 6, 22];
 const REED: Tones4 = [9, 10, 45, 46];
 const ORIGIN_TILE = [8, 14] as const;
 
-const ground = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, [0, 0], { base: im });
-const mark = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, ORIGIN_TILE, { base: im });
-const prop = (id: string, im: Img): SpriteDef => mark(id, outlined(im));
-const tall = (id: string, im: Img): SpriteDef =>
-  toSprite(id, GROUP, [Math.floor(im.w / 2), im.h - 2], { base: outlined(im) });
+const { ground, prop, mark, tall } = spriteKit(GROUP);
 
 /** Orange mud, cracked where it has dried and glossy where it has not. */
 function orangeMud(v: number): SpriteDef {

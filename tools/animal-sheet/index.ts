@@ -7,25 +7,11 @@ import { SPRITES } from '../../src/content/sprites';
 import { PALETTE } from '../../src/content/sprites/palette';
 import type { SpriteDef } from '../../src/content/sprites/types';
 import { encodePng, fill, hex, newImage } from '../bake-assets/png';
-import { renderFrame, text } from '../bake-assets/sheets';
+import { text } from '../bake-assets/sheets';
+import { blit } from '../sheet';
 
 const SCALE = 4;
 const byId = new Map(SPRITES.map((s) => [s.id, s]));
-type Img = ReturnType<typeof newImage>;
-
-function blit(img: Img, s: SpriteDef, frame: string, x: number, y: number): void {
-  const f = renderFrame(s, frame);
-  for (let j = 0; j < f.height; j++)
-    for (let i = 0; i < f.width; i++) {
-      const k = (j * f.width + i) * 4;
-      if (f.data[k + 3] === 0) continue;
-      fill(img, x + i * SCALE, y + j * SCALE, SCALE, SCALE, [
-        f.data[k] as number,
-        f.data[k + 1] as number,
-        f.data[k + 2] as number,
-      ]);
-    }
-}
 
 const LABEL = 110;
 const CELL = 20 * SCALE;
@@ -43,15 +29,15 @@ ANIMALS.forEach((a, n) => {
   text(img, a.id.replace('animal.', ''), 4, y0 + 28, 2, white);
   const s = byId.get(a.id);
   if (!s) return;
-  FRAMES.forEach((f, k) => blit(img, s, f, LABEL + k * CELL, y0));
+  FRAMES.forEach((f, k) => blit(img, s, f, LABEL + k * CELL, y0, SCALE));
 });
 let y = ANIMALS.length * ROW + 16;
 const trough = byId.get('pen.trough');
 if (trough)
   ['feed_empty', 'feed_full', 'water_empty', 'water_full'].forEach((f, k) =>
-    blit(img, trough, f, 8 + k * 18 * SCALE, y),
+    blit(img, trough, f, 8 + k * 18 * SCALE, y, SCALE),
   );
 y += 12 * SCALE;
-icons.forEach((s, i) => blit(img, s, 'base', 8 + i * 14 * SCALE, y));
+icons.forEach((s, i) => blit(img, s, 'base', 8 + i * 14 * SCALE, y, SCALE));
 writeFileSync(process.argv[2] ?? 'docs/ops/evidence/pow-m6-03/animals.png', encodePng(img));
 console.log('animal-sheet: wrote', ANIMALS.length, 'animals and', icons.length, 'icons');

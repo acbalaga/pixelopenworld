@@ -11,6 +11,7 @@ import {
 } from '../../content/sprites/ui/gate';
 import type { SceneArt } from './sceneArt';
 import { paintScenery, SCENERY, type SceneryId } from './scenery';
+import { rng } from '../../shared/rng';
 
 export interface PortalSceneOptions {
   /** The canvas, in art px. */
@@ -51,17 +52,6 @@ const WORD_GAP = 4;
 const FPS = 12;
 /** The gate's light fills in over this long when someone steps through, in seconds. */
 const FLARE = 0.8;
-
-function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /**
  * The title scene (POW-M12-07C): a stone gate in a clearing at dusk, with morning in the world on

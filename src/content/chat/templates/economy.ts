@@ -1,23 +1,7 @@
 import type { ChatTemplate } from '../types';
+import { T } from './make';
 
 /** Trade offers, wants and groups. Every price and item comes from a real sale, craft or recipe. */
-const T = (
-  id: string,
-  category: ChatTemplate['category'],
-  trigger: ChatTemplate['trigger'],
-  text: string[],
-  extra: Partial<ChatTemplate> = {},
-): ChatTemplate => ({
-  id,
-  category,
-  channel: 'world',
-  trigger,
-  text,
-  weight: 3,
-  cooldownMin: 30,
-  ...extra,
-});
-
 export const ECONOMY: readonly ChatTemplate[] = [
   // A sale that just happened, said as a note to the market.
   T('trade.sold.basic', 'trade', 'travelerSold', [

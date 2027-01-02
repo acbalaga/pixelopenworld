@@ -1,6 +1,7 @@
 import { blade, dots as dot } from './draw';
 import type { SpriteDef } from '../types';
-import { Img, outlined, toSprite } from './img';
+import { Img } from './img';
+import { nodeSprites } from './kit';
 
 /**
  * What can be gathered in Sunken Mire (POW-M9-02), each as it stands and as it is left, 16 x 16 with
@@ -218,14 +219,4 @@ const ART: readonly (readonly [string, Draw])[] = [
   ],
 ];
 
-export function sunkenMireNodeSprites(): SpriteDef[] {
-  return ART.flatMap(([name, draw]) =>
-    [false, true].map((spent) => {
-      const im = new Img(16, 16);
-      draw(im, spent);
-      return toSprite(`node.${name}${spent ? '_spent' : ''}`, GROUP, [0, 0], {
-        base: outlined(im),
-      });
-    }),
-  );
-}
+export const sunkenMireNodeSprites = (): SpriteDef[] => nodeSprites(GROUP, ART);

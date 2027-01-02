@@ -7,7 +7,7 @@ import { CHUNK_TILES, tileIndex, type Chunk } from '../sim/world/chunk';
 import type { TileWorld } from '../sim/world/world';
 import type { Atlas } from './atlas';
 import { GroundWindow } from './groundEdge';
-import { GroundPainter } from './groundPaint';
+import { GroundPainter, STRIP } from './groundPaint';
 import { Layer, type Renderer } from './renderer';
 
 /** Tile edge in logical px. */
@@ -23,10 +23,10 @@ export interface TileSprite {
   animated?: boolean;
 }
 
-/** Tiles painted per step, and steps per row, per pass, per phase. */
-const SEGMENT = 8;
+/** Tiles painted per step, steps per row, and steps to a chunk: the ground, then what grows on it. */
+const SEGMENT = STRIP;
 const SEGMENTS = CHUNK_TILES / SEGMENT;
-const STEPS_PER_PHASE = CHUNK_TILES * SEGMENTS * 2;
+const STEPS = CHUNK_TILES * SEGMENTS * 2;
 
 /** A chunk being painted a few steps at a time. */
 interface PaintJob {
@@ -34,9 +34,8 @@ interface PaintJob {
   ground: GroundWindow;
   canvases: HTMLCanvasElement[];
   ctxs: CanvasRenderingContext2D[];
-  /** Steps painted so far, counting both passes of every phase. */
+  /** Steps painted so far, counting both passes. */
   step: number;
-  total: number;
 }
 
 /** How near the avatar, in px, canopy tiles fade (about three tiles each way). */
@@ -190,7 +189,7 @@ export class ChunkRenderer {
       (tx, ty) => this.world.terrainAt(tx, ty),
     );
     this.fronts.set(chunk, this.findFronts(chunk));
-    return { chunk, ground, canvases, ctxs, step: 0, total: phases * STEPS_PER_PHASE };
+    return { chunk, ground, canvases, ctxs, step: 0 };
   }
 
   private findFronts(chunk: Chunk): ReadonlyMap<number, number> {
@@ -217,34 +216,25 @@ export class ChunkRenderer {
   /**
    * Paints a job in small steps until `deadline` (a `performance.now()` value) passes, or to the
    * end when `deadline` is Infinity. A step is a segment of {@link SEGMENT} tiles of one row of one
-   * phase of one pass (ground, then detail), a few dozen draw calls, so a frame never overshoots
-   * its budget by much. Returns true when the job is finished.
+   * pass (ground, then detail), a few dozen draw calls for each phase of its water, so a frame never
+   * overshoots its budget by much. Returns true when the job is finished.
    */
   private run(job: PaintJob, deadline: number): boolean {
-    while (job.step < job.total) {
-      const phase = Math.floor(job.step / STEPS_PER_PHASE);
-      const within = job.step % STEPS_PER_PHASE;
-      const pass = within < STEPS_PER_PHASE / 2 ? 0 : 1;
-      const seg = pass === 0 ? within : within - STEPS_PER_PHASE / 2;
+    while (job.step < STEPS) {
+      const ground = job.step < STEPS / 2;
+      const seg = ground ? job.step : job.step - STEPS / 2;
       const row = Math.floor(seg / SEGMENTS);
       const x0 = (seg % SEGMENTS) * SEGMENT;
-      const ctx = job.ctxs[phase] as CanvasRenderingContext2D;
-      if (pass === 0) this.paintGround(job, ctx, row, x0, phase);
-      else this.paintDetail(job.chunk, ctx, row, x0);
+      if (ground) this.paintGround(job, row, x0);
+      else for (const ctx of job.ctxs) this.paintDetail(job.chunk, ctx, row, x0);
       job.step++;
-      if (job.step < job.total && performance.now() >= deadline) return false;
+      if (job.step < STEPS && performance.now() >= deadline) return false;
     }
     this.chunksBuilt++;
     return true;
   }
 
-  private paintGround(
-    { chunk, ground }: PaintJob,
-    ctx: CanvasRenderingContext2D,
-    y: number,
-    x0: number,
-    phase: number,
-  ): void {
+  private paintGround({ chunk, ground, ctxs }: PaintJob, y: number, x0: number): void {
     for (let x = x0; x < x0 + SEGMENT; x++) {
       const tx = chunk.cx * CHUNK_TILES + x;
       const ty = chunk.cy * CHUNK_TILES + y;
@@ -253,9 +243,12 @@ export class ChunkRenderer {
       const hash = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 7;
       const px = x * TILE_PX;
       const py = y * TILE_PX;
-      for (const h of this.pictures(terrain, hash, phase)) this.draw(ctx, h, px, py);
-      this.painter.paint(ctx, ground, x, y, { tx, ty, px, py, hash, phase }, terrain);
+      ctxs.forEach((ctx, phase) => {
+        for (const h of this.pictures(terrain, hash, phase)) this.draw(ctx, h, px, py);
+      });
+      this.painter.paint(ctxs, ground, x, y, { terrain, tx, ty, px, py, hash }, x - x0);
     }
+    this.painter.drawTones(ctxs, x0 * TILE_PX, y * TILE_PX);
   }
 
   /**

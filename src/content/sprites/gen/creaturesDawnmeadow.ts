@@ -9,19 +9,15 @@ import {
   quadMaker,
   wispMaker,
 } from './creatureShapes';
+import { WOOD, WATER, STONE, METAL } from './tones';
 
 /**
  * Dawnmeadow's creatures (POW-M4-05): the shared shapes of `creatureShapes.ts` in the meadow's
  * colors.
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
-const STONE: Tones4 = [16, 17, 18, 19];
 const FIRE: Tones4 = [20, 21, 22, 23];
-const METAL: Tones4 = [28, 29, 30, 31];
 const STRAW: Tones4 = [44, 45, 46, 47];
 const BONE: Tones4 = [1, 2, 3, 3];
-const WATER: Tones4 = [12, 13, 14, 15];
 
 /** Every Dawnmeadow creature sprite. */
 export function dawnmeadowCreatureSprites(): SpriteDef[] {

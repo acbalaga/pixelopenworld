@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bringLateText } from '../../src/content/late';
 import { LORE } from '../../src/content/balance/lore';
@@ -51,15 +51,10 @@ describe('what is written (POW-M10-02)', () => {
   it('is explained by nobody, and read from the late text in one place only', () => {
     const own = JSON.stringify(LORE_S);
     expect(own).not.toMatch(/truth|secret|theory|clue|fragment|cipher|of 144/i);
-    for (const f of [
-      'sim/lore.ts',
-      'game/world.ts',
-      'ui/dom/lorePanel.ts',
-      'ui/dom/writingPage.ts',
-    ])
-      expect(readFileSync(join(__dirname, '..', '..', 'src', f), 'utf8')).not.toMatch(
-        /LORE_TEXT|LATE\.lore/,
-      );
+    const src = join(__dirname, '..', '..', 'src');
+    const game = readdirSync(join(src, 'game')).map((f) => `game/${f}`);
+    for (const f of ['sim/lore.ts', ...game, 'ui/dom/lorePanel.ts', 'ui/dom/writingPage.ts'])
+      expect(readFileSync(join(src, f), 'utf8'), f).not.toMatch(/LORE_TEXT|LATE\.lore/);
   });
 });
 

@@ -1,6 +1,7 @@
 import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { GD_POTTER_YARD } from './yards';
+import { vigil } from './vigil';
 
 /**
  * The Glass Desert's secrets (POW-M9-07 part B, regions/07-glass-desert). The four return-visit secrets
@@ -18,13 +19,6 @@ export const GD_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: GD_POTTER_YARD_AT.y + GD_POTTER_YARD.door.y,
   },
 ];
-
-const vigil = (
-  kind: string,
-  flag: string,
-  more: Omit<NonNullable<FixtureDef['secret']>, 'flag' | 'radius'> = {},
-  radius = 32,
-): FixtureDef => ({ kind, type: 'vigil', secret: { radius, flag, ...more } });
 
 export const GD_SECRET_FIXTURES: readonly FixtureDef[] = [
   chest(

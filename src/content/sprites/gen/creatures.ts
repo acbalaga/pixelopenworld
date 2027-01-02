@@ -17,6 +17,7 @@ import { dawnmeadowCreatureSprites } from './creaturesDawnmeadow';
 import { whisperwoodCreatureSprites } from './creaturesWhisperwood';
 import { saltreachCreatureSprites } from './creaturesSaltreach';
 import { ironvaleCreatureSprites } from './creaturesIronvale';
+import { WOOD, WATER, STONE, ROSE } from './tones';
 
 /**
  * Creature generators. Each draws three views (down, up, right; left is the right view mirrored)
@@ -155,9 +156,6 @@ export function regionSprite(m: Maker, group: AtlasGroup): SpriteDef {
 }
 
 const FOLIAGE: Tones4 = [8, 9, 10, 11];
-const WOOD: Tones4 = [4, 5, 6, 7];
-const ROSE: Tones4 = [40, 41, 42, 43];
-const STONE: Tones4 = [16, 17, 18, 19];
 
 // ---- Mossling: a round mossy creature on stubby feet. 16 x 16, feet at (8, 14).
 interface MosslingLook {
@@ -617,7 +615,6 @@ const bramblehide = boarMaker('creature.old_bramblehide', 48, 2.1, {
 });
 
 // ---- Whisperwood creatures (M3-12): tier 2, the same bodies in the colors of the old forest.
-const WATER: Tones4 = [12, 13, 14, 15];
 const FIRE: Tones4 = [20, 21, 22, 23];
 const thornling = mosslingMaker('creature.thornling', { body: WOOD, feet: STONE });
 const fogcap = bloomMaker('creature.fogcap', {

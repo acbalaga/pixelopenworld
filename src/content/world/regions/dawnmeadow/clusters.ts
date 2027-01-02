@@ -1,4 +1,5 @@
 import type { Placement } from '../types';
+import { at } from '../placing';
 
 /**
  * Node clusters (POW-M4-11): three gathering nodes of two kinds that suit the biome, on plain
@@ -7,7 +8,6 @@ import type { Placement } from '../types';
  * map (open tiles, a free ring round each node, clusters 6 tiles apart) and kept as data, so the
  * map does not shift if a fill generator changes.
  */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 export const DAWNMEADOW_CLUSTERS: readonly Placement[] = [
   at('node.copper_vein', 26, 47),

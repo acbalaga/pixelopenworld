@@ -13,6 +13,7 @@ import { spawnFixture } from './systems/fixtures';
 import { fitStorage } from './storage';
 import type { Placed } from './homeState';
 import type { SimState } from './state';
+import { overlap } from './systems/box';
 
 /**
  * The player's rooms (POW-M6-07, design/13 section 6). Pieces stand on an interior's floor grid
@@ -37,8 +38,6 @@ interface Rect {
   w: number;
   h: number;
 }
-const overlap = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** The door tile of an interior, on the floor grid, and the tile in front of it. */
 export function doorTiles(room: Interior): [Rect, Rect] {

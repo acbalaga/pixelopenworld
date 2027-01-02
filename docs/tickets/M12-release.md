@@ -82,7 +82,7 @@ Acceptance: before and after sheets for every redrawn asset. Owner sign-off.
 
 ### POW-M12-07A Storybook shading pass
 
-Size: L Depends: M12-07 Status: DRAFT
+Size: L Depends: M12-07 Status: DONE
 Refs: tech/03-asset-pipeline (Storybook shading), MASTER_PLAN D38
 
 Goal: the finished art gets the storybook shading the owner chose (D38), with no sprite redrawn.
@@ -100,7 +100,7 @@ Acceptance: frame time on the lowest device class in the matrix stays inside bud
 
 ### POW-M12-07C Front end redesign: loading, character select, character setup
 
-Size: L Depends: M12-07A Status: DRAFT
+Size: L Depends: M12-07A Status: DONE
 Refs: design/09-ui-ux (Startup, Avatar setup), tech/03-asset-pipeline (Storybook shading), MASTER_PLAN D22, D34, D38
 
 Goal: the first three screens a player sees look as good as the world behind them, in the storybook style (owner request, 2026-12-22).
@@ -116,7 +116,7 @@ Decided by the owner on 2026-12-22: character select keeps one character per dev
 
 ### POW-M12-11 A lighter first visit, smaller updates, Install on the title
 
-Size: L Depends: M12-07C, M10 Status: READY
+Size: L Depends: M12-07C, M10 Status: DONE
 Refs: tech/01-architecture (PWA), tech/04-quality (budgets), design/09-ui-ux (Startup, Title), src/platform/pwa/README.md
 
 Goal: the game is a good installed app: quick to arrive, cheap to update, easy to install (owner request, 2026-12-28).
@@ -146,7 +146,7 @@ Follow-ups: none of it has been tried on a phone.
 
 ### POW-M12-13 Clean and secure before the public version
 
-Size: L Depends: M10 Status: IN PROGRESS
+Size: L Depends: M10 Status: DONE
 Refs: tech/01-architecture, tech/02-save-security, ops/security-review.md
 
 Goal: the code holds nothing left over, and nothing a stranger can use against a player (owner request, 2026-12-29).
@@ -161,7 +161,7 @@ Acceptance: every save fixture still loads and imports. The baked art and worlds
 
 ### POW-M12-14 The market, the mailbox and the mission board
 
-Size: L Depends: POW-M8-28, POW-M9-31 Status: IN PROGRESS
+Size: L Depends: POW-M8-28, POW-M9-31 Status: DONE
 Refs: design/05-life-systems (Economy, Requests), design/07-simulated-mmo (Market, Mail), design/09-ui-ux
 
 Goal: the three screens a player goes back to most take fewer taps and say what the player needs to decide (owner request, 2027-01-01).
@@ -307,6 +307,21 @@ Riding: the rider sits on the mount, and the mount looks where the rider does.
 Kept: the save's shape, every number, houses, icons in every menu, and all that stands past the edge (the owner is testing there).
 Acceptance: `tests/unit/trueSizes.test.ts`: each land's creatures in order of size, no picture far over its body, towns, pens and boats against a person, what lies on the ground, and a save under each piece that grew.
 Follow-ups: the sizes past the edge, after Gate G11. Not tried on a phone.
+
+### POW-M12-33 The repository, ready for strangers
+
+Size: L Depends: POW-M12-13, POW-M12-30 Status: IN PROGRESS
+Refs: tech/01-architecture, tech/04-quality, ops/deploy.md
+
+Goal: owner, 2027-01-01: "Full public-ready audit, deslop, and update of the code, README.md". Somebody who finds the repository can tell what it is, where it stands and what it spoils, and the code they open holds nothing left over.
+Pages: README says what is in the game and where it stands today, warns about every place that spoils it, and credits the one thing in it that is not ours. The ticket table, the plan's index and the layout in tech/01 match what is there.
+Address: `docs/ops/deploy.md` says how the game moves to another address without leaving a save behind, and `wrangler.jsonc` says out loud that the old one stays on.
+Pictures: the square, the woods and the night street in the README are drawn again with the new ground and sizes.
+Code: `startGame` was one function of some 4,000 lines. `src/game/world.ts` keeps the start and the loop, and each thing it used to do (drawing the ground, the people, the light, the controls, the notices, saving) has a file of its own beside it. Helpers that were written out in several places have one copy. Signals nothing listened to, types nothing used and a test result that was committed by accident are gone.
+Test: the night storm frame test sets its pace by a clear day on the same machine, so a slow machine no longer fails it and a slow storm still does.
+Speed: the curved edges and patches of light (POW-M12-31) made a chunk of ground about seven times the work to paint, so a slow machine could show one frame of 100 ms while crossing a region fast. The same picture now takes half the drawing calls and two thirds of the sums, and chunks have up to 4 ms of a light frame where they had 2.
+Keys: two test keys from before the Menu are gone. R gave a random new look, on top of the second quick item it is for, and G wore the next gear.
+Unchanged: play, looks, prices and the save format, but for those two keys. The ground was compared px by px in all eight lands, the Undercroft and the two test maps. Checked by running the game from before and after through the same 23 scenes and comparing every drawing call, page and state.
 
 ### POW-M12-34 The storybook band
 

@@ -5,8 +5,8 @@ import type { SimState } from '../../sim/state';
 import { feetTile } from '../../sim/tide';
 import { hash01 } from '../../sim/travelers/dice';
 import { identitiesOf } from '../../sim/travelers/generate';
-import { localMinute } from '../../sim/travelers/schedule';
 import { tierNow } from '../../sim/travelers/social';
+import { nowMin } from './localTime';
 
 /** What the guest book, the long hall and the chart have to show (POW-M10-06 to 08). Pure. */
 
@@ -22,9 +22,6 @@ export function guestRows(state: SimState): { name: string; last: string }[] {
     return { name: t.handle, last: w.last.replace('{date}', `${d} ${w.months[m]}`) };
   });
 }
-
-const nowMin = (state: SimState): number =>
-  state.clock ? localMinute(state.clock.nowMs, state.clock.tzOffsetMin) : 0;
 
 /** Whose pillar a fixture is, by where it stands, or -1. */
 export function pillarOf(state: SimState, id: EntityId): number {

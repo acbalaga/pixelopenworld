@@ -116,6 +116,5 @@ export function takeDownLantern(state: SimState, who: EntityId): boolean {
   }
   state.lanterns = state.lanterns.filter((o) => o !== l);
   expire(state);
-  emit(state.events, { type: 'lanternTakenDown', who, x: l.x, y: l.y });
   return true;
 }

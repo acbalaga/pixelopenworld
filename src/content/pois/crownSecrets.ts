@@ -1,6 +1,7 @@
 import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { CR_COOK_YARD } from './yards';
+import { vigil } from './vigil';
 
 /**
  * The Crown's secrets (POW-M9-08, regions/08-the-crown). The return-visit secrets come with its
@@ -18,13 +19,6 @@ export const CR_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: CR_COOK_YARD_AT.y + CR_COOK_YARD.door.y,
   },
 ];
-
-const vigil = (
-  kind: string,
-  flag: string,
-  more: Omit<NonNullable<FixtureDef['secret']>, 'flag' | 'radius'> = {},
-  radius = 32,
-): FixtureDef => ({ kind, type: 'vigil', secret: { radius, flag, ...more } });
 
 export const CR_SECRET_FIXTURES: readonly FixtureDef[] = [
   chest(

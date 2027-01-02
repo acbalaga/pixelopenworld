@@ -3,6 +3,7 @@ import { ball, eyeAt, sculpt, stroke, tube } from './creatureKit';
 import { Img, type Tones4 } from './img';
 import { regionSprite, type Maker, type Pose } from './creatures';
 import { birdMaker, crabMaker, figureMaker, quadMaker, wispMaker } from './creatureShapes';
+import { VIOLET, ROSE, GOLD } from './tones';
 
 /**
  * The Crown's creatures (POW-M9-08), in the `region-8` atlas with the region's tiles. Most bodies are
@@ -10,14 +11,11 @@ import { birdMaker, crabMaker, figureMaker, quadMaker, wispMaker } from './creat
  * shaped like, are drawn here. Light from the top left, a 1 px outline added to every frame.
  */
 const MARBLE: Tones4 = [17, 18, 19, 3];
-const GOLD: Tones4 = [44, 45, 46, 47];
-const ROSE: Tones4 = [40, 41, 42, 43];
 const SLATE: Tones4 = [16, 17, 18, 19];
 const HEDGE: Tones4 = [8, 9, 10, 11];
 const CLOUD: Tones4 = [30, 31, 3, 3];
 const BARK: Tones4 = [1, 2, 19, 3];
 const STORM: Tones4 = [16, 28, 29, 30];
-const VIOLET: Tones4 = [24, 25, 26, 27];
 const BLUE: Tones4 = [12, 13, 14, 15];
 const NIGHT: Tones4 = [0, 16, 28, 29];
 const PLUM: Tones4 = [24, 40, 41, 42];

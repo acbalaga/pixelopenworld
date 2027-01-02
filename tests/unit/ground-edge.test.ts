@@ -9,7 +9,7 @@ import {
   SHADE,
   SPAN,
 } from '../../src/render/groundEdge';
-import { blocks } from '../../src/render/groundPaint';
+import { blocks, runs } from '../../src/render/groundPaint';
 
 const { Grass, Dirt, Sand, Water, Planks, Cobble } = Terrain;
 const SIZE = 12;
@@ -127,5 +127,19 @@ describe('blocks', () => {
     for (let y = 1; y <= 16; y++)
       for (let x = 1; x <= 16; x++) expect(hit[y * SPAN + x]).toBe(plane[y * SPAN + x]);
     expect(calls).toBeLessThan(hit.reduce((a, b) => a + b, 0));
+  });
+
+  it('follows a patch over many tiles, every value in one go', () => {
+    // Three tiles side by side, a patch of 2 over all of them and a 5 in a corner.
+    const plane = new Uint8Array(48 * 16).fill(2, 0, 48 * 10);
+    for (let y = 3; y < 7; y++) plane.fill(5, y * 48 + 44, y * 48 + 48);
+    const got: number[][] = [];
+    runs(plane, 48, 0, 48, 0, (...block) => got.push(block));
+    expect(got).toEqual([
+      [0, 0, 48, 3, 2],
+      [0, 3, 44, 4, 2],
+      [44, 3, 4, 4, 5],
+      [0, 7, 48, 3, 2],
+    ]);
   });
 });

@@ -1,4 +1,5 @@
 import type { Placement } from '../types';
+import { at } from '../placing';
 
 /**
  * The Glass Desert's gathering clusters and salt holes (POW-M9-06), in region tiles. Every open chunk
@@ -7,7 +8,6 @@ import type { Placement } from '../types';
  * water, resin where the glass is, and night blooms in the quiet places. The wells and the oasis pools
  * carry their own fishing spots.
  */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 export const GLASS_DESERT_CLUSTERS: readonly Placement[] = [
   at('node.silk_grass', 42, 40),

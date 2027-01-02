@@ -23,11 +23,7 @@ import { crossRegion, placeOf } from '../../src/sim/regionCross';
 import { serializeState } from '../../src/sim/state';
 import { BOAR, E, MOSSLING, Run, TPS } from '../../tests/support/bots';
 import '../../tests/support/content';
-
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+import { arg } from '../args';
 const LAPS = Number(arg('--laps') ?? 6);
 /** In-game hours of play in each region per lap. An in-game hour is 120 real seconds. */
 const HOURS_PER_REGION = 2;

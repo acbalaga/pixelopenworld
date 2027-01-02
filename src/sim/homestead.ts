@@ -29,6 +29,7 @@ import {
 } from './sites';
 import { Solid } from './world/chunk';
 import { chunkKeyOfTile } from './world/deltas';
+import { overlap } from './systems/box';
 
 export { newHomestead, normalHomestead, type Built, type HomesteadState } from './homesteadState';
 export { HOMESTEAD_REGION } from './sites';
@@ -117,9 +118,6 @@ export function postTiles(s: Rect = HS.site): { tx: number; ty: number }[] {
 
 const inside = (r: Rect, s: Rect): boolean =>
   r.x >= s.x && r.y >= s.y && r.x + r.w <= s.x + s.w && r.y + r.h <= s.y + s.h;
-
-const overlap = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
 /** Edda's deed: given once the Hedge Warden is settled. Returns true if it was given now. */
 export function grantDeed(state: SimState, who: EntityId): boolean {
@@ -253,7 +251,6 @@ export function storeExtra(state: SimState): number {
   return b ? (HS.tierStoreSlots[b.tier - 1] ?? 0) : 0;
 }
 
-/** Companion slots the stable gives at its tier, or 0. */
 export function stableSlots(state: SimState): number {
   const b = builtOf(state, 'stable')[0];
   return b ? (HS.tierStableSlots[b.tier - 1] ?? 0) : 0;

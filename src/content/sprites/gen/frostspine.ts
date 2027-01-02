@@ -12,6 +12,8 @@ import {
   toSprite,
 } from './img';
 import { fill, scatter, windowIn, wrap } from './groundKit';
+import { WOOD, WATER, STONE, FLAME, VIOLET, METAL, BARK } from './tones';
+import { spriteKit } from './kit';
 
 /*
  * Frostspine's own art (POW-M9-04, regions/06-frostspine): snow in three depths, glacier ice, walls to
@@ -24,23 +26,11 @@ const GROUP = 'region-6' as const;
 const DARK = 0;
 const SOOT = 1;
 const PALE = 3;
-const WOOD: Tones4 = [4, 5, 6, 7];
-const WATER: Tones4 = [12, 13, 14, 15];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const VIOLET: Tones4 = [24, 25, 26, 27];
-const METAL: Tones4 = [28, 29, 30, 31];
-const BARK: Tones4 = [32, 33, 34, 35];
 const STRAW: Tones4 = [44, 45, 46, 47];
 const SNOW: Tones4 = [METAL[2], WATER[3], METAL[3], PALE];
 const ORIGIN_TILE = [8, 14] as const;
 
-const ground = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, [0, 0], { base: im });
-const prop = (id: string, im: Img): SpriteDef =>
-  toSprite(id, GROUP, ORIGIN_TILE, { base: outlined(im) });
-const mark = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, ORIGIN_TILE, { base: im });
-const tall = (id: string, im: Img): SpriteDef =>
-  toSprite(id, GROUP, [Math.floor(im.w / 2), im.h - 2], { base: outlined(im) });
+const { ground, prop, mark, tall } = spriteKit(GROUP);
 
 // ---- Ground
 

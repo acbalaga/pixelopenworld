@@ -51,11 +51,8 @@ import { runTier56 } from './tier56';
 import { runTier78 } from './tier78';
 import { runUndercroft } from './undercroft';
 import { runUnwritten, runUnwrittenPart } from './unwritten';
-
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+import { arg } from '../args';
+import { f1 } from './stats';
 const SEEDS = Number(arg('--seeds') ?? 20);
 const OUT = arg('--out') ?? 'reports/fight-sim.md';
 const START = (arg('--start') ?? 'engaged') as FightStart;
@@ -266,7 +263,6 @@ const listed = (c: Cell): string | undefined => DEVIATIONS[`${c.build}|${c.creat
 
 const label = (id: string): string => BUILDS.find((b) => b.id === id)?.label ?? id;
 const name = (id: string): string => CREATURES[id]?.name ?? id;
-const f1 = (n: number | null): string => (n === null ? 'never' : n.toFixed(1));
 
 const section = (tier: 1 | 2): string => {
   const rows = cells

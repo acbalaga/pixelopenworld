@@ -18,7 +18,7 @@ import { findRequest } from '../../content/registry';
 import { spawnCreature } from '../combat/enemy';
 import { len } from '../combat/geometry';
 import { lightAt } from '../combat/fieldLight';
-import { destroy, getComp, isAlive, query, type EntityId } from '../kernel/entities';
+import { destroy, getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX, type Vec } from '../kernel/fixed';
 import { int } from '../kernel/rng';
@@ -33,6 +33,7 @@ import { onStilts } from '../stilts';
 import { ITEMS } from '../../content/items';
 import { carriesFlame } from '../flame';
 import { watcherOf } from '../watchers';
+import { alive } from './standing';
 
 const TILE = 16;
 /** How long a burning strand takes to light the next. */
@@ -168,9 +169,6 @@ function spawnWave(state: SimState, at: Vec, creature: string, count: number): E
   }
   return out;
 }
-
-const alive = (state: SimState, id: EntityId): boolean =>
-  isAlive(state.entities, id) && getComp(state.entities, id, 'fighter')?.state !== 'dead';
 
 /** Arenas: the doors close when the avatar steps in, waves come one after another, the doors open when the last falls. */
 function arenas(state: SimState): void {

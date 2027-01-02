@@ -1,5 +1,6 @@
 import { site } from './parts';
 import type { FixtureDef } from '../world/fixtures';
+import { all } from './sites';
 
 /**
  * Places Sunken Mire's requests and quest lines send people to (POW-M9-03 part B). Region tiles.
@@ -32,9 +33,6 @@ export const SM_WATER_POSTS = [
   'fixture.sm_water_post_2',
   'fixture.sm_water_post_3',
 ] as const;
-
-const all = (kind: string, spots: readonly (readonly [number, number])[]) =>
-  spots.map(([x, y]) => ({ kind, x, y }));
 
 export const SM_REQUEST_SITES: readonly { kind: string; x: number; y: number }[] = [
   // The Duckwalk's lamps nearest the town (r1): one spot beside each. Ten of the thirteen will do.

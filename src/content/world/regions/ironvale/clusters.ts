@@ -1,4 +1,5 @@
 import type { Placement } from '../types';
+import { at } from '../placing';
 
 /**
  * Larch groves (POW-M8-10, design/14 section 2): Ironvale's tier 4 wood had a node kind and no
@@ -7,7 +8,6 @@ import type { Placement } from '../types';
  * discoverable yet, on open grass or scree with a free ring of two tiles round each. Generated once from the baked map and
  * kept as data, so the map does not shift if a fill generator changes.
  */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 export const IRONVALE_CLUSTERS: readonly Placement[] = [
   // 4,1

@@ -12,6 +12,7 @@ import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
 import { SPOKEN } from './people/spoken';
 import { SM_EVERY } from './requests/authored';
+import { doll } from '../../dolls/townsfolk';
 
 /**
  * Sunken Mire's people as NPCs (POW-M9-03 part B, regions/05-sunken-mire section 9): how each looks,
@@ -19,29 +20,6 @@ import { SM_EVERY } from './requests/authored';
  * and quest line stages are in `requests/`. Text is in `STRINGS` below. No em dashes; nothing here
  * explains the hidden layer.
  */
-
-const doll = (
-  body: DollSpec['body'],
-  skin: DollSpec['skin'],
-  hair: DollSpec['hair'],
-  hairColor: DollSpec['hairColor'],
-  top: DollSpec['top'],
-  topColor: DollSpec['topColor'],
-  bottom: DollSpec['bottom'],
-  bottomColor: DollSpec['bottomColor'],
-  mainHand: DollSpec['mainHand'] = 'none',
-): DollSpec => ({
-  body,
-  skin,
-  hair,
-  hairColor,
-  top,
-  topColor,
-  bottom,
-  bottomColor,
-  mainHand,
-  offHand: 'none',
-});
 
 /** id, name, look. The order is the region index's: it is load-bearing for Traveler handles. */
 export const LOOKS: readonly [string, string, DollSpec][] = [

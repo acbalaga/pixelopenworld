@@ -13,12 +13,13 @@ import { MINES_BALANCE } from '../../content/balance/mines';
 import { TECHNIQUES } from '../../content/combat/techniques';
 import { FIXTURES } from '../../content/world/fixtures';
 import { len } from '../combat/geometry';
-import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
+import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { SUBPX, type Vec } from '../kernel/fixed';
 import { hasStatus } from '../mods';
 import { drain } from '../statuses';
 import type { SimState } from '../state';
+import { alive as standing } from './standing';
 
 const TILE = 16;
 const B = MINES_BALANCE.firedamp;
@@ -36,9 +37,6 @@ function unitAt(state: SimState, id: EntityId): Vec | null {
 }
 
 const within = (a: Vec, b: Vec, r: number): boolean => len({ x: a.x - b.x, y: a.y - b.y }) <= r;
-
-const standing = (state: SimState, id: EntityId): boolean =>
-  isAlive(state.entities, id) && getComp(state.entities, id, 'fighter')?.state !== 'dead';
 
 /** Every charged pocket, with its centre. */
 function pockets(state: SimState): { id: EntityId; at: Vec }[] {
@@ -113,7 +111,6 @@ export function firedampSystem(state: SimState): void {
     if (state.worldTick < (f.until ?? 0)) continue;
     f.open = false;
     delete f.until;
-    emit(state.events, { type: 'firedampRefilled', id });
   }
   // Pockets an Ember hit landed in since the last run (`firedampLight`).
   const lit = state.firedampLit;

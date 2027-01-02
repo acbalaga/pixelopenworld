@@ -3,6 +3,7 @@ import { WW_REQUEST_FLAGS, WW_ROAD_MARKS } from '../../../pois/whisperwoodReques
 import type { AuthoredRequest } from '../../../requests/authored';
 import type { ThreadDef } from '../../../requests/types';
 import { deliver, KNOWN_WOOD, reach } from './shared';
+import { stages } from '../../../requests/parts';
 
 /**
  * Whisperwood's Threads (POW-M8-03C2, regions/02-whisperwood section 10): longer jobs of about 45
@@ -17,13 +18,6 @@ import { deliver, KNOWN_WOOD, reach } from './shared';
  *
  * Voice: plain, a little dry, no lore. No em dashes. Titles are at most 24 characters.
  */
-
-type Stage = Omit<AuthoredRequest, 'thread'>;
-const stages = (thread: string, list: Stage[]): AuthoredRequest[] =>
-  list.map((s, i) => ({
-    ...s,
-    thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
-  }));
 
 export const WW_THREADS: readonly ThreadDef[] = [
   {

@@ -16,6 +16,7 @@ import {
 } from './creatureKit';
 import { sizeOf } from './creatureSizes';
 import { Img, type Tones4 } from './img';
+import { WOOD, WATER, METAL, ROSE } from './tones';
 
 /**
  * The parametric creature shapes every region draws its roster from (POW-M4-05): four legged
@@ -23,12 +24,7 @@ import { Img, type Tones4 } from './img';
  * in sixteenths of the canvas, so the same animal can be a 16 px hare or a 40 px stag. Light comes
  * from the top left and the outline is added to every frame afterwards.
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
-const METAL: Tones4 = [28, 29, 30, 31];
-const ROSE: Tones4 = [40, 41, 42, 43];
 const STRAW: Tones4 = [44, 45, 46, 47];
-const WATER: Tones4 = [12, 13, 14, 15];
 const FIRE: Tones4 = [20, 21, 22, 23];
 const MAW = 20;
 

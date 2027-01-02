@@ -1,11 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 = 30) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const cleared = (boss: string) => ({ flag: `cleared:boss.${boss}` });
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed, cleared } from '../../../people/needs';
 
 /** Sprat, Maren, Abel, Ruth, Dunstan, Orrin, Iona, Tibbet, Juno. Text only. */
 export const FRIENDS_B: readonly FriendDef[] = [
@@ -37,7 +31,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('evasion')],
+        if: [passed('evasion', 30)],
         line: 'Five clean slips. You did not even look surprised. I almost fell off the rope.',
       },
       {
@@ -110,7 +104,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('athletics')],
+        if: [passed('athletics', 30)],
         line: 'Ninety seconds, stone to tower. I timed you. I did not believe the watch.',
       },
       {
@@ -160,7 +154,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('deciphering')],
+        if: [passed('deciphering', 30)],
         line: 'Two old logs read through. Not many can. I wrote it in the margin of mine.',
       },
       {
@@ -210,7 +204,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('farming')],
+        if: [passed('farming', 30)],
         line: 'Three crops, and one of them Fine. That is more than most manage on the first lease.',
       },
       {
@@ -311,7 +305,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('bartering')],
+        if: [passed('bartering', 30)],
         line: 'Three better prices won across the counters. I only know because Iona complained.',
       },
       {
@@ -438,7 +432,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         line: 'You fixed the lock without a key. I would be annoyed if I were not so impressed.',
       },
       {
-        if: [passed('deciphering')],
+        if: [passed('deciphering', 30)],
         line: 'The old logs. I had a go at them once. I could only get the date. Well done.',
       },
     ],
@@ -485,7 +479,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('deciphering')],
+        if: [passed('deciphering', 30)],
         line: 'Abel mentioned you read the old logs. I would like to see the hand that taught you.',
       },
       {

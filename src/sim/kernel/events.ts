@@ -75,8 +75,6 @@ export type SimEvent =
         | 'bench';
     }
   | { type: 'techniqueUsed'; who: number; technique: string }
-  | { type: 'channelStarted'; who: number; technique: string; ticks: number }
-  | { type: 'channelCancelled'; who: number; technique: string }
   /** A song finished. Pays Performance XP. */
   | { type: 'perform'; who: number; technique: string }
   /** A creature that would have noticed a hidden unit did not. Pays Stealth XP. */
@@ -214,7 +212,6 @@ export type SimEvent =
   | { type: 'bossDrag'; id: number }
   | { type: 'basking'; id: number; step: 'down' | 'up' }
   | { type: 'tideStranded'; who: number; cause: 'tide' | 'swim' }
-  | { type: 'tideSplash'; x: number; y: number }
   | { type: 'swimSplash'; who: number; enter: boolean }
   | { type: 'boatBoarded'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; dock: string }
   | { type: 'boatLeft'; who: number; tier: 'skiff' | 'sloop' | 'cutter'; dock: string }
@@ -231,12 +228,10 @@ export type SimEvent =
   | { type: 'boatHold'; who: number; tier: 'skiff' | 'sloop' | 'cutter' }
   | { type: 'tideBell'; bell: 'harbor' | 'lampwick'; kind: 'low' | 'high' | 'warn' | 'flood' }
   | { type: 'lanternHung'; who: number; x: number; y: number; hung: number }
-  | { type: 'lanternTakenDown'; who: number; x: number; y: number }
   | { type: 'lanternRefused'; who: number; reason: 'trunk' | 'taken' | 'full' }
   | { type: 'snareSprung'; id: number; foe: number }
   | { type: 'loadoutSwapped'; who: number; active: number; locked: boolean }
   | { type: 'died'; id: number; team: 0 | 1 }
-  | { type: 'respawned'; id: number }
   | { type: 'echoDropped'; id: number; coin: number }
   | { type: 'echoLost'; id: number }
   | { type: 'echoRecovered'; id: number; coin: number }
@@ -409,14 +404,8 @@ export type SimEvent =
   | { type: 'roundWatched'; who: number; id: number; kind: string }
   | { type: 'railLever'; id: number; who: number; branch: boolean }
   | { type: 'gateClosed'; id: number }
-  /** A gust began to blow (POW-M8-06 part B2), and one carried a unit over a gap. */
-  | { type: 'gustBlew'; id: number; dir: number }
-  | { type: 'gustCarried'; id: number; who: number }
-  /** The Feeding Pool took a fish (`fish` is its item), and filled when all were in (POW-M8-06 part B2). */
+  /** The Feeding Pool took a fish, `fish` is its item (POW-M8-06 part B2). */
   | { type: 'poolFed'; id: number; who: number; fish: string; left: number }
-  | { type: 'poolFilled'; id: number; who: number }
-  /** A tilting deck settled on a new side: the low side is `to` (POW-M8-06 part B1). */
-  | { type: 'deckTilted'; id: number; to: 'port' | 'level' | 'starboard' }
   /** The avatar read a sign (`kind` is the sign's fixture kind). */
   | { type: 'signRead'; who: number; id: number; kind: string }
   /** The avatar climbed a ledge (the Bell Wall, the goat path). */
@@ -432,21 +421,6 @@ export type SimEvent =
   | { type: 'blockSolved'; id: number; block: number }
   | { type: 'switchChanged'; id: number; on: boolean }
   | { type: 'wallBroken'; id: number; kind: string }
-  /** A creature took a cart (POW-M8-08 part B1). */
-  | { type: 'cartRidden'; id: number }
-  /** A buffer threw a riding creature off, stunned. */
-  | { type: 'cartThrown'; id: number }
-  /** A firedamp pocket went off (POW-M8-08 part B1). */
-  | { type: 'firedampBlast'; id: number }
-  /** A burnt-out firedamp pocket has filled again. */
-  | { type: 'firedampRefilled'; id: number }
-  /** A molten flow crusted over (POW-M8-08 part B2a), by `tide` or a `valve`, and melting again. */
-  | { type: 'moltenQuenched'; id: number; by: 'tide' | 'valve' }
-  | { type: 'moltenMelted'; id: number }
-  /** The melt moved a unit off a flow to `to` (a tile) and burned it. */
-  | { type: 'moltenThrown'; id: number; who: number; to: { x: number; y: number } }
-  /** A creature of living gas took an Ember hit as fuel (POW-M8-08 part B1). */
-  | { type: 'gasFed'; id: number; amount: number }
   /** A rail charger crashed into a buffer (POW-M8-08 part B1). */
   | { type: 'cartCrash'; id: number }
   | { type: 'arenaStarted'; id: number; wave: number }
@@ -459,7 +433,6 @@ export type SimEvent =
   /** The dungeon's boss fell or was passed another way. */
   | { type: 'dungeonCleared'; who: number; dungeon: string }
   | { type: 'bossPhase'; id: number; boss: string; phase: number }
-  | { type: 'bossObjective'; id: number; boss: string; step: string }
   | { type: 'bossResolved'; id: number; boss: string; how: 'fight' | 'objective' }
   | { type: 'chestOpened'; id: number; who: number }
   /** A duel was taken, and how it ended: `player` won, `traveler` won, or a draw (M5-12). */
@@ -473,17 +446,10 @@ export type SimEvent =
   | { type: 'guildJoined'; guild: number }
   | { type: 'guildLeft'; guild: number }
   | { type: 'guildHallOpened'; id: number; who: number; hall: number }
-  | { type: 'guildStashMoved'; item: string; qty: number; dir: 'in' | 'out' }
-  | { type: 'guildContributed'; goal: string; qty: number }
   | { type: 'guildGoalDone'; goal: string; coin: number }
-  | { type: 'guildInvited'; slot: number; guild: number }
-  | { type: 'travelerSwitchedGuild'; slot: number; guild: number }
-  /** World events (M5-11): soon, started, ended; a raid setting out, its boss, its end; invasion waves and Renown; pay. */
+  /** World events (M5-11): soon, started; a raid's end; invasion waves and Renown; pay. */
   | { type: 'worldEventSoon'; kind: string; inMin: number }
   | { type: 'worldEventStarted'; kind: string; slot: number; site: string }
-  | { type: 'worldEventEnded'; kind: string; slot: number }
-  | { type: 'raidSetOut'; site: string; parties: number }
-  | { type: 'raidBossUp'; id: number; site: string }
   | { type: 'raidEnded'; site: string; won: boolean }
   | { type: 'invasionWave'; wave: number }
   | { type: 'invasionRenown'; amount: number }
@@ -503,18 +469,15 @@ export type SimEvent =
       slot: number;
       hour: number;
     }
-  | { type: 'marketCancelled'; id: number; item: string; qty: number }
   | { type: 'marketBought'; item: string; qty: number; coin: number; slot: number }
   | { type: 'priceMoved'; item: string; from: number; to: number }
   | { type: 'marketOpened'; id: number; who: number }
   /** A quay stall opened (stall counted north to south) and a good bought from it (C2e). */
   | { type: 'quayOpened'; id: number; who: number; stall: number }
   | { type: 'quayBought'; who: number; stall: number; item: string; qty: number; coin: number }
-  /** Buy orders (C2d): a Traveler order filled, a player order posted, bought into, cancelled, collected. */
+  /** Buy orders (C2d): a Traveler order filled, a player order bought into, collected. */
   | { type: 'orderFilled'; who: number; item: string; qty: number; coin: number; slot: number }
-  | { type: 'orderPosted'; id: number; item: string; qty: number; price: number }
   | { type: 'orderBought'; id: number; item: string; qty: number; coin: number }
-  | { type: 'orderCancelled'; id: number }
   | { type: 'orderCollected'; id: number }
   /** The player's shop (M6-11): a sale, a done command (license, rent, stock, ...), a refusal. */
   | {
@@ -544,7 +507,6 @@ export type SimEvent =
   | { type: 'lessonTaken'; who: number; npc: string; skill: string; price: number }
   | { type: 'helpGiven'; who: number; npc: string }
   | { type: 'partnerChanged'; who: number; npc: string; partner: boolean }
-  | { type: 'partnerRoutine'; npc: string; days: number }
   /** The homestead (M6-08): the deed was given, a structure built or raised, or a build was refused (`why` is a string key). */
   | { type: 'deedGiven'; who: number }
   | { type: 'homeBuilt'; who: number; id: number; kind: string; tier: number }
@@ -572,8 +534,7 @@ export type SimEvent =
   | { type: 'fairRace'; who: number; step: 'go' | 'corner' | 'done' | 'dropped'; n: number }
   | { type: 'fairBout'; who: number; n: number; result: string }
   | { type: 'fairOver'; who: number }
-  /** Performance (M6-10): a song began, was played through (percent on the beat), or fell apart. */
-  | { type: 'songStarted'; who: number; song: string }
+  /** Performance (M6-10): a song was played through (percent on the beat), or fell apart. */
   | { type: 'songPlayed'; who: number; song: string; pct: number; tip: number }
   | { type: 'songFailed'; who: number; song: string; pct: number }
   | { type: 'songEffect'; who: number; song: string; effect: string }
@@ -597,6 +558,8 @@ export type SimEvent =
   | { type: 'pitCheer'; slot: number; for: number }
   | { type: 'pitBoardOpened'; id: number; who: number }
   | { type: 'pitHonor'; tier: number }
+  /** A firedamp pocket went off (POW-M8-08 part B1). */
+  | { type: 'firedampBlast'; id: number }
   /** Farming (M6-02): a plot was worked, harvested, refused; the lease; the can; a giant. */
   | {
       type: 'farmed';
@@ -656,7 +619,6 @@ export type SimEvent =
   | { type: 'loreFound'; who: number; piece: string }
   /** Something that only has words to it was looked at (POW-M10-07). */
   | { type: 'lookedAt'; id: number; who: number; look: string }
-  | { type: 'keeperAnswered'; who: number; answer: 'keep' | 'rest' }
   /** A shape was put on, or with null taken off; `lost` says why, if it was not asked for (POW-M10-09). */
   | {
       type: 'formChanged';
@@ -671,8 +633,7 @@ export type SimEvent =
   | { type: 'storageOpened'; id: number; who: number }
   | { type: 'boardOpened'; id: number; who: number; board: string }
   | { type: 'storageMoved'; who: number; item: string; qty: number; dir: 'in' | 'out' }
-  /** A Tactics set saved, or refused whole with why (POW-M7-05). */
-  | { type: 'tacticsSaved'; who: number; rules: number }
+  /** A Tactics set refused whole, with why (POW-M7-05). */
   | { type: 'tacticsRefused'; who: number; why: string }
   /** Patrol (POW-M7-06): started in a zone, refused with the first requirement missing, or stopped. */
   | { type: 'patrolStarted'; who: number; zone: string }
@@ -718,7 +679,6 @@ export type SimEvent =
   | { type: 'foeHeard'; who: number; land: FarLand; dir: number; steps: number }
   | { type: 'foeTook'; who: number; land: FarLand; left: number }
   | { type: 'foeSettled'; who: number; land: FarLand; how: 'fight' | 'past'; first: boolean }
-  | { type: 'foeGone'; id: number }
   /** The avatar travelled between Waystones. */
   | { type: 'traveled'; who: number; region: string; from: string | null; to: string }
   /** A crossing into another region was touched, or a trip to a stone there begun (POW-M8-10 part A). */
@@ -882,7 +842,6 @@ export type SimEvent =
   | { type: 'partyJoined'; slot: number; activity: string }
   | { type: 'partyAnswered'; slot: number; activity: string }
   | { type: 'partyLeft'; slot: number; why: 'session' | 'player' | 'full' }
-  | { type: 'partyPosted'; activity: string }
   | { type: 'partyWarned'; slot: number }
   | { type: 'partyBrb'; slot: number }
   | { type: 'partyDowned'; slot: number }
@@ -902,13 +861,7 @@ export type SimEvent =
       rare: boolean;
     }
   /** The player said something with a chip (M5-06). `slot` is who they said it to. */
-  | { type: 'playerSpoke'; channel: 'local' | 'whisper'; slot: number; text: string }
-  /** A friendship changed (M5-06): a request was sent or declined, a friend added or removed. */
-  | {
-      type: 'friendChanged';
-      slot: number;
-      change: 'requested' | 'added' | 'declined' | 'removed';
-    };
+  | { type: 'playerSpoke'; channel: 'local' | 'whisper'; slot: number; text: string };
 
 /** One thing the Travelers did while the player was away. */
 export type TravelerAway =

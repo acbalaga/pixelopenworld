@@ -1,5 +1,6 @@
 import { site } from './parts';
 import type { FixtureDef } from '../world/fixtures';
+import { all } from './sites';
 
 /**
  * Places the Glass Desert's requests and quest lines send people to (POW-M9-07 part B). Region tiles.
@@ -43,9 +44,6 @@ export const GD_CITY_STONES = [
   'fixture.gd_city_stone_5',
   'fixture.gd_city_stone_6',
 ] as const;
-
-const all = (kind: string, spots: readonly (readonly [number, number])[]) =>
-  spots.map(([x, y]) => ({ kind, x, y }));
 
 export const GD_REQUEST_SITES: readonly { kind: string; x: number; y: number }[] = [
   // Bare poles along the Drover's Line (r3). Five of the six will do.

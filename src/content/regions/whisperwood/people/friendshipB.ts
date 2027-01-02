@@ -1,8 +1,7 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
+import { skill, cleared } from '../../../people/needs';
 
 const passed = (skill: string) => ({ trial: `trial.${skill}.30`, is: 'passed' as const });
-const cleared = (boss: string) => ({ flag: `cleared:boss.${boss}` });
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
 
 /** Liss, Kestrel, Tansy, Osric, Edwy, Wynn, Fidget, Hale, Mother Agaric. Text only. */
 export const FRIENDS_B: readonly FriendDef[] = [

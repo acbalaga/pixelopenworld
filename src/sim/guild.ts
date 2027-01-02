@@ -210,7 +210,6 @@ export function moveStash(
   if (moved === 0) return false;
   if (left === 0) from[slot] = null;
   else stack.qty = left;
-  emit(state.events, { type: 'guildStashMoved', item: stack.item, qty: moved, dir });
   return true;
 }
 
@@ -229,7 +228,6 @@ export function contribute(state: SimState, who: EntityId, i: number): number {
     return 0;
   }
   state.guild.progress[i] = goal.progress + n;
-  emit(state.events, { type: 'guildContributed', goal: goal.def.id, qty: n });
   return n;
 }
 
@@ -277,7 +275,6 @@ function nightPost(state: SimState, goals: readonly GoalDef[]): void {
     if (!inv || countItem(inv, def.thing) < 1 || !atPlace(state, who, door)) continue;
     if (watcherOf(state, who) !== null || !removeItem(inv, def.thing, 1)) continue;
     g.progress[i] = left + 1;
-    emit(state.events, { type: 'guildContributed', goal: def.id, qty: 1 });
     return;
   }
 }

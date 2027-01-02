@@ -300,7 +300,6 @@ function raidTick(state: SimState, ev: ActiveEvent, minute: number): void {
       emit(state.events, { type: 'raidMustered', site: ev.site!, muster: raid.muster });
     }
     sendRaiders(state, ev, ev.site!, 'fight');
-    emit(state.events, { type: 'raidSetOut', site: ev.site!, parties: ev.parties?.length ?? 0 });
   }
   // The boss is made real when the player comes near, once.
   if (ev.boss === undefined && !ev.won && nearPlayer(state, at, RAID.nearPx)) {
@@ -316,7 +315,6 @@ function raidTick(state: SimState, ev: ActiveEvent, minute: number): void {
     ai.ev = 'raid';
     ev.boss = id;
     ev.bossHp = pools.hpMax;
-    emit(state.events, { type: 'raidBossUp', id, site: ev.site! });
   }
   if (ev.boss !== undefined && !ev.won) {
     const me = findAvatar(state);
@@ -472,7 +470,6 @@ function end(state: SimState, ev: ActiveEvent): void {
           crowd.doing[s] = null;
       }
   }
-  emit(state.events, { type: 'worldEventEnded', kind: ev.kind, slot: ev.slot });
 }
 
 /**

@@ -1,10 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 | 75 = 75) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed } from '../../../people/needs';
 
 /** Oriel, Idris, Marlo, Joss, Sabeth, Amara, Cyprian. Text only. */
 export const FRIENDS_A: readonly FriendDef[] = [
@@ -35,7 +30,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('survival')],
+        if: [passed('survival', 75)],
         line: 'Somebody told me you sat out a night on the White, up north. I would have you on a wagon tomorrow.',
       },
       {
@@ -90,7 +85,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
         line: 'You read the third line before I did. I pretended that I was looking at a bird.',
       },
       {
-        if: [passed('cartography')],
+        if: [passed('cartography', 75)],
         line: 'A thousand blocks of map! And did you read any of it on the way past? You did. Good.',
       },
     ],
@@ -136,7 +131,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('cooking')],
+        if: [passed('cooking', 75)],
         line: 'I served your recipe on Tuesday. I had to hide in the flour. They wanted to carry me round the fire.',
       },
       {
@@ -186,7 +181,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('woodworking')],
+        if: [passed('woodworking', 75)],
         line: 'I showed your bow to a man at South Well, and told him I had made it. I felt bad. I told him the truth on the way back.',
       },
       {
@@ -236,7 +231,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('tailoring')],
+        if: [passed('tailoring', 75)],
         line: 'Somebody asked me where I bought my robe. I said that I had a friend. It was a good thing to say.',
       },
       {
@@ -287,7 +282,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('farming')],
+        if: [passed('farming', 75)],
         line: 'I told the beans about your eight crops. They have been standing up straighter since.',
       },
       {

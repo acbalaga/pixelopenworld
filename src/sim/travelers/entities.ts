@@ -43,6 +43,7 @@ import { findPath, openLine, type Tile } from './path';
 import type { TravelerIdentity } from './types';
 import { bendAt, pointOn, tripBetween, type Way } from './ways';
 import { hash01 } from './dice';
+import { cardinal } from '../heading';
 
 /**
  * Travelers near the player are real entities (POW-M5-04, tech/01 levels of detail). A Traveler
@@ -515,9 +516,6 @@ export function promoteSystem(state: SimState, crowd: Crowd): void {
 }
 
 // ---- Behavior ----
-
-const cardinal = (dx: number, dy: number, keep: 0 | 2 | 4 | 6): 0 | 2 | 4 | 6 =>
-  dx === 0 && dy === 0 ? keep : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 6) : dy > 0 ? 4 : 0;
 
 /** The nearest live creature within `range` px of a point, or null. */
 function nearestFoe(state: SimState, x: number, y: number, range: number): EntityId | null {

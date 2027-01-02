@@ -1,6 +1,7 @@
 import { ring, disc, box, line as seg } from './draw';
 import type { SpriteDef } from '../types';
 import { Img, outlined, rng, shadedEllipse, type Tones4, toSprite } from './img';
+import { WOOD, LEAF, WATER, STONE, FLAME, VIOLET, METAL, ROSE, GOLD } from './tones';
 
 /*
  * The working parts of the Crown's dungeons (POW-M9-08 part B): floors on chains and the winches that move
@@ -12,15 +13,6 @@ const GROUP = 'region-8' as const;
 const DARK = 0;
 const SOOT = 1;
 const PALE = 3;
-const WOOD: Tones4 = [4, 5, 6, 7];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const VIOLET: Tones4 = [24, 25, 26, 27];
-const METAL: Tones4 = [28, 29, 30, 31];
-const ROSE: Tones4 = [40, 41, 42, 43];
-const GOLD: Tones4 = [44, 45, 46, 47];
 const MARBLE: Tones4 = [17, 18, 19, PALE];
 const COAL: Tones4 = [DARK, SOOT, 2, 16];
 const SAND: Tones4 = [34, 35, 7, 39];

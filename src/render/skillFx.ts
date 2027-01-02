@@ -20,6 +20,7 @@ import { attackTiming } from '../sim/combat/timing';
 import type { SimEvent } from '../sim/kernel/events';
 import type { SimState } from '../sim/state';
 import { Layer, type LayerId, type Renderer } from './renderer';
+import { rnd } from './noise';
 
 /**
  * Draws spells and skills as they go off (POW-M9-21): the parts of `content/combat/skillFx.ts`, set
@@ -61,10 +62,6 @@ interface Live extends Shape {
 }
 
 const TAU = Math.PI * 2;
-const rnd = (i: number, k = 0): number => {
-  const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 /** The `i`th of `n` points spread evenly over a disc. */
 const spread = (i: number, n: number, r: number): [number, number] => {
   const d = Math.sqrt((i + 0.5) / n) * r;

@@ -14,6 +14,7 @@ import type { SimState } from '../state';
 import { partNow } from '../evening';
 import { dialAt } from '../slots';
 import { tapOpen } from '../taps';
+import { inBox as within } from './box';
 
 const TILE = 16;
 
@@ -27,9 +28,6 @@ function rectOf(state: SimState, id: EntityId): [number, number, number, number]
   const y0 = p.y / SUBPX - TILE;
   return [x0, y0, x0 + m.w * TILE, y0 + m.h * TILE];
 }
-
-const within = (r: [number, number, number, number], x: number, y: number): boolean =>
-  x >= r[0] && x < r[2] && y >= r[1] && y < r[3];
 
 function stopped(state: SimState, kind: string | undefined, flag: string | undefined): boolean {
   if (kind)

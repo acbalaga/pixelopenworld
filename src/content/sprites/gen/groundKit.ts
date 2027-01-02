@@ -1,4 +1,5 @@
 import { Img, type Tones4 } from './img';
+import { WOOD, WATER } from './tones';
 
 /**
  * Shared pieces for ground, water, roofs, windows and doors. Ground stays quiet: one flat tone with
@@ -7,8 +8,6 @@ import { Img, type Tones4 } from './img';
  */
 
 const FOLIAGE: Tones4 = [8, 9, 10, 11];
-const WOOD: Tones4 = [4, 5, 6, 7];
-const WATER: Tones4 = [12, 13, 14, 15];
 
 export function fill(c: number): Img {
   const im = new Img(16, 16);

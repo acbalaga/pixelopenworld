@@ -318,7 +318,6 @@ export function fireTechnique(
     // A song's own effect (courage) starts with it, and ends if it is cut short. Rally gives it to
     // those near as it starts.
     for (const e of tech.effects ?? []) if (e.kind === 'selfStatus') applyEffect(state, who, e);
-    emit(state.events, { type: 'channelStarted', who, technique: tech.id, ticks: channel });
     return;
   }
   for (const e of tech.effects ?? []) if (e.kind !== 'vault') applyEffect(state, who, e);
@@ -343,7 +342,6 @@ export function channelSystem(state: SimState): void {
       state.entities.comps.channel[who] = null;
       for (const e of tech.effects ?? [])
         if (e.kind === 'selfStatus') clearStatus(state, who, e.status);
-      emit(state.events, { type: 'channelCancelled', who, technique: tech.id });
       continue;
     }
     if (state.tick < ch.until) continue;

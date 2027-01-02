@@ -10,6 +10,7 @@ import { SALTREACH_TRIALS } from '../../skills/saltreachTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { FRIEND_LIST } from './people/friendship';
 import { SPOKEN } from './people/spoken';
+import { doll } from '../../dolls/townsfolk';
 
 /**
  * Saltreach's people as NPCs (POW-M8-06 part C1, regions/03-saltreach section 9): how each looks,
@@ -17,29 +18,6 @@ import { SPOKEN } from './people/spoken';
  * and Threads come with part C2. Text is in `STRINGS` below. No em dashes; nothing here explains the
  * hidden layer.
  */
-
-const doll = (
-  body: DollSpec['body'],
-  skin: DollSpec['skin'],
-  hair: DollSpec['hair'],
-  hairColor: DollSpec['hairColor'],
-  top: DollSpec['top'],
-  topColor: DollSpec['topColor'],
-  bottom: DollSpec['bottom'],
-  bottomColor: DollSpec['bottomColor'],
-  mainHand: DollSpec['mainHand'] = 'none',
-): DollSpec => ({
-  body,
-  skin,
-  hair,
-  hairColor,
-  top,
-  topColor,
-  bottom,
-  bottomColor,
-  mainHand,
-  offHand: 'none',
-});
 
 /** id, name, look. The order is the region index's: it is load-bearing for Traveler handles. */
 const LOOKS: readonly [string, string, DollSpec][] = [

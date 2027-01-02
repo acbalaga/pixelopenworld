@@ -1,22 +1,5 @@
 import type { ChatTemplate } from '../types';
-
-/** Greetings, farewells, away lines, jokes and complaints: the talk of people with time on their hands. */
-const T = (
-  id: string,
-  category: ChatTemplate['category'],
-  trigger: ChatTemplate['trigger'],
-  text: string[],
-  extra: Partial<ChatTemplate> = {},
-): ChatTemplate => ({
-  id,
-  category,
-  channel: 'world',
-  trigger,
-  text,
-  weight: 3,
-  cooldownMin: 30,
-  ...extra,
-});
+import { T } from './make';
 
 export const SOCIAL: readonly ChatTemplate[] = [
   // Greetings, on logging in.

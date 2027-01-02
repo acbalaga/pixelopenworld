@@ -3,6 +3,7 @@ import { regionSprite } from './creatures';
 import { birdMaker, crabMaker, figureMaker, leechMaker, quadMaker } from './creatureShapes';
 import { Img, shadedEllipse, type Tones4 } from './img';
 import type { Maker, Pose } from './creatures';
+import { LEAF, FLAME } from './tones';
 
 /**
  * What lives under the world (POW-M9-09), in the `region-9` atlas: the shared shapes in soot, root, lamplight
@@ -12,14 +13,12 @@ import type { Maker, Pose } from './creatures';
 const SOOT: Tones4 = [0, 1, 2, 16];
 const DUST: Tones4 = [16, 17, 18, 19];
 const ROOT: Tones4 = [4, 5, 6, 7];
-const LEAF: Tones4 = [8, 9, 10, 11];
 const LAMP: Tones4 = [45, 46, 47, 3];
 const WAX: Tones4 = [18, 19, 3, 3];
 const GLASS: Tones4 = [14, 15, 31, 3];
 const DEEP: Tones4 = [0, 12, 13, 14];
 const COAT: Tones4 = [24, 25, 26, 27];
 const PORTER: Tones4 = [40, 41, 42, 43];
-const FLAME: Tones4 = [20, 21, 22, 23];
 const IRON: Tones4 = [28, 29, 30, 31];
 const BLACK: Tones4 = [0, 16, 28, 29];
 const BRASS: Tones4 = [44, 45, 46, 47];

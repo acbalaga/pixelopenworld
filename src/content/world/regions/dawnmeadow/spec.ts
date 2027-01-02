@@ -22,6 +22,7 @@ import { WAYSTONES } from '../../waystones';
 import type { District, Placement, RegionSpec } from '../types';
 import { tidyCliffs } from '../tidy';
 import { CHUNKS, ZONE_OF } from './zones';
+import { at } from '../placing';
 
 /*
  * Dawnmeadow (POW-M4-04, regions/01-dawnmeadow). 12 x 12 chunks. This file is authoritative for
@@ -107,8 +108,6 @@ const districts: District[] = TOWN_PARTS.map((p) => ({
 
 /** Stamps at their top left corner. */
 const stamp = (id: string, x: number, y: number): Placement => ({ kind: id, stamp: id, x, y });
-/** One object on one tile. */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 const placements: Placement[] = [
   // The ways to the other regions (POW-M8-10 part A).

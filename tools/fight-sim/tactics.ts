@@ -13,6 +13,7 @@ import type { TacticRule } from '../../src/sim/automationState';
 import { BUILDS, type Build } from './builds';
 import { fight, type FightResult } from './harness';
 import { PAR_TIER, ROLES, STEP_OF, TARGETS } from './targets';
+import { median, f1 } from './stats';
 
 /** How much worse Tactics must fight than the script, and how rarely it may fall. */
 export const TACTICS_MARGINS = { ttkLongerPct: 10, damageMorePct: 20, maxFallPct: 2 } as const;
@@ -35,16 +36,9 @@ interface Row {
   script: FightResult[];
   tactics: FightResult[];
 }
-
-const median = (xs: number[]): number | null => {
-  if (xs.length === 0) return null;
-  const a = [...xs].sort((x, y) => x - y);
-  return a[Math.floor(a.length / 2)] as number;
-};
 const won = (rs: FightResult[]): number[] =>
   rs.filter((r) => r.ttk !== null).map((r) => r.ttk as number);
 const sum = (xs: number[]): number => xs.reduce((a, b) => a + b, 0);
-const f1 = (n: number | null): string => (n === null ? 'never' : n.toFixed(1));
 
 export function runTactics(seeds: number, out: string, check: boolean, write: boolean): void {
   const rank = SKILLS_BALANCE.challenge.parRank[1] as number;

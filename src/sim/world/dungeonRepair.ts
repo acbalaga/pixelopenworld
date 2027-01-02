@@ -17,13 +17,14 @@ import { builtDungeonsOf } from '../../content/world/dungeons/loaded';
 import { FIXTURES, type FixtureDef } from '../../content/world/fixtures';
 import { countItem } from '../items';
 import { destroy, getComp, query, type EntityId } from '../kernel/entities';
-import { SUBPX, px, type Vec } from '../kernel/fixed';
+import { px, type Vec } from '../kernel/fixed';
 import { currentRegion } from '../region';
 import { arriveAt } from '../doorstep';
 import type { Fixture, SimState } from '../state';
 import { chunkKeyOfTile, objectKey, pristine, tileOf, type ObjectDelta } from './deltas';
 import { CHUNK_TILES } from './chunk';
 import { dematerialize } from './stream';
+import { footTile } from './foot';
 
 const TILE = 16;
 type Built = ReturnType<typeof builtDungeonsOf>[number];
@@ -114,11 +115,6 @@ function addDungeon(out: Layout, d: Built): void {
 
 const roomAtTile = (l: Layout, tx: number, ty: number): Room | undefined =>
   l.rooms.find((r) => tx >= r.x0 && tx < r.x1 && ty >= r.y0 && ty < r.y1);
-
-const feetTile = (p: Vec): { tx: number; ty: number } => ({
-  tx: Math.floor(p.x / SUBPX / TILE),
-  ty: Math.floor((p.y / SUBPX - 1) / TILE),
-});
 
 /** True for a piece whose open state is something the player did, and that stays done. */
 function lasting(def: FixtureDef | undefined): boolean {
@@ -267,7 +263,7 @@ function restNode(
 /** Whoever and whatever is in a redrawn room goes to its way in. */
 function moveOut(state: SimState, l: Layout, stale: ReadonlySet<string>): void {
   const inOld = (p: Vec): Room | undefined => {
-    const { tx, ty } = feetTile(p);
+    const { tx, ty } = footTile(p);
     const room = roomAtTile(l, tx, ty);
     if (!room) return undefined;
     return stale.has(chunkKeyOfTile(tx, ty)) || state.world?.solidAt(tx, ty) === 1
@@ -289,7 +285,7 @@ function moveOut(state: SimState, l: Layout, stale: ReadonlySet<string>): void {
   // A rest point someone wakes at may have moved too.
   for (const id of query(state.entities, 'avatar')) {
     const a = getComp(state.entities, id, 'avatar')!;
-    const { tx, ty } = feetTile(a.respawn);
+    const { tx, ty } = footTile(a.respawn);
     const room = roomAtTile(l, tx, ty);
     if (!room) continue;
     const rests = l.places.get(`${room.dungeon} fixture.rest_point`) ?? [];

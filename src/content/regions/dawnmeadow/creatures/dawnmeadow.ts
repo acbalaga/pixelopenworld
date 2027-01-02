@@ -1,5 +1,6 @@
-import { drop } from '../../../creatures/make';
-import type { CreatureDef, DropDef } from '../../../creatures/types';
+import { drop, coin } from '../../../creatures/make';
+import type { CreatureDef } from '../../../creatures/types';
+export { coin };
 
 /**
  * Dawnmeadow's tier 1 roster (POW-M4-05, regions/01-dawnmeadow section 3): 16 new creatures and a
@@ -9,9 +10,6 @@ import type { CreatureDef, DropDef } from '../../../creatures/types';
  * Every attack names its telegraph in `content/combat/attacks`; the validator holds each to the
  * tier minimum. Temperament decides who starts a fight (design/04, D20).
  */
-
-export const coin = (chance: number, min: number, max = min): DropDef =>
-  drop('item.coin', chance, min, max);
 
 /** What every entry shares unless it says otherwise. */
 const base = {

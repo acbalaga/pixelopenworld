@@ -1,4 +1,3 @@
-import { CREATURES } from './content';
 import { ITEMS } from '../../src/content/items';
 import { JsonCodec } from '../../src/save/codec';
 import { SaveManager, type LoadResult } from '../../src/save/manager';
@@ -300,4 +299,3 @@ export const MOSSLING = 'creature.mossling';
 export const BOAR = 'creature.bramble_boar';
 export const BOSS = 'creature.old_bramblehide';
 export const SPITBLOOM = 'creature.spitbloom';
-export const KINDS = Object.keys(CREATURES);

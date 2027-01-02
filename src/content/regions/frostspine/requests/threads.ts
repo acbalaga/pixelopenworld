@@ -2,6 +2,7 @@ import { FS_REQUEST_FLAGS, FS_SITES } from '../../../pois/frostspineRequestSites
 import type { AuthoredRequest } from '../../../requests/authored';
 import type { ThreadDef } from '../../../requests/types';
 import { bout, deliver, flag, KNOWN_HIGHHEARTH, use } from './shared';
+import { stagesFrom } from '../../../requests/parts';
 
 /**
  * Frostspine's quest lines (POW-M9-05 part B, regions/06-frostspine section 10): longer jobs of about
@@ -12,14 +13,6 @@ import { bout, deliver, flag, KNOWN_HIGHHEARTH, use } from './shared';
  *
  * Voice: plain, dry, no lore. No em dashes. Titles are at most 24 characters.
  */
-
-type Stage = Omit<AuthoredRequest, 'thread' | 'giver'>;
-const stages = (thread: string, giver: string, list: Stage[]): AuthoredRequest[] =>
-  list.map((s, i) => ({
-    ...s,
-    giver,
-    thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
-  }));
 
 const SECOND = 30;
 
@@ -67,7 +60,7 @@ export const FS_THREADS: readonly ThreadDef[] = [
 ];
 
 export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
-  ...stages('thread.new_flame', 'npc.ursel', [
+  ...stagesFrom('thread.new_flame', 'npc.ursel', [
     {
       key: 'flame_coal',
       row: 't1',
@@ -139,7 +132,7 @@ export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.first_up', 'npc.sunniva', [
+  ...stagesFrom('thread.first_up', 'npc.sunniva', [
     {
       key: 'up_foot',
       row: 't2',
@@ -215,7 +208,7 @@ export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.nine_bells', 'npc.bram', [
+  ...stagesFrom('thread.nine_bells', 'npc.bram', [
     {
       key: 'bells_first_three',
       row: 't3',
@@ -295,7 +288,7 @@ export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.names_under_snow', 'npc.nils', [
+  ...stagesFrom('thread.names_under_snow', 'npc.nils', [
     {
       key: 'names_doors',
       row: 't4',
@@ -373,7 +366,7 @@ export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.winter_road', 'npc.eirik', [
+  ...stagesFrom('thread.winter_road', 'npc.eirik', [
     {
       key: 'road_south',
       row: 't5',

@@ -15,7 +15,6 @@ import { TECHNIQUES } from '../../content/combat/techniques';
 import { FIXTURES } from '../../content/world/fixtures';
 import { len } from '../combat/geometry';
 import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
-import { emit } from '../kernel/events';
 import { SUBPX, px } from '../kernel/fixed';
 import { applyStatus, clearStatus, drain } from '../statuses';
 import { hasStatus } from '../mods';
@@ -56,14 +55,13 @@ function flows(state: SimState): Flow[] {
 }
 
 /** Crusts a flow over for `crustTicks`: it no longer blocks. A crust already there is renewed. */
-export function quench(state: SimState, id: EntityId, by: 'tide' | 'valve'): void {
+export function quench(state: SimState, id: EntityId): void {
   const f = getComp(state.entities, id, 'fixture');
   if (!f) return;
   f.open = true;
   f.until = state.worldTick + B.crustTicks;
   const body = getComp(state.entities, id, 'body');
   if (body) body.solid = false;
-  emit(state.events, { type: 'moltenQuenched', id, by });
 }
 
 /** Living units with a body, as ids. */
@@ -114,13 +112,11 @@ function melt(
     if (pools && getComp(state.entities, u, 'avatar'))
       drain(state, u, Math.min(B.meltBurn, pools.hp - 1), flow.id, 'hazard');
     thrown.add(u);
-    emit(state.events, { type: 'moltenThrown', id: flow.id, who: u, to: to ?? t });
   }
   f.open = false;
   delete f.until;
   const body = getComp(state.entities, flow.id, 'body');
   if (body) body.solid = true;
-  emit(state.events, { type: 'moltenMelted', id: flow.id });
 }
 
 /**
@@ -173,7 +169,7 @@ export function moltenSystem(state: SimState): void {
     const mine = all.filter((w) => w.valve === f.kind);
     if (mine.length === 0) continue;
     for (const w of mine) {
-      quench(state, w.id, 'valve');
+      quench(state, w.id);
       w.crusted = true;
     }
     valves.add(id);
@@ -190,7 +186,7 @@ export function moltenSystem(state: SimState): void {
     const c = { x: p.x / SUBPX, y: p.y / SUBPX - TILE / 2 };
     for (const w of all)
       if (len({ x: w.at.x - c.x, y: w.at.y - c.y }) <= B.tideReach) {
-        quench(state, w.id, 'tide');
+        quench(state, w.id);
         w.crusted = true;
       }
   }

@@ -1,16 +1,13 @@
 import type { SpriteDef } from '../types';
 import { fill, windowIn } from './groundKit';
 import { Img, outlined, rng, shadedEllipse, speckle, toSprite, type Tones4 } from './img';
+import { WOOD, LEAF, WATER, STONE } from './tones';
 
 /**
  * House fronts above the ground floor (POW-M12-31). A front was one panel, stone footing and all,
  * laid again on every row. These are what the rows over the door look like: no footing, a band where
  * a floor ends, and shutters. `content/world/facades.ts` says which walls take them.
  */
-const WOOD: Tones4 = [4, 5, 6, 7];
-const STONE: Tones4 = [16, 17, 18, 19];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
 const ROOF: Tones4 = [20, 21, 22, 23];
 const ORIGIN_TILE = [8, 14] as const;
 

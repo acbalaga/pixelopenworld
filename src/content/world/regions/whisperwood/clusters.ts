@@ -1,4 +1,5 @@
 import type { Placement } from '../types';
+import { at } from '../placing';
 
 /**
  * Node clusters (POW-M8-03C3, regions/02-whisperwood section 12): three gathering nodes of two
@@ -7,7 +8,6 @@ import type { Placement } from '../types';
  * discoverable. Generated once from the baked map (open tiles, a free ring round each node) and
  * kept as data, so the map does not shift if a fill generator changes.
  */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 export const WHISPERWOOD_CLUSTERS: readonly Placement[] = [
   at('node.flax_patch', 50, 44),

@@ -1,10 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 = 30) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed } from '../../../people/needs';
 
 /** Greta, Dirk, Brannoc, Ada, Gunnhild, Bjarte, Teodor, Hask, Cass, Vintor. Text only. */
 export const FRIENDS_A: readonly FriendDef[] = [
@@ -36,7 +31,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('mining')],
+        if: [passed('mining', 30)],
         line: 'Dirk says you came up with more than you went down with. Good. The town eats on ore.',
       },
       {
@@ -87,7 +82,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('delving')],
+        if: [passed('delving', 30)],
         line: 'Nan says you touched the bottom of the second shaft in the dark. She does not say that about many.',
       },
       {
@@ -137,7 +132,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('smithing')],
+        if: [passed('smithing', 30)],
         line: 'You made that cobalt pick yourself. I checked the hammer marks. Good marks.',
       },
       {
@@ -187,7 +182,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('tinkering')],
+        if: [passed('tinkering', 30)],
         line: 'Your guarded lamp is on the Union shelf now. As an example. Of the right way.',
       },
       {
@@ -237,7 +232,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('heavy_arms')],
+        if: [passed('heavy_arms', 30)],
         line: 'Three golems, a maul and nothing else. Teodor still does not believe it. I do.',
       },
       {
@@ -287,7 +282,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('shieldcraft')],
+        if: [passed('shieldcraft', 30)],
         line: "Five blows, one fight, and you did not move a step. That is a shieldwarden's answer.",
       },
       {
@@ -338,7 +333,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('blades')],
+        if: [passed('blades', 30)],
         line: 'Three fell wolves and not a scratch. The yard has been quieter since. They are thinking.',
       },
       {
@@ -388,7 +383,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('stone')],
+        if: [passed('stone', 30)],
         line: 'Four beetles with stone alone. The cut talked about it all day. In its way.',
       },
       {
@@ -438,7 +433,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('ember')],
+        if: [passed('ember', 30)],
         line: 'Four snakes, ember and nothing else. You keep the fire where you point it now.',
       },
       {
@@ -488,7 +483,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('enchanting')],
+        if: [passed('enchanting', 30)],
         line: 'Your second ward is holding. I checked it while you were not looking. Forgive me.',
       },
       {
