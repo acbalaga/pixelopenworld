@@ -31,7 +31,7 @@ Day, dusk, night, and weather are done by palette-level color grading at render 
 
 ### Storybook shading (D38, POW-M12-07A)
 
-The owner chose this look on 2026-12-22 from a set of mockups. It is a pass over the finished art, not a redraw, so it runs after the sprite refinement and redraw in POW-M12-07. The code is `src/content/sprites/storybook.ts` and `tools/bake-assets/shade.ts` for sprites, and `src/content/sprites/gen/groundShade.ts` for the ground.
+The owner chose this look on 2026-12-22 from a set of mockups. It is a pass over the finished art, not a redraw, so it runs after the sprite refinement and redraw in POW-M12-07. The code is `src/content/sprites/storybook.ts` and `tools/bake-assets/shade.ts` for sprites, and `src/render/groundPaint.ts` for the ground, which rounds the edges between terrains as a chunk is painted (POW-M12-31).
 
 Reference pictures, built from the baked atlases at commit e494f75 (the same Whisperwood edge, phone portrait, today's HUD positions):
 
@@ -92,7 +92,7 @@ Humanoids (the player, Travelers, NPCs) are composed from layers so that hundred
 Hand-authoring every variation does not scale. Use code to multiply good hand-made bases:
 
 - **Palette swaps** for creature variants and gear tiers.
-- **Autotiling.** Terrain transitions (grass to dirt, land to water, cliff edges) are generated from a small set of authored edge pieces using a 47-tile blob set.
+- **Autotiling.** Terrain transitions (grass to dirt, land to water, cliff edges) are generated from a small set of authored edge pieces using a 47-tile blob set. Since POW-M12-31 the sets are used only for water that moves over the map (the tide, the mire); every other edge is worked out px by px when a chunk is painted.
 - **Scatter and variation.** Grass, flowers, pebbles, and tree variants come from parameterized generators with a seed.
 - **Item icons** from shape templates plus material swaps (a sword template times 8 metals).
 

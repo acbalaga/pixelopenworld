@@ -15,15 +15,13 @@ import {
   line,
   type Ramp,
 } from './iconKit';
+import { axe, cap, hammer, hood, ring, skirt, spear } from './gearShapes';
 import {
-  axe,
   bowIcon,
   chunkOre,
   cloth,
   fiber,
-  hammer,
   helm,
-  hood,
   ingot,
   log,
   mail,
@@ -32,8 +30,6 @@ import {
   plank,
   rod,
   sickle,
-  skirt,
-  spear,
   swordGuarded,
   trousers,
   tunic,
@@ -403,7 +399,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     im.rect(9, 2, 10, 4, STONE[1]);
     im.rect(6, 2, 7, 5, WIRE[2]);
   }),
-  spear('spear_skysteel', CROWN, SKYSTEEL),
+  spear('spear_skysteel', CROWN, SKYSTEEL, GOLD[2], 'broad'),
   icon('pike_banner', (im) => {
     line(im, 1, 11, 9, 1, CROWN[1]);
     line(im, 2, 11, 9, 2, CROWN[2]);
@@ -477,10 +473,10 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
   tunic('robe_skycloth', SKY),
   skirt('skirt_skycloth', SKY),
   // Light leather.
-  hood('cap_viper', VIPER),
+  cap('cap_viper', VIPER),
   tunic('jerkin_viper', VIPER, false),
   trousers('chaps_viper', VIPER),
-  hood('cap_storm', STORM),
+  cap('cap_storm', STORM),
   tunic('jerkin_storm', STORM, false),
   icon('chaps_storm', (im) => {
     im.rect(2, 1, 9, 2, STORM[3]);
@@ -501,14 +497,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
   mail('cuirass_skysteel', SKYSTEEL),
   trousers('greaves_skysteel', SKYSTEEL),
   // Accessories.
-  icon('ring_sunstone', (im) => {
-    disc(im, 6, 8, 3, STAR);
-    im.rect(5, 7, 7, 9, null);
-    im.rect(3, 1, 8, 4, OPAL[2]);
-    im.rect(4, 2, 7, 3, 47);
-    im.set(3, 1, 3);
-    im.rect(4, 5, 7, 5, GOLD[1]);
-  }),
+  ring('ring_sunstone', STAR, OPAL),
   icon('amulet_lapis', (im) => {
     line(im, 2, 0, 5, 4, ROSE[3]);
     line(im, 10, 0, 7, 4, ROSE[3]);
@@ -523,15 +512,7 @@ export const TIER78_ICONS: readonly SpriteDef[] = [
     im.rect(7, 7, 8, 11, SUN[1]);
     im.rect(9, 8, 10, 10, SUN[2]);
   }),
-  icon('ring_diamond', (im) => {
-    disc(im, 6, 8, 3, WIRE);
-    im.rect(5, 7, 7, 9, null);
-    im.rect(4, 0, 8, 1, 3);
-    im.rect(3, 2, 9, 2, 31);
-    im.rect(4, 3, 8, 3, 15);
-    im.rect(5, 4, 7, 4, 14);
-    im.rect(5, 1, 6, 1, 15);
-  }),
+  ring('ring_diamond', STONE, [13, 15, 31, 3]),
   icon('amulet_sapphire', (im) => {
     line(im, 1, 0, 5, 5, WIRE[2]);
     line(im, 10, 0, 7, 5, WIRE[2]);

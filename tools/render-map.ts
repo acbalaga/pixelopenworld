@@ -5,12 +5,16 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PNG } from 'pngjs';
+import { frontAt } from '../src/content/world/facades';
 import { GRASS_VARIANTS, TERRAINS, TILESET } from '../src/content/world/tileset';
-import { blobIndex } from '../src/shared/autotile';
+import type { Atlas } from '../src/render/atlas';
+import { GroundWindow } from '../src/render/groundEdge';
+import { GroundPainter } from '../src/render/groundPaint';
 import { CHUNK_TILES, decodeChunk, tileIndex, type Chunk } from '../src/sim/world/chunk';
 import { farChunk } from '../src/sim/world/far';
 import { TileWorld } from '../src/sim/world/world';
 import { readdirSync } from 'node:fs';
+import { PngPen } from './pngPen';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const baked = join(root, 'baked');
@@ -113,25 +117,58 @@ function tileSprite(id: string, tx: number, ty: number): void {
   );
 }
 
+/** The game's own ground painter, drawing into the PNG: the same rounded edges as on screen. */
+const pictures: { sprite: string; frame: string }[] = [];
+const numbers = new Map<string, number>();
+function picture(sprite: string, frame: string): number {
+  const key = `${sprite}/${frame}`;
+  let n = numbers.get(key);
+  if (n === undefined) {
+    n = pictures.push({ sprite, frame }) - 1;
+    numbers.set(key, n);
+  }
+  return n;
+}
 const info = new Map(TERRAINS.map((t) => [t.id, t]));
+function picturesOf(terrain: number, hash: number): readonly number[] {
+  const t = info.get(terrain);
+  const bases = t?.bases ?? GRASS_VARIANTS;
+  const under = picture(bases[hash % bases.length] as string, 'base');
+  return t?.overlay ? [under, picture(t.overlay.sprite, 'b46_0')] : [under];
+}
+const frameOf = (n: number): { x: number; y: number } => {
+  const p = pictures[n]!;
+  return manifest.sprites[p.sprite]!.frames[p.frame]!;
+};
+const painter = new GroundPainter(
+  {
+    image: (n: number) => atlases.get(manifest.sprites[pictures[n]!.sprite]!.group),
+    srcX: (n: number) => frameOf(n).x,
+    srcY: (n: number) => frameOf(n).y,
+  } as unknown as Atlas,
+  picturesOf,
+);
+const pen = new PngPen(out) as unknown as CanvasRenderingContext2D;
+const ground = new GroundWindow(cx0, cy0, Math.max(cx1 - cx0, cy1 - cy0), (tx, ty) =>
+  world.terrainAt(tx, ty),
+);
 for (let ty = cy0; ty < cy1; ty++) {
   for (let tx = cx0; tx < cx1; tx++) {
     const t = world.terrainAt(tx, ty);
     if (t === 0) continue;
     const hash = (Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 7;
-    const ti = info.get(t);
-    const bases = ti?.bases ?? GRASS_VARIANTS;
-    blit(bases[hash % bases.length] as string, 'base', (tx - cx0) * 16, (ty - cy0) * 16);
-    if (ti?.overlay) {
-      const idx = blobIndex(world.neighborMask(tx, ty, t));
-      blit(
-        ti.overlay.sprite,
-        `b${String(idx).padStart(2, '0')}_0`,
-        (tx - cx0) * 16,
-        (ty - cy0) * 16,
-      );
-    }
+    const [px, py] = [(tx - cx0) * 16, (ty - cy0) * 16];
+    for (const n of picturesOf(t, hash)) blit(pictures[n]!.sprite, pictures[n]!.frame, px, py);
+    painter.paint(pen, ground, tx - cx0, ty - cy0, { tx, ty, px, py, hash, phase: 0 }, t);
   }
+}
+const fronts = {
+  object: (tx: number, ty: number) => layerAt('object', tx, ty),
+  roofed: (tx: number, ty: number) => layerAt('overhead', tx, ty) !== 0,
+};
+function layerAt(layer: 'object' | 'overhead', tx: number, ty: number): number {
+  const c = world.chunk(Math.floor(tx / CHUNK_TILES), Math.floor(ty / CHUNK_TILES));
+  return c ? (c[layer][tileIndex(tx - c.cx * CHUNK_TILES, ty - c.cy * CHUNK_TILES)] as number) : 0;
 }
 const layers = ['detail', 'object', 'overhead'] as const;
 for (const layer of layers) {
@@ -140,7 +177,10 @@ for (const layer of layers) {
       const c = world.chunk(Math.floor(tx / CHUNK_TILES), Math.floor(ty / CHUNK_TILES));
       if (!c) continue;
       const v = c[layer][tileIndex(tx - c.cx * CHUNK_TILES, ty - c.cy * CHUNK_TILES)] as number;
-      if (v !== 0) tileSprite(TILESET[v - 1] as string, tx, ty);
+      if (v === 0) continue;
+      const front = layer === 'object' ? frontAt(fronts, tx, ty) : null;
+      if (front) blit(front[0], front[1], (tx - cx0) * 16, (ty - cy0) * 16);
+      else tileSprite(TILESET[v - 1] as string, tx, ty);
     }
   }
 }

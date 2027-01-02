@@ -9,6 +9,7 @@
 //   ?skip=1     go past the title
 //   ?fly=1      no collision, fast, no creatures, no saving
 //   ?auto=1     fly a fixed loop without input (for the frame-rate check)
+import { followVolumes } from '../platform/audio/volumes';
 import { cloudDabs, flameDabs, markDabs } from '../render/cloudArt';
 import { findCreature, findNpc, npcTable, hasPack } from '../content/registry';
 import { fixtureFrame, openingFrame } from '../render/fixtureFrame';
@@ -221,6 +222,7 @@ import { TEST_BUILD, testParams } from '../shared/build';
 import { findAvatar } from '../shared/summary';
 import { CombatFeedback } from '../render/feedback';
 import type { SkillFx } from '../render/skillFx';
+import { NameTags, TAG_LINE, keepOut, type NameTag } from '../render/nameTags';
 import { shotSprite } from '../render/shots';
 import { PanelCache } from '../ui/panel';
 import { drawCanvasButton, type ButtonKit } from '../ui/hud/canvasButton';
@@ -653,6 +655,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   const renderer = new Canvas2DRenderer(canvas);
   renderer.setAtlas(atlas);
   const camera = new Camera(worldW, worldH);
+  const nameTags = new NameTags();
   const chunkRenderer = new ChunkRenderer(atlas, world, m.tiles);
   chunkRenderer.beyondEdge = streamer.beyondEdge;
   // Lights that map tiles make (torches, lit windows) are indexed as chunks arrive (M4-09).
@@ -2378,8 +2381,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     return { x: Math.round(p.x * k + camera.x), y: Math.round(p.y * k + camera.y) };
   });
 
-  audio.setMuted('master', settings.get().muted);
-  settings.subscribe((st) => audio.setMuted('master', st.muted));
+  followVolumes(audio, settings);
   const feedback = new CombatFeedback({ hit: INK, crit: GOLD, hurt: HURT });
   /** The player has been told their bolts are weak, and has not had Focus to spare since. */
   let dimTold = false;
@@ -4243,6 +4245,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             });
             crowdViews.sort((a, b) => a.y - b.y || a.slot - b.slot);
           }
+          const labels: NameTag[] = [];
+          const overHead = new Map<number, number>();
           for (const tv of crowdViews) {
             const doll = travelerDoll(tv.slot, tv.look);
             const a = animOf(doll, tv.anim, tv.face);
@@ -4257,19 +4261,39 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
               physicalMmPerLogicalPx: vp.current.mmPerLogicalPx,
             });
             if (font.renderer !== 'pixel') continue;
-            const sx = wx - Math.round(camera.x + shake.x);
             const head = wy + tv.dy - Math.round(camera.y + shake.y) - atlas.originY(frame) - 2;
+            overHead.set(tv.slot, head);
+            if (names)
+              labels.push({
+                slot: tv.slot,
+                x: wx - Math.round(camera.x + shake.x),
+                y: head,
+                name: atlas.width(fonts.small.bake(tv.handle, INK, DARK)),
+                title: tv.title ? atlas.width(fonts.small.bake(tv.title, GREY, DARK)) : 0,
+              });
+          }
+          const placed = nameTags.place(
+            labels,
+            { x: apos.x / 256 - camera.x, y: apos.y / 256 - camera.y },
+            { w: renderer.width, h: renderer.height },
+            keepOut(vp.current.safe, vp.current.dpr / vp.current.scale),
+          );
+          for (const tv of crowdViews) {
+            const head = overHead.get(tv.slot);
+            if (head === undefined) continue;
+            const sx = Math.round(tv.x) - Math.round(camera.x + shake.x);
             // Baked labels: one draw each (the outline is part of the sprite), centered over the head.
-            let y = head - 9;
-            if (names) {
-              if (tv.title) {
+            let y = head - TAG_LINE;
+            const tag = placed.get(tv.slot);
+            if (tag) {
+              if (tag.title) {
                 const lh = fonts.small.bake(tv.title, GREY, DARK);
-                renderer.drawSprite(Layer.Hud, lh, sx - (atlas.width(lh) >> 1), y);
-                y -= 9;
+                renderer.drawSprite(Layer.Hud, lh, tag.x - (atlas.width(lh) >> 1), y);
+                y -= TAG_LINE;
               }
               const nh = fonts.small.bake(tv.handle, INK, DARK);
-              renderer.drawSprite(Layer.Hud, nh, sx - (atlas.width(nh) >> 1), y);
-              y -= 9;
+              renderer.drawSprite(Layer.Hud, nh, tag.x - (atlas.width(nh) >> 1), y);
+              y -= TAG_LINE;
             }
             // Asleep: a small z that floats up and down beside the head (M5-31).
             if (tv.asleep) {

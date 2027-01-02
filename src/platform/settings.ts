@@ -3,6 +3,8 @@
  * A plain observable store with clamping. Persistence to IndexedDB comes with the save work.
  */
 
+import { AUDIO_TUNABLES } from '../content/balance/audio';
+
 export type Handedness = 'right' | 'left';
 export type ControlScheme = 'flow' | 'classic';
 
@@ -23,6 +25,10 @@ export interface Settings {
   haptics: boolean;
   /** Silences all audio (master bus). The volumes themselves are kept. */
   muted: boolean;
+  /** How loud each kind of sound is, 0 to 1 (design/09). */
+  musicVolume: number;
+  effectsVolume: number;
+  uiVolume: number;
   /** Touch guard: a tap raises it and the next tap lowers it. Off holds it while the finger is down. */
   guardToggle: boolean;
   /** The chat lane is folded to its unread glyph (M4-17). A UI setting, outside the save. */
@@ -75,17 +81,17 @@ export const TEXT_SCALE_RANGE = [0.8, 1.6] as const;
 export const HUD_SCALE_RANGE = [0.8, 1.5] as const;
 export const BUTTON_SCALE_RANGE = [0.8, 1.5] as const;
 export const HUD_OPACITY_RANGE = [0.3, 1] as const;
+export const VOLUME_RANGE = [0, 1] as const;
 
 const clamp = (v: number, [lo, hi]: readonly [number, number]): number =>
   Math.min(hi, Math.max(lo, v));
 
-const sameViews = (
-  a: Readonly<Record<string, string>>,
-  b: Readonly<Record<string, string>>,
-): boolean => {
-  const k = Object.keys(a);
-  return k.length === Object.keys(b).length && k.every((x) => a[x] === b[x]);
-};
+/** Equal in value: the settings hold plain values, lists of text, and one flat map. */
+function same(a: unknown, b: unknown): boolean {
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return a === b;
+  const x = Object.entries(a);
+  return x.length === Object.keys(b).length && x.every(([k, v]) => v === Reflect.get(b, k));
+}
 
 /** What the store needs from the platform. */
 export interface SettingsEnv {
@@ -108,6 +114,9 @@ export class SettingsStore {
       controlScheme: 'flow',
       haptics: true,
       muted: false,
+      musicVolume: AUDIO_TUNABLES.defaultVolumes.music,
+      effectsVolume: AUDIO_TUNABLES.defaultVolumes.effects,
+      uiVolume: AUDIO_TUNABLES.defaultVolumes.ui,
       guardToggle: true,
       chatCollapsed: false,
       chatTab: 'world',
@@ -142,42 +151,9 @@ export class SettingsStore {
     next.hudScale = clamp(next.hudScale, HUD_SCALE_RANGE);
     next.buttonScale = clamp(next.buttonScale, BUTTON_SCALE_RANGE);
     next.hudOpacity = clamp(next.hudOpacity, HUD_OPACITY_RANGE);
-    if (
-      next.textScale === this.value.textScale &&
-      next.hudScale === this.value.hudScale &&
-      next.buttonScale === this.value.buttonScale &&
-      next.hudOpacity === this.value.hudOpacity &&
-      next.handedness === this.value.handedness &&
-      next.reducedMotion === this.value.reducedMotion &&
-      next.controlScheme === this.value.controlScheme &&
-      next.haptics === this.value.haptics &&
-      next.muted === this.value.muted &&
-      next.guardToggle === this.value.guardToggle &&
-      next.chatCollapsed === this.value.chatCollapsed &&
-      next.chatTab === this.value.chatTab &&
-      next.menuTab === this.value.menuTab &&
-      next.menuScroll === this.value.menuScroll &&
-      next.minimap === this.value.minimap &&
-      next.showGiverMarks === this.value.showGiverMarks &&
-      next.showNames === this.value.showNames &&
-      next.prefetchRegions === this.value.prefetchRegions &&
-      next.tacticsAssist === this.value.tacticsAssist &&
-      next.gentleCold === this.value.gentleCold &&
-      next.longSounds === this.value.longSounds &&
-      next.oddHint === this.value.oddHint &&
-      next.pinnedRegions.length === this.value.pinnedRegions.length &&
-      next.pinnedRegions.every((x, i) => x === this.value.pinnedRegions[i]) &&
-      next.quickPick === this.value.quickPick &&
-      next.quickItems.length === this.value.quickItems.length &&
-      next.quickItems.every((x, i) => x === this.value.quickItems[i]) &&
-      next.keepItems.length === this.value.keepItems.length &&
-      next.keepItems.every((x, i) => x === this.value.keepItems[i]) &&
-      next.watchItems.length === this.value.watchItems.length &&
-      next.watchItems.every((x, i) => x === this.value.watchItems[i]) &&
-      sameViews(next.menuViews, this.value.menuViews) &&
-      next.closedSections.length === this.value.closedSections.length &&
-      next.closedSections.every((x, i) => x === this.value.closedSections[i])
-    )
+    for (const k of ['musicVolume', 'effectsVolume', 'uiVolume'] as const)
+      next[k] = clamp(next[k], VOLUME_RANGE);
+    if ((Object.keys(next) as (keyof Settings)[]).every((k) => same(next[k], this.value[k])))
       return;
     this.value = next;
     for (const l of this.listeners) l(next);

@@ -52,6 +52,14 @@ export const HINTS: readonly HintDef[] = [
     done: { kind: 'moved', px: 32 },
     expire: 25 * SEC,
   },
+  // The one hint that is not a control: nobody is sent anywhere.
+  {
+    id: 'hint.free',
+    text: 'free',
+    when: { kind: 'playTime', ticks: 15 * SEC },
+    done: { kind: 'moved', px: 480 },
+    expire: 12 * SEC,
+  },
   {
     id: 'hint.lock',
     text: 'lock',

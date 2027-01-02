@@ -82,7 +82,12 @@ export interface TerrainInfo {
 
 export const TERRAINS: readonly TerrainInfo[] = [
   { id: Terrain.Grass, key: 'grass', collision: 'none' },
-  { id: Terrain.Dirt, key: 'dirt', collision: 'none', overlay: { sprite: 'auto.dirt', phases: 1 } },
+  {
+    id: Terrain.Dirt,
+    key: 'dirt',
+    collision: 'none',
+    bases: ['tile.dirt', 'tile.dirt_1', 'tile.dirt_2'],
+  },
   {
     id: Terrain.Water,
     key: 'water',
@@ -270,13 +275,6 @@ export const MIRE_WATER: ReadonlySet<number> = new Set([
 ]);
 /** Built over the water, not beside it: no bank. */
 export const OVER_WATER: ReadonlySet<number> = new Set([Terrain.Planks, Terrain.Deck]);
-/** Laid stone and bare rock, which grass grows over at the edge (POW-M12-07). */
-export const GRASS_GROWS_OVER: ReadonlySet<number> = new Set([
-  Terrain.Cobble,
-  Terrain.Scree,
-  Terrain.Slate,
-]);
-
 /** Sprite ids of the three grass variants, picked per tile by a hash. */
 export const GRASS_VARIANTS: readonly string[] = ['tile.grass_0', 'tile.grass_1', 'tile.grass_2'];
 
@@ -928,6 +926,9 @@ export const TILESET: readonly string[] = [
   'tile.arch_broken',
   'tile.den_fallen',
   'tile.nutshells',
+  // Hearthford's well, and the unseen sides of anything wider than a tile (POW-M12-31).
+  'tile.town_well',
+  'tile.solid',
 ];
 
 /**

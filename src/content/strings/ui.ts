@@ -623,6 +623,9 @@ export const UI_STRINGS = {
     haptics: 'Vibration',
     guardToggle: 'Tap Guard to raise and lower it',
     mute: 'Mute audio',
+    musicVolume: 'Music',
+    effectsVolume: 'Effects',
+    uiVolume: 'Menus and notices',
     minimap: 'Show the minimap',
     giverMarks: 'Show who has work',
     showNames: 'Show names over people',
@@ -905,6 +908,7 @@ export const UI_STRINGS = {
   },
   hints: {
     move: 'Drag on the lower left of the screen to walk. Hold it out to run.',
+    free: 'Nothing here has to be done. Go any way you like.',
     lock: 'Tap a creature to lock on to it. Tap empty ground to let go.',
     dodge: 'Tap the dodge button to roll out of the way (Space on a keyboard).',
     technique: 'Tap a technique button to use a skill. Hold one to aim it.',
