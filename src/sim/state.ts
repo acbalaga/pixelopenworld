@@ -1263,6 +1263,12 @@ export function serializeState(state: SimState): string {
   return canonical(persistent(state));
 }
 
+/**
+ * More entities than any save could hold. Loads walk every id up to the saved capacity, so a made-up
+ * number there would leave the page walking for good.
+ */
+const MOST_ENTITIES = 1_000_000;
+
 /** Rebuilds a state from {@link serializeState} output. Round trip is exact. */
 export function deserializeState(text: string, world: CollisionGrid | null = null): SimState {
   const raw = JSON.parse(text) as Omit<
@@ -1298,7 +1304,10 @@ export function deserializeState(text: string, world: CollisionGrid | null = nul
     typeof raw?.tick !== 'number' ||
     typeof raw.seed !== 'number' ||
     !raw.rng ||
-    !raw.entities?.comps
+    !raw.entities?.comps ||
+    !Number.isInteger(raw.entities.capacity) ||
+    raw.entities.capacity > MOST_ENTITIES ||
+    (raw.travelers !== undefined && typeof raw.travelers !== 'string')
   ) {
     throw new Error('malformed sim state');
   }

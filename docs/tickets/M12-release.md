@@ -229,6 +229,17 @@ Kept: every number, and the save's shape.
 Acceptance: `tests/sim/dungeonWalls.test.ts`: flyers and burrowers against a wall, water, a pit and a shove; a saved one in a wall; spawns at a wall's edge; and every dungeon room that has a flyer or a burrower, with nothing in a wall.
 Follow-ups: pictures are a little wider than bodies, so a wing tip can show over a wall's edge. Not tried on a phone.
 
+### POW-M12-30 A backup file that could shut the game
+
+Size: S Depends: POW-M12-13 Status: DONE
+Refs: tech/02-save-security, ops/security-review.md
+
+Goal: no backup file, whoever made it, can keep the game from opening or freeze its page (found in the owner's public-ready audit, 2027-01-02).
+Found: the import asked whether a land is in the game's list with `in`, which also says yes to the word `constructor`. A made-up file with that as its land replaced the save, and every start after it failed, Reload included. Two others froze the page before the import was confirmed: one that claims more things than could ever be counted, and one whose list of Travelers is only a length.
+Scope: a land is one of the game's own (`platform/world/packs.ts`, `makers.ts`), on the import and on every start, so a device already shut out opens again. Those two files are refused at once (`deserializeState`). The save checks ask for boards, twists and far lands the same way.
+Kept: the save format, and every honest save.
+Acceptance: `tests/unit/importRefusal.test.ts` and `tests/unit/packLoader.test.ts`. 12,000 damaged saves, from today's schema and sixteen older ones, go through the import with no freeze and none that the title could not open.
+
 ### POW-M12-31 One look: ground, houses, icons and settings
 
 Size: L Depends: M12-07A, M12-07C Status: DONE

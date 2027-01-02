@@ -9,6 +9,7 @@ import {
   settleWhenPacksLoad,
   type PackSources,
 } from '../../src/platform/world/packs';
+import { isMade } from '../../src/platform/world/makers';
 import { ChunkStreamer } from '../../src/platform/world/streamer';
 import { createChunk, encodeChunk } from '../../src/sim/world/chunk';
 import { TileWorld } from '../../src/sim/world/world';
@@ -84,6 +85,15 @@ describe('the pack loader', () => {
     const { loader } = loaderOver({});
     expect(loader.has('nowhere')).toBe(false);
     await expect(loader.load('nowhere')).rejects.toThrow('no pack');
+  });
+
+  it('has no region named by a word every object answers to', async () => {
+    const { loader } = loaderOver({ a: () => Promise.resolve({ PACK: pack('a') }) });
+    for (const word of ['constructor', 'toString', '__proto__']) {
+      expect(loader.has(word), word).toBe(false);
+      await expect(loader.load(word), word).rejects.toThrow('no pack');
+      expect(isMade(word), word).toBe(false);
+    }
   });
 
   it('needs no pack for the baker fixture and the dev regions, which have no content', async () => {
