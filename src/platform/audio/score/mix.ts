@@ -34,8 +34,8 @@ export function stream(seed: number): () => number {
 const LINES = [0.0297, 0.0371, 0.0411, 0.0437, 0.0531, 0.0613, 0.0677, 0.0743];
 
 /**
- * A small hall: eight delays that feed each other. What is sent comes back on both sides. A loop goes
- * round twice and keeps the second, so the tail of its end is already there at its start.
+ * A small hall: eight delays that feed each other. What is sent comes back on both sides. A loop runs its
+ * last seconds first, unheard, so the tail of its end is already there at its start.
  */
 export function hall(send: Float32Array, out: Stereo, rate: number, h: Hall, loop: boolean): void {
   const lines = LINES.map((s) => new Float32Array(Math.round(s * rate) | 1));
@@ -48,7 +48,7 @@ export function hall(send: Float32Array, out: Stereo, rate: number, h: Hall, loo
   const n = send.length;
   const [left, right] = out;
   for (let pass = loop ? 0 : 1; pass < 2; pass++)
-    for (let i = 0; i < n; i++) {
+    for (let i = pass ? 0 : Math.max(0, n - Math.round(h.t60 * 1.2 * rate)); i < n; i++) {
       let sum = 0;
       for (let j = 0; j < 8; j++) {
         low[j]! += k * ((lines[j] as Float32Array)[at[j] as number]! - low[j]!);
@@ -77,6 +77,7 @@ export function mix(
   const left = new Float32Array(n);
   const right = new Float32Array(n);
   const send = new Float32Array(n);
+  const own = new Float32Array(n);
   const rand = stream(o.seed);
   const room: Room = { rate: o.rate, rand };
   for (const p of parts) {
@@ -84,6 +85,7 @@ export function mix(
     const gl = Math.cos(a) * Math.SQRT2 * p.gain;
     const gr = Math.sin(a) * Math.SQRT2 * p.gain;
     const gs = p.gain * p.send * o.hall.wet;
+    own.fill(0);
     // The same note comes round many times in a tune: it is played once and laid in again.
     const known = new Map<string, Float32Array>();
     for (const note of p.notes) {
@@ -94,13 +96,17 @@ export function mix(
       const live = 1 + (rand() - 0.5) * 0.14;
       let at = Math.round((note.at + (rand() - 0.5) * p.loose) * o.rate) % n;
       if (at < 0) at += n;
-      for (let i = 0; i < b.length; i++) {
-        const x = (b[i] as number) * live;
-        left[at]! += x * gl;
-        right[at]! += x * gr;
-        send[at]! += x * gs;
-        if (++at === n) at = 0;
+      for (let from = 0; from < b.length; at = 0) {
+        const run = Math.min(b.length - from, n - at);
+        for (let i = 0; i < run; i++) own[at + i]! += (b[from + i] as number) * live;
+        from += run;
       }
+    }
+    for (let i = 0; i < n; i++) {
+      const x = own[i] as number;
+      left[i]! += x * gl;
+      right[i]! += x * gr;
+      send[i]! += x * gs;
     }
   }
   filter(send, o.rate, 'high', 180, 0.7);

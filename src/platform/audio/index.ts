@@ -1,4 +1,4 @@
-import { AudioEngine, type EffectInfo } from './engine';
+import { AudioEngine, type EffectInfo, type PutPiece } from './engine';
 import type { SoundReply, SoundRequest } from './maker';
 
 type GotEffect = (id: string, samples: Float32Array, info: EffectInfo) => void;
@@ -9,19 +9,23 @@ type GotEffect = (id: string, samples: Float32Array, info: EffectInfo) => void;
  */
 function soundSource(): {
   makeEffects: (got: GotEffect) => void;
-  makeTune: (id: string) => Promise<Float32Array[] | null>;
+  makeTune: (id: string, put: PutPiece) => Promise<void>;
 } {
   let post: ((m: SoundRequest | { type: 'effects' }) => void) | null = null;
   let got: GotEffect | null = null;
-  const waiting = new Map<string, (sides: Float32Array[] | null) => void>();
+  const waiting = new Map<string, { put: PutPiece; done: () => void }>();
   const take = (r: SoundReply): void => {
     const [one] = r.sides;
     if (r.bus) {
       if (one) got?.(r.id, one, { bus: r.bus, vary: r.vary ?? 0 });
       return;
     }
-    waiting.get(r.id)?.(r.sides.length === 2 ? r.sides : null);
+    const tune = waiting.get(r.id);
+    const { at = 0, of = one?.length ?? 0 } = r;
+    if (one) tune?.put(r.sides, at, of);
+    if (at + (one?.length ?? 0) < of) return;
     waiting.delete(r.id);
+    tune?.done();
   };
   const byHand = (): typeof post => {
     const code = import('./maker');
@@ -53,9 +57,9 @@ function soundSource(): {
       got = f;
       ask({ type: 'effects' });
     },
-    makeTune: (id) =>
-      new Promise((ok) => {
-        waiting.set(id, ok);
+    makeTune: (id, put) =>
+      new Promise((done) => {
+        waiting.set(id, { put, done });
         ask({ type: 'tune', id });
       }),
   };

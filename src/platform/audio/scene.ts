@@ -113,8 +113,8 @@ export class Listener {
   constructor(private readonly audio: AudioEngine) {}
 
   frame(state: SimState, who: EntityId, room: RoomDef, nowMs: number): void {
-    if (!this.audio.ready) return;
-    this.feet(state, who, room);
+    if (this.audio.ready) this.feet(state, who, room);
+    // It looks before the first tap too, so the first tune made is this place's and not the title's.
     if (nowMs < this.lookAt) return;
     this.lookAt = nowMs + 250;
     const s = sceneOf(state, who, room);

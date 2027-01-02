@@ -15,6 +15,9 @@ export interface SoundReply {
   /** For an effect: the bus it plays on, and how far its pitch may stray. */
   bus?: 'effects' | 'ui';
   vary?: number;
+  /** For a tune that comes in pieces: where this one goes, and how long the whole is, in samples. */
+  at?: number;
+  of?: number;
 }
 
 /** Every effect, the ones a player hears first at the front. */

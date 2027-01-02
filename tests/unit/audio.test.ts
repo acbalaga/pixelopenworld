@@ -84,10 +84,13 @@ function bench() {
       for (let i = 0; i < 40; i++) got(`sfx.${i}`, new Float32Array(16_000), info);
       got('sfx.tap', new Float32Array(1600), { bus: 'ui', vary: 0 });
     },
-    makeTune: async (id) => {
+    makeTune: async (id, put) => {
       asked.push(id);
-      const side = { length: TUNE_SEC * AUDIO_TUNABLES.rate } as Float32Array;
-      return id === 'music.none' ? null : [side, side];
+      const of = TUNE_SEC * AUDIO_TUNABLES.rate;
+      const side = { length: of / 2 } as Float32Array;
+      if (id === 'music.none') return;
+      put([side, side], 0, of);
+      put([side, side], of / 2, of);
     },
   });
   const settle = (): Promise<void> => new Promise((ok) => setTimeout(ok, 0));

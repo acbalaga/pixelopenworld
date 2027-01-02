@@ -242,21 +242,35 @@ function bowed(c: Room, o: BowedDef, f: number, dur: number, vel: number): Float
   }
   const off = c.rand() * TAU;
   const lv = (vel * 0.24 * (o.gain ?? 1)) / Math.sqrt(o.n);
-  for (let i = 0; i < out.length; i++) {
-    const t = i / c.rate;
+  const sway = (t: number): number => {
     const on = Math.min(1, Math.max(0, (t - 0.12) / 0.3));
-    const v = 1 + Math.sin(TAU * 5.3 * t + off) * 0.0038 * (o.vib ?? 1) * on;
-    let s = 0;
-    for (let j = 0; j < o.n; j++) {
-      const d = (step[j] as number) * v;
-      let p = (ph[j] as number) + d;
-      if (p >= 1) p -= 1;
-      ph[j] = p;
-      s += 2 * p - 1 - blep(p, d);
-    }
+    return 1 + Math.sin(TAU * 5.3 * t + off) * 0.0038 * (o.vib ?? 1) * on;
+  };
+  const press = (t: number): number => {
     const rise = t < o.attack ? Math.sin(((t / o.attack) * Math.PI) / 2) ** 1.5 : 1;
     const end = t > dur ? Math.max(0, 1 - (t - dur) / o.release) ** 1.5 : 1;
-    out[i] = s * rise * end * (1 + (o.bite ?? 0) * Math.exp(-t / 0.05)) * lv;
+    return rise * end * (1 + (o.bite ?? 0) * Math.exp(-t / 0.05)) * lv;
+  };
+  // A hand moves slowly: it is looked at every half millisecond, and goes straight between.
+  let env = press(0);
+  for (let at = 0; at < out.length; at += 16) {
+    const v = sway(at / c.rate);
+    const turn = (press((at + 16) / c.rate) - env) / 16;
+    const stop = Math.min(out.length, at + 16);
+    for (let j = 0; j < o.n; j++) {
+      const d = (step[j] as number) * v;
+      let p = ph[j] as number;
+      for (let i = at; i < stop; i++) {
+        p += d;
+        if (p >= 1) p -= 1;
+        out[i]! += 2 * p - 1 - (p < d || p > 1 - d ? blep(p, d) : 0);
+      }
+      ph[j] = p;
+    }
+    for (let i = at; i < stop; i++) {
+      out[i]! *= env;
+      env += turn;
+    }
   }
   filter(out, c.rate, 'low', o.cut * (0.7 + 0.5 * vel) + f * 0.5, 0.7);
   filter(out, c.rate, 'low', o.cut * 1.6 + f, 0.7);

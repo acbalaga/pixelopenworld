@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { MUSIC_TUNABLES as M } from '../../src/content/balance/audio';
 import { BANDS, INSTRUMENTS } from '../../src/content/audio/instruments';
 import { SFX } from '../../src/content/audio/sfx';
@@ -8,6 +8,7 @@ import { OUTDOORS } from '../../src/content/world/rooms';
 import { Conductor, fightMusic, placeMusic, type Scene } from '../../src/platform/audio/conductor';
 import { sceneOf } from '../../src/platform/audio/scene';
 import { arrange, RANGE } from '../../src/platform/audio/score/arrange';
+import type { SoundReply } from '../../src/platform/audio/maker';
 import { renderEffect } from '../../src/platform/audio/score/effects';
 import { mix, stream } from '../../src/platform/audio/score/mix';
 import {
@@ -153,6 +154,38 @@ describe('the tracks', () => {
     expect(Math.abs(l[0]! - l[l.length - 1]!)).toBeLessThan(step);
     // The same tune every time it is made.
     expect(play()[0].subarray(0, 4000)).toEqual(l.subarray(0, 4000));
+  });
+});
+
+describe('the audio worker', () => {
+  it('hands a tune over in pieces that make the whole, the one asked for last first', async () => {
+    let ask: (e: { data: unknown }) => void = () => {};
+    const got: SoundReply[] = [];
+    vi.stubGlobal('self', {
+      addEventListener: (_: string, f: typeof ask) => (ask = f),
+      postMessage: (r: SoundReply) => got.push(r),
+    });
+    await import('../../src/platform/audio/audioWorker');
+    ask({ data: { type: 'effect', id: 'sfx.ui_tap' } });
+    ask({ data: { type: 'tune', id: 'music.nowhere' } });
+    ask({ data: { type: 'tune', id: 'music.saltreach_night' } });
+    await vi.waitFor(() => expect(got.at(-1)?.id).toBe('music.nowhere'), { timeout: 10_000 });
+    vi.unstubAllGlobals();
+    expect([...new Set(got.map((r) => r.id))]).toEqual([
+      'sfx.ui_tap',
+      'music.saltreach_night',
+      'music.nowhere',
+    ]);
+    expect(got.at(-1)!.sides).toEqual([]);
+    const pieces = got.slice(1, -1);
+    expect(pieces.length).toBeGreaterThan(10);
+    let at = 0;
+    for (const p of pieces) {
+      expect(p.sides).toHaveLength(2);
+      expect(p.at).toBe(at);
+      at += p.sides[0]!.length;
+    }
+    expect(at).toBe(pieces[0]!.of);
   });
 });
 

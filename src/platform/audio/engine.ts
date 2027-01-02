@@ -16,9 +16,14 @@ export interface EngineDeps {
   rand: () => number;
   /** Asks for the samples of every effect. They arrive one by one, by id. */
   makeEffects: (got: (id: string, samples: Float32Array, info: EffectInfo) => void) => void;
-  /** The two sides of a tune, or null if there is none. */
-  makeTune: (id: string) => Promise<readonly Float32Array[] | null>;
+  /**
+   * Makes a tune and hands it over in pieces: the two sides of each, where it goes, and how long the whole
+   * tune is, in samples. Settles once all of it has come, or at once if there is no such tune.
+   */
+  makeTune: (id: string, put: PutPiece) => Promise<void>;
 }
+
+export type PutPiece = (sides: readonly Float32Array[], at: number, of: number) => void;
 
 interface Playing {
   id: string;
@@ -92,9 +97,11 @@ export class AudioEngine {
         this.buses.set(id, g);
       }
       for (const id of ['master', ...BUSES] as BusId[]) this.applyBus(id, 0);
-      this.deps.makeEffects((id, x, info) =>
-        this.samples.set(id, { buffer: this.buffer([x]), info }),
-      );
+      this.deps.makeEffects((id, x, info) => {
+        const buffer = ctx.createBuffer(1, x.length, T.rate);
+        buffer.copyToChannel(x as Float32Array<ArrayBuffer>, 0);
+        this.samples.set(id, { buffer, info });
+      });
       this.start();
     }
     if (this.ctx.state !== 'running') void this.ctx.resume();
@@ -137,12 +144,6 @@ export class AudioEngine {
   private applyBus(bus: BusId, sec: number): void {
     const g = this.buses.get(bus)?.gain;
     if (g && this.ctx) ramp(g, this.busGain(bus), this.ctx.currentTime, sec);
-  }
-
-  private buffer(sides: readonly Float32Array[]): AudioBuffer {
-    const b = this.ctx!.createBuffer(sides.length, sides[0]!.length, T.rate);
-    sides.forEach((s, i) => b.copyToChannel(s as Float32Array<ArrayBuffer>, i));
-    return b;
   }
 
   /** Plays an effect by id. Returns false if skipped (locked, unknown, not made yet, or no voice free). */
@@ -204,9 +205,14 @@ export class AudioEngine {
     if (this.tunes.has(id)) return Promise.resolve();
     let p = this.coming.get(id);
     if (!p) {
-      p = this.deps.makeTune(id).then((sides) => {
+      let tune: AudioBuffer | undefined;
+      const put: PutPiece = (sides, at, of) => {
+        tune ??= this.ctx!.createBuffer(sides.length, of, T.rate);
+        sides.forEach((s, i) => tune!.copyToChannel(s as Float32Array<ArrayBuffer>, i, at));
+      };
+      p = this.deps.makeTune(id, put).then(() => {
         this.coming.delete(id);
-        if (sides?.[0]) this.tunes.set(id, this.buffer(sides));
+        if (tune) this.tunes.set(id, tune);
         this.forget();
       });
       this.coming.set(id, p);

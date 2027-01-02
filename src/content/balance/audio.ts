@@ -11,6 +11,12 @@ export const AUDIO_TUNABLES = {
   duckSec: 0.4,
   /** How a slider or the mute switch moves, seconds: short, but never a click. */
   turnSec: 0.03,
+  /**
+   * A tune crosses to the game in pieces this many seconds long, this many ms apart. Whole, one would be 17
+   * MB to copy inside a single frame.
+   */
+  pieceSec: 2,
+  pieceGapMs: 12,
   /** Seconds of tunes kept ready. A minute of stereo is about 15 MB, so this is a few. */
   keepSec: 210,
   /** Limiter settings. */

@@ -128,8 +128,7 @@ function laterFiles(bundle: Rolldown.OutputBundle): Set<string> {
   }
   return new Set(
     Object.keys(bundle).filter(
-      (f) =>
-        (chunks.has(f) && !start.has(f)) || /^assets\/(atlas-region-|made-|audioWorker-)/.test(f),
+      (f) => (chunks.has(f) && !start.has(f)) || /^assets\/(atlas-region-|made-)/.test(f),
     ),
   );
 }
