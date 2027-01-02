@@ -339,6 +339,18 @@ Kept: the save's shape, every number outside sound, the volume sliders, the cap 
 Acceptance: `tests/unit/music.test.ts`: every phrase fills its bars in its own scale and ends at home, no two melodies alike, every track in range and between 30 and 90 s, a loop whole and never clipped, instruments in tune, every effect heard and short, and what is heard where and when. `tests/unit/audio.test.ts`: nothing before the first tap, silence when hidden, fades, resume, mute, voices, and every sound the game names exists. `tests/e2e/devtools.spec.ts`: `/dev/audio` plays a track in a real browser.
 Follow-ups: tech/03's Audio section still describes the old synth and tracker, for a planning change. Music past the edge, after Gate G11. Ambience (wind, water, birds) is not built. POW-M12-06 keeps its coverage check and a listen on a phone speaker. Not tried on a phone.
 
+### POW-M12-38 Cards on paper
+
+Size: S Depends: M12-35 Status: DONE
+Refs: design/06-automation (The welcome-back screen), design/09-ui-ux
+
+Goal: owner, 2027-01-02, with a picture of the welcome-back screen in black on dark blue: "Fix this notification, please".
+Found: `.pow-sheet` only says where a sheet stands. Its paper, ink, frame, text size and touch come from `.pow-panel`, and three cards never had it: time away (since M7-07), sleep, and the road to another land. Four more drew a paper of their own, without the frame and wider than a phone, so their sides were cut off: a save recovered, a save brought in, deleting a character, and a browser that cannot keep a save. So was the export reminder. The empty square over the welcome-back screen was the folded chat's button, shown before it had a place.
+Cards: all of them stand on the panel, with one rule for how (`.pow-pause`): in the middle, clear of the notch and the home bar. The one shown in sleep stays low. Time away has a row for each worker and each thing waiting, scrolls when it is long, and keeps Collect all in view.
+Words: one of a thing reads as one. An item that ran out goes by its name.
+Kept: what each card does and when, what Collect all moves, the save's shape (schema 83).
+Acceptance: `tests/unit/noticeCards.test.ts`: no sheet in `src/ui` without the panel, each card opened, a row for each worker, and no chat button before it has a place. `tests/unit/welcomeBack.test.ts`: the words. `tests/e2e/device.spec.ts`: a long list at the largest text on a phone. Not tried on a phone.
+
 ### POW-M12-36 A drop stops you
 
 Size: M Depends: M12-34 Status: DONE

@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test';
-import { watchProblems } from './helpers';
+import { SHOT_DIR, watchProblems } from './helpers';
 
 // POW-M7-10 (D35): one device class per page, phones upright. Dev server.
 test.use({ baseURL: 'http://127.0.0.1:5173' });
@@ -53,6 +53,50 @@ test.describe('iPhone 13', () => {
     await expect(page.locator('#ui-root')).not.toHaveAttribute('inert', '');
     expect(problems.pageErrors).toEqual([]);
     expect(problems.console).toEqual([]);
+  });
+
+  test('a long welcome-back list stands on paper inside the screen, and scrolls above Collect all', async ({
+    page,
+  }) => {
+    await page.goto(URL);
+    await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
+    // The card itself, from the dev server, with more hands than a player has and the largest text.
+    await page.evaluate(async () => {
+      const path = '/src/ui/dom/welcomeBack.ts';
+      const { showWelcomeBack } = await import(path);
+      const root = document.getElementById('ui-root') as HTMLElement;
+      root.style.setProperty('--text-scale', '1.6');
+      const workers = Array.from({ length: 20 }, (_, i) => ({
+        worker: i,
+        name: `Hand ${i}`,
+        activity: 'gather:node.herb_patch',
+        units: 78,
+        items: {},
+        coin: 0,
+        xp: 0,
+        stop: 'storageFull',
+      }));
+      const report = { awayMs: 38 * 60_000, capped: false, workers, ripe: 0, penGoods: 0, mail: 1 };
+      void showWelcomeBack(root, report, 8);
+    });
+    const card = page.getByRole('dialog', { name: 'Welcome back' });
+    await expect(card).toHaveCSS('background-color', 'rgb(243, 226, 191)');
+    const at = (await card.boundingBox())!;
+    const view = page.viewportSize()!;
+    expect(at.x).toBeGreaterThanOrEqual(0);
+    expect(at.y).toBeGreaterThanOrEqual(0);
+    expect(at.x + at.width).toBeLessThanOrEqual(view.width);
+    expect(at.y + at.height).toBeLessThanOrEqual(view.height);
+    const list = card.locator('ul');
+    expect(await list.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true);
+    const go = card.getByRole('button', { name: 'Collect all' });
+    const button = (await go.boundingBox())!;
+    const rows = (await list.boundingBox())!;
+    expect(button.y).toBeGreaterThanOrEqual(rows.y + rows.height);
+    expect(button.y + button.height).toBeLessThanOrEqual(at.y + at.height);
+    await page.screenshot({ path: `${SHOT_DIR}/m12-38-welcome-back.png` });
+    await go.click();
+    await expect(card).toHaveCount(0);
   });
 
   test('after a turn and back the game fills the screen and the menu button works (M6 review)', async ({

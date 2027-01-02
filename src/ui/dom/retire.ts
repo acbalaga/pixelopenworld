@@ -20,7 +20,7 @@ export interface RetireInfo {
  * the deleting.
  */
 export function confirmRetire(root: HTMLElement, info: RetireInfo): Promise<boolean> {
-  const box = el('div', 'pow-sheet pow-import pow-retire');
+  const box = el('div', 'pow-panel pow-sheet pow-pause pow-import pow-retire');
   box.setAttribute('role', 'alertdialog');
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', S.title);

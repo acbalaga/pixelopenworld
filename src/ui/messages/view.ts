@@ -132,6 +132,8 @@ export class MessageView {
     this.collapse.addEventListener('click', () => this.setCollapsed(true));
     this.unread = el('button', 'pow-chat-unread');
     this.unread.type = 'button';
+    // Neither shows before its first place on the screen is known: the welcome-back panel can come first.
+    this.unread.hidden = this.lane.hidden = true;
     this.unread.addEventListener('click', () => this.setCollapsed(false));
     // A small Reply button shows while a line aimed at the player can be answered. It opens the chat
     // sheet, where the chips are: nothing covers the game while the player is travelling.

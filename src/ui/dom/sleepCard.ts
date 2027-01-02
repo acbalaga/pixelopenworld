@@ -1,4 +1,5 @@
 import { SLEEP_STRINGS as SL } from '../../content/strings/sleep';
+import { el, put } from './parts/dom';
 
 /** The card shown while the avatar sleeps by choice. DOM text only. Close it when the avatar wakes. */
 export function showSleepCard(
@@ -6,24 +7,14 @@ export function showSleepCard(
   wakeAt: string,
   onWake: () => void,
 ): { close: () => void } {
-  const box = document.createElement('div');
-  box.className = 'pow-sheet pow-sleep';
+  const box = el('div', 'pow-panel pow-sheet pow-pause pow-sleep');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', SL.cardTitle);
-  const h = document.createElement('h2');
-  h.className = 'pow-sheet-title';
-  h.textContent = SL.cardTitle;
-  const p = document.createElement('p');
-  p.className = 'pow-recover-body';
-  p.textContent = SL.wakeAt.replace('{time}', wakeAt);
-  const go = document.createElement('button');
+  const go = el('button', 'pow-button', SL.wake);
   go.type = 'button';
-  go.className = 'pow-button';
-  go.textContent = SL.wake;
   go.addEventListener('click', onWake);
-  box.appendChild(h);
-  box.appendChild(p);
-  box.appendChild(go);
+  const at = el('p', 'pow-recover-body', SL.wakeAt.replace('{time}', wakeAt));
+  put(box, el('h2', '', SL.cardTitle), at, go);
   root.appendChild(box);
   go.focus();
   return { close: () => box.remove() };

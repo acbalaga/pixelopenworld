@@ -34,7 +34,7 @@ export function recoverLines(
  */
 export function showRecover(root: HTMLElement, report: LoadReport, savedAt: number): Promise<void> {
   const lines = recoverLines(report, savedAt);
-  const box = el('div', 'pow-sheet pow-recover');
+  const box = el('div', 'pow-panel pow-sheet pow-pause pow-recover');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', S.recoverTitle);
@@ -60,7 +60,7 @@ export function showRecover(root: HTMLElement, report: LoadReport, savedAt: numb
 
 /** The message for a browser that cannot keep a save safely. Nothing else starts. */
 export function showUnsupported(missing: readonly string[]): void {
-  const box = el('div', 'pow-sheet pow-unsupported');
+  const box = el('div', 'pow-panel pow-sheet pow-pause pow-unsupported');
   box.setAttribute('role', 'alert');
   box.appendChild(el('h2', 'pow-sheet-title', S.unsupportedTitle));
   box.appendChild(el('p', 'pow-recover-body', S.unsupportedBody));
