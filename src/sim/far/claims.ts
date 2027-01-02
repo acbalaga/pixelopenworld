@@ -1,19 +1,17 @@
 import { HOMESTEAD as HS, OUTPOST as OP } from '../../content/balance/housing';
 import { CROPS } from '../../content/farming/crops';
-import { ANIMAL_BY_ID } from '../../content/husbandry/animals';
 import { UNWRITTEN } from '../../content/world/unwritten/region';
 import { stoneKey } from '../../content/world/waystones';
 import { stopAt } from '../automation/routine';
 import { isRipe } from '../farming';
 import { newPlot, soilStartOf } from '../farmState';
 import type { FarClaim } from '../homesteadState';
-import { placeHomestead, standsOn, totalCoin } from '../homestead';
-import { penFor, settlePen } from '../husbandry';
+import { placeHomestead, standsOn, totalCoin, unstand } from '../homestead';
+import { settlePen } from '../husbandry';
+import { emptyPen } from '../homeWorks';
 import { emit } from '../kernel/events';
-import { destroy, getComp, query, type EntityId } from '../kernel/entities';
-import { SUBPX } from '../kernel/fixed';
-import { earnCoin, spendCoin } from '../ledger';
-import { newPen } from '../penState';
+import { getComp, type EntityId } from '../kernel/entities';
+import { spendCoin } from '../ledger';
 import { putBack } from '../putBack';
 import { claimSite, type Site } from '../sites';
 import type { ItemStack, SimState } from '../state';
@@ -138,38 +136,18 @@ export function giveUp(state: SimState, who: EntityId): boolean {
     if (crop) back.push({ item: CROPS[crop]!.seed, qty: 1 });
     state.farm.plots[i] = newPlot(soilStartOf(i));
   }
-  for (const k of range(on.pens)) {
-    const { animals } = state.husbandry.pens[k]!;
-    state.husbandry.pens[k] = newPen();
-    // An animal goes to another pen of its kind, or back to who sold it.
-    for (const a of animals) {
-      const to = penFor(state, a.kind).pen;
-      const pen = state.husbandry.pens[to];
-      if (pen) {
-        settlePen(state, who, to);
-        pen.kind = a.kind;
-        pen.animals.push(a);
-      } else earnCoin(state, who, ANIMAL_BY_ID[a.kind]?.price ?? 0, 'animal');
-    }
-  }
+  for (const k of range(on.pens)) emptyPen(state, who, k);
   back.push(...c.store.filter((s) => s !== null));
   // Whoever works here is free again, and a caravan's goods come home.
   stopAt(state, who, c.id);
-  unstand(state, on);
+  // The ground stays clear until nobody is near.
+  unstand(state, standsOn(on));
+  const plan = (state.homestead.plan ?? []).filter((p) => p.site !== c.id);
+  if (plan.length > 0) state.homestead.plan = plan;
+  else delete state.homestead.plan;
   state.homestead.gone += c.coin + on.built.reduce((n, b) => n + totalCoin(b), 0);
   state.homestead.claims = state.homestead.claims.filter((x) => x !== c);
   for (const s of back) putBack(state, who, s);
   emit(state.events, { type: 'outpostLeft', who, outpost: c.id });
   return true;
-}
-
-/** Takes down what was built. The ground stays clear until nobody is near. */
-function unstand(state: SimState, on: Site): void {
-  const stood = new Set(standsOn(on).map((w) => `${w.kind}@${w.tx},${w.ty}`));
-  for (const id of query(state.entities, 'fixture', 'pos')) {
-    const f = getComp(state.entities, id, 'fixture')!;
-    const p = getComp(state.entities, id, 'pos')!;
-    const at = `${Math.floor(p.x / SUBPX / 16)},${Math.floor(p.y / SUBPX / 16) - 1}`;
-    if (stood.has(`${f.kind}@${at}`)) destroy(state.entities, id);
-  }
 }

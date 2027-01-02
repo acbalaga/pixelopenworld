@@ -12,3 +12,7 @@ export const CLAIM_STRINGS: Readonly<Record<string, string>> = {
   'claim.quarry_cut.name': 'Quarry Cut shaft',
   'claim.old_works.name': 'Old works shaft',
 };
+
+/** The sign at a site nobody has claimed yet (POW-M12-35). */
+export const CLAIM_OFFER =
+  '{name}, open to a claim. Edda in Hearthford sells it for {coin} coin at Renown {renown}, and then workers can gather here for you.';

@@ -1,6 +1,8 @@
 import { ROUTINES_STRINGS as RT } from '../../content/strings/routines';
 import { PATROL_STRINGS as PS } from '../../content/strings/patrol';
+import { fill } from '../../shared/text';
 import type { SettingsStore } from '../../platform/settings';
+import { canHire } from '../../sim/automation/hands';
 import type { Command } from '../../sim/kernel/commands';
 import type { SimState } from '../../sim/state';
 import { patrolView } from '../menu/patrolModel';
@@ -15,7 +17,8 @@ import { tacticsShown } from '../menu/tacticsModel';
 import { UI_STRINGS } from '../../content/strings/ui';
 import type { IconId } from '../../content/ui/icons';
 import { LATE_PAGES } from './latePages';
-import { pageTabs } from './menuHost';
+import type { TabId } from './menu';
+import { pageTabs, type MenuHost } from './menuHost';
 import { el, emptyState, put, withIcon, type StripOption } from './parts';
 import { TacticsPanel } from './tacticsPanel';
 
@@ -26,6 +29,10 @@ export interface RoutinesTabDeps {
   lastAwayMs?: (() => number | null) | undefined;
   /** Draws the tab again now. `top` starts it from the top, for a step in the assign flow. */
   redraw: (top?: boolean) => void;
+  sec: MenuHost['sec'];
+  showOnMap: MenuHost['showOnMap'];
+  /** Opens a page of another tab. */
+  goTo: (tab: TabId, view: string, page: string) => void;
 }
 
 /**
@@ -42,6 +49,9 @@ export class RoutinesTab {
   /** The Tactics editor (POW-M7-05): kept so its draft lasts between redraws. */
   private tactics: TacticsPanel | null = null;
 
+  /** The hand whose Let go was tapped once. */
+  private sure: number | null = null;
+
   constructor(private readonly deps: RoutinesTabDeps) {}
 
   /** What the tab shows, for the menu's redraw check. */
@@ -54,6 +64,8 @@ export class RoutinesTab {
       this.tactics?.signature() ?? null,
       patrolView(state, who),
       LATE_PAGES.caravans?.signature(state, who),
+      LATE_PAGES.workers?.signature(state, who),
+      this.sure,
       this.deps.settings.get().menuViews['routinesPage'] ?? '',
     ]);
   }
@@ -66,6 +78,7 @@ export class RoutinesTab {
   /** Leaves a half-made assignment. The Menu calls it when the tab is left. */
   reset(): void {
     this.draft = null;
+    this.sure = null;
     LATE_PAGES.caravans?.reset();
   }
 
@@ -96,24 +109,35 @@ export class RoutinesTab {
     }
     put(body, this.crate(view));
     const crew = view.cards.filter((c) => !c.stuck);
-    put(body, el('h3', 'pow-group-title', RT.crew));
-    if (view.cards.length === 0) put(body, emptyState(RT.empty));
-    else {
+    if (view.cards.length > 0) put(body, el('h3', 'pow-group-title', RT.crew));
+    if (view.cards.length === 0) {
+      // The guide says how to get someone. Until it is in, one line does.
+      if (!LATE_PAGES.workers) put(body, emptyState(RT.empty));
+    } else {
       const bar = el('div', 'pow-meter pow-meter-cap');
       bar.setAttribute('role', 'progressbar');
       bar.setAttribute('aria-label', view.capBar.label);
       bar.setAttribute('aria-valuemin', '0');
       bar.setAttribute('aria-valuemax', '100');
       bar.setAttribute('aria-valuenow', String(view.capBar.pct));
-      const fill = el('div', 'pow-meter-fill');
-      fill.style.setProperty('--fill', `${view.capBar.pct}%`);
-      bar.appendChild(fill);
+      const part = el('div', 'pow-meter-fill');
+      part.style.setProperty('--fill', `${view.capBar.pct}%`);
+      bar.appendChild(part);
       put(
         body,
         el('p', 'pow-bestiary-count', view.slots),
         el('p', 'pow-bestiary-count', view.cap),
         bar,
         view.capBar.text ? el('p', 'pow-bestiary-count', view.capBar.text) : null,
+        view.payAll
+          ? this.button(
+              view.payAll,
+              'pay-all',
+              () => this.deps.send({ type: 'work', op: 'payAll' }),
+              false,
+              'coin',
+            )
+          : null,
       );
       for (const c of crew) put(body, this.card(c));
     }
@@ -133,9 +157,10 @@ export class RoutinesTab {
         );
     }
     put(body, this.golem(view));
+    LATE_PAGES.workers?.page(this.deps, body);
   }
 
-  /** The pages there are now. With nobody at work the workers' page, which says how to hire, is last. */
+  /** The pages there are now. The workers' page is last until somebody works here, or would if asked. */
   private page(body: HTMLElement, view: RoutinesView, stuck: boolean): Page {
     const { state, who } = this.deps.read();
     const P = UI_STRINGS.pages;
@@ -154,7 +179,8 @@ export class RoutinesTab {
       ...(LATE_PAGES.caravans?.shown(state) ? [at('caravans')] : []),
       ...(this.patrol() ? [at('patrol')] : []),
     ];
-    const none = view.cards.length + view.idle.length === 0 && !view.crate && !view.golem;
+    const soon = view.idle.length > 0 || view.crate || view.golem || canHire(state, who);
+    const none = view.cards.length === 0 && !soon;
     return pageTabs<Page>(
       this.deps,
       body,
@@ -209,6 +235,17 @@ export class RoutinesTab {
     const row = el('div', 'pow-card-actions');
     if (c.routine) {
       const rid = c.routine.id;
+      const s = c.routine.supply;
+      if (s)
+        put(
+          row,
+          this.button(
+            s.label,
+            `supply-${c.id}`,
+            () => send({ type: 'work', op: 'crate', place: s.place, dir: 'in', slot: s.slot }),
+            true,
+          ),
+        );
       put(
         row,
         this.button(
@@ -247,7 +284,7 @@ export class RoutinesTab {
     }
     if (c.upgrade) {
       const b = this.button(
-        RT.upgrade.replace('{cost}', c.upgrade.cost),
+        fill(RT.upgrade, { cost: c.upgrade.cost }),
         `up-${c.id}`,
         () => send({ type: 'work', op: 'upgrade', worker: c.id }),
         false,
@@ -256,17 +293,25 @@ export class RoutinesTab {
       b.disabled = !c.upgrade.can;
       put(row, b);
     }
-    if (c.canLeave)
+    if (c.leave) {
+      // A hand let go takes the training with them, so that is asked twice.
+      const asks = c.leave === RT.letHandGo;
+      const sure = this.sure === c.id;
       put(
         row,
         this.button(
-          RT.letGo,
+          asks && sure ? fill(RT.letHandSure, { name: c.name }) : c.leave,
           `leave-${c.id}`,
-          () => send({ type: 'work', op: 'dismiss', worker: c.id }),
+          () => {
+            if (!asks || sure) send({ type: 'work', op: 'dismiss', worker: c.id });
+            this.sure = asks && !sure ? c.id : null;
+            this.deps.redraw();
+          },
           false,
           'home',
         ),
       );
+    }
     put(box, row);
     if (c.pay?.why) put(box, el('p', 'pow-bestiary-count', c.pay.why));
     if (c.upgrade) put(box, el('p', 'pow-bestiary-count', RT.upgradeNote));
@@ -295,10 +340,7 @@ export class RoutinesTab {
       false,
       'back',
     );
-    put(
-      body,
-      el('h3', 'pow-group-title', (sel ? RT.choosePlace : RT.chooseWork).replace('{name}', name)),
-    );
+    put(body, el('h3', 'pow-group-title', fill(sel ? RT.choosePlace : RT.chooseWork, { name })));
     const list = el('ul', 'pow-list pow-work-list');
     if (sel) {
       for (const p of sel.places)
@@ -419,6 +461,11 @@ export class RoutinesTab {
       box,
       el('h3', '', cr.title),
       el('p', 'pow-bestiary-count', RT.crateNote),
+      cr.spare
+        ? this.button(RT.takeAll, 'crate-empty', () =>
+            this.deps.send({ type: 'work', op: 'emptyCrate', place: cr.place }),
+          )
+        : null,
       ...rows(RT.crateStored, cr.stored, RT.crateOut, 'out'),
       ...rows(RT.crateBag, cr.bag, RT.crateIn, 'in'),
     );

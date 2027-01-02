@@ -295,11 +295,12 @@ describe('Patrol offline', () => {
   });
 
   it('online and offline agree over 2 in-game hours: 15% in kills, 30% in goods', () => {
-    // Three 2 hour windows across the day (morning, afternoon, dusk into night), pooled.
+    // Three 2 hour windows across the day (morning, afternoon, dusk into night), twice over, pooled.
+    // Once over is some fifty kills, and luck alone moves that by the whole 15% (POW-M12-35).
     let kills = 0;
     let goods = 0;
     let ticks = 0;
-    for (const [i, h] of [0, 8, 16].entries()) {
+    for (const [i, h] of [0, 8, 16, 0, 8, 16].entries()) {
       const g = game(i + 1);
       g.s.tick = h * 3600;
       const r = runOnline(g.s, g.me, ZONE, 7200, g.s.tick);
@@ -321,9 +322,9 @@ describe('Patrol offline', () => {
     }
     expect(Math.abs(kills - line.kills) / line.kills).toBeLessThanOrEqual(0.15);
     expect(Math.abs(goods - offGoods) / offGoods).toBeLessThanOrEqual(0.3);
-    // Six in-game hours on the real sim: about 23 s on a GitHub runner, so it gets more than the
+    // Twelve in-game hours on the real sim: about 46 s on a GitHub runner, so it gets more than the
     // 30 s default (POW-M8-10).
-  }, 90_000);
+  }, 150_000);
 });
 
 describe('Patrol zones', () => {

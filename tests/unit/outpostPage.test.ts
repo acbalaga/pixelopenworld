@@ -15,6 +15,7 @@ import { farChunk } from '../../src/sim/world/far';
 import { outpostOfCell } from '../../src/sim/world/far/outposts';
 import { caravanPage, caravanSignature, resetCaravan } from '../../src/ui/dom/caravanPage';
 import { farPage, farSignature } from '../../src/ui/dom/farPage';
+import { resetLand } from '../../src/ui/dom/landPage';
 import { LATE_PAGES } from '../../src/ui/dom/latePages';
 import { MenuSheet } from '../../src/ui/dom/menu';
 import { tallyPage, tallySheet } from '../../src/ui/dom/tallyPage';
@@ -111,6 +112,7 @@ describe('the outposts on the page of the Unwritten', () => {
   it('claims one, builds on it, and gives it up on the second tap', () => {
     const { s, me } = bot;
     bot.wait(40);
+    resetLand();
     open('chronicle');
     tap('page-far');
     expect(page.body.textContent).toContain('0 of 3 held.');
@@ -123,10 +125,12 @@ describe('the outposts on the page of the Unwritten', () => {
       give(s, me, item, n, 'seed');
     bot.move({ x: o.cx * 32 + 6, y: o.cy * 32 + 6 });
     menu.refresh();
-    tap('build-store');
+    tap('kind-store');
+    tap('land-build');
     expect(s.homestead.claims[0]!.built.map((b) => b.kind)).toEqual(['store']);
-    expect(page.body.textContent).toContain('Standing: Storehouse.');
-    expect(has('build-store')).toBe(false);
+    expect(page.body.textContent).toContain('Storehouse. Tier 1');
+    const more = page.body.querySelector('[data-key="kind-store"]') as unknown as TinyElement;
+    expect(more.disabled).toBe(true);
     tap('give-up');
     expect(s.homestead.claims).toHaveLength(1);
     expect(page.body.textContent).toContain('Tap again to give it up');

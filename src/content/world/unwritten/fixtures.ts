@@ -1,4 +1,5 @@
 import { FARMING } from '../../balance/farming';
+import { STORE_BODY } from '../../balance/housing';
 import { HUSBANDRY } from '../../balance/husbandry';
 import { FAR_FINDS as F, FAR_STONE, FAR_VENT, FAR_WIND } from '../../balance/unwritten';
 import { NODES } from '../../items/recipes';
@@ -128,7 +129,7 @@ export const FAR_FIXTURES: readonly FixtureDef[] = [
   ...Array.from({ length: HUSBANDRY.outpost.count }, (_, k): FixtureDef => ({
     ...{ kind: `fixture.far_pen_${k}`, type: 'pen', pen: HUSBANDRY.outpost.first + k },
   })),
-  { kind: 'fixture.far_store', type: 'storage', sprite: 'prop.chest', size: 14 },
+  { kind: 'fixture.far_store', type: 'storage', ...STORE_BODY },
   // The signs that can be seen from far off have nothing on the ground: the land's own view draws them.
   { kind: FAR_FIXTURE.smoke, type: 'decor' },
   { kind: FAR_FIXTURE.birds, type: 'decor' },

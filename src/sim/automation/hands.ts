@@ -64,3 +64,10 @@ export function payHand(
   w.paidDay = to;
   return true;
 }
+
+/** Pays every hand ahead, a day at a time and whoever is paid for the least first, as far as the purse goes. */
+export function payHands(state: SimState, who: EntityId): void {
+  const hands = state.automation.workers.filter((w) => w.kind === 'hand' && w.role !== 'clerk');
+  const next = (): Worker | undefined => [...hands].sort((a, b) => a.paidDay - b.paidDay)[0];
+  for (let w = next(); w && payHand(state, who, w.id, 1); w = next());
+}

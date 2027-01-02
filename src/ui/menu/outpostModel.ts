@@ -8,10 +8,10 @@ import { fill } from '../../shared/text';
 import { farSim } from '../../sim/far/hook';
 import type { FarClaim } from '../../sim/homesteadState';
 import { totalCoin } from '../../sim/homestead';
-import { claimSite } from '../../sim/sites';
+import { claimSite, type Site } from '../../sim/sites';
 import type { SimState } from '../../sim/state';
 import { stoneName } from '../../sim/waystoneAt';
-import { siteView, type HomesteadView } from './homesteadModel';
+import { structureName } from './ownMarks';
 
 /**
  * The outposts on the Unwritten's page (POW-M11-06B): the one the player stands at, to claim or to build on,
@@ -26,8 +26,8 @@ export interface OutpostRow {
   here: boolean;
   /** A word on its storehouse. */
   store: string;
-  /** What can be built and raised, while the player stands on it. */
-  site: HomesteadView | null;
+  /** The land itself, to plan and build on, while the player stands on it. */
+  site: Site | null;
   /** What giving it up means, and why it cannot be given up now. Null while away. */
   leave: { warn: string; why: string | null } | null;
 }
@@ -61,7 +61,7 @@ export function outpostsView(state: SimState, who: number): OutpostsView {
   const count = (c: (typeof claims)[number]): string => {
     const sums = new Map<string, number>();
     for (const b of c.built) {
-      const name = b.station ? (HOME.stations[b.station] ?? '') : HOME.kinds[b.kind];
+      const name = structureName(b);
       sums.set(name, (sums.get(name) ?? 0) + 1);
     }
     const list = [...sums].map(([name, n]) => (n > 1 ? `${name} x${n}` : name)).join(', ');
@@ -88,7 +88,7 @@ export function outpostsView(state: SimState, who: number): OutpostsView {
           built: count(c),
           here: at,
           store: storeLine(state, c),
-          site: site && siteView(state, who, site),
+          site,
           leave: at
             ? { warn: fill(S.warn, { coin: sunk }), why: words(sim?.whyNotGiveUp(state, who)) }
             : null,

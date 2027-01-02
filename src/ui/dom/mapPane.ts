@@ -12,7 +12,7 @@
  */
 import { MAP_BALANCE } from '../../content/balance/map';
 import { MAP_STRINGS as S } from '../../content/strings/map';
-import { MAP_DARK, MAP_MARK, MAP_PAPER } from '../../content/world/mapStyle';
+import { MAP_DARK, MAP_MARK, MAP_OWN, MAP_PAPER } from '../../content/world/mapStyle';
 import { PALETTE } from '../../content/sprites/palette';
 import { fill } from '../../content/strings/skills';
 import type { MapImage } from '../../render/mapImage';
@@ -31,6 +31,7 @@ import {
   type PlaceView,
   type StoneView,
 } from '../menu/mapModel';
+import type { OwnGround } from '../menu/ownMarks';
 import { MINE_STRINGS } from '../../content/strings/mines';
 import type { MineSheet } from '../menu/mineSheet';
 import { landEnd, mapMask } from '../menu/mapGround';
@@ -740,6 +741,7 @@ export class MapPane {
         this.deps.image.ch * this.scale,
       );
     const sheet = this.sheetNow();
+    if (!sheet) for (const g of v.own) this.ground(ctx, g);
     for (const run of sheet?.rails ?? []) this.rails(ctx, run);
     const drawn = this.drawn();
     for (const { tag } of drawn) if (tag.r) this.circle(ctx, tag, tag.r);
@@ -776,7 +778,7 @@ export class MapPane {
     const y = t.y + 0.5;
     if (t.glyph) this.glyph(ctx, t.glyph, x, y);
     else if (t.kind === 'stone') this.mark(ctx, 'waystone', x, y);
-    else if (t.kind === 'note' || t.kind === 'rumor' || t.kind === 'town')
+    else if (t.kind === 'note' || t.kind === 'rumor' || t.kind === 'town' || t.kind === 'own')
       this.mark(ctx, t.kind, x, y);
     else if (t.kind === 'place') this.mark(ctx, 'landmark', x, y);
     if (t.requests.length > 0) this.mark(ctx, 'request', x, y);
@@ -831,6 +833,23 @@ export class MapPane {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 1;
+  }
+
+  /** The ground a building of the player's takes, or a broken line where the plan has one. */
+  private ground(ctx: CanvasRenderingContext2D, g: OwnGround): void {
+    const a = this.toScreen(g.x, g.y);
+    const b = this.toScreen(g.x + g.w, g.y + g.h);
+    const [w, h] = [b.x - a.x, b.y - a.y];
+    ctx.strokeStyle = color(MAP_MARK.ink);
+    if (g.planned) ctx.setLineDash([3, 2]);
+    else {
+      ctx.fillStyle = color(
+        g.kind === 'plot' ? MAP_OWN.plot : g.kind === 'pen' ? MAP_OWN.pen : MAP_OWN.house,
+      );
+      ctx.fillRect(a.x, a.y, w, h);
+    }
+    ctx.strokeRect(a.x, a.y, w, h);
+    ctx.setLineDash([]);
   }
 
   /** The edge of a place not found yet (The Lie of It): a faint broken line, with nothing in it. */
@@ -984,6 +1003,17 @@ export class MapPane {
       ctx.moveTo(x, y - r);
       ctx.lineTo(x + r, y + r);
       ctx.lineTo(x - r, y + r);
+    } else if (kind === 'own') {
+      // A peg with a flat head: a claim staked, a building's corner.
+      ctx.fillStyle = color(MAP_MARK.own);
+      const [w, n] = [r * 0.75, r * 0.35];
+      ctx.moveTo(x - w, y - r);
+      ctx.lineTo(x + w, y - r);
+      ctx.lineTo(x + w, y - r * 0.3);
+      ctx.lineTo(x + n, y - r * 0.3);
+      ctx.lineTo(x, y + r);
+      ctx.lineTo(x - n, y - r * 0.3);
+      ctx.lineTo(x - w, y - r * 0.3);
     } else if (kind === 'waystone') {
       ctx.fillStyle = color(MAP_MARK.waystone);
       ctx.moveTo(x, y - r);

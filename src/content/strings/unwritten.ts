@@ -81,8 +81,6 @@ export const OUTPOST_STRINGS = {
   away: 'Travel there to build on it or to give it up.',
   built: 'Standing: {list}.',
   bare: 'Nothing is built here yet.',
-  facing: 'Facing the tile at {x}, {y}.',
-  off: 'Face a tile inside the cleared ground to build there.',
   giveUp: 'Give up this outpost',
   sure: 'Tap again to give it up',
   warn: 'You get back every material you built with, and everything kept here. Animals move to another pen of yours, or go back for what they cost. The coin is not paid back: {coin} in all. Workers here stop.',

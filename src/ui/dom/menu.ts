@@ -52,6 +52,7 @@ import { fairView } from '../menu/fairModel';
 import { FESTIVAL_STRINGS as FAIR_S } from '../../content/strings/festivals';
 import { RankingsPanel } from './rankingsPanel';
 import { claimAt } from '../../sim/automation/crate';
+import { canHire } from '../../sim/automation/hands';
 import { golemOf, idleCompanions } from '../menu/routinesModel';
 import { patrolView } from '../menu/patrolModel';
 import { tacticsShown } from '../menu/tacticsModel';
@@ -127,10 +128,12 @@ let uid = 0;
 
 /**
  * The Routines tab shows once there is a worker (POW-M7-09), a golem part to join (M7-20), a
- * weapon or magic skill awake, for the Tactics editor (M7-05), or a Patrol zone underfoot (M7-06).
+ * weapon or magic skill awake, for the Tactics editor (M7-05), a Patrol zone underfoot (M7-06), or a name
+ * that somebody would work for (POW-M12-35).
  */
 const hasRoutines = ({ state, who }: { state: SimState; who: number }): boolean =>
   state.automation.workers.length > 0 ||
+  canHire(state, who) ||
   tacticsShown(state, who) ||
   golemOf(state, who) !== null ||
   claimAt(state, who) !== null ||
@@ -376,12 +379,20 @@ export class MenuSheet {
     else this.open(tab);
   }
 
+  /** Opens the Menu on a page of a tab, as a thing in the world that stands for it does. */
+  goTo(tab: TabId, view: string, page: string): void {
+    setView(this.deps.settings, view, page);
+    if (this.opened) this.show(tab);
+    else this.open(tab);
+  }
+
   /** Switches tab. `scroll` is where to leave the body. */
   show(tab: TabId, scroll = 0): void {
     if (!ENABLED_TABS.includes(tab)) return;
     if (tab !== this.tab) {
       this.closeSheet(false, false);
       this.routines?.reset();
+      LATE_PAGES.home?.reset();
     }
     this.picking = false;
     this.tab = tab;
@@ -633,6 +644,9 @@ export class MenuSheet {
       settings: this.deps.settings,
       lastAwayMs: this.deps.lastAwayMs,
       redraw: this.host.redraw,
+      sec: this.host.sec,
+      showOnMap: this.host.showOnMap,
+      goTo: (tab, view, page) => this.goTo(tab, view, page),
     }));
   }
 

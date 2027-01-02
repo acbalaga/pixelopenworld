@@ -95,6 +95,8 @@ export const MAP_MARK = {
   landmark: 47,
   waystone: 14,
   note: 21,
+  /** What the player built, and a claim. */
+  own: 42,
   rumor: 38,
   /** A place a request names (POW-M6-28), and the outline of a place the player tapped. */
   request: 44,
@@ -102,6 +104,9 @@ export const MAP_MARK = {
   /** Behind a name or a tag's picture, so it reads on any ground. */
   name: 61,
 } as const;
+
+/** The ground under what the player built: tilled earth, a pen's grass and a roof. */
+export const MAP_OWN = { plot: 5, pen: 11, house: 21 } as const;
 
 /** What an object or overhead tile does to a map cell, by tile definition id. */
 function kindOfTile(def: string): number {

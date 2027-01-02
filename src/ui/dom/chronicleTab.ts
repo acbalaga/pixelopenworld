@@ -1,7 +1,6 @@
 import { FESTIVAL_STRINGS as FAIR_S } from '../../content/strings/festivals';
 import { FISH_STRINGS } from '../../content/strings/fishing';
 import { HEART_STRINGS } from '../../content/strings/hearts';
-import { HOMESTEAD_STRINGS as HOME_S } from '../../content/strings/homestead';
 import { REQUEST_STRINGS as RS } from '../../content/strings/requests';
 import { fill } from '../../content/strings/skills';
 import { TAMING_STRINGS } from '../../content/strings/taming';
@@ -17,7 +16,6 @@ import { fishView } from '../menu/fishModel';
 import { heartsView } from '../menu/heartsModel';
 import { peopleView, personSheetView } from '../menu/peopleModel';
 import { personGoal, requestGoal, trialGoal } from '../menu/questMarks';
-import { homesteadView } from '../menu/homesteadModel';
 import {
   finished,
   knownRecipes,
@@ -31,7 +29,6 @@ import { chronicleLines } from '../menu/singularModel';
 import { writingPage } from './writingPage';
 import { loreOf } from '../../sim/lore';
 import { LATE_PAGES } from './latePages';
-import { siteRows } from './siteRows';
 import { button, pageTabs, whereParts, type MenuHost, type SheetSpec } from './menuHost';
 import {
   el,
@@ -80,7 +77,7 @@ export class ChronicleTab {
       people:
         peopleView(state, who).reduce((n, g) => n + g.rows.length, 0) +
         companionsView(state).rows.length,
-      home: homesteadView(state, who).show ? homesteadView(state, who).built.length || 1 : 0,
+      home: LATE_PAGES.home && state.homestead.deed ? 1 : 0,
       fair:
         Number(fairView(state, who).show) +
         (songsView(state, who).show ? songsView(state, who).rows.length : 0),
@@ -104,7 +101,7 @@ export class ChronicleTab {
       heartsView(state).basket,
       heartsView(state).partner,
       companionsView(state),
-      homesteadView(state, who),
+      state.homestead.deed && LATE_PAGES.home?.signature(state, who),
       fairView(state, who),
       songsView(state, who),
       state.lore,
@@ -612,24 +609,7 @@ export class ChronicleTab {
   // ---- The homestead ----
 
   private home(body: HTMLElement): void {
-    const h = this.h;
-    const { state, who } = h.deps.read();
-    const hsv = homesteadView(state, who);
-    if (hsv.show) {
-      const wrap = el('div', 'pow-homestead');
-      put(wrap, el('p', 'pow-bestiary-count', HOME_S.intro));
-      put(
-        wrap,
-        el(
-          'p',
-          'pow-hearts-next',
-          hsv.onLand && hsv.ahead
-            ? HOME_S.here.replace('{x}', String(hsv.ahead.x)).replace('{y}', String(hsv.ahead.y))
-            : HOME_S.offLand,
-        ),
-      );
-      put(body, header(HOME_S.title), wrap, siteRows(h, hsv));
-    }
+    LATE_PAGES.home?.page(this.h, body);
   }
 
   // ---- The fair and songs ----

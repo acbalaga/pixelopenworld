@@ -20,6 +20,7 @@ export const ROUTINES_STRINGS = {
   crateOut: 'Take out',
   crateEmpty: 'Nothing here.',
   toolWord: 'a {tool}',
+  toolWordAn: 'an {tool}',
   empty: 'No one works for you yet. Edda hires hands once the people here know you.',
   /** The tab's groups. */
   crew: 'Your workers',
@@ -58,6 +59,14 @@ export const ROUTINES_STRINGS = {
   enlistNote: 'Can gather for you: {what}. Stays at work while you travel.',
   enlistHead: 'Companions who can work',
   letGo: 'Back to the stable',
+  letHandGo: 'Let go',
+  letHandSure: 'Tap again to let {name} go',
+  /** One tap for all of it (POW-M12-35). */
+  payAll: 'Pay everyone, {coin} coin',
+  takeAll: 'Take all but what they use',
+  supply: 'Put in {what}',
+  /** The job nearest to being handed over. */
+  nearJob: '{job}. {skill} at {have} of {need}, done by hand {by} of {count} times.',
   back: 'Back',
   idle: 'Waiting for work.',
   perHour: 'About {n} an hour while you play.',

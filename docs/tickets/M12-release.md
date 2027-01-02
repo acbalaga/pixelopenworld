@@ -353,6 +353,22 @@ Saves: schema 82. Travel is refused in a dungeon, so somebody who had walked ove
 Acceptance: `tests/unit/dungeonDrops.test.ts`: every tile of every dungeon room in the baked chunks against the rooms the walks use, a walk, a dodge and a shove at an edge, climbs both ways from either side of the stairs, the Long Rope, what falls, and older saves on a drop, past one, resting past one and clear of any. `tests/sim/dungeonWalks.test.ts`: every dungeon to its end and out.
 Not tried on a phone.
 
+### POW-M12-35 A homestead you can plan, and workers you can follow
+
+Size: L Depends: M12-33 Status: DONE
+Refs: design/05-life-systems (Housing), design/06-automation (Workers), design/09-ui-ux (Map, Chronicle)
+
+Goal: owner, 2027-01-02: "some items when built do not appear in the map, e.g. Waystone", "better way of planning out how the homestead or which items it should have", "Workers: claims, etc. aren't that clear from the get-go to maximize what they can do or have", "all improvements and quality of life features we can add", "deslop this section too".
+Found: a homestead's Waystone had no name, so the map left it out and no trip there was offered. The map showed the homestead as one name and nothing on it, and no claim at all. On the land a storehouse was a chest, a stable a market stall and a pen two troughs; raising a building changed nothing to look at; workers and claims were never drawn. A build went on the tile faced, unseen until paid for, and could never be moved. The Workers page said "No one works for you yet" and no more, and Edda kept quiet about land, hands and claims until they could be had.
+The land: a storehouse, a stable, fenced pens, edged plots and a floor under each station, each in three looks, one a tier. A sign stands at each of Dawnmeadow's claims for sale and a flagged crate at one of yours. Workers stand where they work, tools in hand, or by the storehouse. All of it is drawn by `render/homeView.ts`, which comes in late.
+The map: a kind of its own, "Yours", for buildings, beds of plots and claims, with the ground each building takes. The Waystone is a stone like any other. The Unwritten's map stays dark.
+The page: the land from above. A tap, or four arrows, places a thing and says what it gives, costs and why it will not fit. A plan is kept (`homestead.plan`), made from anywhere, with all it takes against what is held; a first layout can be had in one tap; three things worth doing next, each with a reason. Moving is free. Taking down gives the materials back and not the coin. Materials come from the bag, then the chest. Outposts have the same desk.
+The workers: five steps to a first worker with how far along each is, every claim with what it gives, needs and costs, who can work, and where the places at work come from. Edda says what land, hands and claims still take, and how it all works. Somebody who stops says so on screen. Pay everyone, take everything from a crate, put in what a crate lacks and let a hand go are a tap each.
+Save: schema 82 to 83 adds the plan and puts a built Waystone among the player's stones.
+Kept: every price, pay rate, limit and cap.
+Acceptance: `tests/unit/homeWorks.test.ts`: planning, a first layout that fits, moving and taking down with the books closed. `tests/unit/ownLand.test.ts`: the marks, the Waystone's trip, the signs and crates, the steps, where workers stand, and the page tapped through. `tests/unit/schema82.test.ts`: the migration from a real save of the version before. `tests/e2e/homestead.spec.ts` and `routines.spec.ts` in a real browser.
+Design queries: design/06 gives up to eight places at work through Leadership and Paths, and the game gives three at most. Tiers of a pen, a workshop and a Waystone are looks only, up to 2,600 coin. Whether a full homestead's pay needs a cap is still open. Not tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

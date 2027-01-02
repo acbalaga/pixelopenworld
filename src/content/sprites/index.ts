@@ -16,6 +16,7 @@ import { ACCESSORY_ICONS } from './gen/itemsAccessories';
 import { OFF_HAND_ICONS } from './gen/itemsOffHand';
 import { TIER56_ICONS } from './gen/itemsTier56';
 import { TIER78_ICONS } from './gen/itemsTier78';
+import { homesteadSprites } from './gen/homestead';
 import { natureSprites } from './gen/nature';
 import { nodeSprites } from './gen/nodes';
 import { taller } from './gen/propSizes';
@@ -86,6 +87,7 @@ const DRAWN: readonly SpriteDef[] = [
   ...natureSprites(),
   ...nodeSprites(),
   ...worldSprites(),
+  ...homesteadSprites(),
   ...loreSprites(),
   ...shutRoomSprites(),
   ...formSprites(),

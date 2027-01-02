@@ -13,6 +13,7 @@ import { validCompanionName } from '../tamingState';
 import type { CaravanLoad } from '../automation/caravan';
 import type { WorkCommand } from '../automation/commands';
 import type { TacticRule } from '../automationState';
+import type { HomeAsk, HomeOp } from '../homeHook';
 import { AUTOMATION } from '../../content/balance/automation';
 
 export type Command =
@@ -170,16 +171,11 @@ export type Command =
   /** Buys a recipe from the person who sells it (POW-M9-23). */
   | { type: 'buyRecipe'; npc: string; recipe: string }
   | { type: 'heart'; op: 'gift' | 'help' | 'basket'; npc?: string; slot?: number }
-  /** The homestead (M6-08): build a structure at a tile, or raise one a tier. A workshop names its station. */
-  | {
-      type: 'homestead';
-      op: 'build' | 'upgrade' | 'claim' | 'giveUp';
-      kind?: string;
-      x?: number;
-      y?: number;
-      id?: number;
-      station?: string;
-    }
+  /**
+   * The homestead (M6-08): build a structure at a tile, or raise one a tier. A workshop names its
+   * station. And planning the land, moving and taking down (POW-M12-35).
+   */
+  | ({ type: 'homestead' } & HomeAsk)
   /** The fair (M6-10): enter a contest (a Bag slot or a song as it asks) or buy a stall good. */
   | {
       type: 'fair';
@@ -318,11 +314,46 @@ function isCoord(n: unknown): n is number {
   return typeof n === 'number' && Number.isInteger(n) && Math.abs(n) <= 1_000_000;
 }
 
-/** Validates untrusted input into a Command. */
 const isSmall = (n: unknown, least: number): n is number =>
   Number.isInteger(n) && (n as number) >= least && (n as number) < 64;
 const isMark = (c: unknown): c is string => typeof c === 'string' && SCRIPT_CHARS.includes(c);
 
+/** What each homestead op must be told. */
+const HOME_NEEDS: Readonly<Record<HomeOp, readonly (keyof HomeAsk)[]>> = {
+  build: ['kind', 'x', 'y'],
+  upgrade: ['id'],
+  claim: [],
+  giveUp: [],
+  move: ['id', 'x', 'y'],
+  takeDown: ['id'],
+  plan: ['site', 'kind', 'x', 'y'],
+  unplan: ['site', 'x', 'y'],
+  clearPlan: ['site'],
+  layOut: ['site'],
+  buildPlan: ['site', 'x', 'y'],
+};
+/** The longest word, or the highest number, of each. */
+const HOME_MOST = { kind: 16, station: 40, site: 32, id: 100_000, x: 2 ** 31, y: 2 ** 31 } as const;
+
+function homesteadAsk(r: Record<string, unknown>): Validated {
+  const needs = HOME_NEEDS[r.op as HomeOp];
+  if (!needs) return { ok: false, reason: 'bad homestead op' };
+  const out: Record<string, unknown> = { type: 'homestead', op: r.op };
+  for (const k of [...needs, ...(needs.includes('kind') ? (['station'] as const) : [])]) {
+    const v = r[k];
+    if (k === 'station' && v === undefined) continue;
+    const most = HOME_MOST[k as keyof typeof HOME_MOST];
+    const ok =
+      k === 'id' || k === 'x' || k === 'y'
+        ? Number.isInteger(v) && (v as number) >= 0 && (v as number) <= most
+        : typeof v === 'string' && v.length <= most;
+    if (!ok) return { ok: false, reason: `bad homestead ${k}` };
+    out[k] = v;
+  }
+  return { ok: true, command: out as unknown as Command };
+}
+
+/** Validates untrusted input into a Command. */
 export function validateCommand(raw: unknown): Validated {
   if (typeof raw !== 'object' || raw === null) return { ok: false, reason: 'not an object' };
   const r = raw as Record<string, unknown>;
@@ -671,33 +702,8 @@ export function validateCommand(raw: unknown): Validated {
       }
       return { ok: true, command: out as unknown as Command };
     }
-    case 'homestead': {
-      if (r.op === 'claim' || r.op === 'giveUp')
-        return { ok: true, command: { type: 'homestead', op: r.op } };
-      if (r.op !== 'build' && r.op !== 'upgrade') return { ok: false, reason: 'bad homestead op' };
-      const out: Record<string, unknown> = { type: 'homestead', op: r.op };
-      if (r.op === 'build') {
-        if (typeof r.kind !== 'string' || r.kind.length > 16)
-          return { ok: false, reason: 'bad homestead kind' };
-        out.kind = r.kind;
-        for (const k of ['x', 'y'] as const) {
-          const v = r[k];
-          if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 2 ** 31)
-            return { ok: false, reason: 'bad homestead tile' };
-          out[k] = v;
-        }
-        if (r.station !== undefined) {
-          if (typeof r.station !== 'string' || r.station.length > 40)
-            return { ok: false, reason: 'bad homestead station' };
-          out.station = r.station;
-        }
-      } else {
-        if (!Number.isInteger(r.id) || (r.id as number) < 0 || (r.id as number) > 100_000)
-          return { ok: false, reason: 'bad homestead id' };
-        out.id = r.id;
-      }
-      return { ok: true, command: out as unknown as Command };
-    }
+    case 'homestead':
+      return homesteadAsk(r);
     case 'work': {
       const ops = [
         'pay',
@@ -708,6 +714,8 @@ export function validateCommand(raw: unknown): Validated {
         'assign',
         'unassign',
         'crate',
+        'emptyCrate',
+        'payAll',
         'caravan',
       ];
       if (typeof r.op !== 'string' || !ops.includes(r.op))

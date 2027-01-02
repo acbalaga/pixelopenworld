@@ -833,6 +833,11 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     ...(regionManifest.grounds ? { grounds: regionManifest.grounds } : {}),
   };
   const look = createLook(atlas, state, dolls);
+  const posed = (id: string, anim: string, face: number, x: number, y: number): void => {
+    const a = look.animOf(id, anim, face);
+    const frame = atlas.animFrame(a, performance.now());
+    renderer.drawSprite(Layer.Objects, frame, x, y, atlas.animFlip(a));
+  };
   const scene: Scene = {
     ...look,
     state,
@@ -857,6 +862,9 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         renderer.drawSprite(layer, look.spriteFrame(id, frame), x, y, false, alpha),
       rect: (...a) => renderer.drawRect(...a),
       light: (...a) => renderer.drawLight(...a),
+      doll: (slot, doll, anim, face, x, y) =>
+        posed(look.travelerDoll(slot, doll), anim, face, x, y),
+      creature: (...a) => posed(...a),
     },
   };
   const { feedback, drawn } = scene;

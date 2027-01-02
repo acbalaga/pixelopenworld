@@ -6,6 +6,7 @@ import { HOME_KINDS, HOMESTEAD as HS, type HomeKind } from '../../src/content/ba
 import { HUSBANDRY as HB } from '../../src/content/balance/husbandry';
 import { TAMING as T } from '../../src/content/balance/taming';
 import { DIALOGUES } from '../support/content';
+import { CLAIMS } from '../../src/content/world/claims';
 import { FIXTURES } from '../../src/content/world/fixtures';
 import { stoneAtTile } from '../../src/content/world/waystones';
 import { JsonCodec } from '../../src/save/codec';
@@ -443,14 +444,18 @@ describe('the land stays within the save and the chunks', () => {
         s.entities.comps.fixture[id]?.kind.startsWith('fixture.home_'),
       );
     const before = homeIds().length;
-    expect(before).toBe(6);
+    // Four posts and two structures, and a sign at each of the Meadow's four claims (POW-M12-35).
+    const signs = Object.values(CLAIMS).filter((c) => c.region === undefined);
+    expect(before).toBe(6 + signs.length);
     // The chunk goes away: everything the land stood there goes with it.
     for (const id of homeIds()) destroy(s.entities, id);
     expect(homeIds()).toHaveLength(0);
     const keys = new Set(
-      [...s.homestead.built, ...postTiles().map(({ tx, ty }) => ({ x: tx, y: ty }))].map((b) =>
-        chunkKeyOfTile(b.x, b.y),
-      ),
+      [
+        ...s.homestead.built,
+        ...postTiles().map(({ tx, ty }) => ({ x: tx, y: ty })),
+        ...signs.map(({ at: [x, y] }) => ({ x, y })),
+      ].map((b) => chunkKeyOfTile(b.x, b.y)),
     );
     let added = 0;
     for (const k of keys) added += placeHomestead(s, k);
