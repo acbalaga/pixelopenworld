@@ -25,6 +25,11 @@ export type Cond =
   | { partner: string; not?: boolean }
   /** The avatar owns a house (true) or does not (false) (POW-M6-09). */
   | { house: boolean }
+  /**
+   * How many jobs the avatar has finished, a person's or a board's: at least `atLeast`, and fewer than
+   * `below`. `idle` asks as well that none is in hand (POW-M12-25).
+   */
+  | { jobs: { atLeast?: number; below?: number; idle?: true } }
   | { phase: DayPhase[] }
   | { season: Season[] }
   | { weather: Weather[] }

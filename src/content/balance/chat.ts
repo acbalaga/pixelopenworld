@@ -4,6 +4,28 @@
  */
 export const CHAT = {
   /**
+   * How often someone nearby remarks on a public deed of the player, 0 to 1 (M5-15). The ones from
+   * `path` on are for a life with no job in it (POW-M12-25). `songPct` is how well a song must go.
+   */
+  deeds: {
+    boss: 0.9,
+    trial: 0.7,
+    rank: 0.4,
+    singular: 0.9,
+    path: 0.9,
+    tamed: 0.8,
+    catch: 0.5,
+    harvest: 0.8,
+    song: 0.6,
+    songPct: 80,
+    home: 0.9,
+    boat: 0.9,
+    night: 0.6,
+    made: 0.6,
+    /** The quality a piece must have: a Masterwork. */
+    madeQuality: 3,
+  },
+  /**
    * Lines of budget a channel earns per online (or nearby) Traveler per in-game minute, at full hour.
    * World's was 0.0075 until half as many again were online (POW-M12-16): chat is no faster for it.
    */
@@ -83,6 +105,8 @@ export const TALK = {
   saidMax: 12,
   /** The same, over everyone the player has talked to. */
   heardMax: 24,
+  /** The share of rumors told that are about the land the player is in, where there are any. */
+  localRumors: 0.7,
   /** Ticks a Traveler who was only standing about or walking stops and faces the player for, per line. */
   holdTicks: 450,
 } as const;

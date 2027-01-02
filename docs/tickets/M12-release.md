@@ -242,6 +242,27 @@ Kept: every number, and the save's shape.
 Acceptance: `tests/sim/dungeonWalls.test.ts`: flyers and burrowers against a wall, water, a pit and a shove; a saved one in a wall; spawns at a wall's edge; and every dungeon room that has a flyer or a burrower, with nothing in a wall.
 Follow-ups: pictures are a little wider than bodies, so a wing tip can show over a wall's edge. Not tried on a phone.
 
+### POW-M12-25 Lives and words
+
+Size: L Depends: M12-16 Status: DONE
+Refs: design/07, design/08 (Delivery rules), design/12 (sections 4.2, 4.6 and 4.7)
+
+Goal: owner, 2027-01-01: "improvements on: [...] quests (base and secret) - lore - "immersion" of the player to treat the game as they can do anything without the pressures of a story quest and show them the openness."
+Found: `docs/ops/lives-and-words-audit-2027-01.md`, ranked. The first four lands' jobs read flat, nobody noticed a player who takes no jobs, and people the player was sent to hear out said nothing of it.
+
+- **Jobs.** The words of all 161 jobs of the first four lands are new: the ask, the reminder, the answer, the log line and the thanks. Steps, counts, pay and ids are unchanged.
+- **Hearing people out.** Whoever a job sends the player to now tells their side, once, before the usual talk (`content/people/spoken.ts`, and a `people/spoken.ts` in each land).
+- **Noticed.** The same people remark on a Path earned, a house, a boat, and a name made with hardly a job taken (a new condition, `jobs`). Edda tells a newcomer that nothing here has to be done.
+- **Travelers** remark on nine things that are nobody's errand: a Path, a tamed creature, a longer fish, a giant crop, a good song, a home, a boat, a night outdoors, a Masterwork. They can be asked "What is there to do?". A trigger that nothing set off is gone.
+- **Rumors.** Six lands had none. Each has twelve now, about one in four wrong, and seven in ten told are about the land the player is in.
+- **No shared lines.** Greetings, sayings and heart scenes that two people shared are their own, and no friend thanks the player for a thing they may not have done. Three Threads have new title heads, so that no two Threads share one.
+- **A job mark** is no longer hidden when a person has something else to say first.
+
+Out of scope: the found notes of Dawnmeadow while testers play (proposals in the report), the Unwritten, any number.
+Kept: the save's shape. Said-once lines are flags, as heart scenes are.
+Acceptance: `tests/unit/livesAndWords.test.ts`.
+Follow-ups: request boards for Ironvale and the Crown. Not tried on a phone.
+
 ### POW-M12-30 A backup file that could shut the game
 
 Size: S Depends: POW-M12-13 Status: DONE

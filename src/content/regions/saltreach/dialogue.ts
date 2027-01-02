@@ -3,11 +3,13 @@ import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withSpoken } from '../../people/spoken';
 import { withRequests } from '../../requests/authored';
 import { SR_EVERY } from './requests/authored';
 import { SALTREACH_TRIALS } from '../../skills/saltreachTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { FRIEND_LIST } from './people/friendship';
+import { SPOKEN } from './people/spoken';
 
 /**
  * Saltreach's people as NPCs (POW-M8-06 part C1, regions/03-saltreach section 9): how each looks,
@@ -242,16 +244,17 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
-  withRequests(base(), SR_EVERY),
-  FRIEND_LIST,
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withSpoken(
+  withFriendship(withRequests(base(), SR_EVERY), FRIEND_LIST),
+  SPOKEN,
 );
 
 /** The words of the first talks and the shop doors. */
 export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.quill.greet':
     'Harbor is quiet. Mind the steps, and mind the bell. It rings at every turn of the tide, whether you are ready or not.',
-  'dlg.gannet.greet': 'Quiet on the boards. The fish hear you long before you see them.',
+  'dlg.gannet.greet':
+    'Softly, out here. The cod are listening, and the gulls tell them everything.',
   'dlg.ottilie.greet':
     'Welcome to the Ledger house. Prices are posted, margins are not. What can the Company do for you?',
   'dlg.ebb.greet':
@@ -262,7 +265,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
     'Watch the canvas. It looks soft, but it bites when you trip on it. What do you need?',
   'dlg.perrin.c_shop': 'Show me the canvas.',
   'dlg.vell.greet':
-    'Cut, sting, fever or sea sickness? Tell me which, and I will tell you what to drink and what to leave.',
+    'You are not green, so it is not the sea. Sit there, put out your tongue, and do not tell me what a sailor told you to take.',
   'dlg.vell.c_shop': 'Show me the shelves.',
   'dlg.halvard.greet':
     'Gate is open, road is clear. Keep to the cobbles and nobody has to write you up.',
@@ -284,8 +287,8 @@ export const STRINGS: Readonly<Record<string, string>> = {
     'Hot iron and cold steel. I do not have time for small talk, but I have time for good questions.',
   'dlg.iona.c_shop': 'Show me the steel.',
   'dlg.tibbet.greet':
-    'Hold this. No, the other end. Thank you. Fittings, fixings, and things that were broken until now.',
+    'It is nearly mended. It has been nearly mended since the spring. Fittings, fixings, and things that were broken until now.',
   'dlg.tibbet.c_shop': 'Show me the shed.',
   'dlg.juno.greet':
-    'Runes are patient. They wait for someone to read them right. Sit, if you like. The code can wait.',
+    'Every rune down here has been wet twice a day since it was cut. Be gentle with them. Sit, if you like. The code can wait.',
 };

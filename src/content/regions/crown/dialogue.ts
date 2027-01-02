@@ -2,11 +2,13 @@ import { testsDoor } from '../../requests/work';
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef } from '../../dialogue/types';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withSpoken } from '../../people/spoken';
 import { withRequests } from '../../requests/authored';
 import { CROWN_TRIALS } from '../../skills/crownTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
+import { SPOKEN } from './people/spoken';
 import { CR_EVERY } from './requests/authored';
 
 /**
@@ -100,9 +102,9 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
-  withRequests(base(), CR_EVERY),
-  FRIEND_LIST,
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withSpoken(
+  withFriendship(withRequests(base(), CR_EVERY), FRIEND_LIST),
+  SPOKEN,
 );
 
 /** The words of the first talks. */

@@ -422,7 +422,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     events: {
       2: [
-        'A map is a promise that the ground will be where you said it was.',
+        'Draw a thing wrong, and somebody gets wet. I think about that person the whole time I am drawing.',
         'The wood breaks that promise all the time. Paths close. Trees fall. Fog moves things.',
         'So I walk it again. And again. The map is never finished, and that is the job.',
         'Bring me your sketches some time. Fresh eyes see what old ones skip.',

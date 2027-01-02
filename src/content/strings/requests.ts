@@ -13,40 +13,40 @@ const TABLE: Record<string, string> = {
   // Pests in the meadow (the first request).
   'request.clear_pests.title': 'Pests in the meadow',
   'request.clear_pests.ask':
-    'Mosslings are chewing up the meadow gardens. Clear out four of them and I will sleep easier.',
+    'Mosslings have got into the meadow gardens. They do not eat the cabbages. They sit on them. It has been going on for a week, and people are starting to feel watched. Four of them, and I think that the rest will go and sit somewhere else.',
   'request.clear_pests.defeat': 'Put the Mosslings down',
 
   'request.ember_pods.title': 'A seed that holds fire',
   'request.ember_pods.ask':
-    'I study how a seed holds fire. The Spitblooms down in the cave keep theirs in the pods. Put two of them down and I will show you how it is done.',
+    'There is a flower that spits fire, and it does not burn itself. I have thought about that for two years. Spitblooms. They are down in the cave. Put two of them down, go near enough to feel it, and then come back, and I will show you how to do what they do.',
   'request.ember_pods.defeat': 'Put the Spitblooms down',
 
   'request.old_lamps.title': 'Oil for the old lamps',
   'request.old_lamps.ask':
-    'The lamps along the old road have run dry. Two flasks of lantern oil, and I will see them lit again.',
+    "There are lamps all down the old road, and nobody has lit them since the lamplighter's knees went. I look at them out of the window. I should like to do it myself, and I have got as far as buying a ladder. Two flasks of lantern oil.",
   'request.old_lamps.bring': 'Bring the oil',
 
   'request.cave_boar.title': 'The boar by the cave',
   'request.cave_boar.ask':
-    'A Bramble Boar has taken the Rootway, the cave under the great oak on the downs. Put it down. Or slip past it unseen: a patrol dropped a satchel in the Narrow Crawl, and I want it back.',
+    'There is a Bramble Boar living in the Rootway, the cave under the great oak on the downs. It got there first, I suppose. But one of my patrol dropped a satchel in the Narrow Crawl when they met it, and ran, and has not been the same since. So put the boar down. Or go round it on your toes and bring me the satchel. I do not mind which. I should quite like to hear that it can be done on tiptoe.',
   'request.cave_boar.defeat': 'Put the Bramble Boar down',
   'request.cave_boar.hide': 'Slip past it and fetch the satchel',
 
   'request.watch_supper.title': 'Supper for the watch',
   'request.watch_supper.ask':
-    'The night watch has not had a proper meal in days. Three Hearty Stews would do it. Five Herbed Skewers would do as well.',
+    'I have been watching the watch eat. They stand in the yard with cold bread in one hand, looking at my window. It is putting me off my work. Three Hearty Stews, or five Herbed Skewers, and I will take it out to them and say that it was left over.',
   'request.watch_supper.stew': 'Bring Hearty Stews',
   'request.watch_supper.skewers': 'Bring Herbed Skewers',
 
   'request.anvil_metal.title': 'Metal for the anvil',
   'request.anvil_metal.ask':
-    'The anvil has gone cold for want of metal. Six copper ore, or two copper ingots, and Tobin can get back to work.',
+    'Tobin has run out of copper, and will not say so. I can tell, because it is quiet, and there is somebody in that smithy polishing the same horseshoe. Six copper ore, or two copper ingots. Leave them on my counter, and I will say that I had them lying about.',
   'request.anvil_metal.ore': 'Bring copper ore',
   'request.anvil_metal.ingots': 'Bring copper ingots',
 
   'request.deep_room.title': 'A stir in the root hall',
   'request.deep_room.ask':
-    'something is stirring in the root hall of the cave. put down 3 spitblooms, they grow back quick. or sing it quiet, a hermit swears the courage song settles the place',
+    'I put my head in at the cave, under the oak, for somewhere dry to sleep. There is something restless in the big hall. Spitblooms, and they were all awake. Put three down, they grow back quickly enough. Or sing to them. Old Fen swears by the Hum of Courage. I would try it, but I have been told about my singing.',
   'request.deep_room.defeat': 'Put the Spitblooms down',
   'request.deep_room.sing': 'Finish the Hum of Courage',
 
@@ -181,7 +181,8 @@ const TABLE: Record<string, string> = {
 
   // The log and the board.
   'request.log.heading': 'Requests',
-  'request.log.none': 'No requests yet. Talk to people, or look at the board in the square.',
+  'request.log.none':
+    'Nothing in hand, and nothing owed. People ask for things, and there is a board in the square, if you ever want a job. There is no hurry.',
   'request.log.ready': 'Ready to hand in',
   'request.log.done': 'Finished',
   'request.log.pin': 'Pin',

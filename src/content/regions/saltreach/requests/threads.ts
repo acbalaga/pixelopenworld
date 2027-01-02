@@ -77,7 +77,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.dunstan',
       title: 'Keel: timber',
-      ask: 'A first boat starts with wood, and wood starts with an axe. Fell six logs, any oak, and I will tell you what a skiff wants. Come back with a hull in your head.',
+      ask: 'Everybody who comes in here wants a boat by Tuesday. What you want first is a tree. Fell six logs, oak, whatever you like, and feel the weight of them. That is your boat. It is only in the wrong order.',
       ways: [
         {
           id: 'logs',
@@ -90,10 +90,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'How does a keel start?',
         remind: 'About the timber.',
-        accepted: 'Oak by the coast road. Axe first, tell me how it went after.',
-        progress: 'Six logs, felled.',
+        accepted:
+          'There is good oak along the coast road. Keep what you cut. You will be glad of it. And look at the grain when you are leaning on the axe. You will be asking it to float.',
+        progress:
+          'Six logs, felled. While you are out there, think about where you would go. That part is not silly. I build for it.',
         report:
-          'A skiff takes twelve planks, two of pitch, four of rope and one sail. Perrin on Ropewalk Street cuts the canvas.',
+          'Blisters? Good, let me see. Now. A skiff wants twelve planks, two of pitch, four of rope and one sail. Perrin on Ropewalk Street knows about the sail. Perrin will tell you that I said hull first. I did not. I said tree.',
       },
     },
     {
@@ -101,7 +103,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.dunstan',
       title: 'Keel: sail',
-      ask: 'You cannot sail without cloth. Make a length of sail canvas, Fine work or better. Keep it by you, it goes into the hull.',
+      ask: 'Without a sail it is a very nice trough. Make a length of sail canvas, Fine work or better, and keep hold of it, because it goes in with the rest when you build her. Sew it as if you were going to be a long way out when you needed it. You are.',
       ways: [
         {
           id: 'canvas',
@@ -121,9 +123,11 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the canvas cut?',
         remind: 'About the sail.',
-        accepted: 'Perrin will show you the weave, if you ask. A loom helps.',
-        progress: 'A length of Fine sail canvas.',
-        report: 'That will take wind. Now the hull: twelve planks, two pitch, four rope.',
+        accepted:
+          'You will want a loom. Perrin will show you the weave if you ask, and will go on showing you after you have stopped asking.',
+        progress: 'One length of Fine sail canvas. Keep it dry. Keep it away from that cat.',
+        report:
+          'Let me put my back against it. Yes. That will take you somewhere. Now the hull: twelve planks, two pitch, four rope. Do not rush at it. It is the only first boat that you will ever build.',
       },
     },
     {
@@ -131,7 +135,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.dunstan',
       title: 'Keel: first run',
-      ask: "Planks, pitch, rope and a sail: build the skiff in my dry dock, then take her out and put her on the Twins' beach. A boat is not a boat until it has been somewhere.",
+      ask: 'My dry dock is yours. Planks, pitch, rope, sail. Then take her out and put her nose up on the beach at the Twins, and get out, and stand there. I have built a lot of boats, and none of them was a boat until somebody stood on the other side and looked back at it.',
       ways: [
         {
           id: 'maiden',
@@ -149,9 +153,11 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'Is the skiff built?',
         remind: 'About the maiden run.',
         accepted:
-          'The dry dock is behind the yard. The Twins are east across the water. Keep the shore close.',
-        progress: 'A skiff, built, and a landing at the Twins.',
-        report: 'Salt on her bow already. She is yours now, and so is the coast. Here.',
+          'The dry dock is behind the yard, and the Twins are east across the water. Keep the shore close the first time. After that, I cannot stop you, and I would not want to.',
+        progress:
+          'A skiff, built by you, and a landing at the Twins. I am not watching for you. I have only moved my stool.',
+        report:
+          'There is salt on her already. Did you look back? They always look back. Then that is that. You can go anywhere there is water now, and nobody can tell you that you need a reason. Take these. She will want them, some day.',
       },
     },
   ]),
@@ -161,7 +167,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.abel',
       title: 'Lamp: why',
-      ask: 'On stormy nights the lamp dims, then goes. The wind is no worse here than at the pier. It is the water. Go down the Tidewell under the lighthouse and see what the flood does to the sluice.',
+      ask: 'On a bad night the lamp goes dim, and then it goes. I have changed the wick. I have changed the oil. I have apologized to it. Then I put my hand on the floor, and the floor was shaking. It is the water. Go down the Tidewell, under the tower, and see what the sea does in there when it thinks that nobody is about.',
       ways: [
         {
           id: 'well',
@@ -176,9 +182,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Why does the lamp fail?',
         remind: 'About the Tidewell.',
-        accepted: 'The hatch is by the lighthouse. Go at low tide, and keep your feet dry.',
-        progress: 'The upper cave of the Tidewell.',
-        report: 'So the flood climbs the shaft and wets the works. Then the lens wants a seal.',
+        accepted:
+          'The hatch is beside the lighthouse. Go at low tide. If you hear it breathe in, come up.',
+        progress:
+          'The upper cave of the Tidewell. I have been sitting with my hand flat on the floor. It is oddly good company.',
+        report:
+          'Right up the shaft, and into the works? So it has been putting its hand over the lamp. All this time I thought that it was something I had done. Then what we want is a better seal round the glass.',
       },
     },
     {
@@ -186,7 +195,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.abel',
       title: 'Lamp: the lens',
-      ask: 'The lens housing leaks and the wick drowns in it. A good tight lantern is the pattern for a new seal. Make me one, Fine work or better, and I will copy the joints.',
+      ask: 'The housing leaks, and the wick drowns in it. I cannot make a joint that tight. I have big hands. But I can copy one. Make a lantern, Fine work or better, and I will sit and look at how it is put together until I have got it.',
       ways: [
         {
           id: 'lantern',
@@ -200,9 +209,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What does the lens need?',
         remind: 'About the lantern.',
-        accepted: 'Tibbet on Ropewalk Street can show you a tight joint.',
-        progress: 'A Fine lantern.',
-        report: 'Look at that seam. I can copy it. Now we wait for weather.',
+        accepted:
+          'Tibbet, on Ropewalk Street, makes a tight joint. Ask to be shown. You will be handed the other end of something. That is how it starts.',
+        progress:
+          'One lantern, Fine or better. I have cleared the table, and found the table. I had forgotten that it was green.',
+        report:
+          'Look at that seam. You could keep soup in there. I have copied it, and I have filled the housing with water to test it, and it is still full, and I am so pleased that I have not poured it out. Now we want some weather.',
       },
     },
     {
@@ -210,7 +222,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.abel',
       title: 'Lamp: storm watch',
-      ask: 'The seal is in. I would like it tested by someone who is not me. Take this flask of oil to the lighthouse after dark and keep the lamp lit through the night.',
+      ask: 'The seal is in. I would like somebody else to light it. If it goes out with me standing there, I will think that it is me. If it goes out with you there, we will both know that it is not. Take this flask to the lighthouse, after dark.',
       ways: [
         {
           id: 'watch',
@@ -232,9 +244,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the lens sealed?',
         remind: 'About the night watch.',
-        accepted: 'Lampwick, any dark night. Cross at low tide or take the boat.',
-        progress: 'The oil, to the lighthouse, after dark.',
-        report: 'Lit till dawn, and dry. Thank you. I could sleep, almost.',
+        accepted:
+          'Lampwick, on any dark night. Cross at low tide, or come by boat. I have left the good chair out, and a blanket. You will not need to do anything. That is the job.',
+        progress:
+          'The oil, to the lighthouse, after dark. I am going to lie down. I am going to lie down and not listen.',
+        report:
+          "I slept. Do you understand me? I lay down and I shut my eyes, and it was morning, and there it still was, burning away in the sun like a fool. I have not done that in years. Take this one. I have written it up. 'Quiet night.' It was the best one yet.",
       },
     },
   ]),
@@ -244,7 +259,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ottilie',
       title: 'Seat: a week of deals',
-      ask: 'The Company gives its seats to people who have shown they can bargain. Win three better prices at any counter on the coast, and I will count them toward your seat.',
+      ask: 'There are nine chairs at our table, and one of them is empty. It was empty when I came. The Company does not sell it, and it does not give it away. Win three better prices, at any counter on this coast, and I will begin to wonder about you.',
       ways: [
         {
           id: 'haggle',
@@ -258,9 +273,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'How does one earn a seat?',
         remind: 'About the haggling.',
-        accepted: 'Any shop on the coast. Offer low, hold, and let them come to you.',
-        progress: 'Three better prices.',
-        report: 'You do not flinch. Good. The rival house comes next.',
+        accepted:
+          'Say a low number. Then say nothing. People will pay a great deal to end a silence. I have built a career on it.',
+        progress:
+          'Three better prices. I have had the chair dusted. It means nothing. It is dusted on Mondays.',
+        report:
+          'Three. And one of them was Orrin, who has not come down in price since before I got here. I was going to say well done. I think that I shall say, go on.',
       },
     },
     {
@@ -268,7 +286,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ottilie',
       title: 'Seat: the rival house',
-      ask: 'A rival house undercuts us on salt and says it is luck. Sell five of your own crafted goods to any shop on the coast, fairly, so the Company can show it is no worse a trader.',
+      ask: 'There is another house that undersells us on salt, and they say it is luck. I want to show this coast what a fair trade looks like, in case it has forgotten. Sell five things that you made yourself, over any counter down here. Ask what they are worth. Not more. Nobody will know what to do.',
       ways: [
         {
           id: 'sell',
@@ -281,9 +299,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Who is the rival?',
         remind: 'About the sales.',
-        accepted: 'Orrin posts the prices. Mind he sees you at the counter.',
-        progress: 'Five crafted goods, sold on the coast.',
-        report: 'Orrin saw. He will not say so, but the clerk is on our side now.',
+        accepted:
+          'Any shop on the coast, and your own work. And sell one of them where Orrin can see. He will not say anything. He will say it to everybody.',
+        progress:
+          'Five things you made, sold on the coast. Their man came in to look at our prices, and he stayed for tea. He looked tired.',
+        report:
+          'Orrin told the fish stall, and the fish stall told the harbor. Honest weight, honest price, they said, as if it was a new invention. Their man has asked me for a job. Now there is only the last part, and it is done standing up.',
       },
     },
     {
@@ -291,7 +312,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ottilie',
       title: 'Seat: the bargain',
-      ask: "A seat is a bargain struck in public, and the public is in the Hall on market day. Win three better prices on a market day, then bring me ten salt as the Company's first stock under your name.",
+      ask: 'A seat is a bargain that you strike in public, so that nobody can say later that they did not see. On a market day, in front of everybody, win three better prices. Then bring me ten salt. It goes down in the book as the first stock ever held in your name. I have sharpened a pen.',
       ways: [
         {
           id: 'strike',
@@ -308,9 +329,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the bargain struck?',
         remind: 'About the seat.',
-        accepted: 'Market day, where people watch. A seat is as much reputation as coin.',
-        progress: 'Three better prices on a market day, then ten salt.',
-        report: 'Your name is in the Ledger. Sit down, and mind the books.',
+        accepted:
+          'Market day, when the Hall is full. You will want to whisper. Do not. Let them hear you be fair.',
+        progress:
+          'Three better prices on a market day, then ten salt. I have had the chair dusted. Yes. I know what day it is.',
+        report:
+          'Sit. No, in the chair. There. Four hundred years of names in that book, and I have just written yours, and my hand was perfectly steady until the last letter. You need not come to the meetings. Nobody does. We only like to know that we could.',
       },
     },
   ]),
@@ -320,7 +344,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.quill',
       title: 'Merrow: the deck',
-      ask: 'The Merrow went down off Wreck Isle and nobody on her was ever named in my book. Take a boat out, find the hulk and go through the first deck. Tell me what is written there.',
+      ask: 'I write down who came in, and who went out, and who did not. There is one ship in the third column with no reason beside it. The Merrow, off Wreck Isle. I have left a space for it all my working life. Go out, and get through the first deck, and tell me how she lies.',
       ways: [
         {
           id: 'deck',
@@ -335,9 +359,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What happened to the Merrow?',
         remind: 'About the wreck.',
-        accepted: 'Wreck Isle, east of the harbor. Wait for a calm day.',
-        progress: 'Through the first deck of the Merrow.',
-        report: 'She did not break on rock. She was left. Go further in.',
+        accepted:
+          'Wreck Isle, east of the harbor. Pick a calm day. I can see the isle from the tower. I shall not be able to see you, but I shall be looking.',
+        progress:
+          'Through the first deck of the Merrow. I have got the page open. I have put a cup on it, so that it stays open.',
+        report:
+          'Not broken on the rocks? Boats stowed, and everything tied down? Then nobody was wrecked at all. Somebody tidied up, and then left. You do not do that if you are frightened. Go further in, if you can bear to.',
       },
     },
     {
@@ -345,7 +372,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.quill',
       title: 'Merrow: the hold',
-      ask: 'Her cargo was never claimed. Go down into the hold, and bring me what the sea has not taken, so I can name the owner.',
+      ask: 'She was carrying something, and nobody ever came to ask for it. In my experience people will row out in a storm for a lost umbrella. Get down into the hold, and tell me what it was that nobody wanted to be asked about.',
       ways: [
         {
           id: 'hold',
@@ -359,10 +386,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Was there cargo?',
         remind: 'About the hold.',
-        accepted: 'The breach drops to the hold. Mind the floor, it tips.',
-        progress: 'The hold of the Merrow.',
+        accepted:
+          'There is a breach that drops you through to the hold. The floor tips. It will wait until you trust it.',
+        progress:
+          'The hold of the Merrow. I went through the old manifests. They say fish. They say it in very careful writing.',
         report:
-          'Salted, and sealed, and not a fish in it. Someone took pains. One more thing: the captain.',
+          "Salted and sealed, and not one fish in it. Then whoever wrote 'fish' knew. I am going to have to think about that for a while. And you say that there is somebody still aboard.",
       },
     },
     {
@@ -370,7 +399,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.quill',
       title: 'Merrow: the captain',
-      ask: 'There is a captain in the stern who has not left. Face him. Whatever he is, he cannot be allowed to hold the ship, and I would like the port to hear how it ended.',
+      ask: 'There is a captain in the stern, who did not leave when he could have. I have known a few like that. Nobody has ever told him that it is over, so he is still at it, poor man. Go and tell him. It will not be with words. I am sorry to ask.',
       ways: [
         {
           id: 'captain',
@@ -384,9 +413,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the wreck at rest?',
         remind: 'About the captain.',
-        accepted: 'The stern. Tilt the deck and wait for him to slide.',
-        progress: 'The Drowned Captain, put down.',
-        report: 'It is done. I will write her name in the book today. Thank you.',
+        accepted:
+          'The stern. The deck tilts, and he slides with it, and that is your moment. Be quick about it. I think that he would want you to be.',
+        progress:
+          'The Drowned Captain, put to rest. I have filled the pen twice. I keep letting it dry.',
+        report:
+          'Then he has been relieved. I have written it in, the whole space, right to the edge. Merrow. Arrived. It is not strictly true. I am the harbormaster, and I say that it is. Thank you. Take this, and leave me here with the book for a minute.',
       },
     },
   ]),
@@ -396,7 +428,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.gannet',
       title: 'Shanty: first verses',
-      ask: 'The keepers left a verse of their shanty in a stone on each island. The Twins and Lampwick are the near ones. Stand by each stone and learn it. Sister Ebb says the tide knows the tune.',
+      ask: 'There was a shanty that only the keepers knew, and they were so afraid of losing it that they cut it in stone, a verse to an island, and then they forgot to tell anybody. The near ones are at the Twins and at Lampwick. Stand by each one until you have got it.',
       ways: [
         {
           id: 'verses',
@@ -413,9 +445,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What was the shanty?',
         remind: 'About the verses.',
-        accepted: 'By the landing on each island, a step inland. A boat will do, or a long swim.',
-        progress: 'The verse stones at the Twins and Lampwick.',
-        report: 'That is half. Two stones left, the far ones.',
+        accepted:
+          'A step inland from the landing, on both of them. Go by boat, or it is a long swim. Learn it out loud. There is nobody out there to mind but the seals, and they are kinder than people.',
+        progress:
+          'The verse stones at the Twins and Lampwick. I have only ever known the one line, and I have been singing it since I was six. I would like to find out what it is about.',
+        report:
+          'Oh, that is where it goes. I had it going up, and it goes DOWN. Forty years I have sung that wrong, off this pier, to everybody. And nobody said. That is two. There are two more, and they are further.',
       },
     },
     {
@@ -423,7 +458,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.gannet',
       title: 'Shanty: far verses',
-      ask: 'Wreck Isle and Gannet Rock hold the other two. The rock is the harder landing. Bring me both and I will put the whole tune together.',
+      ask: 'Wreck Isle has the third verse, and Gannet Rock has the last, and the Rock does not like visitors. I was named for it. My mother said that it was because I was difficult to land on. Bring me both, and we can hear the whole of it.',
       ways: [
         {
           id: 'far',
@@ -441,9 +476,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Are the last verses found?',
         remind: 'About the far verses.',
-        accepted: 'Wreck Isle south of the Twins, Gannet Rock far to the south. Pick the weather.',
-        progress: 'The verse stones at Wreck Isle and Gannet Rock.',
-        report: 'All four. The words are on the plaque at the hall, if you forgot any.',
+        accepted:
+          'Wreck Isle is south of the Twins, and Gannet Rock is a long way south of that. Choose your weather. The stones are not going anywhere. That was the whole idea of them.',
+        progress:
+          'The verse stones at Wreck Isle and Gannet Rock. If the Rock will not let you land, go round the back and do not look at it.',
+        report:
+          'Sing it. Quietly. No. Wait. Let me shut the door. Again, from the top. Well. It was never about fish at all, was it. If you lose any of it, it is on the plaque by the hall. It was there the whole time, and I have been leaning on it.',
       },
     },
     {
@@ -451,7 +489,7 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.gannet',
       title: 'Shanty: the pool',
-      ask: 'The keepers sang it at one place only, a pool under the Wyrmstair where they fed what lives there. Sing it there, as they did, and the old thing will hear.',
+      ask: 'There was only one place that they sang it right through. There is a pool under the Wyrmstair where they used to feed something, and it used to come up, and nobody now will tell me what it was. I do not think that it was ever for us to hear. Go and sing it where it belongs.',
       ways: [
         {
           id: 'pool',
@@ -465,9 +503,12 @@ export const SR_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the tune whole?',
         remind: 'About the pool.',
-        accepted: 'The Wyrmstair. Feed it first, then sing. Five fish, each in its own weather.',
-        progress: 'The shanty, sung at the Feeding Pool.',
-        report: 'It heard you. I do not say that lightly. Here.',
+        accepted:
+          'The Wyrmstair. Feed it first. Five fish, each from its own weather. You would not sing at somebody on an empty stomach. Theirs, I mean.',
+        progress:
+          'The shanty, at the Feeding Pool, under the Wyrmstair. I have been sitting on the end of the pier with my feet in the water. I thought I might feel it.',
+        report:
+          'Do not tell me. Or do. No, do not. I was on the pier, and every fish in the harbor turned round and faced the same way, and then they went back to what they were doing. So somebody heard. This is for you. I am going to go and sing it, going down.',
       },
     },
   ]),

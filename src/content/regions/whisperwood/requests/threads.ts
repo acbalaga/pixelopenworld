@@ -78,7 +78,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.wick',
       title: 'Root Walk: why',
-      ask: 'The posts on the Root Walk go out before midnight, every one, and the wind does not do that. The fog does. It comes off the Wending. Go into the first fog room and see what it is like in there.',
+      ask: 'The posts on the Root Walk go out before midnight. All of them, one after another, like people leaving a party. Wind does not do that. The fog does, and the fog comes off the Wending. I want somebody to stand in the first fog room in there and tell me what it is like. I would go. My knees would not.',
       ways: [
         {
           id: 'fog',
@@ -93,9 +93,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Why do the lamps keep going out?',
         remind: 'About the fog.',
-        accepted: 'North of the Root Walk. Go when the fog is down, and come back the same way.',
-        progress: 'The first fog room of the Wending.',
-        report: 'Wet enough to drown a wick. Then the posts want closed lanterns, not open flames.',
+        accepted:
+          'North of the Root Walk. Go in while it is thin, and come back out by the way you went in, even if another way looks friendlier.',
+        progress:
+          'The first fog room in the Wending. Stand in it for a bit. I want to know if your sleeves get wet.',
+        report:
+          'Look at you, you are dripping. Then it is the damp, and it is not that I have been trimming them wrong for eleven years. You have no idea how glad I am that you are wet.',
       },
     },
     {
@@ -103,7 +106,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.wick',
       title: 'Root Walk: refit',
-      ask: 'Open flames will not do. Fidget showed me a hanging lantern that keeps the damp out. Make six of them and bring them here, and I will fit the posts.',
+      ask: 'It is no good putting an open flame out there. Fidget has a hanging lantern that keeps the damp out. Fidget also has one that whistles, so be clear about which one you want. Six of the ones that do not whistle, and I will fit the posts.',
       ways: [
         {
           id: 'lanterns',
@@ -116,9 +119,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What do the posts need?',
         remind: 'About the lanterns.',
-        accepted: 'Any tinker can make them. Fidget will show you, if you ask nicely.',
-        progress: 'Six hanging lanterns.',
-        report: 'Good and tight. I will have them up by dusk.',
+        accepted:
+          "Any tinker's bench will do. Fidget will show you how, and then show you three other things. Set aside an afternoon.",
+        progress:
+          'Six hanging lanterns. I have cleaned the hooks. Then I cleaned them again, to have something to do.',
+        report:
+          'Shake it. Go on. Not a rattle. I will have them up by dusk. I might not even sit down first.',
       },
     },
     {
@@ -126,7 +132,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.wick',
       title: 'Root Walk: relight',
-      ask: 'Lanterns up, and every one dry. Take this flask down the Root Walk after dark and light the first post. If it holds, the rest will.',
+      ask: 'They are up, and they are dry, and I find that I cannot do it. I have lit that road by myself for eleven years, and if they go out again I would like it not to be me who did it. Take this flask down to the Root Walk, after dark, and light the first post. If that one holds, the rest will.',
       ways: [
         {
           id: 'light',
@@ -148,10 +154,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Are the lanterns ready?',
         remind: 'About the first post.',
-        accepted: 'North of Mossgate, where the road leaves the roots. Night, mind.',
-        progress: 'The oil, to the Root Walk, after dark.',
+        accepted:
+          'North of Mossgate, where the road comes out from under the roots. At night. Light it, and then do not stand there watching it. It can tell.',
+        progress:
+          'The oil, to the Root Walk, after dark. I will be here. I am not looking out of the window. I am near the window.',
         report:
-          'Lit end to end, and still lit at dawn. That has not happened in years. Take these.',
+          'All of them. End to end. I went out at dawn, and there they still were, in broad daylight, looking silly. I did not put them out for an hour. Take these. They are spares. I have never in my life had spares.',
       },
     },
   ]),
@@ -161,7 +169,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.ysolde',
       title: 'Oath: a companion',
-      ask: 'A Warden keeps a beast that trusts them. Tame one, any of them, and bring yourself back here with it.',
+      ask: 'There is no test at a desk. A Warden is somebody that an animal has decided about. Win one over, any kind, and come back here with it. What you think of yourself I can hear later. I want to see what it thinks.',
       ways: [
         {
           id: 'tame',
@@ -175,9 +183,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'How does one become a Warden?',
         remind: 'About the companion.',
-        accepted: 'Patience and the right food. The beast decides, not you.',
-        progress: 'A creature, tamed.',
-        report: 'It looks at you the right way. Good. Next.',
+        accepted:
+          'Find out what it wants, which is not always food. Then wait for longer than you think is sensible.',
+        progress:
+          'One creature, tamed. Mine took a whole winter. She bit me on the last day, just so that I knew.',
+        report:
+          'Look at where it is standing. Half a step behind you, and watching me. That will do. That will do very well. There is more, when you want it.',
       },
     },
     {
@@ -185,7 +196,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.ysolde',
       title: 'Oath: feed the wolves',
-      ask: 'We do not only drive the Fog Wolves off. We feed them when the winter is hard, so they remember us. Feed two by hand.',
+      ask: 'People think that we hate the Fog Wolves. In a hard winter we carry meat out to them, at night, and nobody in the village knows, and now you do. They are less trouble to somebody they remember. Feed two, by hand.',
       ways: [
         {
           id: 'feed',
@@ -198,9 +209,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What next?',
         remind: 'About the wolves.',
-        accepted: 'Meat, held low. Do not look them in the eye.',
-        progress: 'Two Fog Wolves, fed by hand.',
-        report: 'They ate and walked away. That is the whole of the craft.',
+        accepted:
+          'Meat, held low, on a flat hand. Look at the ground in front of them. You are allowed to be frightened. They only mind if you pretend not to be.',
+        progress:
+          'Two Fog Wolves, fed from your hand. Count your fingers after the first one. It makes the second one easier.',
+        report:
+          'They ate, and they left, and they did not say thank you. Some day you will be out there in the fog, and one will look at you, and then it will look somewhere else. That is the thank you.',
       },
     },
     {
@@ -208,7 +222,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.ysolde',
       title: 'Oath: the night watch',
-      ask: 'Last, a night at the pens. Put down three creatures that come for them after dark, and the oath is yours.',
+      ask: 'The last of it is a night at the pens. Most of it is standing still. You will hear things, and nearly all of them will be you. Three creatures will come that are not you. See to them after dark, and then there are some words to say.',
       ways: [
         {
           id: 'watch',
@@ -222,9 +236,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Am I ready for the watch?',
         remind: 'About the watch.',
-        accepted: 'Back to the rail. The dark is longer than it looks.',
-        progress: 'Three creatures, after dark.',
-        report: 'Then say the words after me. You are a Warden of the Fog now. Take these.',
+        accepted:
+          "Keep a rail at your back. Eat before, not during. At about two o'clock you will feel certain that you are somewhere else. You are not. Stamp your feet.",
+        progress:
+          'Three creatures, after dark. I am awake too, if that helps. I am always awake. Nobody tells you that part until after.',
+        report:
+          'Say it after me. I will not be the only one. There, that is the whole oath. You thought that it would be longer. You are a Warden of the Fog, and you may go to bed. Take these.',
       },
     },
   ]),
@@ -234,7 +251,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.hob',
       title: 'Yew: find the tree',
-      ask: 'There is a yew in the old wood older than Mossgate, Corran says, west of the north road. A bow from that would outlive us both. Find it.',
+      ask: 'Corran says that there is a yew in the old wood that was old when Mossgate was four huts and an argument. West of the north road. I have made bows all my life, and I have never cut one from a tree that had a say in the matter. Go and find out if it is really there.',
       ways: [
         {
           id: 'find',
@@ -248,9 +265,11 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Where would you get a master bow?',
         remind: 'About the yew.',
-        accepted: 'West of the north road, past the Lodge path. You will know it.',
-        progress: 'The old yew, in the old wood.',
-        report: 'Still standing. Good. Now the hard part.',
+        accepted:
+          'West of the north road, past the path to the Lodge. It is dark under it, and nothing grows there, and you will lower your voice.',
+        progress: 'The old yew. Take nothing. Only stand there for a minute and tell me about it.',
+        report:
+          'You lowered your voice just now, telling me. It is real, then. Now I have to ask it for something, and I have never been any good at that.',
       },
     },
     {
@@ -258,7 +277,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.hob',
       title: 'Yew: the stave',
-      ask: 'I will not have that tree felled. A stave can be cut from the side of a living yew by someone who knows timber. Go back and take one, the way Corran would.',
+      ask: 'I will not have that tree felled. I would sooner make spoons. But you can take one stave from the side of a living yew and it will close over, if you know timber, and if you ask. Do it the way that Corran would. He talks to them. He thinks that nobody knows.',
       ways: [
         {
           id: 'cut',
@@ -272,9 +291,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'How do I take the stave?',
         remind: 'About the stave.',
-        accepted: 'From the side away from the wind. It takes a practised hand with an axe.',
-        progress: 'A stave cut from the yew, and the yew still standing.',
-        report: 'Clean cut, and the tree will heal over it. Now season it and make the bow.',
+        accepted:
+          'From the side away from the wind, long and shallow. It wants a practised hand with an axe. Say something first. It does not matter what.',
+        progress:
+          'One stave, and the yew still standing. Tell it that the bow is going to be looked after.',
+        report:
+          'Smell that. No, closer. Four hundred years, and it smells like a cut apple. It goes up on the rack, and I am not to touch it until it is dry. Tell me if you see me touching it.',
       },
     },
     {
@@ -282,7 +304,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.hob',
       title: 'Yew: the bow',
-      ask: 'The stave is seasoning on my rack. While it dries, show me you can make the bow it deserves. A longbow, Superior work.',
+      ask: 'It is on the rack. I have touched it twice. While it dries, I want to see that there is somebody who can do right by it, because my hands shake now in the mornings, and I have not told the young ones. A longbow. Superior work. Take as long as you like.',
       ways: [
         {
           id: 'bow',
@@ -295,10 +317,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the stave ready?',
         remind: 'About the bow.',
-        accepted: 'Woodworking, and no hurry. A rushed bow is firewood.',
-        progress: 'A longbow, Superior or better.',
+        accepted:
+          'Nobody ever made a good bow quickly. They made a bow, and then they made the good one.',
+        progress:
+          'A longbow, Superior or better. I am at the range. I am telling everybody that it is the cold that does it.',
         report:
-          "That is a bowyer's work. Come and see the yew strung when it is dry. Take these meanwhile.",
+          'Give it here. Oh, you did that. That was not luck, all the way down the belly like that. Then when the yew is dry it will be four hands, mine and yours. Yours for the fine work. Take these, and do not tell anybody that I sat down.',
       },
     },
   ]),
@@ -308,7 +332,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.greythorn',
       title: 'Road: the map',
-      ask: 'One of ours went out to chart the old road and never came back to the Lodge. Her last camp was west of here, past the pines. If anything of her map is left there, I want to see it.',
+      ask: 'There was a Warden who went out to chart the old road, and she did not come back to the Lodge. That was before me. They kept her hook in the hall with nothing on it, and I have hung my coat beside it for thirty years. Her last camp was out west, past the pines. If there is anything left of her map, I would like to see her handwriting.',
       ways: [
         {
           id: 'camp',
@@ -323,10 +347,10 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'Who charted the old road?',
         remind: 'About the camp.',
         accepted:
-          'West, then a little north. Look for a cold fire and a crate nobody came back for.',
-        progress: "The Warden's old camp, west of the Lodge.",
+          'West, and then a little north. You are looking for a cold fire, and a crate that nobody came back for.',
+        progress: 'The old camp, west of the Lodge. Go gently. Nobody has been in to tidy.',
         report:
-          'Half a map, and her marks on it. She cut a sign at every turn of the road. Find them.',
+          'Half a map. Look, she pressed so hard that it went through. And she has put a duck on the lake. There is no need for a duck. She cut a mark at every turning. Let us go and find out where she was going.',
       },
     },
     {
@@ -334,7 +358,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.greythorn',
       title: 'Road: the marks',
-      ask: 'Her map shows four marks: by a fallen giant, by a stump cut with names, by the stag stone and by the deer stones. Read three and I can draw the road between them.',
+      ask: 'She drew four marks. One by a giant tree that has fallen down, one by a stump with names cut in it, one by the stag stone and one by the deer stones. Three will do. With three I can draw the road between them, and I will know how she thought.',
       ways: [
         {
           id: 'read',
@@ -347,9 +371,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Where are the marks?',
         remind: 'About the marks.',
-        accepted: 'The giant is north east of the Lodge. The stones are east, past the Hushbrook.',
-        progress: 'Three of the four road marks.',
-        report: 'That is the road, near enough. It runs east to the edge of the wood.',
+        accepted:
+          'The fallen giant is north east of the Lodge. The stones are out east, past the Hushbrook. She cut them at the height of her own eyes. She was not tall.',
+        progress:
+          'Three of the four road marks. Touch the cut, and you can feel which way she was facing.',
+        report:
+          'She went round that bog. Nobody had told her that it was there. She worked it out from the grass. I have been doing this for thirty years, and I would have gone straight in. It runs east, then, right out to the edge of the wood.',
       },
     },
     {
@@ -357,7 +384,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.greythorn',
       title: 'Road: the end',
-      ask: 'Walk it, and walk wide of it, so the map has the ground round it as well. The road ends on the Fern ledge. Stand there with a mapmaker eye and tell me what you see.',
+      ask: 'So walk it. Walk wide of it, too, the way that she would have, looking at everything. It ends at the Fern ledge. I want the ground all round it, and then I want somebody to stand where she was going and look at what she wanted to see.',
       ways: [
         {
           id: 'walk',
@@ -373,9 +400,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Where does the road end?',
         remind: 'About the road end.',
-        accepted: 'The Fern ledge, far east. Chart as you go.',
-        progress: 'Chart the wood, then the Fern ledge.',
-        report: 'Her map is whole. It goes on the wall in the hall, with her name on it.',
+        accepted:
+          'The Fern ledge, far out east. Chart as you go. Stop for things. She stopped for a duck.',
+        progress:
+          'Chart the wood, then stand on the Fern ledge. There is no hurry at all. It has waited longer than either of us.',
+        report:
+          'Is that what it looks like? All that sky. She would have sat down. Well. I have joined your half to hers, and I have put her name on it, and it is hanging on her hook. And I drew the duck in again. It seemed wrong to leave it out. These are for you.',
       },
     },
   ]),
@@ -385,7 +415,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.osric',
       title: 'Silk: the bolts',
-      ask: 'Port Brine pays well for silk and has none of its own. Bring me four lengths of silk cloth. The webs in the wood give it, if you have the hands for it.',
+      ask: 'Port Brine will pay a silly price for silk. They have everything else down there. They have fish they cannot even name. Four lengths of silk cloth, and I am going to do something that I have been putting off for longer than I like, and trade with somebody I cannot see.',
       ways: [
         {
           id: 'weave',
@@ -399,10 +429,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What does the coast buy?',
         remind: 'About the silk.',
-        accepted: 'The webs hang in the dark under the deep wood. Cut them whole, not torn.',
-        progress: 'Four silk cloth.',
+        accepted:
+          'The webs hang in the dark, under the deep wood. Cut them whole. A torn one weaves up like a bad excuse.',
+        progress:
+          'Four lengths of silk cloth. I wrote her a letter. Then I wrote it again with fewer compliments.',
         report:
-          'Good cloth. Now take it down to her yourself. My cart is not fit for the coast road.',
+          'Feel that. It is like holding nothing. Now it has to go to the coast, and my cart lost a wheel the last time that it was asked to go downhill. So I wondered about you.',
       },
     },
     {
@@ -410,7 +442,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.osric',
       title: 'Silk: the run',
-      ask: 'Here is your silk, wrapped for the road. Carry it to Ottilie at the Brine Ledger in Port Brine. Walk it through Dawnmeadow and down the coast road, or sail it from the cove if you have a boat. Do not sell it on the way.',
+      ask: 'Here. I have wrapped it twice. It goes to Ottilie, at the Brine Ledger in Port Brine. Go through Dawnmeadow and down the coast road, or round by sea from the cove, if you have a boat. Look at things on the way. Just do not sell it to anybody, however nicely they ask. They will ask nicely.',
       ways: [
         {
           id: 'carry',
@@ -426,10 +458,11 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'How do I get it to the coast?',
         remind: 'About the run.',
         accepted:
-          'The coast road leaves Dawnmeadow on its east side. From the cove a boat goes round by sea.',
-        progress: "Four silk cloth, in Ottilie's hands.",
+          'The coast road leaves Dawnmeadow on the east side. And when she starts to frown, that is only how she does sums.',
+        progress:
+          'Four silk cloth, into the hands of Ottilie. Not to the shop. Into her hands. I have a feeling about her.',
         report:
-          'She paid, and she wants more. Now bring me something back so the cart is not empty.',
+          'She paid! Every coin, and a note. It says, adequate, send more. I have put it in a frame. Now. I cannot have a road that only goes one way.',
       },
     },
     {
@@ -437,7 +470,7 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.osric',
       title: 'Silk: the salt',
-      ask: 'Salt is dear up here and cheap on the coast. Bargain at a Port Brine counter, then bring me six salt. A good trade goes both ways.',
+      ask: 'Up here salt is dear. Down there they sweep it off the step. So bargain at a counter on the coast, win one better price, and then bring me back six salt. If you pay what they ask, they will worry that you are unwell.',
       ways: [
         {
           id: 'salt',
@@ -454,10 +487,12 @@ export const WW_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What do I bring back?',
         remind: 'About the salt.',
-        accepted: 'The quay sells it by the sack. Haggle first, they expect it down there.',
-        progress: 'A better price won, and six salt.',
+        accepted:
+          'The quay sells it by the sack. Name a price that makes you blush, and then wait. The waiting is the bargaining. Everything else is only talking.',
+        progress:
+          'One better price won on the coast, and six salt. I have cleared a shelf. I have labeled the shelf.',
         report:
-          'Silk down, salt up, and coin both ways. That is a trade road. Keep two lengths for yourself.',
+          'Silk down and salt up, and coin at both ends. That is not a delivery. That is a trade road, and it has your boots on it. Keep two lengths. And there is a second note from her. It says, acceptable. I had to sit down.',
       },
     },
   ]),

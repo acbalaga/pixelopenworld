@@ -137,6 +137,36 @@ export const GOOD_AT: readonly Reply[] = [
   R('i am ok at {skill}, i think', { temper: 'shy' }),
 ];
 
+/**
+ * "What is there to do?" (POW-M12-25). Nobody in the world knows of a thing the player ought to be
+ * doing, so nobody names one: each says how they spend a day, and what they say is true of the game.
+ */
+export const LIFE: readonly Reply[] = [
+  R('whatever you like. nobody is keeping count'),
+  R('people ask for things. you can say no. the day goes on fine'),
+  R('pick a direction and walk. that is how i found half the places i like'),
+  R('you can fish all day. i have'),
+  R('sell things and a town gets to know you. you never have to take a job for it'),
+  R('edda will rent you a field. then the turnips tell you what to do'),
+  R('sleep outside once, on a clear night. then decide'),
+  R('there is nothing you have to do. it took me a while to believe it', { temper: 'steady' }),
+  R('i do not really plan. is that bad?', { temper: 'shy' }),
+  R('hit something big. if it hits back harder, come back later', { temper: 'bold' }),
+  R('walk until the map runs out of names', { archetype: ['Explorer'] }),
+  R('put things in a pot that do not belong together. sometimes it is supper', {
+    archetype: ['Crafter', 'Casual'],
+  }),
+  R('open a stall. people will buy the strangest things', { archetype: ['Trader'] }),
+  R('learn a song and play it in the square. somebody always stops', {
+    archetype: ['Socializer', 'Roleplayer'],
+  }),
+  R('pick one thing and get silly good at it', { archetype: ['Grinder', 'Completionist'] }),
+  R('no idea! i followed a duck for an hour today', { archetype: ['Newbie', 'Casual'] }),
+  R('i did every job going, once. then i bought a boat and felt better', {
+    archetype: ['Veteran'],
+  }),
+];
+
 /** "How is the guild?" */
 export const GUILD_TALK: readonly Reply[] = [
   R('{guild} is good. busy week for us'),
@@ -469,6 +499,7 @@ export const talkTexts = (): string[] => [
     ...Object.values(DOING),
     ...Object.values(HEADING),
     GOOD_AT,
+    LIFE,
     GUILD_TALK,
     ...Object.values(COMPANY),
     ...Object.values(PASTIME),

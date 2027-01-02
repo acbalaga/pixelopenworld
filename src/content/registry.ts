@@ -394,6 +394,8 @@ export const dialogueTable = (): Table<Dialogue> => loaded(dialogues.all);
 
 /** The rumors of the registered regions, in their order. */
 export const rumorList = (): readonly Rumor[] => loaded(lists.rumors);
+/** The rumors of one land, when its pack is registered (POW-M12-25): people talk about where they are. */
+export const rumorsOf = (region: string): readonly Rumor[] => packs.get(region)?.chat.rumors ?? [];
 export const findMapRumor = (id: string): RumorDef | undefined => mapRumors.find(id);
 
 // ---- Rooms ----

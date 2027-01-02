@@ -273,7 +273,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
       offer:
         "That is a hearth token. You carved that for me? Then I will bring my knives and my mother's pot.",
       yes: 'Then the Anchor has a second cook. I will make the first meal tonight, and you will wash up.',
-      wait: 'I would, gladly. But there is no house for us yet. Find one. I will keep the stove warm.',
+      wait: 'I said I would not ask twice, and I am not. But we need a house first. Find one. I will keep the stove warm.',
       chat: {
         spring:
           'The first mackerel are in. I am making a pie. You are eating it, and you are not arguing.',
@@ -394,7 +394,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     events: {
       2: [
-        'Sailors drink what they are given and hope. I would rather they drank what is measured and knew.',
+        'I had a captain in here who cured everything with rum. I asked him how he knew. He said, nobody has come back to complain.',
         'Every bottle on this shelf is a decision I made at a counter, with a scale and a bad temper.',
         'The art is not mixing. It is knowing when to stop.',
         'I stop sooner than most. That is why my customers are alive.',
