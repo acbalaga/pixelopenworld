@@ -31,6 +31,19 @@ Goal: curves hold from hour 1 to hour 200.
 Scope: full bot campaign. Reports for time-to-kill by tier, XP per hour per skill, coin per hour per activity, automation against manual, market stability, hours per region. Tuning in `content/balance/` only. Plausibility bounds re-derived from final numbers, zero-flag suite re-run.
 Acceptance: before and after reports. Every target in design/04, design/06, and design/10 met or the deviation approved by the owner.
 
+### POW-M12-23 Every skill worth finishing, every trade worth its coin
+
+Size: L Depends: M12-03's tools, M11 Status: DONE
+Refs: design/03 (Earning skill XP), design/04 (Death), design/05 (Economy), design/11, docs/ops/mechanics-audit-2027-01.md
+
+Goal: owner, 2027-01-01: "Full public-ready audit ... and improvements on: game mechanics", with the player free to do anything. The audit is in `docs/ops/mechanics-audit-2027-01.md`, and this ticket builds its findings 1 to 7 and 10.
+Skills: the hardest work a skill has goes on paying 80% of par, so 75 to 100 takes about 4 to 23 hours by skill and not 100 or more. Farming pays by days grown, tending pays the same at every rank, tablets pay a tenth of a point, and delving pays again every ten points. Mining, logging, crafts other than cooking, blocks, parries, dodges, healing, haggles, songs, sneaking and taming pay more.
+Coin: passers-by at the player's stall and buyers at the market carry so much coin and no more, a market buyer takes part of a listing, and the market page says how many should sell. Shopkeepers from Saltreach on hold more, and every purse fills in about half an hour.
+Falling: an Echo is at most 2,500 coin.
+Kept: every item's value, every recipe, every combat number, and the save's shape (schema 81). Saves from before are paid by the new rules from where they stand, and a first visit already paid is not paid twice at the same rank band.
+Acceptance: `skillPacing`, `shopPurses`, and the cases marked POW-M12-23 in `market`, `shop`, `combat` and `ironvaleAssay`. Recorded sessions are not flagged.
+Follow-ups: the audit's list for later.
+
 ### POW-M12-04 Performance pass
 
 Size: L Depends: M12-01 Status: DRAFT

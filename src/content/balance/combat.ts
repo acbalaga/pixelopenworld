@@ -122,6 +122,8 @@ export const COMBAT = {
     enemyLinger: 12,
     /** Percent of carried coin left as an Echo. */
     echoPercent: 20,
+    /** ...and never more than this, so a full purse is not a reason to stay home (POW-M12-23). */
+    echoMax: 2500,
     /** Reach, px, within which the avatar recovers an Echo. */
     echoPickup: 12,
   },

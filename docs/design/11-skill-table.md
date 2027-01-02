@@ -81,6 +81,14 @@ The manual step for each station is in POW-M8-34. Every craft pays on `craft` wi
 
 Cartography note: the skill sleeps until 150 blocks are uncovered across every region (design/03, Awakening totals). The block that reaches 150 pays for all 150, so XP still equals blocks revealed. The rank 15 Trial (Old Fen, 120 blocks walked after it is taken) does not conflict: rank 15 comes long after the first 150 blocks.
 
+How long a skill takes (POW-M12-23). Every skill can be taken to 100 by doing it, and `tests/unit/skillPacing.test.ts` holds each to under 32 hours for 0 to 75 and the same for 75 to 100. What differs from "base XP by challenge":
+
+- A harvest pays for each day the crop grew. Crops stop at tier 4, so tier 4 is the hardest farming there is.
+- Tending pays the same whatever the rank: an animal has no tier.
+- A tablet pays a tenth of the reader's next point, or 70 if that is more.
+- Delving pays for a room, a block puzzle or a dungeon again once every ten points.
+- A creature passed unseen pays by its tier.
+
 ## Counts
 
 - Wired by the end of M3: 30 skills. Pending then: Farming, Husbandry, Leadership, Taming, Cartography, Delving. All 36 are wired since POW-M9-08.

@@ -84,6 +84,7 @@ export const MARKET_STRINGS = {
   askMore: 'More: {n}',
   askTop: 'Most: {n}',
   sellsIn: 'Sells in about {t}.',
+  sellsSome: 'Buyers take a few at a time. About {n} of {all} should sell.',
   slow: 'Likely to come back unsold at this price.',
   minute: '1 minute',
   minutes: '{n} minutes',

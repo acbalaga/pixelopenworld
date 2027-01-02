@@ -25,8 +25,10 @@ import {
   netFor,
   newMarket,
   priceOf,
+  saleChanceAt,
   TRADEABLE,
   travelerOffers,
+  unitsABuyer,
 } from '../../src/sim/market';
 import {
   createDemoState,
@@ -178,6 +180,34 @@ describe('prices', () => {
 });
 
 describe('listings', () => {
+  it('a dear listing sells a few at a time, and as seldom as few carry its price (POW-M12-23)', () => {
+    const { s, me } = world(15);
+    earnCoin(s, me, 100_000, 'seed');
+    const item = 'item.potion_stamina_8';
+    const price = TRADEABLE.get(item)!.floor;
+    expect(price).toBeGreaterThan(MARKET.buyerCoin);
+    expect(unitsABuyer(price)).toBe(1);
+    expect(saleChanceAt(price, price)).toBeLessThan(MARKET.saleChance);
+    expect(saleChanceAt(20, 20)).toBe(MARKET.saleChance);
+    const inv = s.entities.comps.inventory[me]!;
+    addItem(inv, item, 5);
+    expect(
+      listItem(
+        s,
+        me,
+        inv.slots.findIndex((x) => x?.item === item),
+        5,
+        price,
+      ),
+    ).toBe(true);
+    while (s.mail.letters.length === 0) hours(s, 1);
+    expect(s.market.listings[0]!.qty).toBe(4);
+    expect(s.mail.letters[0]!.qty).toBe(1);
+    expect(s.ledger.marketSoldQty?.[item]).toBe(1);
+    expect(s.ledger.marketSoldValue).toBe(price);
+    expect(validateSave(plainFor(s)).reasons.map((r) => r.code)).toEqual([]);
+  });
+
   it('a listing sells over time, the proceeds come by mail as marketSale, and can be taken once', () => {
     const { s, me } = world(15);
     earnCoin(s, me, 500, 'seed');

@@ -31,6 +31,7 @@ import {
   marketEntries,
   salesWaiting,
   sellable,
+  listPick,
   sellsIn,
   SHOWS,
   SORTS,
@@ -541,10 +542,11 @@ export class MarketSheet {
     const inv = state.entities.comps.inventory[who];
     const wanted = wantedItems(state, who).get(item) ?? 0;
     const coin = state.entities.comps.avatar[who]?.coin ?? 0;
-    if (this.sellQty < 1 || this.sellQty > held) this.sellQty = sellPick({ qty: held, wanted });
     const top = askCap(state, item);
     if (this.sellPrice < b.floor) this.sellPrice = priceOf(state, item);
     this.sellPrice = Math.min(top, this.sellPrice);
+    if (this.sellQty < 1 || this.sellQty > held)
+      this.sellQty = listPick(state, item, this.sellPrice, sellPick({ qty: held, wanted }));
     const kept = this.opts.prefs?.keep().includes(keepId(item)) ?? false;
     const note = [
       kept ? M.kept : '',
@@ -565,7 +567,14 @@ export class MarketSheet {
       say: (q, p) => {
         const { fee, cut } = costs(q, p);
         return [
-          sellsIn(state, item, p, q),
+          sellsIn(
+            state,
+            item,
+            p,
+            q,
+            undefined,
+            Math.max(1, ...listFrom(inv, item, q).map((l) => l.qty)),
+          ),
           fill(M.net, { net: p * q - cut }),
           fill(M.fee, { fee, cut }),
         ];
@@ -635,7 +644,7 @@ export class MarketSheet {
       qty: { value: l.qty },
       price: { value: this.againPrice, min: boundsFor(l.item)?.floor ?? 1, max: top },
       say: (q, p) => [
-        sellsIn(state, l.item, p, 0, hoursLeft(state, l)),
+        sellsIn(state, l.item, p, 0, hoursLeft(state, l), l.qty),
         fill(M.net, { net: p * q - lotCosts([l], p).cut }),
       ],
       go: (_, price) => fill(M.changeTo, { price }),
@@ -754,7 +763,7 @@ export class MarketSheet {
             'pow-market-name',
             fill(M.listing, { qty: l.qty, item: nameOf(l.item), price: l.price }),
           ),
-          el('span', 'pow-market-meta', sellsIn(state, l.item, l.price, 0, left)),
+          el('span', 'pow-market-meta', sellsIn(state, l.item, l.price, 0, left, l.qty)),
           el(
             'span',
             'pow-market-meta',

@@ -36,18 +36,23 @@ export function xpToNext(points: number): number {
   return c.base + c.perPoint * points + Math.floor((points * points * c.quadPermille) / 1000);
 }
 
+/** The last tier with a par rank of its own. */
+const TOP_TIER = B.challenge.parRank.length - 1;
+
 /**
  * Pay for a target of `tier` at `points` skill, in percent (design/03). At or below par rank
  * the target is a fair fight and pays 100. Past par the pay falls in a straight line to the
- * floor at `farBelowPoints`. Targets above par pay more, capped.
+ * floor at `farBelowPoints`. Targets above par pay more, capped. Work of `topTier`, the hardest
+ * there is, has a floor of its own: there is nothing harder to move on to.
  */
-export function challengePct(tier: number, points: number): number {
+export function challengePct(tier: number, points: number, topTier = TOP_TIER): number {
   const ch = B.challenge;
+  const floor = tier >= topTier ? ch.topFloorPct : ch.floorPct;
   const par = ch.parRank[Math.min(Math.max(tier, 1), ch.parRank.length - 1)] ?? 0;
   const gap = points - par;
   if (gap <= 0) return Math.min(ch.ceilPct, 100 + -gap * ch.abovePctPerPoint);
-  if (gap >= ch.farBelowPoints) return ch.floorPct;
-  return 100 - Math.floor((gap * (100 - ch.floorPct)) / ch.farBelowPoints);
+  if (gap >= ch.farBelowPoints) return floor;
+  return 100 - Math.floor((gap * (100 - floor)) / ch.farBelowPoints);
 }
 
 /** Mastery rank name for a number of points. */

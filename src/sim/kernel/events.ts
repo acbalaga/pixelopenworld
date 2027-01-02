@@ -614,6 +614,8 @@ export type SimEvent =
       qty: number;
       quality: number;
       tier: number;
+      /** In-game days of growth it took. */
+      days?: number;
       giant?: true;
     }
   | { type: 'farmRefused'; who: number; plot: number; why: string }

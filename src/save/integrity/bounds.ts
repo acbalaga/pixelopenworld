@@ -43,7 +43,7 @@ import { SKILLS } from '../../content/skills';
 import { MANUALS } from '../../content/items/manuals';
 import { QUAY_STALL_DATA } from '../../content/quay/stalls';
 import { STATUS_BALANCE } from '../../content/balance/status';
-import { buyPrice, lowestBuy } from '../../sim/economy';
+import { buyPrice, lowestBuy, purseRefill, purseStart } from '../../sim/economy';
 import { xpToNext } from '../../sim/skills';
 import { LESSON_COIN_MIN } from '../../sim/trainers';
 import type { XpSource } from '../../content/skills/types';
@@ -213,9 +213,17 @@ const RATES: Record<XpSource['on'], number> = {
 
 const rateOf = (on: XpSource['on']): number => RATES[on];
 
+/** The longest any crop stands, times the plants of a giant: a harvest pays for each day. */
+const HARVEST_DAYS_MAX = Math.max(...CROP_LIST.map((c) => c.days)) * FARMING.giant.plants;
+
 /** Most XP one event of a source can pay: base, scaled up to the challenge ceiling. */
 const perEvent = (s: XpSource): number =>
-  s.scaled === false ? s.base : Math.floor((s.base * SKILLS_BALANCE.challenge.ceilPct) / 100);
+  Math.floor(
+    (s.base *
+      (s.on === 'harvest' ? HARVEST_DAYS_MAX : 1) *
+      (s.scaled === false ? 100 : SKILLS_BALANCE.challenge.ceilPct)) /
+      100,
+  );
 
 /** Things a first-time lump can key on: creatures, items, recipes and fixture kinds. */
 const firstTimeSubjects = (): number =>
@@ -313,10 +321,11 @@ export function saleCeiling(seconds: number, spentOnPurchases: number): number {
   // One purse per shopkeeper: a keeper with two counters (Marta's shop and the assay office,
   // POW-M8-08 C2) holds the purse of the first one listed, so count each keeper once.
   const shops = [...new Map(Object.values(shopTable()).map((s) => [s.npc, s])).values()];
-  const start = shops.reduce((n, s) => n + s.purse.start, 0);
+  const start = shops.reduce((n, s) => n + purseStart(s), 0);
+  const refill = shops.reduce((n, s) => n + purseRefill(s), 0);
   const regens = Math.floor(seconds / (SHOP_BALANCE.purseRegenEvery / TPS)) + 1;
   // The Fair Dealer Path (M3-08) doubles the top up. That ticket changes the factor here.
-  return start + regens * SHOP_BALANCE.purseRegen * shops.length + spentOnPurchases;
+  return start + regens * refill + spentOnPurchases;
 }
 
 /**

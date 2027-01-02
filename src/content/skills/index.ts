@@ -17,6 +17,8 @@ import type { SkillDef, TrialDef } from './types';
 
 export type { SkillDef, TrialDef, XpSource, XpEvent, SkillFamily } from './types';
 
+const DELVING = SKILLS_BALANCE.delving;
+
 const damage = (tag: string): SkillDef['sources'] => [
   { on: 'damage', tag, base: 10, firstTime: 100 },
 ];
@@ -73,15 +75,15 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         family: 'arms',
         // A parry pays more than a block. Both scale with the tier of whoever swung.
         sources: [
-          { on: 'block', base: 6 },
-          { on: 'parry', base: 20 },
+          { on: 'block', base: 10 },
+          { on: 'parry', base: 30 },
         ],
       },
       {
         id: 'skill.evasion',
         name: 'Evasion',
         family: 'arms',
-        sources: [{ on: 'dodge', base: 12 }],
+        sources: [{ on: 'dodge', base: 20 }],
       },
       // Magic.
       { id: 'skill.ember', name: 'Ember', family: 'magic', sources: damage('ember') },
@@ -93,7 +95,7 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         name: 'Mending',
         family: 'magic',
         // Health restored by a Mending technique pays.
-        sources: [{ on: 'heal', base: 4, firstTime: 100, scaled: false }],
+        sources: [{ on: 'heal', base: 10, firstTime: 100, scaled: false }],
       },
       {
         id: 'skill.hexing',
@@ -110,13 +112,13 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         id: 'skill.mining',
         name: 'Mining',
         family: 'gathering',
-        sources: [{ on: 'gather', tag: 'mining', base: 20, firstTime: 100 }],
+        sources: [{ on: 'gather', tag: 'mining', base: 45, firstTime: 100 }],
       },
       {
         id: 'skill.logging',
         name: 'Logging',
         family: 'gathering',
-        sources: [{ on: 'gather', tag: 'logging', base: 20, firstTime: 100 }],
+        sources: [{ on: 'gather', tag: 'logging', base: 45, firstTime: 100 }],
       },
       {
         id: 'skill.foraging',
@@ -134,13 +136,28 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         id: 'skill.farming',
         name: 'Farming',
         family: 'gathering',
-        sources: [{ on: 'harvest', base: FARMING.xp.base, firstTime: FARMING.xp.firstTime }],
+        // Paid by the days a crop stood in the ground, so a slow crop teaches as much as a quick one.
+        sources: [
+          {
+            on: 'harvest',
+            base: FARMING.xp.base,
+            firstTime: FARMING.xp.firstTime,
+            topTier: FARMING.topTier,
+          },
+        ],
       },
       {
         id: 'skill.husbandry',
         name: 'Husbandry',
         family: 'gathering',
-        sources: [{ on: 'tend', base: HUSBANDRY.xp.base, firstTime: HUSBANDRY.xp.firstTime }],
+        sources: [
+          {
+            on: 'tend',
+            base: HUSBANDRY.xp.base,
+            scaled: false,
+            firstTime: HUSBANDRY.xp.firstTime,
+          },
+        ],
       },
       // Crafting.
       {
@@ -148,21 +165,21 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         name: 'Smithing',
         family: 'crafting',
         sources: [
-          { on: 'craft', tag: 'smithing', base: 25, firstTime: 100 },
-          { on: 'repair', base: 12 },
+          { on: 'craft', tag: 'smithing', base: 60, firstTime: 100 },
+          { on: 'repair', base: 25 },
         ],
       },
       {
         id: 'skill.woodworking',
         name: 'Woodworking',
         family: 'crafting',
-        sources: [{ on: 'craft', tag: 'woodworking', base: 25, firstTime: 100 }],
+        sources: [{ on: 'craft', tag: 'woodworking', base: 60, firstTime: 100 }],
       },
       {
         id: 'skill.tailoring',
         name: 'Tailoring',
         family: 'crafting',
-        sources: [{ on: 'craft', tag: 'tailoring', base: 25, firstTime: 100 }],
+        sources: [{ on: 'craft', tag: 'tailoring', base: 60, firstTime: 100 }],
       },
       {
         id: 'skill.cooking',
@@ -174,21 +191,21 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         id: 'skill.alchemy',
         name: 'Alchemy',
         family: 'crafting',
-        sources: [{ on: 'craft', tag: 'alchemy', base: 25, firstTime: 100 }],
+        sources: [{ on: 'craft', tag: 'alchemy', base: 60, firstTime: 100 }],
       },
       {
         id: 'skill.enchanting',
         name: 'Enchanting',
         family: 'crafting',
-        sources: [{ on: 'craft', tag: 'enchanting', base: 25, firstTime: 100 }],
+        sources: [{ on: 'craft', tag: 'enchanting', base: 60, firstTime: 100 }],
       },
       {
         id: 'skill.tinkering',
         name: 'Tinkering',
         family: 'crafting',
         sources: [
-          { on: 'craft', tag: 'tinkering', base: 25, firstTime: 100 },
-          { on: 'breakdown', base: 12 },
+          { on: 'craft', tag: 'tinkering', base: 60, firstTime: 100 },
+          { on: 'breakdown', base: 25 },
         ],
       },
       // Social.
@@ -198,7 +215,7 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         family: 'social',
         // Winning a haggle pays most, and the first win at each shop a lump. Every sale pays a little.
         sources: [
-          { on: 'haggle', base: 14, firstTime: 60, scaled: false },
+          { on: 'haggle', base: 40, firstTime: 60, scaled: false },
           { on: 'sale', base: 3, scaled: false },
         ],
       },
@@ -207,7 +224,7 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         name: 'Performance',
         family: 'social',
         // A finished song pays, and the first of each song a lump.
-        sources: [{ on: 'perform', base: 12, firstTime: 80, scaled: false }],
+        sources: [{ on: 'perform', base: 30, firstTime: 80, scaled: false }],
       },
       {
         id: 'skill.leadership',
@@ -229,7 +246,7 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         name: 'Stealth',
         family: 'social',
         // Passing a creature unnoticed pays, and the first of each kind a lump.
-        sources: [{ on: 'sneak', base: 8, firstTime: 60, scaled: false }],
+        sources: [{ on: 'sneak', base: 40, firstTime: 60 }],
       },
       // Exploration.
       {
@@ -282,13 +299,21 @@ export const SKILLS: Record<string, SkillDef> = Object.fromEntries(
         name: 'Delving',
         family: 'exploration',
         // First entry of a dungeon room or a shaft room, a block puzzle solved, a dungeon cleared.
-        // Each pays once.
-        sources: [
-          { on: 'delveRoom', base: 0, scaled: false, firstTime: 40 },
-          { on: 'delveShaft', base: 0, scaled: false, firstTime: MINES_BALANCE.shaftRoomXp },
-          { on: 'delveBlock', base: 0, scaled: false, firstTime: 60 },
-          { on: 'delveClear', base: 0, scaled: false, firstTime: 400 },
-        ],
+        // Each pays once, and once more for every ten points the delver has gained since.
+        sources: (
+          [
+            ['delveRoom', DELVING.roomXp],
+            ['delveShaft', MINES_BALANCE.shaftRoomXp],
+            ['delveBlock', DELVING.blockXp],
+            ['delveClear', DELVING.clearXp],
+          ] as const
+        ).map(([on, firstTime]) => ({
+          on,
+          base: 0,
+          scaled: false,
+          firstTime,
+          againEvery: DELVING.bandSize,
+        })),
       },
     ] satisfies SkillDef[]
   ).map((d) => [d.id, d]),

@@ -60,6 +60,10 @@ export interface XpSource {
   base: number;
   /** Default true. Sprint and other flat sources set false. */
   scaled?: boolean;
+  /** The hardest tier this work comes in, where it stops short of the last (crops stop at 4). */
+  topTier?: number;
+  /** The first-time lump pays again once in each run of this many points of the skill. */
+  againEvery?: number;
   /**
    * Lump of XP the first time. The subject per event: damage the creature kind at the kill,
    * gather the item, craft the recipe, tabletRead the tablet's kind, place and the reader's band (`kind@x,y#band`), manualRead the manual item, perform the technique, sneak

@@ -184,6 +184,7 @@ export function expectedPerHour(
     (trafficOf(venue, marketDay) / Math.max(1, lines)) *
     demandOf(state, line.item, line.q ?? 0) *
     priceFactor(line.price, fair) *
+    Math.min(1, P.buyerCoin / line.price) *
     boost
   );
 }

@@ -160,7 +160,8 @@ describe('recorded sessions: honest play is never flagged', () => {
   }, 120_000);
 
   it('smith, carpenter and cook: gathers, smelts, saws, forges, mends and cooks for 30 minutes', async () => {
-    const run = new Run(505);
+    // A seed whose first veins hold coal before the Bag fills with what the bench makes.
+    const run = new Run(506);
     await run.save();
     run.getAxe();
     run.getTool('item.pick_copper');
@@ -285,7 +286,8 @@ describe('recorded sessions: honest play is never flagged', () => {
   }, 120_000);
 
   it('survivor: spends a night outdoors and eats forage raw (Survival XP)', async () => {
-    const run = new Run(505);
+    // A seed whose first veins hold coal before the Bag fills with what the bench makes.
+    const run = new Run(506);
     // Night falls two minutes in, and lasts ten.
     run.worldOffset = (30 + 4 + 4 - 4) * 1800 - 2 * 60 * TPS;
     await run.save();

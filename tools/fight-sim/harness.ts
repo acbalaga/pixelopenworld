@@ -61,6 +61,8 @@ export interface FightResult {
   eaten: number;
   /** Skill XP the avatar was paid over the fight, every skill together. */
   xp: number;
+  /** The same by skill (POW-M12-03). */
+  bySkill: Readonly<Record<string, number>>;
 }
 
 /** The longest a fight may last, in seconds, before it counts as not won. */
@@ -270,11 +272,16 @@ export function runScript(o: ScriptOptions): ScriptResult {
   const f = feetAt(30, 30);
   const me = createAvatar(s, f.x, f.y, 'Sim_1');
   let xp = 0;
+  const bySkill: Record<string, number> = {};
   const lamps = (o.lit ?? []).map((l) => spawnFixture(s, l.kind, 30 + l.x, 30 + l.y));
   const tick = (...cmds: Command[]): void => {
     for (const id of lamps) s.entities.comps.fixture[id]!.open = true;
     stepWorld(s, me, { commands: cmds, worldTick: s.tick + 1 });
-    for (const e of s.events.list) if (e.type === 'skillXp' && e.id === me) xp += e.amount;
+    for (const e of s.events.list)
+      if (e.type === 'skillXp' && e.id === me) {
+        xp += e.amount;
+        bySkill[e.skill] = (bySkill[e.skill] ?? 0) + e.amount;
+      }
   };
   tick({ type: 'scheme', scheme: 'classic' });
   tick({ type: 'move', dir: E });
@@ -305,7 +312,9 @@ export function runScript(o: ScriptOptions): ScriptResult {
   }
   if (o.coat) applyStatus(s, me, 'envenomed', me, { ticks: MAX_SECONDS * TPS, item: o.coat });
   // The bare kit keeps the one bread a new character carries.
-  if (!bare) give(s, me, FOOD, o.food ?? 6, 'start');
+  // The bare kit is a new character's.
+  const dish = dishOf(tier);
+  if (!bare) give(s, me, dish, o.food ?? 6, 'start');
   const potion = bare ? undefined : (build.potion?.[tier] ?? build.potion?.[2]);
   if (potion) give(s, me, potion, 6, 'start');
   // The seed varies how the fight starts: how far the creatures stand (14 to 22 px) and how long
@@ -450,7 +459,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
       cmds.push({ type: 'lock', x: Math.round(fp.x), y: Math.round(fp.y - 6) });
     // Drink a Focus potion when a spell is wanted and Focus has run out, as a mage does.
     // Food and potions share one wait in a fight (`COMBAT.mealGap`), and bread comes first when hurt.
-    const hungry = pools.hp < 40;
+    const hungry = pools.hp < (tier < 3 ? 40 : (pools.hpMax * HUNGRY_PCT) / 100);
     const canEat = mealWait(s, me) === 0;
     if (
       potion &&
@@ -467,7 +476,7 @@ export function runScript(o: ScriptOptions): ScriptResult {
     }
     // Eat when hurt, the way a player does, from a pack of bread.
     if (hungry && canEat) {
-      const slot = s.entities.comps.inventory[me]!.slots.findIndex((x) => x?.item === FOOD);
+      const slot = s.entities.comps.inventory[me]!.slots.findIndex((x) => x?.item === dish);
       if (slot >= 0) {
         cmds.push({ type: 'use', slot });
         eaten++;
@@ -550,13 +559,26 @@ export function runScript(o: ScriptOptions): ScriptResult {
     died,
     eaten,
     xp,
+    bySkill,
     won: enc,
     seconds,
   };
 }
 
-/** The food the policy carries: a pack of bread. */
-const FOOD = 'item.dish_bread';
+/** From tier 3 on the policy eats under this share of its Health. Before that, under 40. */
+const HUNGRY_PCT = 35;
+
+/**
+ * The dish the policy carries: a pack of bread, and from tier 3 on the heartiest plain dish of its
+ * tier. Bread gives back 8 Health whatever the tier, so the policy used to fall in long late fights
+ * that anyone with a hot meal wins (POW-M12-23).
+ */
+function dishOf(tier: number): string {
+  if (tier < 3) return 'item.dish_bread';
+  const dishes = Object.values(ITEMS).filter((i) => i.tier === tier && i.food?.fed && !i.food.raw);
+  return dishes.sort((a, b) => (b.food?.hp ?? 0) - (a.food?.hp ?? 0) || (a.id < b.id ? -1 : 1))[0]!
+    .id;
+}
 
 /** The nearest of the eight directions toward a vector. */
 function dirToward(dx: number, dy: number): Direction {

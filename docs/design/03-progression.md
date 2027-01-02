@@ -23,7 +23,7 @@ Thirty-six skills in six families. Each runs 0 to 100. The full table (XP source
 ### Earning skill XP
 
 - XP comes from successful, meaningful use. A hit that deals damage, a node gathered, an item crafted, a sale haggled, a tile mapped.
-- XP scales with challenge. Target tier relative to skill rank sets a multiplier: far below gives 10%, at par gives 100%, above gives up to 150%. Hitting a training dummy stops paying after rank 15.
+- XP scales with challenge. Target tier relative to skill rank sets a multiplier: far below gives 10%, at par gives 100%, above gives up to 150%. The hardest work a skill has never gives less than 80%, since there is nothing harder to move on to (POW-M12-23). Hitting a training dummy stops paying after rank 15.
 - First-time bonus: the first craft of a recipe, first catch of a species, first kill of a creature each give a lump of XP. This rewards breadth.
 - Curve: XP to next point grows smoothly. Budget is roughly 4 hours of focused manual use to reach 50 and 14 hours to reach 100 in a single skill. Related skills and Routines make the real total far lower than 36 times that (see 10-content-budget).
 

@@ -361,6 +361,16 @@ describe('death and the Echo', () => {
     expect(Math.abs(at.x - spot.x)).toBeLessThan(16);
   });
 
+  it('never leaves more than `echoMax`, however full the purse (POW-M12-23)', () => {
+    const a = arena();
+    a.s.entities.comps.avatar[a.me]!.coin = C.death.echoMax * 50;
+    a.s.entities.comps.avatar[a.me]!.respawn = { x: px(100), y: px(100) };
+    kill(a);
+    a.run(C.death.respawnDelay + 2);
+    expect(ofType(a.events, 'echoDropped')[0]?.coin).toBe(C.death.echoMax);
+    expect(a.s.entities.comps.avatar[a.me]!.coin).toBe(C.death.echoMax * 49);
+  });
+
   it('walking onto the Echo recovers the coin', () => {
     const a = arena();
     a.s.entities.comps.avatar[a.me]!.coin = 200;

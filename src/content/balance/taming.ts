@@ -15,7 +15,7 @@ export const TAMING = {
   /** Taming rank that unlocks Soft Voice (a failed try does not scare the creature off) and the crag hawk. */
   softVoiceRank: 15,
   /** Experience for a creature won over, and the lump for the first of its kind. */
-  xp: { base: 12, firstTime: 90 },
+  xp: { base: 100, firstTime: 90 },
   /** The ram's condition: Health at or under this share of its maximum. */
   weakenedPct: 50,
   /** The hare's condition looks back over the current in-game day (it resets at dawn). */

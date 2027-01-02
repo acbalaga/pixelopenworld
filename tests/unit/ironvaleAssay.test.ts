@@ -5,7 +5,7 @@ import { ITEMS } from '../../src/content/items';
 import { findShop, shopTable } from '../../src/content/registry';
 import { saleCeiling, TPS } from '../../src/save/integrity/bounds';
 import { createAvatar, feetAt } from '../../src/sim/avatar';
-import { assayPrice, sellPrice } from '../../src/sim/economy';
+import { assayPrice, purseRefill, sellPrice } from '../../src/sim/economy';
 import { addItem } from '../../src/sim/items';
 import type { Command } from '../../src/sim/kernel/commands';
 import type { SimEvent } from '../../src/sim/kernel/events';
@@ -95,6 +95,7 @@ describe('the assay office', () => {
     const keepers = new Set(Object.values(shopTable()).map((s) => s.npc));
     const atZero = saleCeiling(0, 0);
     const oneRegen = saleCeiling(B.purseRegenEvery / TPS, 0) - atZero;
-    expect(oneRegen).toBe(B.purseRegen * keepers.size);
+    const first = [...keepers].map((k) => Object.values(shopTable()).find((s) => s.npc === k)!);
+    expect(oneRegen).toBe(first.reduce((n, s) => n + purseRefill(s), 0));
   });
 });

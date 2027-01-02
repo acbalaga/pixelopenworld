@@ -4,7 +4,7 @@ Made by `npm run fight-sim -- --tier78` (POW-M9-10B). Do not edit by hand. 20 se
 
 | Gear tier | Rank | Mean time to kill, s | Fights lost |
 | --------- | ---- | -------------------- | ----------- |
-| 6         | 50   | 7.6                  | 2 of 3200   |
+| 6         | 50   | 7.5                  | 2 of 3200   |
 | 7         | 60   | 5.9                  | 0 of 3200   |
 | 8         | 70   | 4.5                  | 0 of 3200   |
 
@@ -112,26 +112,26 @@ Slower in tier 8 gear than in tier 6: none.
 | Unarmed (cloth wraps) | Drop Icicle (critter)   | 2.4 (0/20)  | 0.9 (0/20)  | 0.9 (0/20)  |
 | Unarmed (cloth wraps) | Underwhite (miniboss)   | 58.7 (0/20) | 43.2 (0/20) | 37.4 (0/20) |
 | Unarmed (cloth wraps) | Shard (critter)         | 1.5 (0/20)  | 1.5 (0/20)  | 0.5 (0/20)  |
-| Ember (fire)          | Woolback (common)       | 4.4 (0/20)  | 3.6 (0/20)  | 3.0 (0/20)  |
+| Ember (fire)          | Woolback (common)       | 4.3 (0/20)  | 3.6 (0/20)  | 3.0 (0/20)  |
 | Ember (fire)          | Snow Hare (critter)     | 2.1 (0/20)  | 1.5 (0/20)  | 1.5 (0/20)  |
-| Ember (fire)          | Snow Grouse (critter)   | 2.4 (0/20)  | 2.3 (0/20)  | 2.3 (0/20)  |
-| Ember (fire)          | Rime Wolf (common)      | 3.4 (0/20)  | 2.7 (0/20)  | 2.4 (0/20)  |
-| Ember (fire)          | Frost Fox (critter)     | 2.1 (0/20)  | 1.7 (0/20)  | 1.5 (0/20)  |
-| Ember (fire)          | Pine Marten (critter)   | 2.1 (0/20)  | 1.5 (0/20)  | 1.5 (0/20)  |
-| Ember (fire)          | Snow Ape (common)       | 3.8 (0/20)  | 3.4 (0/20)  | 2.8 (0/20)  |
-| Ember (fire)          | Ice Moth (critter)      | 2.2 (0/20)  | 2.2 (0/20)  | 2.1 (0/20)  |
+| Ember (fire)          | Snow Grouse (critter)   | 2.3 (0/20)  | 2.3 (0/20)  | 2.2 (0/20)  |
+| Ember (fire)          | Rime Wolf (common)      | 3.4 (0/20)  | 2.4 (0/20)  | 2.2 (0/20)  |
+| Ember (fire)          | Frost Fox (critter)     | 2.1 (0/20)  | 1.5 (0/20)  | 1.5 (0/20)  |
+| Ember (fire)          | Pine Marten (critter)   | 2.0 (0/20)  | 1.5 (0/20)  | 1.5 (0/20)  |
+| Ember (fire)          | Snow Ape (common)       | 3.7 (0/20)  | 3.2 (0/20)  | 2.8 (0/20)  |
+| Ember (fire)          | Ice Moth (critter)      | 2.2 (0/20)  | 2.1 (0/20)  | 0.3 (0/20)  |
 | Ember (fire)          | Glacier Crab (common)   | 3.3 (0/20)  | 2.7 (0/20)  | 2.2 (0/20)  |
 | Ember (fire)          | Ice Sprite (common)     | 3.5 (0/20)  | 3.0 (0/20)  | 2.4 (0/20)  |
-| Ember (fire)          | Rimehorn (common)       | 4.4 (0/20)  | 3.7 (0/20)  | 3.2 (0/20)  |
+| Ember (fire)          | Rimehorn (common)       | 4.3 (0/20)  | 3.7 (0/20)  | 3.0 (0/20)  |
 | Ember (fire)          | Frozen Pilgrim (common) | 4.0 (0/20)  | 2.8 (0/20)  | 2.5 (0/20)  |
 | Ember (fire)          | Cairnling (critter)     | 2.3 (0/20)  | 1.6 (0/20)  | 1.6 (0/20)  |
-| Ember (fire)          | Snow Leopard (common)   | 4.1 (0/20)  | 3.2 (0/20)  | 2.1 (0/20)  |
-| Ember (fire)          | Rimeback (elite)        | 17.4 (0/20) | 13.8 (0/20) | 11.4 (0/20) |
-| Ember (fire)          | Skyling (elite)         | 23.7 (0/20) | 17.8 (0/20) | 13.3 (0/20) |
-| Ember (fire)          | Cold Candle (common)    | 3.2 (0/20)  | 2.7 (0/20)  | 2.4 (0/20)  |
-| Ember (fire)          | Drop Icicle (critter)   | 3.7 (0/20)  | 3.7 (0/20)  | 1.7 (0/20)  |
-| Ember (fire)          | Underwhite (miniboss)   | 51.8 (0/20) | 39.7 (0/20) | 29.6 (0/20) |
-| Ember (fire)          | Shard (critter)         | 2.3 (0/20)  | 1.7 (0/20)  | 1.7 (0/20)  |
+| Ember (fire)          | Snow Leopard (common)   | 3.9 (0/20)  | 3.2 (0/20)  | 2.1 (0/20)  |
+| Ember (fire)          | Rimeback (elite)        | 17.1 (0/20) | 13.5 (0/20) | 10.8 (0/20) |
+| Ember (fire)          | Skyling (elite)         | 22.0 (0/20) | 17.2 (0/20) | 12.4 (0/20) |
+| Ember (fire)          | Cold Candle (common)    | 3.2 (0/20)  | 2.5 (0/20)  | 2.4 (0/20)  |
+| Ember (fire)          | Drop Icicle (critter)   | 3.7 (0/20)  | 1.7 (0/20)  | 1.7 (0/20)  |
+| Ember (fire)          | Underwhite (miniboss)   | 48.4 (0/20) | 36.6 (0/20) | 27.4 (0/20) |
+| Ember (fire)          | Shard (critter)         | 2.3 (0/20)  | 1.7 (0/20)  | 1.6 (0/20)  |
 | Tide (water)          | Woolback (common)       | 4.4 (0/20)  | 3.9 (0/20)  | 3.4 (0/20)  |
 | Tide (water)          | Snow Hare (critter)     | 2.0 (0/20)  | 1.7 (0/20)  | 1.3 (0/20)  |
 | Tide (water)          | Snow Grouse (critter)   | 1.8 (0/20)  | 1.8 (0/20)  | 1.3 (0/20)  |
@@ -177,7 +177,7 @@ Slower in tier 8 gear than in tier 6: none.
 
 The Glass Desert's roster met alone by every build at rank 60 in tier 7 gear, the region's par, in the shade the whole time.
 
-**At tier 7 par:** 116 of 144 cells inside the target band (0.75 s of give). The avatar fell in 13 of 2880 fights.
+**At tier 7 par:** 114 of 144 cells inside the target band (0.75 s of give). The avatar fell in 3 of 2880 fights.
 
 | Build                 | Creature                | Target s | Tier 7      | Band |
 | --------------------- | ----------------------- | -------- | ----------- | ---- |
@@ -195,7 +195,7 @@ The Glass Desert's roster met alone by every build at rank 60 in tier 7 gear, th
 | Blades (sword)        | Mirrorfly (critter)     | 1 to 4   | 1.0 (0/20)  | ok   |
 | Blades (sword)        | Dust Clerk (common)     | 4 to 8   | 4.9 (0/20)  | ok   |
 | Blades (sword)        | Jar Lurker (common)     | 4 to 8   | 6.6 (0/20)  | ok   |
-| Blades (sword)        | Stone Herald (elite)    | 20 to 40 | 19.9 (2/20) | ok   |
+| Blades (sword)        | Stone Herald (elite)    | 20 to 40 | 19.9 (0/20) | ok   |
 | Blades (sword)        | Glass Sentry (common)   | 4 to 8   | 3.8 (0/20)  | ok   |
 | Blades (sword)        | Ink Blot (common)       | 4 to 8   | 3.1 (0/20)  | out  |
 | Blades (sword)        | Manyfold (miniboss)     | 60 to 90 | 65.8 (0/20) | ok   |
@@ -213,7 +213,7 @@ The Glass Desert's roster met alone by every build at rank 60 in tier 7 gear, th
 | Polearms (spear)      | Mirrorfly (critter)     | 1 to 4   | 0.8 (0/20)  | ok   |
 | Polearms (spear)      | Dust Clerk (common)     | 4 to 8   | 4.8 (0/20)  | ok   |
 | Polearms (spear)      | Jar Lurker (common)     | 4 to 8   | 4.6 (0/20)  | ok   |
-| Polearms (spear)      | Stone Herald (elite)    | 20 to 40 | 21.3 (2/20) | ok   |
+| Polearms (spear)      | Stone Herald (elite)    | 20 to 40 | 21.1 (0/20) | ok   |
 | Polearms (spear)      | Glass Sentry (common)   | 4 to 8   | 3.4 (0/20)  | ok   |
 | Polearms (spear)      | Ink Blot (common)       | 4 to 8   | 3.5 (0/20)  | ok   |
 | Polearms (spear)      | Manyfold (miniboss)     | 60 to 90 | 61.7 (0/20) | ok   |
@@ -231,7 +231,7 @@ The Glass Desert's roster met alone by every build at rank 60 in tier 7 gear, th
 | Heavy Arms (maul)     | Mirrorfly (critter)     | 1 to 4   | 1.3 (0/20)  | ok   |
 | Heavy Arms (maul)     | Dust Clerk (common)     | 4 to 8   | 4.0 (0/20)  | ok   |
 | Heavy Arms (maul)     | Jar Lurker (common)     | 4 to 8   | 4.7 (0/20)  | ok   |
-| Heavy Arms (maul)     | Stone Herald (elite)    | 20 to 40 | 22.2 (2/20) | ok   |
+| Heavy Arms (maul)     | Stone Herald (elite)    | 20 to 40 | 22.1 (0/20) | ok   |
 | Heavy Arms (maul)     | Glass Sentry (common)   | 4 to 8   | 3.3 (0/20)  | ok   |
 | Heavy Arms (maul)     | Ink Blot (common)       | 4 to 8   | 3.0 (0/20)  | out  |
 | Heavy Arms (maul)     | Manyfold (miniboss)     | 60 to 90 | 65.6 (0/20) | ok   |
@@ -267,28 +267,28 @@ The Glass Desert's roster met alone by every build at rank 60 in tier 7 gear, th
 | Unarmed (cloth wraps) | Mirrorfly (critter)     | 1 to 4   | 1.8 (0/20)  | ok   |
 | Unarmed (cloth wraps) | Dust Clerk (common)     | 4 to 8   | 4.5 (0/20)  | ok   |
 | Unarmed (cloth wraps) | Jar Lurker (common)     | 4 to 8   | 5.1 (0/20)  | ok   |
-| Unarmed (cloth wraps) | Stone Herald (elite)    | 20 to 40 | 19.1 (1/20) | out  |
+| Unarmed (cloth wraps) | Stone Herald (elite)    | 20 to 40 | 19.1 (0/20) | out  |
 | Unarmed (cloth wraps) | Glass Sentry (common)   | 4 to 8   | 3.2 (0/20)  | out  |
 | Unarmed (cloth wraps) | Ink Blot (common)       | 4 to 8   | 2.9 (0/20)  | out  |
 | Unarmed (cloth wraps) | Manyfold (miniboss)     | 60 to 90 | 62.8 (0/20) | ok   |
-| Ember (fire)          | Sand Skink (critter)    | 1 to 4   | 2.1 (0/20)  | ok   |
-| Ember (fire)          | Dune Hopper (critter)   | 1 to 4   | 2.1 (0/20)  | ok   |
-| Ember (fire)          | Antlion (common)        | 4 to 8   | 6.7 (0/20)  | ok   |
+| Ember (fire)          | Sand Skink (critter)    | 1 to 4   | 1.5 (0/20)  | ok   |
+| Ember (fire)          | Dune Hopper (critter)   | 1 to 4   | 1.7 (0/20)  | ok   |
+| Ember (fire)          | Antlion (common)        | 4 to 8   | 5.1 (0/20)  | ok   |
 | Ember (fire)          | Moon Jackal (common)    | 4 to 8   | 3.2 (0/20)  | out  |
 | Ember (fire)          | Fennec (critter)        | 1 to 4   | 2.1 (0/20)  | ok   |
-| Ember (fire)          | Saltback Camel (common) | 4 to 8   | 4.4 (0/20)  | ok   |
-| Ember (fire)          | Salt Golem (common)     | 4 to 8   | 4.0 (0/20)  | ok   |
-| Ember (fire)          | Cinder Vulture (common) | 4 to 8   | 3.9 (0/20)  | ok   |
-| Ember (fire)          | Horned Viper (common)   | 4 to 8   | 3.1 (0/20)  | out  |
-| Ember (fire)          | Sunray Lizard (common)  | 4 to 8   | 3.9 (0/20)  | ok   |
-| Ember (fire)          | Glass Scorpion (common) | 4 to 8   | 3.9 (0/20)  | ok   |
+| Ember (fire)          | Saltback Camel (common) | 4 to 8   | 4.3 (0/20)  | ok   |
+| Ember (fire)          | Salt Golem (common)     | 4 to 8   | 3.3 (0/20)  | ok   |
+| Ember (fire)          | Cinder Vulture (common) | 4 to 8   | 3.7 (0/20)  | ok   |
+| Ember (fire)          | Horned Viper (common)   | 4 to 8   | 3.0 (0/20)  | out  |
+| Ember (fire)          | Sunray Lizard (common)  | 4 to 8   | 3.6 (0/20)  | ok   |
+| Ember (fire)          | Glass Scorpion (common) | 4 to 8   | 3.2 (0/20)  | out  |
 | Ember (fire)          | Mirrorfly (critter)     | 1 to 4   | 2.2 (0/20)  | ok   |
 | Ember (fire)          | Dust Clerk (common)     | 4 to 8   | 3.3 (0/20)  | ok   |
-| Ember (fire)          | Jar Lurker (common)     | 4 to 8   | 3.3 (0/20)  | ok   |
-| Ember (fire)          | Stone Herald (elite)    | 20 to 40 | 16.6 (0/20) | out  |
+| Ember (fire)          | Jar Lurker (common)     | 4 to 8   | 3.1 (0/20)  | out  |
+| Ember (fire)          | Stone Herald (elite)    | 20 to 40 | 16.1 (0/20) | out  |
 | Ember (fire)          | Glass Sentry (common)   | 4 to 8   | 3.0 (0/20)  | out  |
 | Ember (fire)          | Ink Blot (common)       | 4 to 8   | 2.6 (0/20)  | out  |
-| Ember (fire)          | Manyfold (miniboss)     | 60 to 90 | 53.1 (0/20) | out  |
+| Ember (fire)          | Manyfold (miniboss)     | 60 to 90 | 50.8 (0/20) | out  |
 | Tide (water)          | Sand Skink (critter)    | 1 to 4   | 1.8 (0/20)  | ok   |
 | Tide (water)          | Dune Hopper (critter)   | 1 to 4   | 2.1 (0/20)  | ok   |
 | Tide (water)          | Antlion (common)        | 4 to 8   | 4.8 (0/20)  | ok   |
@@ -303,7 +303,7 @@ The Glass Desert's roster met alone by every build at rank 60 in tier 7 gear, th
 | Tide (water)          | Mirrorfly (critter)     | 1 to 4   | 1.7 (0/20)  | ok   |
 | Tide (water)          | Dust Clerk (common)     | 4 to 8   | 4.2 (0/20)  | ok   |
 | Tide (water)          | Jar Lurker (common)     | 4 to 8   | 4.1 (0/20)  | ok   |
-| Tide (water)          | Stone Herald (elite)    | 20 to 40 | 22.2 (3/20) | ok   |
+| Tide (water)          | Stone Herald (elite)    | 20 to 40 | 21.7 (1/20) | ok   |
 | Tide (water)          | Glass Sentry (common)   | 4 to 8   | 4.0 (0/20)  | ok   |
 | Tide (water)          | Ink Blot (common)       | 4 to 8   | 2.8 (0/20)  | out  |
 | Tide (water)          | Manyfold (miniboss)     | 60 to 90 | 58.1 (0/20) | out  |
@@ -321,7 +321,7 @@ The Glass Desert's roster met alone by every build at rank 60 in tier 7 gear, th
 | Stone (earth)         | Mirrorfly (critter)     | 1 to 4   | 0.9 (0/20)  | ok   |
 | Stone (earth)         | Dust Clerk (common)     | 4 to 8   | 4.7 (0/20)  | ok   |
 | Stone (earth)         | Jar Lurker (common)     | 4 to 8   | 4.2 (0/20)  | ok   |
-| Stone (earth)         | Stone Herald (elite)    | 20 to 40 | 18.4 (3/20) | out  |
+| Stone (earth)         | Stone Herald (elite)    | 20 to 40 | 18.4 (2/20) | out  |
 | Stone (earth)         | Glass Sentry (common)   | 4 to 8   | 2.7 (0/20)  | out  |
 | Stone (earth)         | Ink Blot (common)       | 4 to 8   | 3.0 (0/20)  | out  |
 | Stone (earth)         | Manyfold (miniboss)     | 60 to 90 | 60.3 (0/20) | ok   |
@@ -332,16 +332,16 @@ Each boss with its phases, against a build that trades blows and uses none of wh
 
 | Boss          | Blades (sword) | Polearms (spear) | Heavy Arms (maul) | Archery (bow) | Unarmed (cloth wraps) | Ember (fire) | Tide (water) | Stone (earth) |
 | ------------- | -------------- | ---------------- | ----------------- | ------------- | --------------------- | ------------ | ------------ | ------------- |
-| the Lens      | 64.2 (1/20)    | 64.6 (0/20)      | 66.6 (0/20)       | 56.1 (0/20)   | 56.1 (0/20)           | 62.9 (4/20)  | 67.6 (2/20)  | 60.0 (4/20)   |
-| the Recorder  | 54.2 (0/20)    | 53.1 (0/20)      | 55.9 (0/20)       | 52.2 (0/20)   | 52.1 (0/20)           | 52.4 (1/20)  | 55.6 (0/20)  | 50.3 (1/20)   |
-| the Grinder   | 65.5 (0/20)    | 64.0 (0/20)      | 67.6 (0/20)       | 53.1 (0/20)   | 56.1 (0/20)           | 59.9 (6/20)  | 66.8 (3/20)  | 60.3 (0/20)   |
-| the Noon Lion | 125.9 (0/20)   | 119.3 (0/20)     | 125.4 (0/20)      | 96.7 (0/20)   | 104.0 (0/20)          | 127.0 (4/20) | 130.6 (3/20) | 110.0 (1/20)  |
+| the Lens      | 64.2 (0/20)    | 64.6 (0/20)      | 66.6 (0/20)       | 56.1 (0/20)   | 56.1 (0/20)           | 59.4 (1/20)  | 67.6 (0/20)  | 59.8 (0/20)   |
+| the Recorder  | 54.2 (0/20)    | 53.1 (0/20)      | 55.9 (0/20)       | 52.2 (0/20)   | 52.1 (0/20)           | 52.2 (0/20)  | 55.6 (0/20)  | 50.7 (0/20)   |
+| the Grinder   | 65.5 (0/20)    | 64.0 (0/20)      | 67.6 (0/20)       | 53.1 (0/20)   | 56.1 (0/20)           | 58.4 (0/20)  | 65.4 (0/20)  | 60.3 (0/20)   |
+| the Noon Lion | 125.9 (0/20)   | 119.3 (0/20)     | 125.4 (0/20)      | 96.7 (0/20)   | 104.0 (0/20)          | 114.8 (0/20) | 129.4 (0/20) | 110.1 (0/20)  |
 
 ## The Crown at tier 8 par (POW-M9-08)
 
 The Crown's roster met alone by every build at rank 70 in tier 8 gear, the region's par. Nobody rides a stone.
 
-**At tier 8 par:** 112 of 128 cells inside the target band (0.75 s of give). The avatar fell in 7 of 2560 fights.
+**At tier 8 par:** 111 of 128 cells inside the target band (0.75 s of give). The avatar fell in 1 of 2560 fights.
 
 | Build                 | Creature                | Target s | Tier 8      | Band |
 | --------------------- | ----------------------- | -------- | ----------- | ---- |
@@ -358,7 +358,7 @@ The Crown's roster met alone by every build at rank 70 in tier 8 gear, the regio
 | Blades (sword)        | Grapnel (common)        | 4 to 8   | 6.0 (0/20)  | ok   |
 | Blades (sword)        | Storm Drake (common)    | 4 to 8   | 4.9 (0/20)  | ok   |
 | Blades (sword)        | Spark Swarm (critter)   | 1 to 4   | 1.6 (0/20)  | ok   |
-| Blades (sword)        | Stone Herald (elite)    | 20 to 40 | 20.1 (1/20) | ok   |
+| Blades (sword)        | Stone Herald (elite)    | 20 to 40 | 20.2 (0/20) | ok   |
 | Blades (sword)        | Guest (common)          | 4 to 8   | 4.4 (0/20)  | ok   |
 | Blades (sword)        | Loose Stone (common)    | 4 to 8   | 4.4 (0/20)  | ok   |
 | Polearms (spear)      | Footman (common)        | 4 to 8   | 3.8 (0/20)  | ok   |
@@ -390,7 +390,7 @@ The Crown's roster met alone by every build at rank 70 in tier 8 gear, the regio
 | Heavy Arms (maul)     | Grapnel (common)        | 4 to 8   | 4.9 (0/20)  | ok   |
 | Heavy Arms (maul)     | Storm Drake (common)    | 4 to 8   | 4.3 (0/20)  | ok   |
 | Heavy Arms (maul)     | Spark Swarm (critter)   | 1 to 4   | 1.3 (0/20)  | ok   |
-| Heavy Arms (maul)     | Stone Herald (elite)    | 20 to 40 | 22.4 (1/20) | ok   |
+| Heavy Arms (maul)     | Stone Herald (elite)    | 20 to 40 | 22.4 (0/20) | ok   |
 | Heavy Arms (maul)     | Guest (common)          | 4 to 8   | 3.0 (0/20)  | out  |
 | Heavy Arms (maul)     | Loose Stone (common)    | 4 to 8   | 3.0 (0/20)  | out  |
 | Archery (bow)         | Footman (common)        | 4 to 8   | 3.6 (0/20)  | ok   |
@@ -400,7 +400,7 @@ The Crown's roster met alone by every build at rank 70 in tier 8 gear, the regio
 | Archery (bow)         | Cloudling (critter)     | 1 to 4   | 2.0 (0/20)  | ok   |
 | Archery (bow)         | Bark Drake (common)     | 4 to 8   | 3.7 (0/20)  | ok   |
 | Archery (bow)         | Thunder Elk (common)    | 4 to 8   | 5.2 (0/20)  | ok   |
-| Archery (bow)         | Lantern Owl (critter)   | 1 to 4   | 2.8 (0/20)  | ok   |
+| Archery (bow)         | Lantern Owl (critter)   | 1 to 4   | 2.9 (0/20)  | ok   |
 | Archery (bow)         | Skimmer (critter)       | 1 to 4   | 2.9 (0/20)  | ok   |
 | Archery (bow)         | Rift Hawk (common)      | 4 to 8   | 4.8 (0/20)  | ok   |
 | Archery (bow)         | Grapnel (common)        | 4 to 8   | 4.5 (0/20)  | ok   |
@@ -416,7 +416,7 @@ The Crown's roster met alone by every build at rank 70 in tier 8 gear, the regio
 | Unarmed (cloth wraps) | Cloudling (critter)     | 1 to 4   | 1.8 (0/20)  | ok   |
 | Unarmed (cloth wraps) | Bark Drake (common)     | 4 to 8   | 4.5 (0/20)  | ok   |
 | Unarmed (cloth wraps) | Thunder Elk (common)    | 4 to 8   | 4.9 (0/20)  | ok   |
-| Unarmed (cloth wraps) | Lantern Owl (critter)   | 1 to 4   | 1.8 (0/20)  | ok   |
+| Unarmed (cloth wraps) | Lantern Owl (critter)   | 1 to 4   | 2.3 (0/20)  | ok   |
 | Unarmed (cloth wraps) | Skimmer (critter)       | 1 to 4   | 2.4 (0/20)  | ok   |
 | Unarmed (cloth wraps) | Rift Hawk (common)      | 4 to 8   | 3.8 (0/20)  | ok   |
 | Unarmed (cloth wraps) | Grapnel (common)        | 4 to 8   | 5.2 (0/20)  | ok   |
@@ -425,20 +425,20 @@ The Crown's roster met alone by every build at rank 70 in tier 8 gear, the regio
 | Unarmed (cloth wraps) | Stone Herald (elite)    | 20 to 40 | 19.7 (0/20) | ok   |
 | Unarmed (cloth wraps) | Guest (common)          | 4 to 8   | 2.9 (0/20)  | out  |
 | Unarmed (cloth wraps) | Loose Stone (common)    | 4 to 8   | 3.3 (0/20)  | ok   |
-| Ember (fire)          | Footman (common)        | 4 to 8   | 3.3 (0/20)  | ok   |
+| Ember (fire)          | Footman (common)        | 4 to 8   | 2.8 (0/20)  | out  |
 | Ember (fire)          | Gilt Pheasant (critter) | 1 to 4   | 1.5 (0/20)  | ok   |
-| Ember (fire)          | Gargoyle (common)       | 4 to 8   | 5.3 (0/20)  | ok   |
-| Ember (fire)          | Topiary Stag (common)   | 4 to 8   | 4.1 (0/20)  | ok   |
+| Ember (fire)          | Gargoyle (common)       | 4 to 8   | 4.8 (0/20)  | ok   |
+| Ember (fire)          | Topiary Stag (common)   | 4 to 8   | 3.6 (0/20)  | ok   |
 | Ember (fire)          | Cloudling (critter)     | 1 to 4   | 2.4 (0/20)  | ok   |
 | Ember (fire)          | Bark Drake (common)     | 4 to 8   | 3.2 (0/20)  | out  |
-| Ember (fire)          | Thunder Elk (common)    | 4 to 8   | 4.7 (0/20)  | ok   |
+| Ember (fire)          | Thunder Elk (common)    | 4 to 8   | 4.6 (0/20)  | ok   |
 | Ember (fire)          | Lantern Owl (critter)   | 1 to 4   | 2.6 (0/20)  | ok   |
 | Ember (fire)          | Skimmer (critter)       | 1 to 4   | 2.6 (0/20)  | ok   |
-| Ember (fire)          | Rift Hawk (common)      | 4 to 8   | 3.6 (0/20)  | ok   |
-| Ember (fire)          | Grapnel (common)        | 4 to 8   | 4.5 (0/20)  | ok   |
+| Ember (fire)          | Rift Hawk (common)      | 4 to 8   | 3.4 (0/20)  | ok   |
+| Ember (fire)          | Grapnel (common)        | 4 to 8   | 4.3 (0/20)  | ok   |
 | Ember (fire)          | Storm Drake (common)    | 4 to 8   | 3.9 (0/20)  | ok   |
 | Ember (fire)          | Spark Swarm (critter)   | 1 to 4   | 1.5 (0/20)  | ok   |
-| Ember (fire)          | Stone Herald (elite)    | 20 to 40 | 17.2 (0/20) | out  |
+| Ember (fire)          | Stone Herald (elite)    | 20 to 40 | 16.8 (0/20) | out  |
 | Ember (fire)          | Guest (common)          | 4 to 8   | 2.8 (0/20)  | out  |
 | Ember (fire)          | Loose Stone (common)    | 4 to 8   | 3.2 (0/20)  | out  |
 | Tide (water)          | Footman (common)        | 4 to 8   | 4.0 (0/20)  | ok   |
@@ -448,13 +448,13 @@ The Crown's roster met alone by every build at rank 70 in tier 8 gear, the regio
 | Tide (water)          | Cloudling (critter)     | 1 to 4   | 1.8 (0/20)  | ok   |
 | Tide (water)          | Bark Drake (common)     | 4 to 8   | 3.9 (0/20)  | ok   |
 | Tide (water)          | Thunder Elk (common)    | 4 to 8   | 4.7 (0/20)  | ok   |
-| Tide (water)          | Lantern Owl (critter)   | 1 to 4   | 2.0 (0/20)  | ok   |
+| Tide (water)          | Lantern Owl (critter)   | 1 to 4   | 2.2 (0/20)  | ok   |
 | Tide (water)          | Skimmer (critter)       | 1 to 4   | 2.2 (0/20)  | ok   |
 | Tide (water)          | Rift Hawk (common)      | 4 to 8   | 3.0 (0/20)  | out  |
 | Tide (water)          | Grapnel (common)        | 4 to 8   | 4.4 (0/20)  | ok   |
 | Tide (water)          | Storm Drake (common)    | 4 to 8   | 4.2 (0/20)  | ok   |
 | Tide (water)          | Spark Swarm (critter)   | 1 to 4   | 1.9 (0/20)  | ok   |
-| Tide (water)          | Stone Herald (elite)    | 20 to 40 | 22.8 (3/20) | ok   |
+| Tide (water)          | Stone Herald (elite)    | 20 to 40 | 22.1 (1/20) | ok   |
 | Tide (water)          | Guest (common)          | 4 to 8   | 3.2 (0/20)  | out  |
 | Tide (water)          | Loose Stone (common)    | 4 to 8   | 3.2 (0/20)  | out  |
 | Stone (earth)         | Footman (common)        | 4 to 8   | 4.1 (0/20)  | ok   |
@@ -470,7 +470,7 @@ The Crown's roster met alone by every build at rank 70 in tier 8 gear, the regio
 | Stone (earth)         | Grapnel (common)        | 4 to 8   | 5.3 (0/20)  | ok   |
 | Stone (earth)         | Storm Drake (common)    | 4 to 8   | 3.9 (0/20)  | ok   |
 | Stone (earth)         | Spark Swarm (critter)   | 1 to 4   | 0.9 (0/20)  | ok   |
-| Stone (earth)         | Stone Herald (elite)    | 20 to 40 | 18.5 (2/20) | out  |
+| Stone (earth)         | Stone Herald (elite)    | 20 to 40 | 18.4 (0/20) | out  |
 | Stone (earth)         | Guest (common)          | 4 to 8   | 3.1 (0/20)  | out  |
 | Stone (earth)         | Loose Stone (common)    | 4 to 8   | 4.1 (0/20)  | ok   |
 
@@ -480,7 +480,7 @@ Each boss with its phases, against a build that trades blows and uses none of wh
 
 | Boss                   | Blades (sword) | Polearms (spear) | Heavy Arms (maul) | Archery (bow) | Unarmed (cloth wraps) | Ember (fire) | Tide (water) | Stone (earth) |
 | ---------------------- | -------------- | ---------------- | ----------------- | ------------- | --------------------- | ------------ | ------------ | ------------- |
-| the Gatekeeper's Stone | 73.6 (2/20)    | 70.6 (0/20)      | 71.5 (4/20)       | 58.4 (0/20)   | 61.4 (4/20)           | 67.8 (0/20)  | 72.0 (2/20)  | 64.1 (5/20)   |
-| the Drillmaster        | 71.1 (0/20)    | 65.9 (0/20)      | 69.0 (2/20)       | 56.0 (1/20)   | 63.6 (1/20)           | 63.1 (4/20)  | 69.0 (5/20)  | 60.9 (3/20)   |
-| the Chamberlain        | 75.1 (5/20)    | 73.7 (0/20)      | 87.6 (5/20)       | 59.8 (0/20)   | 68.6 (10/20)          | 70.9 (1/20)  | 86.9 (1/20)  | 66.0 (3/20)   |
-| the Regent             | 92.8 (6/20)    | 87.4 (2/20)      | 91.0 (3/20)       | 84.8 (7/20)   | 79.4 (3/20)           | 94.7 (6/20)  | 100.4 (7/20) | 81.4 (4/20)   |
+| the Gatekeeper's Stone | 75.0 (0/20)    | 70.6 (0/20)      | 72.0 (0/20)       | 58.4 (0/20)   | 61.4 (0/20)           | 64.0 (0/20)  | 70.1 (0/20)  | 63.1 (0/20)   |
+| the Drillmaster        | 71.1 (0/20)    | 65.9 (0/20)      | 69.1 (0/20)       | 56.2 (0/20)   | 63.7 (0/20)           | 61.4 (0/20)  | 67.7 (1/20)  | 60.9 (1/20)   |
+| the Chamberlain        | 75.9 (0/20)    | 73.7 (0/20)      | 87.6 (0/20)       | 59.8 (0/20)   | 68.6 (0/20)           | 67.3 (0/20)  | 85.9 (0/20)  | 66.0 (0/20)   |
+| the Regent             | 92.7 (5/20)    | 87.4 (2/20)      | 91.0 (2/20)       | 84.8 (5/20)   | 79.4 (3/20)           | 86.7 (1/20)  | 98.5 (3/20)  | 81.4 (1/20)   |

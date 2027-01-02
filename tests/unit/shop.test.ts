@@ -170,6 +170,16 @@ describe('market-day sales follow the world clock (POW-M6-35)', () => {
     expect(total(a.l)).toBeGreaterThan(total(plain.l));
   });
 
+  it('the coin a line brings in stops growing with its price (POW-M12-23)', () => {
+    const { s } = stalled();
+    for (const item of TRADEABLE.keys()) {
+      const price = fairOf(s, item);
+      const per = expectedPerHour(s, 'stall', { item, qty: 99, price, acc: 0 }, 1, false);
+      const most = (P.traffic.stall + P.perOnline.stall * P.onlineAvg) * P.demandRange[1];
+      expect(per * price, item).toBeLessThanOrEqual(most * P.buyerCoin + 0.001);
+    }
+  });
+
   it('a flag left on at logoff boosts only the hours inside the slot', () => {
     const base = quietGap();
     const boosted = quietGap();

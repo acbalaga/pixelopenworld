@@ -175,14 +175,20 @@ function readEvents(state: SimState): void {
   }
 }
 
-/** The chance that a listing at `price` sells in an hour when the market stands at `now`. */
+/** The chance that someone buys from a listing at `price` in an hour when the market stands at `now`. */
 export const saleChanceAt = (now: number, price: number): number =>
-  Math.min(MARKET.saleMax, MARKET.saleChance * (now / price) ** MARKET.saleSteep);
+  Math.min(MARKET.saleMax, MARKET.saleChance * (now / price) ** MARKET.saleSteep) *
+  Math.min(1, MARKET.buyerCoin / price);
+
+/** The units one buyer takes of a listing at `price`: what their coin pays for, and at least one. */
+export const unitsABuyer = (price: number): number =>
+  Math.max(1, Math.floor(MARKET.buyerCoin / price));
 
 /**
- * What to expect of `qty` listed at `price` now: the mean in-game hours to the sale, and the chance
- * that it sells before it comes back. What was traded this hour weighs on the price first, and so do
- * `fresh` units still to be put up, as they will. A guess for the seller: nothing in the sim reads it.
+ * What to expect of `qty` listed at `price` now: the mean in-game hours until the last unit sells,
+ * the chance that it does before the rest comes back, and the units sold by then. What was traded this
+ * hour weighs on the price first, and so do `fresh` units still to be put up, as they will. A guess for
+ * the seller: nothing in the sim reads it.
  */
 export function saleOutlook(
   state: SimState,
@@ -190,23 +196,30 @@ export function saleOutlook(
   price: number,
   fresh: number,
   left: number = SHOP.listingDays * 24,
-): { hours: number; sells: number } {
+  qty: number = Math.max(1, fresh),
+): { hours: number; sells: number; units: number } {
   const b = TRADEABLE.get(item);
-  if (!b || price <= 0) return { hours: left, sells: 0 };
+  if (!b || price <= 0) return { hours: left, sells: 0, units: 0 };
   const rest = targetOf(state, item, b, Math.max(0, state.market.hour) * TIME.hourTicks);
   let p = state.market.prices[item] ?? rest;
-  const units = (state.market.pressure[item] ?? 0) - fresh;
+  const traded = (state.market.pressure[item] ?? 0) - fresh;
   const most = MARKET.pressureCap;
-  let push = Math.max(-most, Math.min(most, units * MARKET.pressurePerUnit));
-  let still = 1;
+  let push = Math.max(-most, Math.min(most, traded * MARKET.pressurePerUnit));
+  const each = unitsABuyer(price);
+  const need = Math.ceil(qty / each);
+  /** The chance that `k` buyers have come so far. Enough buyers is the last of them. */
+  const came: number[] = Array.from({ length: need + 1 }, (_, k) => (k === 0 ? 1 : 0));
   let hours = 0;
   for (let h = 1; h <= left; h++) {
     p = clamp(rest + (p - rest) * (1 - MARKET.decay) + b.base * push, b);
     push = 0;
-    hours += still;
-    still *= 1 - saleChanceAt(Math.round(p), price);
+    hours += 1 - came[need]!;
+    const c = saleChanceAt(Math.round(p), price);
+    for (let k = need; k > 0; k--) came[k] = came[k]! * (k === need ? 1 : 1 - c) + came[k - 1]! * c;
+    came[0]! *= 1 - c;
   }
-  return { hours, sells: 1 - still };
+  const units = came.reduce((n, chance, k) => n + chance * Math.min(qty, k * each), 0);
+  return { hours, sells: came[need]!, units };
 }
 
 /** A player listing sells to an online Traveler, or nobody, this hour. */
@@ -216,26 +229,28 @@ function sales(state: SimState, hour: number): void {
   for (const l of [...m.listings]) {
     const now = priceOf(state, l.item);
     if (next(r) >= saleChanceAt(now, l.price)) continue;
-    m.listings.splice(m.listings.indexOf(l), 1);
+    const qty = Math.min(l.qty, unitsABuyer(l.price));
+    if (qty === l.qty) m.listings.splice(m.listings.indexOf(l), 1);
+    l.qty -= qty;
     const online = state.crowd
       ? [...state.crowd.online.keys()].filter((i) => state.crowd!.online[i] === 1)
       : [];
     const buyer = online.length > 0 ? online[int(r, 0, online.length - 1)]! : int(r, 0, 239);
-    const gross = l.price * l.qty;
-    const proceeds = gross - cutFor(l.price, l.qty);
+    const gross = l.price * qty;
+    const proceeds = gross - cutFor(l.price, qty);
     const led = state.ledger;
     led.marketSoldValue = (led.marketSoldValue ?? 0) + gross;
     const sold = (led.marketSoldQty ??= {});
-    sold[l.item] = (sold[l.item] ?? 0) + l.qty;
+    sold[l.item] = (sold[l.item] ?? 0) + qty;
     const day = state.clock
       ? dayIndexOf(localMinute(state.clock.nowMs, state.clock.tzOffsetMin))
       : 0;
-    deliverProceeds(state, { slot: buyer, item: l.item, qty: l.qty, coin: proceeds, day });
+    deliverProceeds(state, { slot: buyer, item: l.item, qty, coin: proceeds, day });
     emit(state.events, {
       type: 'marketSold',
       id: l.id,
       item: l.item,
-      qty: l.qty,
+      qty,
       coin: proceeds,
       slot: buyer,
       hour,
