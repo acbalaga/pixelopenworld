@@ -274,7 +274,7 @@ function advanceDeath(state: SimState, id: EntityId): void {
   if (f.deadT >= C.death.respawnDelay) respawn(state, id);
 }
 
-/** Leaves `echoPercent` of carried coin where the avatar fell. An older Echo is lost. */
+/** Leaves `echoPercent` of carried coin, at most `echoMax`, where the avatar fell. An older Echo is lost. */
 function dropEcho(state: SimState, id: EntityId): void {
   const a = getComp(state.entities, id, 'avatar');
   const p = getComp(state.entities, id, 'pos');
@@ -283,7 +283,7 @@ function dropEcho(state: SimState, id: EntityId): void {
     destroy(state.entities, old);
     emit(state.events, { type: 'echoLost', id: old });
   }
-  const left = Math.floor((a.coin * C.death.echoPercent) / 100);
+  const left = Math.min(C.death.echoMax, Math.floor((a.coin * C.death.echoPercent) / 100));
   if (left <= 0) return;
   spendCoin(state, id, left, 'echo');
   const echo = spawn(state.entities);

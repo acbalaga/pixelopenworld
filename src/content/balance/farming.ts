@@ -80,8 +80,10 @@ export const FARMING = {
     plants: 4,
     quality: 3 as Quality,
   },
-  /** Harvest XP: per harvest (scaled by the crop's tier), and the first time for each crop. */
-  xp: { base: 60, firstTime: 150 },
+  /** The hardest tier a crop comes in. */
+  topTier: 4,
+  /** Harvest XP: for each day the crop grew (scaled by its tier), and the first time for each crop. */
+  xp: { base: 100, firstTime: 150 },
   /** Most harvest events a second, for the XP ceiling: one command each, like eating. */
   harvestsPerSecond: 2,
 } as const;

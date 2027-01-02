@@ -61,10 +61,10 @@ A calm tension minigame (keep the marker in the band, one thumb). 96 species acr
 
 One currency: coin.
 
-- **NPC shops** buy and sell at stable prices with small regional differences.
-- **The Market** (hub in Port Brine, terminals in every hub) is the simulated auction house. Prices come from a supply and demand model driven by Traveler activity, season, world events, and what the player sells. Flooding the market drops the price. Cornering a material is possible and Travelers will complain in chat.
+- **NPC shops** buy and sell at stable prices with small regional differences. A shopkeeper holds more coin the further the land, enough to pay for a piece of the gear made there, and an emptied purse fills in about half an hour (POW-M12-23).
+- **The Market** (hub in Port Brine, terminals in every hub) is the simulated auction house. Prices come from a supply and demand model driven by Traveler activity, season, world events, and what the player sells. Flooding the market drops the price. Cornering a material is possible and Travelers will complain in chat. A Traveler brings only so much coin to a listing, so a dear one sells a few at a time (POW-M12-23).
 - **Sinks:** housing, plots, shop licenses, repairs, Waystone crafting, festival entries, guild dues, hired hands' wages. Tuned so a rich player always has something worth buying.
-- **Player shops** (M6). Rent a stall, then a storefront. Stock it, price it, hire a clerk. Sales happen over time from Traveler and NPC foot traffic.
+- **Player shops** (M6). Rent a stall, then a storefront. Stock it, price it, hire a clerk. Sales happen over time from Traveler and NPC foot traffic, and something dear sells seldom, as few passers-by carry its price.
 - **Caravans** (M11). A worker with a cart takes goods between hubs and claimed outposts, to where they are short ([17-the-unwritten](17-the-unwritten.md)).
 
 ## Requests

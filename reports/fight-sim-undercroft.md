@@ -27,7 +27,7 @@ Made by `npm run fight-sim -- --undercroft` (POW-M9-09). Do not edit by hand. 20
 
 ## Tier 4, at rank 30
 
-28 of 32 cells inside the target band (0.75 s of give). The avatar fell in 0 of 640 fights.
+27 of 32 cells inside the target band (0.75 s of give). The avatar fell in 0 of 640 fights.
 
 | Build                 | Creature              | Target s | Tier 4     | Band |
 | --------------------- | --------------------- | -------- | ---------- | ---- |
@@ -52,9 +52,9 @@ Made by `npm run fight-sim -- --undercroft` (POW-M9-09). Do not edit by hand. 20
 | Unarmed (cloth wraps) | Lamp Grub (critter)   | 1 to 4   | 2.0 (0/20) | ok   |
 | Unarmed (cloth wraps) | Snuffer (common)      | 4 to 8   | 5.1 (0/20) | ok   |
 | Ember (fire)          | Rootlet (critter)     | 1 to 4   | 2.6 (0/20) | ok   |
-| Ember (fire)          | Root Crawler (common) | 4 to 8   | 8.3 (0/20) | ok   |
+| Ember (fire)          | Root Crawler (common) | 4 to 8   | 8.0 (0/20) | ok   |
 | Ember (fire)          | Lamp Grub (critter)   | 1 to 4   | 2.4 (0/20) | ok   |
-| Ember (fire)          | Snuffer (common)      | 4 to 8   | 3.4 (0/20) | ok   |
+| Ember (fire)          | Snuffer (common)      | 4 to 8   | 3.2 (0/20) | out  |
 | Tide (water)          | Rootlet (critter)     | 1 to 4   | 2.4 (0/20) | ok   |
 | Tide (water)          | Root Crawler (common) | 4 to 8   | 7.8 (0/20) | ok   |
 | Tide (water)          | Lamp Grub (critter)   | 1 to 4   | 2.1 (0/20) | ok   |
@@ -86,7 +86,7 @@ Made by `npm run fight-sim -- --undercroft` (POW-M9-09). Do not edit by hand. 20
 | Unarmed (cloth wraps) | Lodger (common)       | 4 to 8   | 6.2 (0/20) | ok   |
 | Unarmed (cloth wraps) | Night Porter (common) | 4 to 8   | 5.4 (0/20) | ok   |
 | Ember (fire)          | Glass Eel (common)    | 4 to 8   | 3.4 (0/20) | ok   |
-| Ember (fire)          | Lodger (common)       | 4 to 8   | 5.2 (0/20) | ok   |
+| Ember (fire)          | Lodger (common)       | 4 to 8   | 5.0 (0/20) | ok   |
 | Ember (fire)          | Night Porter (common) | 4 to 8   | 4.7 (0/20) | ok   |
 | Tide (water)          | Glass Eel (common)    | 4 to 8   | 4.0 (0/20) | ok   |
 | Tide (water)          | Lodger (common)       | 4 to 8   | 4.8 (0/20) | ok   |
@@ -135,7 +135,7 @@ Made by `npm run fight-sim -- --undercroft` (POW-M9-09). Do not edit by hand. 20
 | Unarmed (cloth wraps) | Listener (common)  | 4 to 8   | 4.9 (0/20) | ok   |
 | Unarmed (cloth wraps) | Chorister (common) | 4 to 8   | 4.6 (0/20) | ok   |
 | Ember (fire)          | Listener (common)  | 4 to 8   | 4.5 (0/20) | ok   |
-| Ember (fire)          | Chorister (common) | 4 to 8   | 4.5 (0/20) | ok   |
+| Ember (fire)          | Chorister (common) | 4 to 8   | 3.3 (0/20) | ok   |
 | Tide (water)          | Listener (common)  | 4 to 8   | 4.8 (0/20) | ok   |
 | Tide (water)          | Chorister (common) | 4 to 8   | 4.8 (0/20) | ok   |
 | Stone (earth)         | Listener (common)  | 4 to 8   | 3.9 (0/20) | ok   |
@@ -167,10 +167,10 @@ Made by `npm run fight-sim -- --undercroft` (POW-M9-09). Do not edit by hand. 20
 | Unarmed (cloth wraps) | Pan Wight (common)     | 4 to 8   | 8.1 (0/20) | ok   |
 | Unarmed (cloth wraps) | Same Again (common)    | 4 to 8   | 4.2 (0/20) | ok   |
 | Unarmed (cloth wraps) | Dream (common)         | 4 to 8   | 4.4 (0/20) | ok   |
-| Ember (fire)          | Counterweight (common) | 4 to 8   | 4.0 (0/20) | ok   |
+| Ember (fire)          | Counterweight (common) | 4 to 8   | 3.4 (0/20) | ok   |
 | Ember (fire)          | Pan Wight (common)     | 4 to 8   | 3.2 (0/20) | out  |
-| Ember (fire)          | Same Again (common)    | 4 to 8   | 4.1 (0/20) | ok   |
-| Ember (fire)          | Dream (common)         | 4 to 8   | 3.2 (0/20) | out  |
+| Ember (fire)          | Same Again (common)    | 4 to 8   | 3.5 (0/20) | ok   |
+| Ember (fire)          | Dream (common)         | 4 to 8   | 3.1 (0/20) | out  |
 | Tide (water)          | Counterweight (common) | 4 to 8   | 4.2 (0/20) | ok   |
 | Tide (water)          | Pan Wight (common)     | 4 to 8   | 3.2 (0/20) | out  |
 | Tide (water)          | Same Again (common)    | 4 to 8   | 4.2 (0/20) | ok   |
@@ -186,8 +186,8 @@ Each boss with its phases, against a build that trades blows and uses none of wh
 
 | Boss           | Blades (sword) | Polearms (spear) | Heavy Arms (maul) | Archery (bow) | Unarmed (cloth wraps) | Ember (fire) | Tide (water) | Stone (earth) |
 | -------------- | -------------- | ---------------- | ----------------- | ------------- | --------------------- | ------------ | ------------ | ------------- |
-| the Taproot    | 78.3 (0/20)    | 77.8 (1/20)      | 77.9 (0/20)       | 78.0 (0/20)   | 66.5 (0/20)           | 102.3 (0/20) | 92.2 (1/20)  | 74.1 (2/20)   |
-| Old Lanternjaw | 78.2 (0/20)    | 79.4 (0/20)      | 79.6 (0/20)       | 68.0 (0/20)   | 69.6 (0/20)           | 80.7 (3/20)  | 82.7 (3/20)  | 73.2 (0/20)   |
-| the Lodestone  | 87.3 (1/20)    | 81.2 (0/20)      | 89.3 (1/20)       | 71.2 (0/20)   | 74.4 (7/20)           | 82.1 (5/20)  | 88.9 (3/20)  | 76.4 (2/20)   |
-| the Weigher    | 81.7 (5/20)    | 76.5 (1/20)      | 81.4 (7/20)       | 63.8 (0/20)   | 66.8 (9/20)           | 75.9 (0/20)  | 80.8 (1/20)  | 70.2 (1/20)   |
-| the Sleeper    | 130.9 (1/20)   | 117.2 (0/20)     | 128.4 (1/20)      | 117.5 (0/20)  | 114.4 (1/20)          | 114.5 (3/20) | 126.2 (1/20) | 108.7 (4/20)  |
+| the Taproot    | 78.3 (0/20)    | 78.2 (0/20)      | 77.9 (0/20)       | 78.0 (0/20)   | 66.5 (0/20)           | 94.6 (0/20)  | 90.6 (0/20)  | 74.1 (0/20)   |
+| Old Lanternjaw | 78.2 (0/20)    | 79.4 (0/20)      | 79.6 (0/20)       | 68.0 (0/20)   | 69.6 (0/20)           | 73.8 (0/20)  | 81.2 (0/20)  | 73.2 (0/20)   |
+| the Lodestone  | 87.4 (0/20)    | 81.2 (0/20)      | 89.4 (0/20)       | 71.2 (0/20)   | 74.4 (0/20)           | 78.3 (0/20)  | 88.4 (0/20)  | 76.5 (0/20)   |
+| the Weigher    | 81.7 (0/20)    | 76.5 (0/20)      | 84.5 (0/20)       | 63.8 (0/20)   | 68.5 (0/20)           | 70.4 (0/20)  | 79.2 (0/20)  | 70.5 (0/20)   |
+| the Sleeper    | 130.9 (0/20)   | 117.2 (0/20)     | 128.8 (0/20)      | 117.5 (0/20)  | 114.4 (0/20)          | 106.5 (0/20) | 124.3 (0/20) | 108.7 (0/20)  |

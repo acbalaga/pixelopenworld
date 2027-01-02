@@ -1,5 +1,6 @@
 import { ASSAY } from '../content/balance/assay';
 import { SHOP_BALANCE as B } from '../content/balance/shop';
+import type { ShopDef } from '../content/dialogue/types';
 import { ITEMS } from '../content/items';
 import type { Quality } from '../content/items/types';
 
@@ -10,6 +11,20 @@ import type { Quality } from '../content/items/types';
 
 const regionPct = (region: string): number => B.regionPct[region] ?? 100;
 const qualityPct = (q: Quality): number => B.qualityPct[q] ?? 100;
+
+type Purse = Pick<ShopDef, 'purse' | 'region'>;
+const ofLand = (n: number, region: string): number =>
+  Math.round((n * (B.pursePct[region] ?? 100)) / 100);
+
+/** What a shopkeeper opens with, by their land (POW-M12-23). */
+export const purseStart = (s: Purse): number => ofLand(s.purse.start, s.region);
+
+/** The most a shopkeeper holds, by their land. */
+export const purseMax = (s: Purse): number => ofLand(s.purse.max, s.region);
+
+/** What a shopkeeper earns back at each top up. */
+export const purseRefill = (s: Purse): number =>
+  Math.max(B.purseRegen, Math.round((purseStart(s) * B.purseRegenPct) / 100));
 
 /** Price to buy one at the opening price: `value * buyPct * regionPct * qualityPct`, rounded, at least 1. */
 export function buyPrice(item: string, q: Quality = 0, region = 'dawnmeadow'): number {

@@ -49,7 +49,7 @@ export const HUSBANDRY = {
   /** Manure from cleaning a pen with animals in it, once a day. */
   manurePerClean: 1,
   /** Tend XP: per tend (feed, pet, brush, collect), and the first time with each kind. */
-  xp: { base: 25, firstTime: 100 },
+  xp: { base: 60, firstTime: 100 },
   /** Most tend events a second, for the XP ceiling: one command each. */
   tendsPerSecond: 2,
   /** Longest animal name, in characters. */

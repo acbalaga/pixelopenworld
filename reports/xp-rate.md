@@ -8,7 +8,7 @@ Made by `npm run xp-report` (POW-M3-02). Do not edit by hand. Each loop is a tes
 
 | Loop                                                            | Skill          | XP in 30 min | XP per hour | Minutes to 15 | In its band |
 | --------------------------------------------------------------- | -------------- | ------------ | ----------- | ------------- | ----------- |
-| Fight Mosslings with the sword, sell the loot                   | skill.blades   | 4449         | 8898        | 29.6          | yes         |
+| Fight Mosslings with the sword, sell the loot                   | skill.blades   | 5109         | 10218       | 20.2          | yes         |
 | Forage the herb patches and berry bushes, sell what is gathered | skill.foraging | 3558         | 7116        | 51.7          | yes         |
 | Forage, cook at the camp pot, sell the dishes                   | skill.cooking  | 3917         | 7834        | 41.9          | yes         |
 

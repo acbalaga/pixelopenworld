@@ -30,6 +30,11 @@ export const MARKET = {
   saleSteep: 3,
   /** The most a listing's chance can be, however cheap. */
   saleMax: 0.85,
+  /**
+   * The coin a Traveler spends on one listing. A buyer takes no more units than this pays for, and
+   * the rest stay up. Something dearer sells one at a time, as seldom as fewer carry its price.
+   */
+  buyerCoin: 300,
   /** Days of price history the sparkline shows (in-game days). */
   historyDays: 14,
   /** A price that moves this share from the last one announced makes chat talk about it. */

@@ -18,7 +18,7 @@ import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit, type SimEvent } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import type { SimState } from '../state';
-import { addXp, challengePct, pointsOf } from '../skills';
+import { addXp, challengePct, pointsOf, xpToNext } from '../skills';
 import { revealPay } from './map';
 import { dayIndex, dayPhase } from '../time';
 
@@ -32,6 +32,10 @@ interface Practice {
   tier: number;
   /** What the first-time bonus keys on: a creature, an item or a recipe. Null for none. */
   subject: string | null;
+  /** How many times over the base pays: the days a crop stood in the ground. Default 1. */
+  times?: number;
+  /** A lump worth more than the table's (a tablet to a practised reader). */
+  lump?: number;
   /** The target was a training dummy: it counts toward insight only while the skill is young. */
   dummy?: boolean;
 }
@@ -45,13 +49,16 @@ function practice(state: SimState, who: EntityId, p: Practice): void {
     if (!def) continue;
     for (const src of def.sources) {
       if (src.on !== p.on || (src.tag !== undefined && src.tag !== p.tag)) continue;
-      const pct = src.scaled === false ? 100 : challengePct(p.tier, s.points[id] ?? 0);
-      let amount = Math.floor((src.base * pct) / 100);
+      const points = s.points[id] ?? 0;
+      const pct = src.scaled === false ? 100 : challengePct(p.tier, points, src.topTier);
+      let amount = Math.floor((src.base * (p.times ?? 1) * pct) / 100);
       if (src.firstTime && p.subject !== null) {
-        const key = `${id}:${p.on}:${p.subject}`;
+        // The first band keeps the bare key, as saves from before the bands have it.
+        const band = src.againEvery ? Math.floor(points / src.againEvery) : 0;
+        const key = `${id}:${p.on}:${p.subject}${band > 0 ? `#${band}` : ''}`;
         if (!s.seen.includes(key)) {
           s.seen.push(key);
-          amount += src.firstTime;
+          amount += Math.max(src.firstTime, p.lump ?? 0);
         }
       }
       addXp(state, who, id, amount);
@@ -190,6 +197,12 @@ function tabletSubject(state: SimState, who: EntityId, id: EntityId): string | n
   return `${f.kind}@${tx},${ty}#${Math.floor(points / B.deciphering.bandSize)}`;
 }
 
+/** What a tablet is worth to the reader: a share of their next point. */
+const tabletLump = (state: SimState, who: EntityId): number =>
+  Math.floor(
+    (xpToNext(pointsOf(state, who, 'skill.deciphering')) * B.deciphering.tabletPointPct) / 100,
+  );
+
 /** Old Hand (POW-M9-10B): an inscription a few steps off is read in passing, once for each band. */
 function readInPassing(state: SimState, who: EntityId): void {
   if (state.tick % 15 !== 0 || !mastered(state, who, 'skill.deciphering')) return;
@@ -203,7 +216,13 @@ function readInPassing(state: SimState, who: EntityId): void {
     // The same key `practice` marks a first reading with, so nothing pays twice.
     const key = `skill.deciphering:tabletRead:${subject}`;
     if (!subject || getComp(state.entities, who, 'skills')?.seen.includes(key)) continue;
-    practice(state, who, { on: 'tabletRead', tag: undefined, tier: 0, subject });
+    practice(state, who, {
+      on: 'tabletRead',
+      tag: undefined,
+      tier: 0,
+      subject,
+      lump: tabletLump(state, who),
+    });
   }
 }
 
@@ -316,11 +335,12 @@ export function skillsSystem(state: SimState): void {
           subject: target?.kind ?? null,
         });
       } else if (e.type === 'sneak' && e.who === who) {
+        const passed = getComp(state.entities, e.creature, 'combatant');
         practice(state, who, {
           on: 'sneak',
           tag: undefined,
-          tier: 0,
-          subject: getComp(state.entities, e.creature, 'combatant')?.kind ?? null,
+          tier: passed?.tier ?? 0,
+          subject: passed?.kind ?? null,
         });
       } else if (e.type === 'perform' && e.who === who) {
         practice(state, who, { on: 'perform', tag: undefined, tier: 0, subject: e.technique });
@@ -356,7 +376,13 @@ export function skillsSystem(state: SimState): void {
       } else if (e.type === 'gathered' && e.id === who) {
         practice(state, who, { on: 'gather', tag: e.tag, tier: e.tier, subject: e.item });
       } else if (e.type === 'harvested' && e.who === who) {
-        practice(state, who, { on: 'harvest', tag: undefined, tier: e.tier, subject: e.crop });
+        practice(state, who, {
+          on: 'harvest',
+          tag: undefined,
+          tier: e.tier,
+          times: e.days ?? 1,
+          subject: e.crop,
+        });
       } else if (e.type === 'tamed' && e.who === who) {
         practice(state, who, { on: 'tame', tag: undefined, tier: 1, subject: e.kind });
       } else if (e.type === 'tended' && e.who === who) {
@@ -398,6 +424,7 @@ export function skillsSystem(state: SimState): void {
           tag: undefined,
           tier: 0,
           subject: tabletSubject(state, who, e.id),
+          lump: tabletLump(state, who),
         });
       } else if (e.type === 'manualRead' && e.who === who) {
         practice(state, who, { on: 'manualRead', tag: undefined, tier: 0, subject: e.item });

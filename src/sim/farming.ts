@@ -414,11 +414,13 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
       qty: n,
       quality: F.giant.quality,
       tier: c.tier,
+      days: c.days * square.length,
       giant: true,
     });
     return true;
   }
-  const qty = yieldOf(state, p, c, p.cuts > 0);
+  const again = p.cuts > 0;
+  const qty = yieldOf(state, p, c, again);
   const quality: Quality = ITEMS[c.result]?.quality
     ? rollQuality(state.rng.craft, {
         skillPts: pointsOf(state, who, 'skill.farming'),
@@ -453,6 +455,7 @@ export function harvest(state: SimState, who: EntityId, i: number): boolean {
     qty,
     quality,
     tier: c.tier,
+    days: again ? (c.regrowDays ?? c.days) : c.days,
   });
   return true;
 }

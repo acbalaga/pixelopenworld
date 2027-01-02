@@ -40,6 +40,12 @@ export const SKILLS_BALANCE = {
     ceilPct: 150,
     /** Extra pay for each point of skill the target is above par. */
     abovePctPerPoint: 5,
+    /**
+     * The floor for the hardest work a skill has (`XpSource.topTier`, or the last tier here). Nothing
+     * harder is left to move on to, so it goes on teaching: without this the last fifteen points of a
+     * fighting skill took 45 to 85 hours at 10 percent (POW-M12-23).
+     */
+    topFloorPct: 80,
   },
   /**
    * Insight counts (design/11 Sources): how many of the technique's event it takes to learn it by
@@ -61,11 +67,18 @@ export const SKILLS_BALANCE = {
    * from camp to camp. Sleeping outdoors pays a lump, once an in-game hour. Night outdoors stays
    * a bonus.
    */
+  /**
+   * Delving: first visits pay again once every this many points (POW-M12-23). The whole world's
+   * rooms and dungeons, each paid once, came to under Master.
+   */
+  delving: { bandSize: 10, roomXp: 60, blockXp: 100, clearXp: 700 },
   deciphering: {
     /** Points in a band. A tablet pays again once in every band the reader reaches. */
     bandSize: 1,
-    /** Deciphering XP for reading one tablet, once in each band. */
+    /** Deciphering XP for reading one tablet, once in each band: this, or... */
     tabletXp: 70,
+    /** ...this percent of the reader's next point when that is more, so ten tablets are a point. */
+    tabletPointPct: 10,
     /** Deciphering XP for reading a manual, once for each manual. */
     manualXp: 50,
   },

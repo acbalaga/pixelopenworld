@@ -13,6 +13,9 @@ import {
   assayPrice,
   buyPrice,
   haggleRounds,
+  purseMax,
+  purseRefill,
+  purseStart,
   counterPrice,
   repairCost,
   sellPrice,
@@ -40,7 +43,7 @@ export function newNpc(id: string, day = 0): Npc {
   const shop = Object.values(shopTable()).find((x) => x.npc === id);
   const stock: Record<string, number> = {};
   for (const s of shop?.stock ?? []) stock[s.item] = soldHere(s, day) ? s.max : 0;
-  return { id, purse: shop?.purse.start ?? 0, stock, day, locked: [], buyback: [] };
+  return { id, purse: shop ? purseStart(shop) : 0, stock, day, locked: [], buyback: [] };
 }
 
 /** The npc component of the shopkeeper for a shop, if they are in the world. */
@@ -49,7 +52,7 @@ export function keeper(state: SimState, shopId: string): { npc: Npc; max: number
   if (!shop) return null;
   for (const id of query(state.entities, 'npc')) {
     const n = getComp(state.entities, id, 'npc');
-    if (n?.id === shop.npc) return { npc: n, max: shop.purse.max };
+    if (n?.id === shop.npc) return { npc: n, max: purseMax(shop) };
   }
   return null;
 }
@@ -635,11 +638,12 @@ export function tradeSystem(state: SimState): void {
     // Fair Dealer: shopkeepers refill faster for an avatar who wears the Path.
     const who = query(state.entities, 'avatar')[0];
     const step = applyMods(
-      B.purseRegen,
+      purseRefill(shop),
       'purseRegenPct',
       who === undefined ? [] : activeMods(state, who),
     );
-    if (regen && n.purse < shop.purse.start) n.purse = Math.min(shop.purse.start, n.purse + step);
+    const full = purseStart(shop);
+    if (regen && n.purse < full) n.purse = Math.min(full, n.purse + step);
     if (day > n.day) {
       n.day = day;
       for (const s of shop.stock) n.stock[s.item] = soldHere(s, day) ? s.max : 0;

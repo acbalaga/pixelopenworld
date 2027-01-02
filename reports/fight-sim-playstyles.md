@@ -4,14 +4,14 @@ Made by `npm run fight-sim -- --playstyles` (POW-M9-22). Do not edit by hand. 8 
 
 | Playstyle             | Time | Falls | Off hand  | Time with it | Falls with it | Time with it and runes | Falls with both |
 | --------------------- | ---- | ----- | --------- | ------------ | ------------- | ---------------------- | --------------- |
-| Blades (sword)        | 101% | 17%   | sideblade | 97%          | 17%           | 85%                    | 11%             |
-| Polearms (spear)      | 97%  | 17%   | sideblade | 93%          | 16%           | 82%                    | 8%              |
-| Heavy Arms (maul)     | 104% | 20%   | bracer    | 101%         | 16%           | 91%                    | 13%             |
-| Archery (bow)         | 94%  | 13%   | quiver    | 88%          | 11%           | 77%                    | 10%             |
-| Unarmed (cloth wraps) | 92%  | 24%   | bracer    | 91%          | 17%           | 76%                    | 13%             |
-| Ember (fire)          | 101% | 25%   | orb       | 93%          | 19%           | 85%                    | 15%             |
-| Tide (water)          | 104% | 21%   | tome      | 106%         | 16%           | 95%                    | 10%             |
-| Stone (earth)         | 92%  | 20%   | tome      | 92%          | 14%           | 82%                    | 11%             |
-| Gale (wind)           | 112% | 16%   | orb       | 104%         | 14%           | 93%                    | 11%             |
-| Hexing (curses)       | 108% | 15%   | orb       | 97%          | 17%           | 87%                    | 11%             |
-| Mending (healing)     | 104% | 6%    | tome      | 104%         | 6%            | 94%                    | 6%              |
+| Blades (sword)        | 103% | 5%    | sideblade | 98%          | 5%            | 80%                    | 2%              |
+| Polearms (spear)      | 99%  | 6%    | sideblade | 94%          | 7%            | 78%                    | 4%              |
+| Heavy Arms (maul)     | 105% | 6%    | bracer    | 102%         | 6%            | 88%                    | 5%              |
+| Archery (bow)         | 95%  | 6%    | quiver    | 88%          | 6%            | 72%                    | 5%              |
+| Unarmed (cloth wraps) | 92%  | 6%    | bracer    | 91%          | 7%            | 69%                    | 4%              |
+| Ember (fire)          | 98%  | 11%   | orb       | 94%          | 7%            | 78%                    | 5%              |
+| Tide (water)          | 104% | 8%    | tome      | 106%         | 5%            | 90%                    | 5%              |
+| Stone (earth)         | 94%  | 5%    | tome      | 94%          | 5%            | 76%                    | 4%              |
+| Gale (wind)           | 113% | 7%    | orb       | 106%         | 7%            | 88%                    | 5%              |
+| Hexing (curses)       | 108% | 7%    | orb       | 98%          | 9%            | 85%                    | 4%              |
+| Mending (healing)     | 105% | 2%    | tome      | 105%         | 2%            | 86%                    | 2%              |

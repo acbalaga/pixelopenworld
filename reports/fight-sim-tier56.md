@@ -4,8 +4,8 @@ Made by `npm run fight-sim -- --tier56` (POW-M9-10A). Do not edit by hand. 20 se
 
 | Gear tier | Rank | Mean time to kill, s | Fights lost |
 | --------- | ---- | -------------------- | ----------- |
-| 4         | 30   | 5.1                  | 8 of 3200   |
-| 5         | 40   | 4.0                  | 2 of 3200   |
+| 4         | 30   | 5.0                  | 2 of 3200   |
+| 5         | 40   | 3.9                  | 0 of 3200   |
 | 6         | 50   | 3.1                  | 0 of 3200   |
 
 Slower in tier 6 gear than in tier 4: none.
@@ -68,7 +68,7 @@ Slower in tier 6 gear than in tier 4: none.
 | Heavy Arms (maul)     | Sulfur Slime (critter)  | 1.3 (0/20)  | 1.3 (0/20)  | 1.3 (0/20)  |
 | Heavy Arms (maul)     | Crag Bear (common)      | 4.7 (0/20)  | 3.6 (0/20)  | 3.4 (0/20)  |
 | Heavy Arms (maul)     | Stone Sentinel (common) | 4.9 (0/20)  | 3.9 (0/20)  | 3.6 (0/20)  |
-| Heavy Arms (maul)     | Rimeback (elite)        | 28.6 (5/20) | 22.1 (1/20) | 17.0 (0/20) |
+| Heavy Arms (maul)     | Rimeback (elite)        | 27.9 (1/20) | 22.1 (0/20) | 17.0 (0/20) |
 | Heavy Arms (maul)     | Tunnel Crawler (common) | 3.9 (0/20)  | 3.8 (0/20)  | 2.8 (0/20)  |
 | Heavy Arms (maul)     | Deep Shrieker (common)  | 4.3 (0/20)  | 3.2 (0/20)  | 3.2 (0/20)  |
 | Heavy Arms (maul)     | Firedamp Drift (common) | 3.0 (0/20)  | 3.0 (0/20)  | 2.9 (0/20)  |
@@ -88,7 +88,7 @@ Slower in tier 6 gear than in tier 4: none.
 | Archery (bow)         | Sulfur Slime (critter)  | 2.3 (0/20)  | 2.1 (0/20)  | 1.5 (0/20)  |
 | Archery (bow)         | Crag Bear (common)      | 4.5 (0/20)  | 3.9 (0/20)  | 2.8 (0/20)  |
 | Archery (bow)         | Stone Sentinel (common) | 3.7 (0/20)  | 3.0 (0/20)  | 2.9 (0/20)  |
-| Archery (bow)         | Rimeback (elite)        | 22.4 (1/20) | 17.9 (1/20) | 13.8 (0/20) |
+| Archery (bow)         | Rimeback (elite)        | 22.4 (0/20) | 17.9 (0/20) | 13.8 (0/20) |
 | Archery (bow)         | Tunnel Crawler (common) | 9.3 (0/20)  | 8.0 (0/20)  | 6.8 (0/20)  |
 | Archery (bow)         | Deep Shrieker (common)  | 4.1 (0/20)  | 3.7 (0/20)  | 3.3 (0/20)  |
 | Archery (bow)         | Firedamp Drift (common) | 4.9 (0/20)  | 3.1 (0/20)  | 3.1 (0/20)  |
@@ -112,26 +112,26 @@ Slower in tier 6 gear than in tier 4: none.
 | Unarmed (cloth wraps) | Tunnel Crawler (common) | 4.9 (0/20)  | 4.0 (0/20)  | 2.7 (0/20)  |
 | Unarmed (cloth wraps) | Deep Shrieker (common)  | 5.0 (0/20)  | 4.2 (0/20)  | 3.8 (0/20)  |
 | Unarmed (cloth wraps) | Firedamp Drift (common) | 5.4 (0/20)  | 4.7 (0/20)  | 2.8 (0/20)  |
-| Ember (fire)          | Hill Pony (critter)     | 2.5 (0/20)  | 2.1 (0/20)  | 2.1 (0/20)  |
+| Ember (fire)          | Hill Pony (critter)     | 2.4 (0/20)  | 2.1 (0/20)  | 1.5 (0/20)  |
 | Ember (fire)          | Fell Ibex (critter)     | 2.4 (0/20)  | 2.1 (0/20)  | 1.5 (0/20)  |
-| Ember (fire)          | Rock Beetle (common)    | 5.0 (0/20)  | 3.3 (0/20)  | 2.7 (0/20)  |
-| Ember (fire)          | Fell Wolf (common)      | 5.2 (0/20)  | 3.9 (0/20)  | 2.5 (0/20)  |
-| Ember (fire)          | Glowworm Grub (critter) | 2.1 (0/20)  | 1.5 (0/20)  | 1.5 (0/20)  |
-| Ember (fire)          | Ore Hound (common)      | 4.6 (0/20)  | 2.7 (0/20)  | 2.4 (0/20)  |
-| Ember (fire)          | Tunnel Rat (critter)    | 2.1 (0/20)  | 1.6 (0/20)  | 1.6 (0/20)  |
-| Ember (fire)          | Soot Bat (critter)      | 2.4 (0/20)  | 2.4 (0/20)  | 2.4 (0/20)  |
-| Ember (fire)          | Scree Snake (common)    | 5.2 (0/20)  | 4.0 (0/20)  | 2.6 (0/20)  |
-| Ember (fire)          | Gravel Golem (common)   | 5.2 (0/20)  | 4.0 (0/20)  | 2.8 (0/20)  |
-| Ember (fire)          | Ashhawk (common)        | 5.8 (0/20)  | 3.9 (0/20)  | 3.2 (0/20)  |
-| Ember (fire)          | Furnace Toad (common)   | 5.6 (0/20)  | 4.4 (0/20)  | 3.1 (0/20)  |
-| Ember (fire)          | Ember Sprite (common)   | 3.9 (0/20)  | 3.4 (0/20)  | 2.9 (0/20)  |
-| Ember (fire)          | Sulfur Slime (critter)  | 2.2 (0/20)  | 2.1 (0/20)  | 1.4 (0/20)  |
+| Ember (fire)          | Rock Beetle (common)    | 4.7 (0/20)  | 3.3 (0/20)  | 2.7 (0/20)  |
+| Ember (fire)          | Fell Wolf (common)      | 5.0 (0/20)  | 3.7 (0/20)  | 2.5 (0/20)  |
+| Ember (fire)          | Glowworm Grub (critter) | 1.5 (0/20)  | 1.5 (0/20)  | 1.5 (0/20)  |
+| Ember (fire)          | Ore Hound (common)      | 4.6 (0/20)  | 2.5 (0/20)  | 2.4 (0/20)  |
+| Ember (fire)          | Tunnel Rat (critter)    | 2.1 (0/20)  | 1.6 (0/20)  | 1.4 (0/20)  |
+| Ember (fire)          | Soot Bat (critter)      | 2.4 (0/20)  | 2.4 (0/20)  | 2.2 (0/20)  |
+| Ember (fire)          | Scree Snake (common)    | 4.9 (0/20)  | 3.2 (0/20)  | 2.6 (0/20)  |
+| Ember (fire)          | Gravel Golem (common)   | 5.1 (0/20)  | 3.4 (0/20)  | 2.8 (0/20)  |
+| Ember (fire)          | Ashhawk (common)        | 5.3 (0/20)  | 3.8 (0/20)  | 3.2 (0/20)  |
+| Ember (fire)          | Furnace Toad (common)   | 5.6 (0/20)  | 4.1 (0/20)  | 3.1 (0/20)  |
+| Ember (fire)          | Ember Sprite (common)   | 3.9 (0/20)  | 3.3 (0/20)  | 2.9 (0/20)  |
+| Ember (fire)          | Sulfur Slime (critter)  | 2.1 (0/20)  | 1.8 (0/20)  | 1.4 (0/20)  |
 | Ember (fire)          | Crag Bear (common)      | 4.8 (0/20)  | 3.1 (0/20)  | 2.5 (0/20)  |
-| Ember (fire)          | Stone Sentinel (common) | 5.2 (0/20)  | 3.3 (0/20)  | 2.7 (0/20)  |
-| Ember (fire)          | Rimeback (elite)        | 26.1 (0/20) | 19.1 (0/20) | 15.3 (0/20) |
-| Ember (fire)          | Tunnel Crawler (common) | 8.4 (0/20)  | 7.0 (0/20)  | 5.5 (0/20)  |
-| Ember (fire)          | Deep Shrieker (common)  | 5.0 (0/20)  | 4.0 (0/20)  | 3.1 (0/20)  |
-| Ember (fire)          | Firedamp Drift (common) | 7.8 (0/20)  | 6.5 (0/20)  | 2.9 (0/20)  |
+| Ember (fire)          | Stone Sentinel (common) | 5.1 (0/20)  | 3.1 (0/20)  | 2.7 (0/20)  |
+| Ember (fire)          | Rimeback (elite)        | 25.4 (0/20) | 18.7 (0/20) | 14.7 (0/20) |
+| Ember (fire)          | Tunnel Crawler (common) | 8.0 (0/20)  | 7.0 (0/20)  | 5.5 (0/20)  |
+| Ember (fire)          | Deep Shrieker (common)  | 4.7 (0/20)  | 4.0 (0/20)  | 2.9 (0/20)  |
+| Ember (fire)          | Firedamp Drift (common) | 7.5 (0/20)  | 6.5 (0/20)  | 2.8 (0/20)  |
 | Tide (water)          | Hill Pony (critter)     | 2.3 (0/20)  | 2.2 (0/20)  | 1.8 (0/20)  |
 | Tide (water)          | Fell Ibex (critter)     | 2.3 (0/20)  | 2.0 (0/20)  | 1.9 (0/20)  |
 | Tide (water)          | Rock Beetle (common)    | 4.4 (0/20)  | 3.4 (0/20)  | 2.8 (0/20)  |
@@ -148,7 +148,7 @@ Slower in tier 6 gear than in tier 4: none.
 | Tide (water)          | Sulfur Slime (critter)  | 2.1 (0/20)  | 1.5 (0/20)  | 1.5 (0/20)  |
 | Tide (water)          | Crag Bear (common)      | 4.5 (0/20)  | 3.1 (0/20)  | 2.4 (0/20)  |
 | Tide (water)          | Stone Sentinel (common) | 4.8 (0/20)  | 3.5 (0/20)  | 2.7 (0/20)  |
-| Tide (water)          | Rimeback (elite)        | 31.2 (0/20) | 22.5 (0/20) | 18.1 (0/20) |
+| Tide (water)          | Rimeback (elite)        | 31.2 (0/20) | 22.5 (0/20) | 18.0 (0/20) |
 | Tide (water)          | Tunnel Crawler (common) | 7.8 (0/20)  | 5.4 (0/20)  | 4.9 (0/20)  |
 | Tide (water)          | Deep Shrieker (common)  | 5.0 (0/20)  | 3.0 (0/20)  | 2.4 (0/20)  |
 | Tide (water)          | Firedamp Drift (common) | 4.9 (0/20)  | 4.4 (0/20)  | 3.2 (0/20)  |
@@ -168,7 +168,7 @@ Slower in tier 6 gear than in tier 4: none.
 | Stone (earth)         | Sulfur Slime (critter)  | 1.5 (0/20)  | 0.9 (0/20)  | 0.9 (0/20)  |
 | Stone (earth)         | Crag Bear (common)      | 5.3 (0/20)  | 4.0 (0/20)  | 3.1 (0/20)  |
 | Stone (earth)         | Stone Sentinel (common) | 4.7 (0/20)  | 3.8 (0/20)  | 2.7 (0/20)  |
-| Stone (earth)         | Rimeback (elite)        | 26.1 (2/20) | 19.6 (0/20) | 16.0 (0/20) |
+| Stone (earth)         | Rimeback (elite)        | 26.1 (1/20) | 19.6 (0/20) | 16.0 (0/20) |
 | Stone (earth)         | Tunnel Crawler (common) | 5.2 (0/20)  | 4.6 (0/20)  | 2.7 (0/20)  |
 | Stone (earth)         | Deep Shrieker (common)  | 2.7 (0/20)  | 2.1 (0/20)  | 1.5 (0/20)  |
 | Stone (earth)         | Firedamp Drift (common) | 4.2 (0/20)  | 3.7 (0/20)  | 2.8 (0/20)  |
@@ -177,7 +177,7 @@ Slower in tier 6 gear than in tier 4: none.
 
 Sunken Mire's roster met alone by every build at rank 40 in tier 5 gear, the region's par.
 
-**At tier 5 par:** 131 of 144 cells inside the target band (0.75 s of give). The avatar fell in 5 of 2880 fights.
+**At tier 5 par:** 131 of 144 cells inside the target band (0.75 s of give). The avatar fell in 0 of 2880 fights.
 
 | Build                 | Creature              | Target s | Tier 5      | Band |
 | --------------------- | --------------------- | -------- | ----------- | ---- |
@@ -276,19 +276,19 @@ Sunken Mire's roster met alone by every build at rank 40 in tier 5 gear, the reg
 | Ember (fire)          | Snapback (common)     | 4 to 8   | 4.1 (0/20)  | ok   |
 | Ember (fire)          | Candlefly (critter)   | 1 to 4   | 2.2 (0/20)  | ok   |
 | Ember (fire)          | Blackleech (critter)  | 1 to 4   | 2.3 (0/20)  | ok   |
-| Ember (fire)          | Bog Adder (common)    | 4 to 8   | 4.4 (0/20)  | ok   |
+| Ember (fire)          | Bog Adder (common)    | 4 to 8   | 4.3 (0/20)  | ok   |
 | Ember (fire)          | Hexcap (common)       | 4 to 8   | 4.3 (0/20)  | ok   |
-| Ember (fire)          | Mire Hound (common)   | 4 to 8   | 4.6 (0/20)  | ok   |
+| Ember (fire)          | Mire Hound (common)   | 4 to 8   | 4.3 (0/20)  | ok   |
 | Ember (fire)          | Fen Ox (common)       | 4 to 8   | 5.0 (0/20)  | ok   |
-| Ember (fire)          | Peatman (common)      | 4 to 8   | 5.0 (0/20)  | ok   |
-| Ember (fire)          | Rot Toad (common)     | 4 to 8   | 6.0 (0/20)  | ok   |
+| Ember (fire)          | Peatman (common)      | 4 to 8   | 4.8 (0/20)  | ok   |
+| Ember (fire)          | Rot Toad (common)     | 4 to 8   | 5.6 (0/20)  | ok   |
 | Ember (fire)          | Reed Mantis (common)  | 4 to 8   | 4.4 (0/20)  | ok   |
 | Ember (fire)          | Row Sentry (common)   | 4 to 8   | 4.1 (0/20)  | ok   |
-| Ember (fire)          | Murk Eel (common)     | 4 to 8   | 5.1 (0/20)  | ok   |
-| Ember (fire)          | Dry Husk (elite)      | 20 to 40 | 19.0 (1/20) | out  |
+| Ember (fire)          | Murk Eel (common)     | 4 to 8   | 4.9 (0/20)  | ok   |
+| Ember (fire)          | Dry Husk (elite)      | 20 to 40 | 18.1 (0/20) | out  |
 | Ember (fire)          | Vat Slime (critter)   | 1 to 4   | 2.2 (0/20)  | ok   |
 | Ember (fire)          | Pale Diver (common)   | 4 to 8   | 4.7 (0/20)  | ok   |
-| Ember (fire)          | Gulper (miniboss)     | 60 to 90 | 46.6 (0/20) | out  |
+| Ember (fire)          | Gulper (miniboss)     | 60 to 90 | 43.4 (0/20) | out  |
 | Tide (water)          | Reedbuck (critter)    | 1 to 4   | 2.3 (0/20)  | ok   |
 | Tide (water)          | Stilt Crane (critter) | 1 to 4   | 2.0 (0/20)  | ok   |
 | Tide (water)          | Snapback (common)     | 4 to 8   | 3.9 (0/20)  | ok   |
@@ -303,10 +303,10 @@ Sunken Mire's roster met alone by every build at rank 40 in tier 5 gear, the reg
 | Tide (water)          | Reed Mantis (common)  | 4 to 8   | 4.2 (0/20)  | ok   |
 | Tide (water)          | Row Sentry (common)   | 4 to 8   | 4.4 (0/20)  | ok   |
 | Tide (water)          | Murk Eel (common)     | 4 to 8   | 4.6 (0/20)  | ok   |
-| Tide (water)          | Dry Husk (elite)      | 20 to 40 | 20.5 (2/20) | ok   |
+| Tide (water)          | Dry Husk (elite)      | 20 to 40 | 20.5 (0/20) | ok   |
 | Tide (water)          | Vat Slime (critter)   | 1 to 4   | 2.0 (0/20)  | ok   |
 | Tide (water)          | Pale Diver (common)   | 4 to 8   | 4.8 (0/20)  | ok   |
-| Tide (water)          | Gulper (miniboss)     | 60 to 90 | 52.4 (0/20) | out  |
+| Tide (water)          | Gulper (miniboss)     | 60 to 90 | 52.6 (0/20) | out  |
 | Stone (earth)         | Reedbuck (critter)    | 1 to 4   | 1.5 (0/20)  | ok   |
 | Stone (earth)         | Stilt Crane (critter) | 1 to 4   | 0.9 (0/20)  | ok   |
 | Stone (earth)         | Snapback (common)     | 4 to 8   | 4.2 (0/20)  | ok   |
@@ -321,10 +321,10 @@ Sunken Mire's roster met alone by every build at rank 40 in tier 5 gear, the reg
 | Stone (earth)         | Reed Mantis (common)  | 4 to 8   | 3.4 (0/20)  | ok   |
 | Stone (earth)         | Row Sentry (common)   | 4 to 8   | 4.2 (0/20)  | ok   |
 | Stone (earth)         | Murk Eel (common)     | 4 to 8   | 4.7 (0/20)  | ok   |
-| Stone (earth)         | Dry Husk (elite)      | 20 to 40 | 21.7 (1/20) | ok   |
+| Stone (earth)         | Dry Husk (elite)      | 20 to 40 | 21.7 (0/20) | ok   |
 | Stone (earth)         | Vat Slime (critter)   | 1 to 4   | 0.9 (0/20)  | ok   |
 | Stone (earth)         | Pale Diver (common)   | 4 to 8   | 4.7 (0/20)  | ok   |
-| Stone (earth)         | Gulper (miniboss)     | 60 to 90 | 54.4 (1/20) | out  |
+| Stone (earth)         | Gulper (miniboss)     | 60 to 90 | 54.4 (0/20) | out  |
 
 ## Sunken Mire's dungeon bosses at tier 5 par (POW-M9-03 part A)
 
@@ -332,10 +332,10 @@ Each boss with its phases, against a build that trades blows and uses none of wh
 
 | Boss           | Blades (sword) | Polearms (spear) | Heavy Arms (maul) | Archery (bow) | Unarmed (cloth wraps) | Ember (fire) | Tide (water) | Stone (earth) |
 | -------------- | -------------- | ---------------- | ----------------- | ------------- | --------------------- | ------------ | ------------ | ------------- |
-| Old Proof      | 89.3 (2/20)    | 81.8 (2/20)      | 89.2 (1/20)       | 85.3 (0/20)   | 76.6 (0/20)           | 88.2 (0/20)  | 90.0 (2/20)  | 77.1 (2/20)   |
-| the Peat Judge | 78.2 (5/20)    | 69.9 (1/20)      | 78.6 (5/20)       | 64.6 (1/20)   | 70.6 (9/20)           | 73.0 (2/20)  | 77.4 (1/20)  | 68.8 (2/20)   |
-| the Sexton     | 183.0 (11/20)  | 160.7 (0/20)     | 203.8 (0/20)      | 229.2 (0/20)  | 138.6 (19/20)         | 220.1 (5/20) | never (5/20) | 171.9 (1/20)  |
-| the Grey Heron | 148.3 (4/20)   | 145.8 (6/20)     | 152.9 (6/20)      | 183.5 (0/20)  | 133.5 (2/20)          | 163.8 (0/20) | 194.2 (3/20) | 136.1 (7/20)  |
+| Old Proof      | 88.1 (0/20)    | 81.8 (0/20)      | 89.2 (0/20)       | 85.3 (0/20)   | 76.6 (0/20)           | 81.6 (0/20)  | 89.5 (0/20)  | 77.1 (0/20)   |
+| the Peat Judge | 76.5 (0/20)    | 69.9 (0/20)      | 79.8 (0/20)       | 66.2 (0/20)   | 70.7 (0/20)           | 67.2 (0/20)  | 76.4 (0/20)  | 68.4 (0/20)   |
+| the Sexton     | 183.4 (0/20)   | 160.7 (0/20)     | 203.8 (0/20)      | 229.2 (0/20)  | 139.4 (0/20)          | 210.9 (0/20) | never (2/20) | 171.9 (1/20)  |
+| the Grey Heron | 147.9 (0/20)   | 144.9 (0/20)     | 152.9 (0/20)      | 183.5 (0/20)  | 133.5 (0/20)          | 149.7 (0/20) | 190.4 (0/20) | 135.8 (0/20)  |
 
 ## Frostspine at tier 6 par (POW-M9-04)
 
@@ -445,25 +445,25 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 | Unarmed (cloth wraps) | Drop Icicle (critter)   | 1 to 4   | 2.4 (0/20)  | ok   |
 | Unarmed (cloth wraps) | Underwhite (miniboss)   | 60 to 90 | 58.7 (0/20) | out  |
 | Unarmed (cloth wraps) | Shard (critter)         | 1 to 4   | 1.5 (0/20)  | ok   |
-| Ember (fire)          | Woolback (common)       | 4 to 8   | 4.4 (0/20)  | ok   |
+| Ember (fire)          | Woolback (common)       | 4 to 8   | 4.3 (0/20)  | ok   |
 | Ember (fire)          | Snow Hare (critter)     | 1 to 4   | 2.1 (0/20)  | ok   |
-| Ember (fire)          | Snow Grouse (critter)   | 1 to 4   | 2.4 (0/20)  | ok   |
+| Ember (fire)          | Snow Grouse (critter)   | 1 to 4   | 2.3 (0/20)  | ok   |
 | Ember (fire)          | Rime Wolf (common)      | 4 to 8   | 3.4 (0/20)  | ok   |
 | Ember (fire)          | Frost Fox (critter)     | 1 to 4   | 2.1 (0/20)  | ok   |
-| Ember (fire)          | Pine Marten (critter)   | 1 to 4   | 2.1 (0/20)  | ok   |
-| Ember (fire)          | Snow Ape (common)       | 4 to 8   | 3.8 (0/20)  | ok   |
+| Ember (fire)          | Pine Marten (critter)   | 1 to 4   | 2.0 (0/20)  | ok   |
+| Ember (fire)          | Snow Ape (common)       | 4 to 8   | 3.7 (0/20)  | ok   |
 | Ember (fire)          | Ice Moth (critter)      | 1 to 4   | 2.2 (0/20)  | ok   |
 | Ember (fire)          | Glacier Crab (common)   | 4 to 8   | 3.3 (0/20)  | ok   |
 | Ember (fire)          | Ice Sprite (common)     | 4 to 8   | 3.5 (0/20)  | ok   |
-| Ember (fire)          | Rimehorn (common)       | 4 to 8   | 4.4 (0/20)  | ok   |
+| Ember (fire)          | Rimehorn (common)       | 4 to 8   | 4.3 (0/20)  | ok   |
 | Ember (fire)          | Frozen Pilgrim (common) | 4 to 8   | 4.0 (0/20)  | ok   |
 | Ember (fire)          | Cairnling (critter)     | 1 to 4   | 2.3 (0/20)  | ok   |
-| Ember (fire)          | Snow Leopard (common)   | 4 to 8   | 4.1 (0/20)  | ok   |
-| Ember (fire)          | Rimeback (elite)        | 20 to 40 | 17.4 (0/20) | out  |
-| Ember (fire)          | Skyling (elite)         | 20 to 40 | 23.7 (0/20) | ok   |
+| Ember (fire)          | Snow Leopard (common)   | 4 to 8   | 3.9 (0/20)  | ok   |
+| Ember (fire)          | Rimeback (elite)        | 20 to 40 | 17.1 (0/20) | out  |
+| Ember (fire)          | Skyling (elite)         | 20 to 40 | 22.0 (0/20) | ok   |
 | Ember (fire)          | Cold Candle (common)    | 4 to 8   | 3.2 (0/20)  | out  |
 | Ember (fire)          | Drop Icicle (critter)   | 1 to 4   | 3.7 (0/20)  | ok   |
-| Ember (fire)          | Underwhite (miniboss)   | 60 to 90 | 51.8 (0/20) | out  |
+| Ember (fire)          | Underwhite (miniboss)   | 60 to 90 | 48.4 (0/20) | out  |
 | Ember (fire)          | Shard (critter)         | 1 to 4   | 2.3 (0/20)  | ok   |
 | Tide (water)          | Woolback (common)       | 4 to 8   | 4.4 (0/20)  | ok   |
 | Tide (water)          | Snow Hare (critter)     | 1 to 4   | 2.0 (0/20)  | ok   |
@@ -510,9 +510,9 @@ Frostspine's roster met alone by every build at rank 50 in tier 6 gear, the regi
 
 Each boss with its phases, against a build that trades blows and uses none of what the room offers: no fire is lit, so the Shardback's pieces always get home and the Hearthless and the Whitemane take less from every blow, and the Ram King has no pillar to run into. Median seconds, then fights lost over fights. Shown, not checked.
 
-| Boss           | Blades (sword) | Polearms (spear) | Heavy Arms (maul) | Archery (bow) | Unarmed (cloth wraps) | Ember (fire)  | Tide (water) | Stone (earth) |
-| -------------- | -------------- | ---------------- | ----------------- | ------------- | --------------------- | ------------- | ------------ | ------------- |
-| the Shardback  | 79.9 (1/20)    | 59.6 (0/20)      | 80.0 (0/20)       | 61.4 (0/20)   | 71.9 (6/20)           | 65.8 (2/20)   | 68.7 (2/20)  | 57.3 (1/20)   |
-| the Hearthless | 70.5 (0/20)    | 65.7 (0/20)      | 71.8 (2/20)       | 58.1 (0/20)   | 61.7 (4/20)           | 63.6 (3/20)   | 70.6 (2/20)  | 59.8 (0/20)   |
-| the Ram King   | 71.8 (0/20)    | 69.1 (0/20)      | 71.5 (0/20)       | 76.3 (0/20)   | 66.0 (0/20)           | 68.6 (0/20)   | 78.6 (0/20)  | 67.1 (0/20)   |
-| the Whitemane  | 132.0 (7/20)   | 129.7 (5/20)     | 135.8 (6/20)      | 124.5 (3/20)  | 116.9 (2/20)          | 151.7 (11/20) | 142.0 (2/20) | 122.2 (8/20)  |
+| Boss           | Blades (sword) | Polearms (spear) | Heavy Arms (maul) | Archery (bow) | Unarmed (cloth wraps) | Ember (fire) | Tide (water) | Stone (earth) |
+| -------------- | -------------- | ---------------- | ----------------- | ------------- | --------------------- | ------------ | ------------ | ------------- |
+| the Shardback  | 80.8 (0/20)    | 59.6 (0/20)      | 80.0 (0/20)       | 61.4 (0/20)   | 72.0 (0/20)           | 62.3 (0/20)  | 67.9 (0/20)  | 57.6 (0/20)   |
+| the Hearthless | 70.5 (0/20)    | 65.7 (0/20)      | 71.8 (0/20)       | 58.1 (0/20)   | 62.8 (0/20)           | 62.1 (1/20)  | 70.2 (0/20)  | 59.8 (0/20)   |
+| the Ram King   | 71.8 (0/20)    | 69.1 (0/20)      | 71.5 (0/20)       | 76.3 (0/20)   | 66.0 (0/20)           | 63.2 (0/20)  | 78.6 (0/20)  | 67.1 (0/20)   |
+| the Whitemane  | 134.5 (2/20)   | 130.3 (1/20)     | 135.8 (2/20)      | 124.5 (3/20)  | 114.3 (1/20)          | 139.3 (7/20) | 140.7 (1/20) | 120.5 (2/20)  |

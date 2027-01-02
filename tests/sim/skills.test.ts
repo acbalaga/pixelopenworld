@@ -149,7 +149,7 @@ describe('XP mapping from sim events', () => {
       source: 'manual',
     });
     expect(earned(s, me, 'skill.ember')).toBe(10);
-    expect(earned(s, me, 'skill.evasion')).toBe(12);
+    expect(earned(s, me, 'skill.evasion')).toBe(baseOf('skill.evasion'));
     expect(earned(s, me, 'skill.foraging')).toBe(
       baseOf('skill.foraging') + lumpOf('skill.foraging'),
     );

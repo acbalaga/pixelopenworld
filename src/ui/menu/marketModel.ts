@@ -195,16 +195,29 @@ export function waitWords(hours: number): string {
   return h === 1 ? M.hour : fill(M.hours, { n: h });
 }
 
-/** How long a listing should take, in words. `fresh` units are about to go up. */
+/** How many of `qty` to offer to list: all of them, or what buyers should take before they come back. */
+export function listPick(state: SimState, item: string, price: number, qty: number): number {
+  const o = saleOutlook(state, item, price, qty);
+  return o.sells >= 0.5 ? qty : Math.min(qty, Math.max(1, Math.round(o.units)));
+}
+
+/**
+ * How long a listing should take, in words. `fresh` units are about to go up, in listings of `qty`
+ * at most.
+ */
 export function sellsIn(
   state: SimState,
   item: string,
   price: number,
   fresh: number,
   left?: number,
+  qty = Math.max(1, fresh),
 ): string {
-  const o = saleOutlook(state, item, price, fresh, left);
-  return o.sells < 0.5 ? M.slow : fill(M.sellsIn, { t: waitWords(o.hours) });
+  const o = saleOutlook(state, item, price, fresh, left, qty);
+  if (o.sells >= 0.5) return fill(M.sellsIn, { t: waitWords(o.hours) });
+  const all = Math.max(fresh, qty);
+  const some = Math.round((o.units * all) / qty);
+  return some > 0 && all > 1 ? fill(M.sellsSome, { n: some, all }) : M.slow;
 }
 
 /** In-game hours a listing has left before it comes back. */

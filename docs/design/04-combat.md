@@ -183,7 +183,7 @@ Party members (Travelers, tamed creatures, hired hands) fight by simple role AI:
 In-fiction the player "desyncs" and respawns.
 
 - Respawn at the last touched Waystone or bed.
-- Carried coin: 20% is left at the death spot as an Echo, recoverable. A second death before recovery loses it.
+- Carried coin: 20%, and never more than 2,500, is left at the death spot as an Echo, recoverable (POW-M12-23). A second death before recovery loses it.
 - Equipped gear takes a durability hit (15% of maximum). Nothing is destroyed. Repair at any smith or by Smithing.
 - The player respawns Shaken: for a few minutes of play, maximum Focus and Stamina are lower (D32).
 - Dungeon progress stays.

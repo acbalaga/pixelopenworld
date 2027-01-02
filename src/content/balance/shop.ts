@@ -18,8 +18,22 @@ export const SHOP_BALANCE = {
   } as Readonly<Record<string, number>>,
   /** Percent of the price by item quality (Common, Fine, Superior, Masterwork). Buy and sell alike. */
   qualityPct: [100, 125, 160, 250] as readonly number[],
+  /**
+   * What a land's shopkeepers hold, as a percent of the purse in their shop's own line, and so the
+   * most they can pay out. Goods grow dearer faster than the lines did: in the Glass Desert most
+   * shops could not pay for one piece of the land's own gear (POW-M12-23).
+   */
+  pursePct: {
+    saltreach: 150,
+    ironvale: 225,
+    sunken_mire: 250,
+    frostspine: 300,
+    glass_desert: 400,
+  } as Readonly<Record<string, number>>,
   /** A shopkeeper who holds less than their starting coin earns back this much every interval. */
   purseRegen: 5,
+  /** ...or this percent of their starting coin when that is more: every purse is full in 32 minutes. */
+  purseRegenPct: 6.25,
   /** Ticks between those top ups (30 per second): one every two minutes. */
   purseRegenEvery: 30 * 120,
   /** The avatar must be this close to the NPC (px) for dialogue and shopping to count. */
@@ -102,6 +116,12 @@ export const PLAYER_SHOP = {
    */
   priceCutoff: 1.6,
   priceSteep: 2,
+  /**
+   * The coin a passer-by has on them, on average. Something dearer sells as seldom as fewer carry
+   * its price: at twice this, half as often. Without it a stall moved a 900 coin flask as fast as a
+   * 9 coin loaf, and brewing for it made 213,000 coin an hour (POW-M12-23).
+   */
+  buyerCoin: 80,
   /** Demand follows the market price against its base, kept between these. */
   demandRange: [0.6, 1.6] as readonly [number, number],
   /** A maker's mark sells this much faster. */
