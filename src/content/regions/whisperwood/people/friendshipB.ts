@@ -380,14 +380,14 @@ export const FRIENDS_B: readonly FriendDef[] = [
       2: [
         'Every lantern in Burl Row has a little latch I made so the wind cannot blow the door.',
         'Nobody notices. Nobody should. That is how you know it works.',
-        'I am building a lamp that lights itself. It does not work. It will.',
+        'I am building a latch that opens when it likes you. It does not like anybody yet. It will.',
         'Come by and hold things. I always need a third hand.',
       ],
       4: [
-        "I took apart my mother's clock when I was six. Every piece, on the floor.",
+        "I took my mother's music box to bits, once, to see who was singing. Every piece, on the floor.",
         'I could not put it back. I cried for a day. Then I tried again, and again.',
-        'It took me a year. It still runs, on my shelf. Two minutes fast, always.',
-        'I never fixed the two minutes. It reminds me how long it took.',
+        'It took me a year. It still plays, on my shelf. One note is wrong, always the same one.',
+        'I never fixed the note. It reminds me how long it took.',
       ],
     },
   },

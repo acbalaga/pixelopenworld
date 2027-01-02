@@ -1,4 +1,7 @@
 import { friendStrings } from '../../people/friendship';
+import { spokenStrings } from '../../people/spoken';
+import { RUMORS } from './chat/rumors';
+import { SPOKEN } from './people/spoken';
 import { zoneSpawners } from '../../world/zoneSpawners';
 import type { BossDef } from '../../creatures/bosses/types';
 import { byId, emptyPack, type RegionPack } from '../../registry';
@@ -63,8 +66,9 @@ export const PACK: RegionPack = {
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
   places: { defs: PLACES, spots: { ...PLACE_SPOTS, ...WAYSIDE_SPOTS }, ways: WAYS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
+  chat: { rumors: RUMORS, mapRumors: {} },
   strings: {
     requests: gdRequestStrings(),
-    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
+    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST), ...spokenStrings(SPOKEN) },
   },
 };

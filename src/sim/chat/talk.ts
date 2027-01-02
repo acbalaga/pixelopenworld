@@ -15,6 +15,7 @@ import {
   GREETINGS,
   GUILD_TALK,
   HEADING,
+  LIFE,
   OWN_TALK,
   PASTIME,
   PLAYER_HELLO,
@@ -32,6 +33,7 @@ import { tierNow, touch } from '../travelers/social';
 import type { TravelerIdentity } from '../travelers/types';
 import {
   itemName,
+  localRumor,
   memoryText,
   pickReply,
   placeName,
@@ -193,6 +195,9 @@ function answerTo(c: Ctx, t: TravelerIdentity, talk: Talk, chip: string, d: () =
     case 'goodat':
       line = say(GOOD_AT);
       break;
+    case 'life':
+      line = say(LIFE);
+      break;
     case 'crew':
       line = say(GUILD_TALK);
       break;
@@ -203,7 +208,7 @@ function answerTo(c: Ctx, t: TravelerIdentity, talk: Talk, chip: string, d: () =
     }
     case 'rumor': {
       const pool = tellable(c);
-      const r = pool[Math.floor(d() * pool.length)];
+      const r = localRumor(c.state, pool, d());
       if (r) c.chat.told.add(r.id);
       line = r ? say(RUMOR_TALK.tell, { rumor: r.text }) : say(RUMOR_TALK.none);
       break;

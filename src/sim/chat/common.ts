@@ -2,15 +2,20 @@ import { formOf } from '../forms';
 import { creatureName, CREATURE_IDS } from '../../content/regionIndex';
 import { PLACE_NAMES } from '../../content/chat/names';
 import { HELLO_CHIPS, MEMORY_CHIPS, MEMORY_LINES, type Reply } from '../../content/chat/social';
-import type { Category } from '../../content/chat/types';
+import type { Category, Rumor } from '../../content/chat/types';
+import { TALK } from '../../content/balance/chat';
+import { rumorsOf } from '../../content/registry';
 import { ITEMS } from '../../content/items';
+import { PATHS } from '../../content/paths';
 import { SKILLS } from '../../content/skills';
 import { ITEM_STRINGS } from '../../content/strings/items';
+import { PATH_STRINGS } from '../../content/strings/paths';
 import { MEMORY_KINDS } from '../../content/travelers/types';
 import { findAvatar } from '../../shared/summary';
 import { query } from '../kernel/entities';
 import { SUBPX } from '../kernel/fixed';
 import { OTHER_BOARDS } from '../rankings/boards';
+import { currentRegion } from '../region';
 import type { SimState } from '../state';
 import { PLACE_LIST, SKILL_LIST } from '../travelers/lists';
 import type { TravelerIdentity } from '../travelers/types';
@@ -78,10 +83,32 @@ export function pickReply(
 
 // ---- Names ----
 
+/**
+ * One of these rumors, picked with one throw of the dice (0 to 1). People mostly repeat what is said
+ * about the land the player is in (POW-M12-25), and now and then something from further off.
+ */
+export function localRumor(
+  state: SimState,
+  pool: readonly Rumor[],
+  dice: number,
+): Rumor | undefined {
+  const here = rumorsOf(currentRegion(state));
+  const near = pool.filter((r) => here.includes(r));
+  const share = TALK.localRumors;
+  if (near.length === 0 || near.length === pool.length) return pool[Math.floor(dice * pool.length)];
+  return dice < share
+    ? near[Math.floor((dice / share) * near.length)]
+    : pool[Math.floor(((dice - share) / (1 - share)) * pool.length)];
+}
+
 export const itemName = (id: string): string | undefined => {
   const def = ITEMS[id];
   return def ? ITEM_STRINGS[def.nameKey] : undefined;
 };
+
+/** The title a Path puts over the avatar. */
+export const pathTitle = (id: string): string | undefined =>
+  PATH_STRINGS[PATHS[id]?.titleKey ?? ''];
 
 export const placeName = (index: number): string | undefined =>
   PLACE_NAMES[PLACE_LIST[index] ?? ''];

@@ -220,7 +220,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     events: {
       2: [
-        'Salt wind keeps lazy farmers honest. Everything here grows slowly, so it grows properly.',
+        'Nothing here grows in a hurry. It leans away from the sea, it thinks about it, and then it is the best you ever ate.',
         'We feed the fields kelp from the shore. It smells like the end of the world and grows beets the size of your head.',
         'I have three plots and a barn. It is enough. It has always been enough.',
         'Come out and see the fields. Bring boots. The mud is a yard deep in places.',
@@ -444,10 +444,10 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     events: {
       2: [
-        'Hold this. No, the other end. Thank you. Now, do not let go.',
+        'Put your finger on that. Firmly. If you let go, something will come out, and I do not know what.',
         'A tinker mends what other people throw away. It is slow, and it smells of oil.',
         'I like the idea that nothing is truly broken. It is just waiting for someone to look at it properly.',
-        'That is a lie, but it keeps me going.',
+        'There is a box under the bench that says otherwise. I do not open it before supper.',
       ],
       4: [
         'I make the tide board at the square. It goes slightly wrong every year, and I fix it.',

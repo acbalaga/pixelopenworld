@@ -281,12 +281,4 @@ export const DEEDS: readonly ChatTemplate[] = [
     ],
     { when: { voice: ['kind', 'formal', 'dry'] }, cooldownMin: 10 },
   ),
-
-  // A general nod, for any deed the engine passes along.
-  L('deed.generic.n01', 'deed', 'playerDeed', ['well done, {player}', 'nice one, {player}'], {
-    weight: 3,
-  }),
-  L('deed.generic.n02', 'deed', 'playerDeed', ['good going, {player}', 'keep it up, {player}'], {
-    when: { voice: ['kind', 'chatty'] },
-  }),
 ];

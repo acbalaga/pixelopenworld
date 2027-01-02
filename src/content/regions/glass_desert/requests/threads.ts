@@ -148,7 +148,7 @@ export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
     {
       key: 'names_west',
       row: 't2',
-      title: 'Names: the west side',
+      title: 'Forty: the west side',
       ask: 'There are forty names on the old gate. I have been at them for two years, and I have nine. They are very worn, and I am very short. The west side is the clearest. Four stones, by daylight. Copy what is there, please, and not what you think ought to be there. I made that mistake for the whole of the first winter.',
       ways: [
         {
@@ -172,7 +172,7 @@ export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
     {
       key: 'names_east',
       row: 't2',
-      title: 'Names: the east side',
+      title: 'Forty: the east side',
       ask: 'The east side is nearly smooth. I had given it up. And then last night I was packing away my things, and the sun came in flat along the wall, and it was all THERE. For about ten minutes. Go at dusk. Have your chalk ready. Do not stop to be amazed, there is no time, you can do that afterwards.',
       ways: [
         {
@@ -196,7 +196,7 @@ export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
     {
       key: 'names_last',
       row: 't2',
-      title: 'Names: the fortieth',
+      title: 'Forty: the last stone',
       ask: 'There is a gap by the lintel, and it is just the size of a stone. It fell. It must have rolled, there is a slope to the south, or there was. Find it. And then, would you do something for me? Go back at dusk and stand in the gate, and read them out. All of them. I would do it, but I would not get to the end.',
       ways: [
         {

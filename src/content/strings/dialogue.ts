@@ -76,9 +76,12 @@ const TABLE: Record<string, string> = {
     'If you ever want to sell your own goods, a stall license is sold at the market-street stalls. With it you can rent a day stall, or keep a counter at home once your Bartering is up to it.',
   'dlg.brin.c_anvil': 'Anything I can do for the shop?',
   'dlg.brin.c_anvil_remind': 'About the metal.',
-  'dlg.brin.anvil_accepted': 'Ore or ingots, I do not mind which. Bring it to the counter.',
-  'dlg.brin.anvil_progress': 'Six copper ore, or two copper ingots. To the counter.',
-  'dlg.brin.anvil_report': 'That will keep the anvil hot. Your coin.',
+  'dlg.brin.anvil_accepted':
+    'Ore or ingots, it is all one to me. Bring it here, and not to the smithy. People are funny about being helped.',
+  'dlg.brin.anvil_progress':
+    'Six copper ore, or two copper ingots, to the counter. It is a very shiny horseshoe now. You can see your face in it.',
+  'dlg.brin.anvil_report':
+    'Listen. Hear that? Clang. That is the best noise on this street, and I have got a till. I said that I had found them in a drawer. I do not think I was believed. Your coin.',
   'dlg.hesper.c_cook': 'I want to be tested at the pot.',
 
   'dlg.tobin.greet': 'Tools and blades. Everything here has been hit with a hammer at least once.',
@@ -104,50 +107,67 @@ const TABLE: Record<string, string> = {
   'dlg.hesper.c_test': 'Remind me about the test.',
   'dlg.hesper.c_supper': 'Does the watch need feeding?',
   'dlg.hesper.c_supper_remind': 'About the watch supper.',
-  'dlg.hesper.supper_accepted': 'Stews or skewers, whichever you can make. Bring them to me.',
-  'dlg.hesper.supper_progress': 'Three Hearty Stews, or five Herbed Skewers. Bring them here.',
-  'dlg.hesper.supper_report': 'That will feed them. Here is your coin.',
+  'dlg.hesper.supper_accepted':
+    'Stews or skewers, whichever your hands know best. Bring them in by the back, so that nobody can see I am being kind.',
+  'dlg.hesper.supper_progress':
+    'Three Hearty Stews, or five Herbed Skewers. One of them has pressed his nose up against the glass.',
+  'dlg.hesper.supper_report':
+    'I said that it was left over, and Orla looked at it, and looked at me, and said, left over from what? So that is my reputation gone. There was not a crumb. Here is your coin, and go round and look at the plates. It will do you good.',
 
   'dlg.orla.ask':
-    'Mosslings are chewing up the meadow gardens. Clear out four of them and I will sleep easier. Will you?',
+    'Mosslings have got into the meadow gardens. They do not eat the cabbages. They sit on them. Four of them, and I think that the rest will go and sit somewhere else. It is only if you feel like it. You have hardly got here.',
   'dlg.orla.c_accept': 'I will handle it.',
   'dlg.orla.c_later': 'Not right now.',
   'dlg.orla.accepted':
-    'Good. They gather out on the commons, all round the town. Come back when it is done.',
-  'dlg.orla.progress': 'Still at it? Four Mosslings, no more and no fewer.',
-  'dlg.orla.report': 'That is all four. Take this, you have earned it.',
-  'dlg.orla.after': 'Quiet meadows at last. Thank you.',
+    'They are out on the commons, all round the town. They are curious in the daytime, and you can walk right up to one. You will feel a bit bad about it. I do.',
+  'dlg.orla.progress':
+    'Four Mosslings, out on the commons. There is one on my helmet as well, but leave that one. We have an understanding.',
+  'dlg.orla.report':
+    "Somebody has just picked a cabbage, in broad daylight, with nobody sitting on it. Here. It was my grandmother's ring. No, it was not, I got it at the market. But it is a good ring.",
+  'dlg.orla.after':
+    'The gardens are quiet. One of them is sitting on the wall, and it is only looking at the cabbages. I have let it.',
   'dlg.orla.c_boar': 'Is there anything else that needs doing?',
   'dlg.orla.c_boar_remind': 'About the boar.',
   'dlg.orla.boar_accepted':
-    'Mind its charge. The cave mouth is south-west of town, under the great oak on the downs.',
+    'South-west of town, under the great oak. When it paws the ground, do not be in front of it. That is really all that there is to know about boars.',
   'dlg.orla.boar_progress':
-    'The boar is still in the cave, or the satchel is still in the Narrow Crawl. Either will do.',
-  'dlg.orla.boar_report': 'That is the cave seen to. Here is your pay.',
+    'The boar, or the satchel from the Narrow Crawl. Either one. It had his sandwiches in it, so do not open it indoors.',
+  'dlg.orla.boar_report':
+    'He has gone all pink. He says thank you. He says that he would have gone back for it himself. We have all agreed that he would. Here.',
 
   'dlg.wren.ask':
-    'I study how a seed holds fire. The Spitblooms down in the cave keep theirs in the pods. Put two of them down and I will show you how it is done.',
+    'There is a flower that spits fire, and it does not burn itself. I have thought about that for two years. Spitblooms. They are down in the cave. Put two of them down, go near enough to feel it, and then come back, and I will show you how to do what they do.',
   'dlg.wren.c_accept': 'I will go and see.',
   'dlg.wren.c_later': 'Not right now.',
   'dlg.wren.accepted':
-    'The cave mouth is south-west of town, under the great oak on the downs. They sit rooted in the Root Hall and spit from a distance, so do not stand still. Put one down and another soon grows.',
-  'dlg.wren.progress': 'Two Spitblooms, no more and no fewer. They are in the cave.',
+    'The cave mouth is south-west of town, under the great oak on the downs. They sit rooted in the Root Hall, and they have a very long reach, so keep moving. Put one down and another soon grows. They are so much better at it than I am.',
+  'dlg.wren.progress':
+    'Two Spitblooms, down in the cave, in the Root Hall. I set fire to my sleeve this morning, trying to draw one.',
   'dlg.wren.report':
-    'Good. Now hold it, aim, and let go. It costs Focus, not breath. That is the Ember bolt, and it is yours.',
-  'dlg.wren.after': 'Mind your Focus. It comes back slower than breath.',
+    'You have got soot on your nose. Good. Now: hold out your hand, and think about the flower, and do not think about your hand. Aim. Let go. There! That is an Ember bolt, and it is yours, and would you please put out that curtain.',
+  'dlg.wren.after':
+    'It takes Focus, and Focus comes back slower than breath does. So if nothing happens, you have not lost it. You have only had a lot of it.',
   'dlg.wren.c_lamps': 'Is there anything else you need?',
   'dlg.wren.c_lamps_remind': 'About the lamps.',
-  'dlg.wren.lamps_accepted': 'Brin sells it, or find it where you can. Bring it to me.',
-  'dlg.wren.lamps_progress': 'Two flasks of lantern oil. Bring them to me.',
-  'dlg.wren.lamps_report': 'Lit at last. Take this for the trouble.',
+  'dlg.wren.lamps_accepted':
+    'Brin has it on the shelf. I would go, but then I get talking, and it is dark, and there are no lamps.',
+  'dlg.wren.lamps_progress':
+    'Two flasks of lantern oil. I have practiced on the ladder. I can do three rungs.',
+  'dlg.wren.lamps_report':
+    'Now come to the window. Look! All the way down to the bend! A man has just gone by, and he took his hat off to a lamp post. This is for you. I am going to sit here for a while with the lights off and look at the lights on.',
 
-  'dlg.pilgrim.one': 'anyone know where the good loot is around here?',
-  'dlg.pilgrim.two': 'also this dummy has 2000 hp. send help',
-  'dlg.pilgrim.c_deep': 'heard anything odd from the cave?',
-  'dlg.pilgrim.c_deep_remind': 'about the root hall',
-  'dlg.pilgrim.deep_accepted': 'cool. its the big hall, left at the fork. dont stand still',
-  'dlg.pilgrim.deep_progress': 'still stirring down there. 3 spitblooms or a song',
-  'dlg.pilgrim.deep_report': 'quiet now. thanks. here, for the trouble',
+  'dlg.pilgrim.one':
+    'Sit, if you like. I am not waiting for anybody. I am only between two places, and this one has a bench.',
+  'dlg.pilgrim.two':
+    'That dummy has been hit by everyone who ever came through here, and it has never once said where they ought to go next. I find that very restful.',
+  'dlg.pilgrim.c_deep': 'Have you heard anything odd from the cave?',
+  'dlg.pilgrim.c_deep_remind': 'About the root hall.',
+  'dlg.pilgrim.deep_accepted':
+    'It is the big hall, and you go left at the fork. Do not stand still for them. And if you do sing, sing it right to the end. I am told that they wait for the end.',
+  'dlg.pilgrim.deep_progress':
+    'Three Spitblooms, or one song, in the Root Hall. I slept under a cart. It was a very nice cart.',
+  'dlg.pilgrim.deep_report':
+    'I went and slept there, and I heard nothing at all, all night, except one of them breathing. I did not know that flowers did. Here. It is what I would have paid for a bed.',
   ...FRIEND_BASE_STRINGS,
 };
 

@@ -89,7 +89,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.miller',
       title: 'Mill: new gears',
-      ask: 'The mill has stood still since the gears wore down to nubs. I can hang new ones if someone brings the iron. Four ingots, and I will do the rest.',
+      ask: 'You will have noticed that it is quiet. A mill ought not to be. The gears wore down to nubs, and one morning she just stopped, quite politely, in the middle of a turn. I can cut new ones. I have only got nothing to cut them out of. Four iron ingots.',
       ways: [
         {
           id: 'iron',
@@ -103,9 +103,11 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'What is wrong with the mill?',
         remind: 'About the gears.',
         accepted:
-          'You will want an anvil to smelt it. Tobin lets people use the one at the smithy.',
-        progress: 'Four iron ingots. The gears will not cut themselves.',
-        report: 'Good iron. I will start on the wheel tonight.',
+          'You will want an anvil for it. Tobin lets people use the one at the smithy. There will be advice. It is good advice, but there is a lot of it.',
+        progress:
+          'Four iron ingots. I wake up at four every morning, to start her. I have not been able to stop doing it. I sit here.',
+        report:
+          'That is good iron. Hear it? I will get them cut tonight, I am up anyway. And then there are the sails, but you do not have to worry about that now. She has waited since last autumn. She is very patient, for a building.',
       },
     },
     {
@@ -113,7 +115,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.miller',
       title: 'Mill: new sails',
-      ask: 'The sails are rags. Six lengths of linen cloth, or wool if you must, and the wind will have something to push again.',
+      ask: 'You can see daylight through the sails. So can the wind. It goes straight through and out the other side, and never even says good morning. Six lengths of linen, or wool, if that is what you have got, and it will have something to push.',
       ways: [
         {
           id: 'linen',
@@ -132,9 +134,11 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'What about the sails?',
         remind: 'About the sails.',
         accepted:
-          'You will want a loom to weave it. Mara keeps one at the tailor, and she does not mind sharing.',
-        progress: 'Six lengths of cloth, linen or wool.',
-        report: 'They will catch the wind now. Here, for the cloth.',
+          "You want a loom. Mara has got one at the tailor's, and does not mind sharing. Do not make them too tight. She likes a bit of slack to laugh in.",
+        progress:
+          'Six lengths of cloth, linen or wool. There is a sparrow living in one of the holes. I shall have to have a word.',
+        report:
+          'Hold that corner. Now let go. Did you see that? She moved! It was only an inch. I am not crying, there is flour in the air. There has not been flour in the air for a year. I suppose I am, then. Here.',
       },
     },
     {
@@ -142,7 +146,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.miller',
       title: 'Mill: the sluice',
-      ask: 'The sluice boards have rotted through. Go down to the wheel hall under the mill and see what is left of them, then bring eight oak planks, or ash, cut true, and the water will turn the wheel the way it used to.',
+      ask: 'There is wind now, but she is a water mill when the wind drops, and the sluice has rotted right through. Go down to the wheel hall and have a look at what is left. And then eight planks, oak or ash, cut true. Then it will be finished, and I shall have to think of something else to worry about.',
       ways: [
         {
           id: 'oak',
@@ -160,9 +164,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'And the water?',
         remind: 'About the sluice.',
-        accepted: 'You will want a bench to saw them. Pell has one at the carpentry.',
-        progress: 'Eight planks, oak or ash.',
-        report: 'Solid. Listen, you can hear the water already.',
+        accepted:
+          'Pell has got a bench, at the carpentry, for the sawing. Look at the wheel first, so that you can see what they are for. It is easier to cut a straight plank if you have met who it is for.',
+        progress:
+          'The wheel hall first, then eight planks, oak or ash. I have taken the sheet off the big stone. I have not seen it for so long that I said pardon.',
+        report:
+          'That is solid. Now listen. No, wait. Wait. THERE. That is the water, coming round the bend to see what we have done. I know that noise. I was born upstairs, to that noise. Sit down with me a minute. It is only going to get louder.',
       },
     },
     {
@@ -170,7 +177,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.miller',
       title: 'Mill: flour for Brin',
-      ask: 'She turns! Take word to Brin in Hearthford that Millbrook flour is coming. He will want to hear it from someone who saw the wheel go round.',
+      ask: 'She is turning! Look at her! I have been up since four, and for once there was a reason! Would you go and tell Brin that there is going to be Millbrook flour again? I could send a note. But I would like him to hear it from somebody with flour in their hair.',
       ways: [
         {
           id: 'word',
@@ -188,9 +195,11 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the mill turning?',
         remind: 'About the word for Brin.',
-        accepted: 'Market street, the shop with the red roof. Tell him the wheel goes round.',
-        progress: 'Brin has to hear it from you.',
-        report: "He said he would clear a shelf. Take this, with the mill's thanks.",
+        accepted:
+          'Brin is on Market Street, in the shop with the red roof. Tell him that she goes round. He will want to know how many sacks. Say, all of them.',
+        progress: 'Brin ought to hear it from you. I would only go on about it.',
+        report:
+          'He cleared a shelf? For us? That is the good shelf, by the door. My mother had that shelf. Take this. It was hers as well. She used to say that it was for whoever got the bread out. That is you, as far as I can see.',
       },
     },
   ]),
@@ -200,7 +209,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.guard',
       title: 'Watch: first night',
-      ask: 'The gates are shut at dark, but things come to the walls. Stand watch tonight: put down two creatures that come near the town after the light goes.',
+      ask: 'Two of mine are down with the same cold, out of the same mug. So I have a gap on the wall tonight. It is mostly standing about. But things do come up to the town when the light has gone, to see if anybody is in. Be in. Two of them, after dark, and we can call that a night.',
       ways: [
         {
           id: 'watch',
@@ -213,9 +222,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Does the watch need another pair of hands?',
         remind: 'About the first watch.',
-        accepted: 'Stay near the walls and keep your back to the stones.',
-        progress: 'Two creatures, after the light goes.',
-        report: 'A quiet gate is a watched gate. Well done.',
+        accepted:
+          'Stay near the walls, with the stones at your back. If it is a fox, let it by. That is only Gerald.',
+        progress:
+          "Two creatures, after dark. You can sit down between them. Everybody does. We put it in the book as 'vigilant'.",
+        report:
+          'Nobody in town heard a thing, and that is the whole idea. They will never know that you were there. I do, and so does Gerald. Here.',
       },
     },
     {
@@ -223,7 +235,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.guard',
       title: 'Watch: second night',
-      ask: 'Again. The walls are only as good as the people who stand by them. Two more, after dark.',
+      ask: 'How are your feet? That is what nobody tells you about. I have got another gap tonight, if you would like it. It is the quiet stretch, out past the gardens. Nothing ever happens there, so that is where it is going to happen. Two more.',
       ways: [
         {
           id: 'watch',
@@ -236,9 +248,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'I can stand another watch.',
         remind: 'About the second watch.',
-        accepted: 'Different quarter tonight, if you can. They learn your habits.',
-        progress: 'Two more after dark.',
-        report: 'Two nights. The captain asked who you were.',
+        accepted:
+          'Walk it a different way from last night. They have only had the one look at you, and they have already told their friends where you stand.',
+        progress:
+          'Two more, after dark. Hesper leaves a light on in the kitchen for whoever is out there. You are not supposed to have noticed. You are supposed to have soup.',
+        report:
+          'A baker stopped me in the street and asked who it was on the gardens last night. She said that she had slept right through. She has not done that since her children were small. I said, just somebody. I thought that you would like that better. Here.',
       },
     },
     {
@@ -246,7 +261,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't2',
       giver: 'npc.guard',
       title: 'Watch: third night',
-      ask: 'Once more, and you will have done a watch. Two more after dark, and the rack in the yard is yours to use.',
+      ask: 'This is the last one. It is the east gate, and it is mine. I have stood there every third night since I got here, and I have never let anybody else have it. My sister has had a baby. I would like to go and look at it. Two more, after dark. And then I shall owe you a night, and I do not like owing people, so come back in the morning.',
       ways: [
         {
           id: 'watch',
@@ -266,9 +281,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'One more night?',
         remind: 'About the third watch.',
-        accepted: 'This is the one that counts. The dark is longer than it looks.',
-        progress: 'Two more after dark, and then the rack.',
-        report: 'That is a watch. Take what you need from the rack, and this for the road.',
+        accepted:
+          'There is a stone by the gate that is worn on the top. That is the one that you sit on. About an hour before dawn a bird starts up, always the same one, and you will think that it is over. It is not quite. But it is nice of it to say so.',
+        progress:
+          'Two more, after dark, at the walls. I am going tonight. I have got a hat for it. The baby. It is a very small hat.',
+        report:
+          'She has got my nose, poor thing. I held her all night, and I never once thought about the gate. You do not know what that is. Or you do, now. Take these, off the rack in the yard. It is what we give to people who have stood a watch. You have stood one.',
       },
     },
   ]),
@@ -278,7 +296,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.foreman',
       title: 'Strike: a hot meal',
-      ask: 'The crew will not go down. They say they will not work hungry for a foreman who will not listen. Three hearty stews, and they might hear me out.',
+      ask: 'They will not go down. I told them all the reasons why they ought to, one after another, in a loud voice, and that is how we got here. They have been sitting on the crane since Monday. I would like to start again, and I would like to start with lunch. Three hearty stews.',
       ways: [
         {
           id: 'stew',
@@ -291,9 +309,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Why is the quarry quiet?',
         remind: 'About the stew.',
-        accepted: 'Make it yourself, there is a pot at the inn. They can tell when it is rushed.',
-        progress: 'Three hearty stews, hot if you can manage it.',
-        report: 'They are eating, and talking. That is something.',
+        accepted:
+          'There is a pot at the inn. Do not tell them that it is from me. No, do tell them. I do not know. What would you do?',
+        progress:
+          'Three hearty stews. One of them waved at me this morning. I waved back, and then I thought that it might not have been a wave.',
+        report:
+          'They are eating. They budged up. There was a space, and it was about my size. So I sat in it, and I did not say anything, and nor did they, and then Hobb said that the props were rotten. And I said, tell me.',
       },
     },
     {
@@ -301,7 +322,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.foreman',
       title: 'Strike: shoring up',
-      ask: 'They say the shaft props are rotten, and they are right. Six oak planks, or ash, and the crew will have something to point at and say fixed.',
+      ask: "I went down and had a look, on my own, with a lamp. They are right about the props. I put my thumb through one. They had told me. They had told me four times, and I had it written down, and I had written it down as 'grumbling'. Six planks, oak or ash.",
       ways: [
         {
           id: 'oak',
@@ -319,9 +340,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What do the crew want?',
         remind: 'About the props.',
-        accepted: 'Plain planks will do. They are not fussy about the grain.',
-        progress: 'Six planks, oak or ash.',
-        report: 'Better. They will not say so, but they are less angry.',
+        accepted:
+          'Plain planks. Nobody is going to look at the grain. They are going to look at whether I turn up with them.',
+        progress:
+          "Six planks, oak or ash. I have been practicing 'I was wrong.' It is quite short. It only feels long.",
+        report:
+          'I carried them in myself, and I said it. It went very quiet. Then Hobb said, well, you had better hold the other end, then. So I did. My back has gone. I have not been this happy since about March.',
       },
     },
     {
@@ -329,7 +353,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.foreman',
       title: 'Strike: what is below',
-      ask: 'Something has been dropping rubble down there on purpose, and the crew will not go until it stops. It is the old digger, the Engine, deep in the Deeps. Stop it, by breaking it or by jamming its gears, or light the way so they can see it for themselves: six flasks of lantern oil.',
+      ask: 'Now they have told me the rest. It was never only the props. There is something deep down there, dropping stone on them, and it is not an accident. It is the old digger. The Engine. They thought that I would laugh. Stop it, whether you break it or jam the gears. Or bring six flasks of lantern oil, and we will light the way down and go and look at it, all of us, together.',
       ways: [
         {
           id: 'defeat',
@@ -348,9 +372,11 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'Is the crew ready to go down?',
         remind: 'About what is below.',
         accepted:
-          'It sits deep in the Deeps and it does not tire. Break it, or find a way to jam the gears.',
-        progress: 'The Engine stopped, or six flasks of oil. Either way the crew needs to see.',
-        report: 'They are going down. First time in a week. Here, you earned it.',
+          'It is right at the bottom of the Deeps, and it does not get tired. It has gears, and anything with gears has somewhere that it does not want you to put your hand. Or do it with the lamps. It is just a machine, when there are ten of you.',
+        progress:
+          'The Engine stopped, or six flasks of oil. I have told them that nobody goes down until they say so. It is odd. They keep saying so.',
+        report:
+          'First cart up at noon. They rang the bell for it, and nobody had asked them to. Hobb has painted my name on the side of it. It is spelled wrong. I am not going to say one word. Here. You sat down with us at the start, so this is yours as much as ours.',
       },
     },
   ]),
@@ -360,7 +386,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.reeve',
       title: 'Ledger: the prices',
-      ask: 'I keep the town ledger, and it has no column for Reedmouth. Ask Brin what he would pay for what they catch there, and bring me his figure.',
+      ask: "This town has been selling things to people for two hundred years, and there is a village at the other end of our own river that has no column in the book. I looked. It just says 'fish, some'. I would like to do better than that. Ask Brin what he would pay for what they catch at Reedmouth, and bring me his figure.",
       ways: [
         {
           id: 'ask',
@@ -373,9 +399,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is there something the ledger needs?',
         remind: 'About the ledger.',
-        accepted: 'He will pretend not to know. Ask twice.',
-        progress: 'Brin has the figure. Ask him.',
-        report: 'That is lower than I hoped and higher than he wanted. Good.',
+        accepted:
+          'He will say that he could not possibly say. Dust something. He cannot bear it. He will tell you before you have finished the shelf.',
+        progress:
+          "Brin's figure, for Reedmouth fish. I have ruled the column. It is a good straight one. I got a bit ahead of myself.",
+        report:
+          'Lower than I hoped, and higher than he meant to say. Then that is a real number. I have put it in, in pencil. Now we had better find out what it is that they think of us.',
       },
     },
     {
@@ -383,7 +412,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.reeve',
       title: 'Ledger: to Reedmouth',
-      ask: 'Now the other half. Take three lengths of wool cloth to Nessa at Reedmouth, as a sample of what Hearthford offers, and see what she thinks of it.',
+      ask: 'Nobody likes to be told what they are worth and sent home. So we send something first. Three lengths of wool cloth, to Nessa, at Reedmouth. It is not a payment. It is a good morning. Tell her that, or do not. She will work it out.',
       ways: [
         {
           id: 'cloth',
@@ -397,9 +426,11 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'What next for the route?',
         remind: 'About the sample.',
         accepted:
-          'East over the bridge, then the cart track down the river. It is longer than it looks.',
-        progress: 'Three lengths of wool cloth, to Nessa at Reedmouth.',
-        report: 'She liked it. She said so in so many words, which is rare for Reedmouth.',
+          'East over the bridge, and then the cart track down along the river. It is longer than it looks on the map, and it is a great deal prettier. I would not hurry it.',
+        progress:
+          'Three lengths of wool cloth, to Nessa at Reedmouth. I have not had an excuse to send anybody a present since I took this job.',
+        report:
+          "She held it up to the wind? And said 'that will do'? From Reedmouth, that is a poem. And there was something she wanted us to try, was there?",
       },
     },
     {
@@ -407,7 +438,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.reeve',
       title: 'Ledger: the return',
-      ask: 'Nessa says baked fish keeps well on the road. Bring three back, and the entry is half written.',
+      ask: 'Nessa says that their baked fish keeps for a week on the road. I have been a reeve for a long time, and I have been told a good many things about fish. Bring me three, and I shall leave them on this table, and we will find out which of us it is that gives in first.',
       ways: [
         {
           id: 'fish',
@@ -420,9 +451,11 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Did Nessa have an answer?',
         remind: 'About the baked fish.',
-        accepted: 'There is a pot at the inn you can use. Salt helps.',
-        progress: 'Three baked fish.',
-        report: 'They keep. Even I could tell.',
+        accepted:
+          'There is a pot at the inn that you can use, and do not go easy on the salt. River fish will do. I want to see the idea of it.',
+        progress: 'Three baked fish. I have moved my papers to the other end.',
+        report:
+          'It is four days now, and they are as good as when you brought them in. I had one. I had to, it is evidence. Then I had another to be certain. I am going to keep the last one to show to Brin.',
       },
     },
     {
@@ -430,7 +463,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.reeve',
       title: 'Ledger: settled',
-      ask: 'Show Brin the baked fish and the figure and let him do the sum. When he has agreed, the route is a route.',
+      ask: 'So. We know what he will pay, and we know that it keeps, and we know that she likes our cloth. All that is left is to put it in front of Brin and let him find out that it was his idea. Go and settle it, would you? If I go, he will stand up, and then it is a meeting.',
       ways: [
         {
           id: 'agree',
@@ -443,9 +476,11 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the route settled?',
         remind: 'About the sum.',
-        accepted: 'Let him count it himself. He trusts his own fingers.',
-        progress: 'Brin has to agree to the sum.',
-        report: 'Written in. Hearthford and Reedmouth, a line in the ledger at last. Take this.',
+        accepted:
+          'Let him do the sum on his fingers. He will get to the right answer, and then he will do it again to enjoy it.',
+        progress: 'Brin has to agree to the sum. Be surprised when he tells you.',
+        report:
+          'Look. Hearthford and Reedmouth. There it is, in ink. It is only the one line. But they will be carrying things up and down that river when none of us are here, and nobody will know why it started. I do like that. Here, and thank you for walking it.',
       },
     },
   ]),
@@ -455,7 +490,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.scholar',
       title: 'Pages: the wrecks',
-      ask: 'A gust took half my notes out of the study window last autumn, and they have been turning up since. Two pages in the wreckage out on the roads: a cart in a ditch, a fallen tower. Bring them back.',
+      ask: 'I left the study window open last autumn. It was only for a moment, and there was only one gust, and it was looking at me at the time. That was my whole year. It has been turning up all over the place ever since. Two of the pages are in wrecks: there is a cart in a ditch, and a tower that fell down. I would know my own blots anywhere.',
       ways: [
         {
           id: 'pages',
@@ -469,9 +504,11 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'What happened to your notes?',
         remind: 'About the pages.',
         accepted:
-          'The cart is in a ditch on the east road, the tower fell on the commons. Look in what is left.',
-        progress: 'Two pages, from the cart and the fallen tower.',
-        report: 'Mud and all, but readable. There are more.',
+          'The cart is in a ditch on the east road, and the tower fell on the commons. Look underneath. Paper always gets underneath.',
+        progress:
+          'Two pages, from the cart and the fallen tower. If you look at anything else interesting while you are there, I should like to hear about that, too.',
+        report:
+          'Mud, and a hoof print, right across my best sentence. Do you know, it is better. I had gone on a bit. There are more of them out there. I am in no hurry. I am rather enjoying finding out where I have been.',
       },
     },
     {
@@ -479,7 +516,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.scholar',
       title: 'Pages: the camps',
-      ask: 'Two more went to the quiet people: a burnt barn and a camp on the coast road. Whoever lives there will not mind you looking.',
+      ask: 'Somebody tells me that two of them blew in on people who keep to themselves. There is a barn that burned, up in the north east, and a camp on the coast road where a traveler stopped. Ask nicely. If they have been using them to light the fire, then I hope that it was a good fire.',
       ways: [
         {
           id: 'pages',
@@ -492,9 +529,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Any more pages?',
         remind: 'About the next pages.',
-        accepted: 'North east, a barn that burnt, and east a camp where a traveler stopped.',
-        progress: "Two pages, from the burnt barn and the traveler's camp.",
-        report: 'Nearly the whole study. Only the map is missing.',
+        accepted:
+          'The burnt barn is north east, and the camp is out east. They will not mind your looking. People who live alone are hardly ever as alone as all that.',
+        progress:
+          'Two pages, from the burnt barn and the camp. I have left the window open again. I thought, well, something might come in.',
+        report:
+          'Somebody has corrected my spelling. In the margin. In a beautiful hand! And they are right! That is nearly all of it, now. There is only the one that I minded about. It was a map.',
       },
     },
     {
@@ -502,7 +542,7 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.scholar',
       title: 'Pages: the map',
-      ask: 'The last page was a map, and nobody will find that. Draw me a new one. Walk the land until you have uncovered forty new blocks of it, and I will copy what you saw. If there is not so much left to find, yours is whole, and I will copy that.',
+      ask: 'Nobody is going to find that one, and I have decided that it does not matter, because it was wrong. I drew it in here, from books. I have never been past the bridge. So would you go and walk about, and see what is there? Forty blocks of new ground, and I will copy it. If you have already seen it all, then yours is the map, and I will copy that.',
       ways: [
         {
           id: 'map',
@@ -515,9 +555,12 @@ export const THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'And the map?',
         remind: 'About the map.',
-        accepted: 'Wherever you have not been. The more new ground, the better the copy.',
-        progress: 'Forty new blocks of the map, or the whole of Dawnmeadow.',
-        report: 'Whole again. I will copy it out tonight. Take this.',
+        accepted:
+          'Wherever you have not been. I am not going to tell you where to go. I did that last time, in ink, and there was no lake there at all.',
+        progress:
+          "Forty new blocks of the map, or the whole of Dawnmeadow. I am sitting here with a clean sheet, and I have not dared to write 'north' on it.",
+        report:
+          'Oh, so THAT is where the river goes. I had it going politely round. Look at all of this that I left out. I shall be up all night copying it, and I am going to put your name where I used to put mine. Take this. And I might go as far as the bridge tomorrow. Just to stand on.',
       },
     },
   ]),

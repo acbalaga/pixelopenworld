@@ -25,7 +25,7 @@ import { findAvatar } from '../../shared/summary';
 import { emit, type SimEvent } from '../kernel/events';
 import type { SimState } from '../state';
 import { dayPhase, seasonOf, weatherOn } from '../time';
-import { CROP_LIST } from '../../content/farming/crops';
+import { CROPS, CROP_LIST } from '../../content/farming/crops';
 import { ANIMALS } from '../../content/husbandry/animals';
 import { crowdOf, onlineCount } from '../travelers/crowd';
 import { startScene } from '../travelers/entities';
@@ -59,7 +59,15 @@ import { dayIndexOf, localMinute, MIN_PER_DAY } from '../travelers/schedule';
 import { tierNow } from '../travelers/social';
 import type { TravelerIdentity } from '../travelers/types';
 import { applyVoice, glyphsIn } from './voice';
-import { itemName, offerKey, placeName, playerFighting, topRank } from './common';
+import {
+  itemName,
+  localRumor,
+  offerKey,
+  pathTitle,
+  placeName,
+  playerFighting,
+  topRank,
+} from './common';
 import { guildChatter, guildInvites } from './guild';
 import { missed, type Talk } from './talk';
 
@@ -444,19 +452,44 @@ function witnessFor(c: Ctx, not: number): TravelerIdentity | null {
   ] as TravelerIdentity;
 }
 
-/** A public deed of the player in this event, and how likely it is to be remarked on. */
-function deedOf(c: Ctx, e: SimEvent): { trigger: Trigger; chance: number } | null {
+/** A public deed of the player in this event, how likely it is to be remarked on, and its facts. */
+function deedOf(c: Ctx, e: SimEvent): { trigger: Trigger; chance: number; facts?: Slots } | null {
   const me = findAvatar(c.state);
   if (me === null) return null;
+  const who = 'who' in e ? e.who : 'id' in e ? e.id : null;
+  if (who !== me) return null;
+  const odds = CHAT.deeds;
+  const named = (trigger: Trigger, chance: number, slot: SlotName, name: string | undefined) =>
+    name === undefined ? null : { trigger, chance, facts: { [slot]: name } };
   switch (e.type) {
     case 'bossResolved':
-      return e.id === me ? { trigger: 'deed.boss', chance: 0.9 } : null;
+      return { trigger: 'deed.boss', chance: odds.boss };
     case 'trialPassed':
-      return e.id === me ? { trigger: 'deed.trial', chance: 0.7 } : null;
+      return { trigger: 'deed.trial', chance: odds.trial };
     case 'skillRankUp':
-      return e.id === me && e.points % 10 === 0 ? { trigger: 'deed.rank', chance: 0.4 } : null;
+      return e.points % 10 === 0 ? { trigger: 'deed.rank', chance: odds.rank } : null;
     case 'singularDone':
-      return e.who === me ? { trigger: 'deed.singular', chance: 0.9 } : null;
+      return { trigger: 'deed.singular', chance: odds.singular };
+    case 'pathEarned':
+      return named('deed.path', odds.path, 'path', pathTitle(e.path));
+    case 'tamed':
+      return named('deed.tamed', odds.tamed, 'creature', creatureName(e.kind));
+    case 'fishLanded':
+      return e.record ? named('deed.catch', odds.catch, 'item', itemName(e.item)) : null;
+    case 'giantGrew':
+      return named('deed.harvest', odds.harvest, 'item', itemName(CROPS[e.crop]?.result ?? ''));
+    case 'songPlayed':
+      return e.pct >= odds.songPct ? { trigger: 'deed.song', chance: odds.song } : null;
+    case 'houseBought':
+      return { trigger: 'deed.home', chance: odds.home };
+    case 'boatBuilt':
+      return { trigger: 'deed.boat', chance: odds.boat };
+    case 'sleptOutdoors':
+      return { trigger: 'deed.night', chance: odds.night };
+    case 'crafted':
+      return e.source === 'manual' && e.quality >= odds.madeQuality
+        ? named('deed.made', odds.made, 'item', itemName(e.item))
+        : null;
     default:
       return null;
   }
@@ -507,7 +540,7 @@ function fromEvent(c: Ctx, e: SimEvent, index: number): void {
   if (deed) {
     const w = witnessFor(c, -1);
     const dd = hash01(state.seed, 0x0deed, state.tick, index);
-    if (w && dd < deed.chance) say(w, deed.trigger, {}, 'deed');
+    if (w && dd < deed.chance) say(w, deed.trigger, deed.facts ?? {}, 'deed');
     return;
   }
   // A Traveler bought from the player's shop (M6-11): the buyer says so, naming the player.
@@ -732,7 +765,7 @@ function chatter(c: Ctx): void {
       const rumors =
         trail.length > 0 && d() < PIT_RUMOR_BIAS ? trail : told.filter((r2) => !r2.gate);
       if (answerer && rumors.length > 0) {
-        const rumor = rumors[Math.floor(d() * rumors.length)] as Rumor;
+        const rumor = localRumor(state, rumors, d()) as Rumor;
         const ans = make(c, answerer, 'state.answer', { rumor: rumor.text });
         if (ans) {
           const [lo, hi] = CHAT.replyGapMin;

@@ -63,7 +63,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'I fixed the second seat in the boat. It has had crates on it for six years.',
         'I do not fish with people. They talk, or they rock it, or they want to go home.',
         'You sat in the bow for a whole evening and said about four words, and they were good ones.',
-        'I would like it if the seat were yours. The house as well. A hearth token would do it.',
+        'I would like it if the seat were yours. The house as well. Bring a hearth token, if you agree. If not, bring a cushion, and we will say no more.',
       ],
       offer:
         'Is that a hearth token? You carved a little cork on it. All right. All right, yes, ask me.',
@@ -136,7 +136,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'I shut the bar. Look at it. Have you ever seen it with the chairs up? Nor have I.',
         'I had a speech. It was very good, there was a bit about boots.',
         'What it came to is that I talk to everyone in this room, and then I go up and tell it all to you in my head.',
-        'I would sooner tell the real one. At home, I mean. A hearth token would do it.',
+        'I would sooner tell the real one. At home, I mean. It starts with a hearth token. The good ones do.',
       ],
       offer:
         'Is that what I think it is? I am not going to shout. I am going to shout. Ask me quickly.',
