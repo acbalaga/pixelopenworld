@@ -80,9 +80,9 @@ export function farProblem(far: FarState): string | null {
     if (!ok) return `opened ${key.slice(0, 40)}`;
   }
   for (const land of far.lands ?? [])
-    if (!(land in FAR_LANDS)) return `no land ${land.slice(0, 40)}`;
+    if (!Object.hasOwn(FAR_LANDS, land)) return `no land ${land.slice(0, 40)}`;
   for (const land of Object.keys(far.foes ?? {}))
-    if (!(land in FAR_LANDS)) return `no foe of ${land.slice(0, 40)}`;
+    if (!Object.hasOwn(FAR_LANDS, land)) return `no foe of ${land.slice(0, 40)}`;
   if (Object.keys(far.odd ?? {}).some((id) => oddById(id) === null)) return 'no such spot';
   const once = (l: readonly string[]): boolean => new Set(l).size === l.length;
   if (!once(far.seen) || !once(far.read)) return 'found twice';

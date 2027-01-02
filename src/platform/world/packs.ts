@@ -84,12 +84,15 @@ export function createPackLoader(
   registered: (region: string) => boolean = hasPack,
 ): PackLoader {
   const inflight = new Map<string, Promise<void>>();
+  // A region's name can come from a save file, so a word every object answers to is not a region.
+  const has = (region: string): boolean => Object.hasOwn(sources, region);
+  const ready = (region: string): boolean =>
+    registered(region) || (CONTENTLESS.test(region) && !has(region));
   const load = (region: string): Promise<void> => {
-    if (registered(region) || (CONTENTLESS.test(region) && !(region in sources)))
-      return Promise.resolve();
+    if (ready(region)) return Promise.resolve();
     const going = inflight.get(region);
     if (going) return going;
-    const source = sources[region];
+    const source = has(region) ? sources[region] : undefined;
     if (!source) return Promise.reject(new Error(`packs: no pack for region "${region}"`));
     const p = source().then(
       (m) => {
@@ -107,8 +110,8 @@ export function createPackLoader(
     return p;
   };
   return {
-    ready: (region) => registered(region) || (CONTENTLESS.test(region) && !(region in sources)),
-    has: (region) => region in sources,
+    ready,
+    has,
     load,
     async loadAll(regions) {
       const unique = [...new Set(regions)];

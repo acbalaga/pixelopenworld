@@ -13,7 +13,7 @@ const MAKERS: Readonly<Record<string, () => Promise<ChunkMaker>>> = {
   unwritten: () => import('../../sim/world/far').then((m) => m.farChunk),
 };
 
-export const isMade = (region: string): boolean => region in MAKERS;
+export const isMade = (region: string): boolean => Object.hasOwn(MAKERS, region);
 
 /** The manifest of a made region. It has no edge, and nothing to keep for later. */
 export const madeManifest = (region: string): RegionManifest => ({
