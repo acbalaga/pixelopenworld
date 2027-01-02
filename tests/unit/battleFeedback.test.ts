@@ -69,8 +69,10 @@ describe('every creature attack can be read', () => {
     const sound = sfxFor({ type: 'attackStarted', id: who, attack: id }, 0);
     expect(new Set(SFX.map((x) => x.id)).has(sound ?? '')).toBe(true);
   });
-  it("the player's own swings stay quiet at the start", () => {
-    expect(sfxFor({ type: 'attackStarted', id: 0, attack: 'attack.sword_slash' }, 0)).toBeNull();
+  it("the player's own swings cut the air, and nobody else's do", () => {
+    const swing = { type: 'attackStarted', id: 0, attack: 'attack.sword_slash' } as const;
+    expect(sfxFor(swing, 0)).toBe('sfx.swing');
+    expect(sfxFor(swing, 7)).toBeNull();
   });
 });
 
