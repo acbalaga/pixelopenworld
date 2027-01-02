@@ -40,7 +40,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r1',
     giver: 'npc.cook',
     title: 'Bread for the road',
-    ask: "A wagon leaves at dawn and the carters have nothing to eat. Three loaves of bread, or one proper baker's loaf, and they will thank you for it.",
+    ask: "There is a wagon out at first light and four carters on it, and somebody ate their bread. I am not saying who. It was very good bread. Three loaves will do, or one proper baker's loaf, and I can look them in the eye.",
     ways: [
       { id: 'bread', label: 'Bring bread', steps: [deliver('item.dish_bread', 3, 'npc.cook')] },
       {
@@ -54,9 +54,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Do the carters need feeding?',
       remind: "About the carters' bread.",
-      accepted: 'Bring it here when you have it. They leave at first light.',
-      progress: "Three loaves of bread, or one baker's loaf. I will not send them off hungry.",
-      report: 'That will do nicely. Here is something for the trouble.',
+      accepted:
+        'Flour, a pot and a bit of waiting. Use mine, if you like. Bring it to me and I will wrap it, so that it looks as if I planned it.',
+      progress:
+        "Three loaves of bread, or one baker's loaf. I had another slice. I am not proud of it.",
+      report:
+        'Still warm. That is going in a cloth before I can get at it. This is for you, and there is one missing, and I am sorry.',
     },
   },
   {
@@ -64,7 +67,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r11',
     giver: 'npc.cook',
     title: 'A song for the inn',
-    ask: 'The common room has gone quiet. Learn the Hum of Courage and sing it where we can hear, and the regulars may remember how to talk.',
+    ask: 'It has gone quiet in here. Nobody has fallen out. They have only run out of things to say, all on the same night, and now each of them is waiting for somebody else. Learn the Hum of Courage and sing it by the fire. It does not have to be good. It has to be first.',
     ways: [
       {
         id: 'sing',
@@ -85,9 +88,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Could the inn use a song?',
       remind: 'About the song.',
-      accepted: 'Low and steady, mind. Nothing too clever for a Tuesday.',
-      progress: 'The Hum of Courage. I will know it when I hear it.',
-      report: 'Better. Look, they are talking again. Take this.',
+      accepted:
+        'Low and steady. If you forget how it goes, go round again. They will only think that it is a long one.',
+      progress:
+        'The Hum of Courage, in the common room. Old Marl has started counting the beams. Out loud.',
+      report:
+        'Listen to that. He is telling the one about the goose. Nobody has ever let him get to the end of it, and nobody is going to tonight. Lovely. This is for you.',
     },
   },
   {
@@ -95,7 +101,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r7',
     giver: 'npc.outfitter',
     title: 'Wool from the downs',
-    ask: 'I am out of wool. The rams in the Millbrook fields shed more than they need. Six tufts, or two lengths of wool cloth, and I can start on coats again.',
+    ask: 'I have cut out five coats and I have got the wool for two. The rams up by Millbrook shed it all over the fences, and then look at you as if you had taken it. Six tufts, or two lengths of cloth if you have a loom handy.',
     ways: [
       {
         id: 'tufts',
@@ -113,9 +119,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Do you need wool?',
       remind: 'About the wool.',
-      accepted: 'Take your time. The rams are not going anywhere.',
-      progress: 'Six wool tufts, or two lengths of wool cloth.',
-      report: 'Lovely and soft. Here is your share.',
+      accepted:
+        'Look on the fences before you look at the rams. It is the same wool, and the fences do not charge.',
+      progress:
+        'Six wool tufts, or two lengths of wool cloth. I have put a sleeve on one of them, to keep my spirits up.',
+      report:
+        'Oh, that is soft. Put your face in it. Go on, everybody does, and then they pretend that they did not. Here is your share, and come and see me before the frost.',
     },
   },
   {
@@ -123,7 +132,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r4',
     giver: 'npc.herbalist',
     title: 'Moss for the poultice',
-    ask: 'Moss is what holds a poultice together, and I am nearly out. Eight tufts from the Commons would see me through the month.',
+    ask: 'A poultice is moss and good intentions, and I am out of moss. Eight tufts, from out on the Commons. It is for knees, mostly. This is a town that kneels on things.',
     ways: [
       {
         id: 'moss',
@@ -136,9 +145,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is there anything you need gathered?',
       remind: 'About the moss.',
-      accepted: 'Clean tufts, not the ones that have been trodden on.',
-      progress: 'Eight tufts of moss. The Commons has plenty.',
-      report: 'Good, clean moss. This will hold a great many poultices.',
+      accepted: 'Clean ones. If a Mossling is sitting on it, that is not moss. That is a Mossling.',
+      progress:
+        'Eight tufts of moss. A man came in yesterday with a knee like a turnip. I gave him a turnip to compare it with. He felt better.',
+      report:
+        'Clean, and dry, and not one of them is looking at me. That is a month of knees. Here.',
     },
   },
   {
@@ -146,7 +157,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r9',
     giver: 'npc.smith',
     title: 'Kindling for the forge',
-    ask: 'The forge eats wood faster than I can chop it. Ten oak logs, or ten ash, and I will keep the fire up all week.',
+    ask: 'This forge eats like my brother. Ten logs, oak or ash, whichever you meet first. I could go myself, but then there would be nobody here to let it go out.',
     ways: [
       { id: 'oak', label: 'Bring oak logs', steps: [deliver('item.oak_log', 10, 'npc.smith')] },
       { id: 'ash', label: 'Bring ash logs', steps: [deliver('item.ash_log', 10, 'npc.smith')] },
@@ -157,9 +168,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Does the forge need fuel?',
       remind: 'About the logs.',
-      accepted: 'Stack them by the door. I will not ask how many trees you cursed.',
-      progress: 'Ten logs, oak or ash. Green wood smokes, so mind the state of it.',
-      report: 'That will burn. Take a pick with your coin. Ore does not come loose for bare hands.',
+      accepted:
+        'Stack them by the door. Dry, if you have the choice. Green wood smokes, and then I have to talk to the neighbors.',
+      progress: 'Ten logs, oak or ash. He is a very nice man, my brother. He only eats.',
+      report:
+        'That will roar. Here is your coin, and have a pick with it. I made two. I always make two, in case I like the first one.',
     },
   },
   {
@@ -167,7 +180,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r10',
     giver: 'npc.smith',
     title: 'Copper for pots',
-    ask: 'The inn wants copper pots and I want copper to make them. Three ingots, or eight ore if you would rather I did the smelting.',
+    ask: 'The inn wants pots. Hesper drew me a picture of them. They have got faces on. I am going to leave the faces off and see if anybody mentions it. Three copper ingots, or eight ore, and I will do the smelting.',
     ways: [
       {
         id: 'ingots',
@@ -181,9 +194,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Any more metal work?',
       remind: 'About the copper.',
-      accepted: 'Ingots save me a morning. Ore saves you the trouble of a furnace.',
-      progress: 'Three ingots, or eight ore.',
-      report: 'Good copper. The inn will have its pots.',
+      accepted:
+        'Ingots save me a morning. Ore saves you one. I have got more mornings than you have, so suit yourself.',
+      progress: 'Three ingots, or eight ore. I did a face on a small one. Only to see.',
+      report:
+        'Good copper, and it takes a shine. They are going over tonight. I did faces on all of them, in the end. One looks like Garrick. Do not say that I said so.',
     },
   },
   {
@@ -191,7 +206,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r3',
     giver: 'npc.guard',
     title: 'A blade for Orla',
-    ask: 'The practice blades in the yard are chipped to nothing. Make me a bronze sword worth carrying, Fine quality or better, and bring it here.',
+    ask: 'We practice with four swords in the yard, and they have got about one edge between them. I want a bronze sword that is worth being careful with. Fine work, or better. People stand up straighter when they are holding something good.',
     ways: [
       {
         id: 'sword',
@@ -204,9 +219,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Does the yard need a blade?',
       remind: 'About the sword.',
-      accepted: 'Take your time over it. A rushed blade is a bad blade.',
-      progress: 'A bronze sword, Fine or better. Check the edge before you bring it.',
-      report: 'That is a good edge. The yard will be glad of it.',
+      accepted: 'Take as long as it takes. I would sooner have it late than have it bent.',
+      progress:
+        'A bronze sword, Fine or better. Yesterday a recruit broke one of ours on a turnip. It was not even a large turnip.',
+      report:
+        'Look down that edge. I am going to have to make a rota. Nobody is going to want to go home. Thank you. This is from the watch.',
     },
   },
   {
@@ -215,7 +232,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r24',
     giver: 'npc.guard',
     title: 'Thornling at Fernside',
-    ask: 'A thornling scout has been seen at Fernside Edge, far from where it belongs. It hits harder than it looks. Put one down, and go in rested.',
+    ask: 'There is a Thornling Scout at Fernside Edge. They do not come out of the wood. One of them has, and it is standing about as if it was waiting for the rest. I would like it to be gone before they come and ask. It hits a good deal harder than it looks, so go in rested.',
     ways: [
       {
         id: 'defeat',
@@ -228,9 +245,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'I heard something about Fernside.',
       remind: 'About the thornling.',
-      accepted: 'West road, past the arch. Do not fight it in the open.',
-      progress: 'One thornling scout, at Fernside Edge. Bring food.',
-      report: 'Good. The road west is a little safer. Take this.',
+      accepted:
+        'The west road, past the arch. Keep something solid beside you, so that it has to come round. And if you do not like the look of it, walk away. It will still be there when you are ready.',
+      progress:
+        'One Thornling Scout, at Fernside Edge. I go up the tower and look every morning. I have started to think that it looks back.',
+      report:
+        'Then that was the only one. I have slept with my boots on since Monday. I am going to take them off, and I do not want anybody to be near me when I do. Here.',
     },
   },
   {
@@ -238,7 +258,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r25',
     giver: 'npc.pilgrim',
     title: 'Mend the chapel roof',
-    ask: 'The chapel roof lets the rain in. Six oak planks, or six ash, and I will have it closed before the next storm.',
+    ask: 'There is a hole in the chapel roof. At night I lie under it and look at the stars, and I have got used to it, and I would leave it. But other people come in there, and some of them do not like to be rained on. Six planks. Oak, or ash.',
     ways: [
       {
         id: 'oak',
@@ -256,9 +276,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Does the chapel need anything?',
       remind: 'About the roof.',
-      accepted: 'The wayside chapel, south of the town. I sleep there, so I notice the rain.',
-      progress: 'Six planks, oak or ash.',
-      report: 'It will hold now. Thank you. Take this.',
+      accepted:
+        'The wayside chapel, south of the town. I will put them up. I have been asked not to, before now. It was a different roof.',
+      progress:
+        'Six planks, oak or ash. It rained in on a wedding. They were very nice about it. She said that she had wanted flowers, and something would come up.',
+      report:
+        'It is mended. I left a small gap, by the edge, about so wide. You can get one star in it. Nobody will be rained on who does not choose to be. Take this, and go well.',
     },
   },
   {
@@ -266,7 +289,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r5',
     giver: 'npc.farmer',
     title: 'The boar at the fence',
-    ask: 'A bramble boar keeps tearing at our fence. Put it down, or feed it a few berries and it may lose interest.',
+    ask: 'A Bramble Boar keeps coming through our fence. Dad mends it, and the boar watches him do it, and then it comes through again just beside where he mended. I think that it might be lonely. You could put it down. Or you could feed it, and it might stop trying so hard to be noticed.',
     ways: [
       {
         id: 'defeat',
@@ -284,9 +307,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is something wrong at the farm?',
       remind: 'About the boar.',
-      accepted: 'It comes at dusk. Boars like berries and they hate being hurried.',
-      progress: 'The boar by the fence. Down, or fed.',
-      report: 'Quiet at last. Dad owes you a drink. I owe you this.',
+      accepted:
+        'It comes round at dusk. Berries, and do not hurry it. I have got a name for it. I am not going to tell you, in case you have to do the other thing.',
+      progress:
+        'The boar by the fence. Put down, or fed. Dad has started to talk to it while he works. He says that he is swearing.',
+      report:
+        'The fence is still up! Dad went out and stood by it, and he looked a bit lost. He says he owes you a drink, and he does not say that, so go and get it before he remembers. This is from me.',
     },
   },
   {
@@ -294,7 +320,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r23',
     giver: 'npc.miller',
     title: 'A pie for Aldo',
-    ask: "My mother's pie was berries and a good crust. Make me a berry compote worth the name, Fine quality, and I will remember the taste.",
+    ask: 'My mother made a berry compote that people walked here from Hearthford for. She never told me how. She said that I would work it out. That was thirty years ago, and I have got a very good idea now of what it was not. Could you make me one? Fine work. I only want to sit down with it.',
     ways: [
       {
         id: 'compote',
@@ -307,9 +333,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is there something you miss?',
       remind: 'About the compote.',
-      accepted: 'Berries, a little patience. The inn has a pot you can use.',
-      progress: 'A berry compote, Fine or better.',
-      report: 'Ah. That is very nearly right. Very nearly is the best I have had in years.',
+      accepted:
+        'There is a pot at the inn that you can use. I know that there are berries in it. After that I am guessing.',
+      progress:
+        'A berry compote, Fine or better. I have washed the blue bowl. It was always the blue bowl.',
+      report:
+        'Give me a minute. No. That is nearly it. She put something else in. But that is nearly it, and I had forgotten that I knew what it was like. I am going to have the rest of it on the step. Thank you.',
     },
   },
   {
@@ -317,7 +346,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r14',
     giver: 'npc.fisher',
     title: 'The crabs took my bait',
-    ask: 'The reed crabs have cleaned out my bait buckets on the jetty. Put three of them down and I can fish again.',
+    ask: 'The reed crabs have had my bait again. They take the lid off. They put the lid BACK. I open it up in the morning like a fool, every time. Three of them off the jetty, and I might get to fish.',
     ways: [
       {
         id: 'defeat',
@@ -330,9 +359,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is something bothering the fish?',
       remind: 'About the crabs.',
-      accepted: 'Get in close. They guard their patch and they do not chase.',
-      progress: 'Three crabs off the jetty.',
-      report: 'My bait is safe. Here is a little for your trouble.',
+      accepted:
+        'Go in close. They guard their own patch and they do not chase, so you can always step back and have a think. I have had a good many thinks.',
+      progress: 'Three crabs, off the jetty. I put a stone on the lid. They have taken the stone.',
+      report:
+        'I opened it up just now, and there was bait in it. I nearly did not know what to do. Here is a little for your trouble. And come and sit, if you have nowhere to be.',
     },
   },
   {
@@ -342,7 +373,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r16',
     giver: 'npc.foreman',
     title: 'Lamp oil for the quarry',
-    ask: 'The lamps along the quarry lip burn oil by the flask. Three flasks of lantern oil, and the night shift can see their own feet.',
+    ask: 'There are lamps all along the quarry lip, so that at night you can see where the quarry starts. They are dry. So at the moment we are finding out by memory. Three flasks of lantern oil.',
     ways: [
       {
         id: 'oil',
@@ -355,9 +386,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Anything the quarry is short of?',
       remind: 'About the oil.',
-      accepted: 'Brin sells it by the flask, up in Hearthford.',
-      progress: 'Three flasks of lantern oil.',
-      report: 'The night shift will thank you. I thank you now.',
+      accepted:
+        'Brin has it by the flask, up in Hearthford. Or make it, I am not particular. Only do not be a hero and bring it in the dark.',
+      progress:
+        'Three flasks of lantern oil. I have got a man out there holding a candle. He has been told not to sneeze.',
+      report:
+        'That is the whole lip lit. I walked along it just now. It is a good deal nearer than any of us thought. Here. That is from everybody, and most of all from the one with the candle.',
     },
   },
   {
@@ -366,7 +400,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r19',
     giver: 'npc.hermit',
     title: 'Moorhounds at dusk',
-    ask: 'Moorhounds come down off the moor when the light goes, and they hunt in a pack. Put two of them down and the well will be quiet.',
+    ask: 'When the light goes, the moorhounds come down off the moor. They hunt in a pack, and they sing first, so that you know. It is a very fine noise and I would like it to be further away. Two of them. The rest will take the hint.',
     ways: [
       {
         id: 'defeat',
@@ -379,9 +413,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is anything troubling you up here?',
       remind: 'About the hounds.',
-      accepted: 'Back to a wall, and do not run. They like it when you run.',
-      progress: 'Two moorhounds. They are out at dusk and after.',
-      report: 'Good. The moor sounds different when they are gone.',
+      accepted:
+        'Find a wall and put your back on it. If you run, they think that it is a game, and they are much better at it than you are.',
+      progress:
+        'Two Moorhounds. They are out from dusk. Last night they sat all round the well and sang down it. I think that they liked the echo.',
+      report:
+        'It is quiet. I lay awake for a while, listening to it. They were singing a long way off, over by the Ring, and it was beautiful. That is the right distance for it. Here.',
     },
   },
   {
@@ -389,7 +426,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r2',
     giver: 'npc.cook',
     title: 'Rats in the cellar',
-    ask: 'The grain rats have the inn cellar. The hatch is in the yard. Clear them out, and mind the barrels, they roll.',
+    ask: 'There are grain rats in my cellar, and they have been at the cheese. I do not mind them eating it. They are sorting it. There is a pile that they do not think much of, and I made that one. Six of them, please. The hatch is in the yard.',
     ways: [
       {
         id: 'defeat',
@@ -402,9 +439,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is that scratching in the cellar?',
       remind: 'About the rats.',
-      accepted: 'Hatch in the yard, back corner. Six of them at the least. They come in threes.',
-      progress: 'Six grain rats, in the cellar under the yard.',
-      report: 'Quiet. You are a good guest. Take this.',
+      accepted:
+        'The back corner of the yard. They come at you three at a time. The barrels will roll if you lean on them, and you may, as long as you do not lean on the good one. You will know it. It has a ribbon on.',
+      progress:
+        'Six Grain Rats, in the cellar under the yard. I went and tried the cheese from the pile. They have got a point.',
+      report:
+        'Not a scratch. I can hear the fire. Sit down, you have not been sat down all day. That is on the house, and so is this. Not the cheese.',
     },
   },
   {
@@ -413,7 +453,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r6',
     giver: 'npc.miller',
     title: 'Grist and sluice',
-    ask: 'There is a wheel under the mill that sets the water. I have not been down to it in years. Go to the wheel hall, see how the wheel is, and tell me.',
+    ask: 'There is a big wheel under the mill, in the dark, that sets the water. I have not been down to it since my knees went. I hear it. I know that it is there. But it is one thing to hear it, and I would like somebody to have seen it. Go to the wheel hall and just look, and come and tell me how it is.',
     ways: [
       {
         id: 'visit',
@@ -435,9 +475,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Is anything wrong under the mill?',
       remind: 'About the wheel.',
       accepted:
-        'The door is on the path south of the mill. Mind the crabs. Water gets in everywhere.',
-      progress: 'The wheel hall. Go down and look, then come and tell me.',
-      report: 'Still there, you say, and still round. Good. I sleep better for knowing. Take this.',
+        'The door is on the path south of the mill. Mind the crabs. Water gets in everywhere, and it brings its friends.',
+      progress:
+        'The wheel hall. Go down and have a look at it, and say hello. I know. Say it anyway.',
+      report:
+        'Still round? And wet, and green all down the one side? It was always green on that side. Oh, I am glad. You get to thinking that a thing has gone, when it is only that you have stopped going down to it. This is for you.',
     },
   },
   {
@@ -446,7 +488,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r13',
     giver: 'npc.fisher',
     title: "Nessa's net",
-    ask: 'My net went down the delta with the last flood. A length of wool cloth and some flax fiber, knotted tight on a loom, and I will have a new one.',
+    ask: 'My net went out on the last flood, and I was holding it, and for a bit we both went. I let go. It did not. I could use another. Wool cloth and flax fiber, knotted up tight on a loom.',
     ways: [
       {
         id: 'net',
@@ -459,9 +501,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Where is your net?',
       remind: 'About the net.',
-      accepted: 'Wool cloth and flax fiber, at a loom. Tailors do it before breakfast.',
-      progress: 'A fishing net. Wool cloth, flax fiber and a loom.',
-      report: 'That will hold a river fish. Take this, you earned it.',
+      accepted:
+        'Wool cloth, flax fiber and a loom. Tailors can do it before breakfast. I do not know what it is that fishers can do before breakfast. Sit there, I suppose.',
+      progress:
+        'A fishing net. I have been using my hat. I caught a fish. It was a surprise to both of us.',
+      report:
+        'Look at the knots on that. You could pull up the river with it. I will not let go of this one, and then we shall see where I end up. Here, you earned it.',
     },
   },
   {
@@ -471,7 +516,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r15',
     giver: 'npc.foreman',
     title: 'Cart wheels',
-    ask: 'The quarry carts are down to their rims. Two wheels, planked and strapped with leather at a workbench, and the carts roll again.',
+    ask: 'Two of my carts are down to the rim, and you can hear them coming from Hearthford. People have started to sing along. Two wheels, oak planks with a leather strap, and I can have my quarry back.',
     ways: [
       {
         id: 'wheels',
@@ -485,9 +530,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Those carts look lame.',
       remind: 'About the wheels.',
       accepted:
-        'Oak planks, two to a wheel, and a strip of leather for the strap. Pell has a bench if you have none.',
-      progress: 'Two cart wheels, made at a workbench.',
-      report: 'Round and true. The crew will be glad. Here.',
+        'Two oak planks to a wheel, and a strip of leather for the strap. Any workbench will do. Pell has one, and does not mind company.',
+      progress:
+        'Two cart wheels. They have got a second verse now. The crew taught it to the carter.',
+      report:
+        'Round. You would be surprised how rare that is, in a wheel. She went by me just now and I never heard her, and I very nearly got run over. That is good work. Here.',
     },
   },
   {
@@ -496,7 +543,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r17',
     giver: 'npc.scholar',
     title: 'Readings for Wren',
-    ask: 'The old hermit on the moor left notes on tablets down his well. I would copy them myself but I do not climb. Read three of the four and tell me what you find.',
+    ask: 'There is an old man on the moor who writes things on tablets and puts them down his own well. I have asked him why, and he said, well, where do you put yours? I have thought about it ever since. I do not climb. Would you go down and read me three of the four?',
     ways: [
       {
         id: 'read',
@@ -516,9 +563,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
       offer: 'What are you working on?',
       remind: 'About the carvings.',
       accepted:
-        'Old Fen has a well on Cairnmoor, and the carvings are down it. Three of the four will do.',
-      progress: 'Three of the four carvings, in the well on Cairnmoor.',
-      report: 'Good. Plain handwriting, for a hermit. Take this.',
+        'Old Fen, up on Cairnmoor. The carvings are down the well. Ask him first. He will say yes, but he likes to be asked.',
+      progress:
+        'Three of the four carvings, in the well on Cairnmoor. I have sharpened four pens. I only need the one. I got carried away.',
+      report:
+        "Weather. It is all weather. And then just there, one line, 'somebody came up to see me.' He has put the date. I am going to go and see him. I will get as far as the hill, and shout. Here, and thank you.",
     },
   },
   {
@@ -527,7 +576,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r18',
     giver: 'npc.reeve',
     title: 'The bell tower clock',
-    ask: 'The clock in the bell tower has been wrong since spring. Someone with a bench and a steady hand could see what is the matter with it.',
+    ask: 'The clock in the bell tower has been wrong since the spring, and everybody has just gone along with it. We are all about a quarter of an hour late for everything, together, and nobody minds. But there was a wedding with no groom at it for a while, and I think that we had better stop.',
     ways: [
       {
         id: 'tinker',
@@ -541,9 +590,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Is the clock wrong?',
       remind: 'About the clock.',
       accepted:
-        'Stand at the foot of the tower and see to it. It wants someone who has handled gears.',
-      progress: 'The tower clock. It needs someone who has handled gears.',
-      report: 'It keeps time. Thank you. Here is something for the town.',
+        'You can get at the works from the foot of the tower. It wants somebody who has handled gears, and who does not mind a pigeon.',
+      progress:
+        'The tower clock. It wants somebody who has handled gears. I have got so used to it that I was early this morning, and I did not know what to do with myself.',
+      report:
+        'It struck, and I looked up, and so did everybody in the square, and for a moment they all looked at each other as if they had been caught out. Thank you. The town pays its debts. It pays them on time, now.',
     },
   },
   {
@@ -551,7 +602,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r20',
     giver: 'npc.pilgrim',
     title: "The Pilgrim's errand",
-    ask: 'I have a letter that should reach the chapel, but I will not be back before dark. Take it there after dark, and leave it on the steps.',
+    ask: 'I have a letter here, and it is for the chapel steps, and it has got to be left there in the dark. No, nobody will be there to take it. That is quite all right. It is not that kind of a letter. I would take it myself, but I have been walking since yesterday, and I have only just got my boots off.',
     ways: [
       {
         id: 'carry',
@@ -572,9 +623,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'You look like you have somewhere to be.',
       remind: 'About the letter.',
-      accepted: 'Here it is. The chapel is on the south road. Night, mind. It is for night.',
-      progress: 'The letter goes to the chapel steps, after dark.',
-      report: 'It arrived, I could tell. Take this, and my thanks.',
+      accepted:
+        'Here. The chapel is on the south road. After dark, mind. Put it on the steps, and come away, and if you hear anything, it is only me being grateful, from here.',
+      progress:
+        'The letter, on the chapel steps, after dark. There is no hurry about it. It is not late yet. It has only been late once.',
+      report:
+        'It is there, then. I thought that I felt it go. You did not ask me who it was to. I was all ready for you to ask, and I had nothing ready to say, so that was a kindness. Here. Go well.',
     },
   },
   {
@@ -583,7 +637,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r21',
     giver: 'npc.reeve',
     title: 'Barrow lights',
-    ask: 'The shepherds talk about lights out on the downs, near the old barrow, after dark. I would like a plain account of them. Go and see.',
+    ask: 'Three shepherds have been in to tell me that there are lights on the downs at night, by the old barrow. They have told me three different things, and they were all standing together at the time. I would like one account, from somebody who will only say what they saw.',
     ways: [
       {
         id: 'watch',
@@ -596,9 +650,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'I hear there are lights on the downs.',
       remind: 'About the lights.',
-      accepted: 'South west, on the downs. Go at night and keep your eyes open.',
-      progress: "The Shepherd's Barrow, after dark. Watch for a while.",
-      report: 'A plain account, as I asked for. That is worth something.',
+      accepted:
+        'South west, out on the downs. Go after dark, and stay for a while. If it is nothing, then say that it was nothing. I have got a column for that.',
+      progress:
+        "The Shepherd's Barrow, after dark. A fourth one has been in. He says that they were green, and that they knew his name.",
+      report:
+        'Lights. Low down, moving slowly, and no harm in them, and you do not know what they were. Do you know, that is the best report I have had all year. I have put it in just like that. Here is something for your night.',
     },
   },
   {
@@ -606,7 +663,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r22',
     giver: 'npc.shopkeeper',
     title: 'Stock for the stalls',
-    ask: 'The market stalls are bare. Make things and sell them in Dawnmeadow, anything you made yourself, ten of them. I will not be choosy.',
+    ask: 'I will tell you my trouble. I have got a market street, and four stalls, and on a good day there is a dog on one of them. Make things! I do not mind what. Sell ten of them to any shop in Dawnmeadow, and somebody will see you doing it, and have a go themselves. That is how a market works. It is mostly embarrassment.',
     ways: [
       {
         id: 'sell',
@@ -620,9 +677,11 @@ export const AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Slow day?',
       remind: 'About the stalls.',
       accepted:
-        'Bread, planks, ingots, anything a recipe makes. Sell it to a shop in Dawnmeadow, I will count.',
-      progress: 'Ten things you made, sold to a shop in Dawnmeadow.',
-      report: 'The stalls look better already. Here, for the trouble.',
+        'Bread, planks, ingots, a hat. Anything that you made yourself. Sell them wherever you like in the land. I will hear about it. I hear about everything. I only pretend to be dusting.',
+      progress:
+        'Ten things that you made, sold to a shop in Dawnmeadow. Somebody tried to buy the dog.',
+      report:
+        'Look out there. Three stalls, and there is a man selling spoons. Spoons! I have bought one. I have a drawer full of spoons. I do not care. This is for you.',
     },
   },
   {
@@ -630,7 +689,7 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     row: 'r12',
     giver: 'npc.farmer',
     title: 'Wasps in the orchard',
-    ask: 'Thistle wasps have taken the hive on the hill. We cannot pick near it. Clear them, and the orchard is ours again.',
+    ask: 'Thistle wasps have got the old hive up on the hill. We had bees in there. The bees have gone and sat in our apple tree, all in a lump, looking at it. I feel awful for them. Five of the wasps, and I think that they would go home.',
     ways: [
       {
         id: 'defeat',
@@ -643,9 +702,12 @@ export const AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'You look like you have been stung.',
       remind: 'About the wasps.',
-      accepted: 'Hive Hill, out on the downs. Do not swing at the nest. They follow you.',
-      progress: 'Five thistle wasps, on Hive Hill.',
-      report: 'Peace at last. Here, for your trouble.',
+      accepted:
+        'Hive Hill, out on the downs. Let them come to you, and do not go swinging at the nest. I did. Ask me to show you my arm. Do not ask me to lift it.',
+      progress:
+        'Five Thistle Wasps, on Hive Hill. Dad put a little roof over the bees, for the rain. He says that he was only leaning it there.',
+      report:
+        'They went back! All in one go, about an hour ago, right over the barn. You could feel it. Dad took his hat off. We will have honey by the summer, and you are having some of it. And this is for now.',
     },
   },
 ];

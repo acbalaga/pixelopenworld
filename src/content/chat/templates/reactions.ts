@@ -275,19 +275,4 @@ export const REACTIONS: readonly ChatTemplate[] = [
       weight: 2,
     },
   ),
-
-  // The player's public deeds. Lines for the deeds that exist today arrive with POW-M5-15.
-  T('deed.generic', 'deed', 'playerDeed', ['well done, {player}', 'nice one, {player}'], {
-    weight: 1,
-  }),
-  T(
-    'deed.cheer',
-    'deed',
-    'playerDeed',
-    ['{player} is making a name for themselves', 'everyone is talking about {player}'],
-    {
-      weight: 1,
-      channel: 'local',
-    },
-  ),
 ];

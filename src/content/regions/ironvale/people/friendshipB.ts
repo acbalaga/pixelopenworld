@@ -139,7 +139,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
       2: [
         'The Broken Pick got its name from the first pick that broke in the first shaft. It hangs over the bar.',
         'Every miner touches it on the way down. For luck.',
-        'I have never touched it. I have never needed to go down.',
+        'I have never touched it. I do not go down now.',
         'Up here, the fire, the beer and the stories. That is my mine.',
       ],
       4: [
@@ -154,7 +154,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'The inn is quiet after midnight. The fire is the only one talking.',
         'I used to like it that way. Lately, I look at the door, waiting for it to open.',
         'It is always you. I like it more than I should say.',
-        'If you ever wanted a fire of your own, I have one. A hearth token would do it.',
+        "If you ever wanted a fire of your own, I have one. People carve a hearth token for that. I have been looking at other people's for a while now.",
       ],
       offer:
         'A hearth token. You carved this for me? Then the Pick has a second keeper, if you will have me.',
@@ -374,7 +374,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'I finished the boat drawing. The big one. It took four winters.',
         'I do not want to build it. I wanted someone to see it.',
         'You looked at every page and asked about the keel. Nobody has ever asked about the keel.',
-        'I would like to keep drawing, beside you. A hearth token would do it.',
+        'I would like to keep drawing, beside you. I have drawn a hearth token in the corner. I left it unfinished, in case you would rather make it.',
       ],
       offer:
         'A hearth token. You made this for me? Then I will bring my drawings, and my good saw.',
@@ -444,11 +444,11 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'I made you something. It is not an apron.',
         'It is a coat, lined in heat cloth, with a pocket for every tool you carry.',
         'I counted them while you were not looking. That is the kind of person I am.',
-        'I would like to keep making things for you, at home. A hearth token would do it.',
+        'I would like to keep making things for you, at home. But a hearth token is the one thing I cannot make for us. That one has to be yours.',
       ],
       offer: 'A hearth token. For me? Then I am bringing my loom, and you are carrying it.',
       yes: 'Then I will sew curtains tonight. Red ones. You will love them.',
-      wait: 'I would, gladly. But there is no house for us yet. Find one, and I will make it warm.',
+      wait: 'Yes. Where would we put the workbench, though? Find us a house, and I will make it warm.',
       chat: {
         spring: 'New colors in from the coast. I have plans. Do not ask, they are secret.',
         summer: 'Too hot for heat cloth. I am making linen shirts. You need one.',
@@ -513,12 +513,12 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'I closed the shop early tonight. I never do that.',
         'I wanted to tell you something without a smith walking in with a burn.',
         'You are the only person who asks how I am, and waits for the answer.',
-        'I would like to have a home with you. A hearth token would do it.',
+        'I would like to have a home with you. There. If you think so too, bring me a hearth token, and I will not need anything else explained.',
       ],
       offer:
         'A hearth token. You carved this? Then I will bring my books, and only some of the jars.',
       yes: 'Then I will brew something nice tonight. Not tea. Something nice.',
-      wait: 'I would, gladly. But there is no house for us yet. Find one, and I will fill it with herbs.',
+      wait: 'Yes, of course yes. But herbs want a beam to hang from. Find us a house, and I will fill it.',
       chat: {
         spring: 'Dewmint is up on the Fells. I am going picking at dawn. Come with me.',
         summer: 'The forges burn hotter in summer. So do the smiths. Busy season.',

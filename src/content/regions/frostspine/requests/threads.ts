@@ -71,7 +71,7 @@ export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
     {
       key: 'flame_coal',
       row: 't1',
-      title: 'Fire: feed it',
+      title: 'Hearth: feed it',
       ask: 'I want to ask you something, and I want you to keep your face still while I do. The Great Hearth is going out. It is slow. Nobody has noticed, because they stand closer and think it is the winter. Bring me twelve lumps of blue coal. If it is only hungry, that will tell us.',
       ways: [
         {
@@ -95,7 +95,7 @@ export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
     {
       key: 'flame_ask',
       row: 't1',
-      title: 'Fire: ask the ringer',
+      title: 'Hearth: ask the ringer',
       ask: 'Yrsa sees this whole mountain every night, and she never says what she sees unless she is asked. Take her something hot, a bowl of my porridge if you can make it, and ask her if there is another fire. Any other fire. One that has been lit as long as ours.',
       ways: [
         {
@@ -118,7 +118,7 @@ export const FS_THREAD_STAGES: readonly AuthoredRequest[] = [
     {
       key: 'flame_carry',
       row: 't1',
-      title: 'Fire: bring it down',
+      title: 'Hearth: bring it down',
       ask: 'Go up to the top, take a flame from the fire there, and bring it home alive. Water will kill it, and so will a blizzard, and it will not go by any Waystone. You will have to walk it down like a child. There is a bowl in front of the hearth. I have cleaned it. I have cleaned it three times.',
       ways: [
         {

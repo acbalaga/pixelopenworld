@@ -1,5 +1,8 @@
 import type { SpawnerDef } from '../../creatures/types';
 import { friendStrings } from '../../people/friendship';
+import { spokenStrings } from '../../people/spoken';
+import { RUMORS } from './chat/rumors';
+import { SPOKEN } from './people/spoken';
 import type { BossDef } from '../../creatures/bosses/types';
 import { zoneSpawners } from '../../world/zoneSpawners';
 import { byId, emptyPack, type RegionPack } from '../../registry';
@@ -73,8 +76,9 @@ export const PACK: RegionPack = {
   people: { defs: PEOPLE, friends: FRIEND_LIST, partnerGifts: PARTNER_GIFTS },
   places: { defs: PLACES, spots: { ...PLACE_SPOTS, ...WAYSIDE_SPOTS }, ways: WAYS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
+  chat: { rumors: RUMORS, mapRumors: {} },
   strings: {
     requests: smRequestStrings(),
-    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
+    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST), ...spokenStrings(SPOKEN) },
   },
 };

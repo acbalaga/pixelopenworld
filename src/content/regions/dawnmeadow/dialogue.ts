@@ -11,10 +11,12 @@ import { seedStock } from '../../farming/seedStock';
 import { HUSBANDRY } from '../../balance/husbandry';
 import { ANIMALS } from '../../husbandry/animals';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withSpoken } from '../../people/spoken';
 import { gatesOf } from '../../requests/authored';
 import { requestFlow } from '../../requests/flow';
 import { testsDoor, workDoor, workNodes } from '../../requests/work';
 import { FRIEND_LIST } from './people/friendship';
+import { SPOKEN } from './people/spoken';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 
 /** The slice NPCs. Their looks are paper doll specs, so they cost no new art. */
@@ -1406,7 +1408,7 @@ function withCooking(base: Readonly<Record<string, Dialogue>>): Record<string, D
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
-  withAuthored(withCooking(BASE_DIALOGUES)),
-  FRIEND_LIST,
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withSpoken(
+  withFriendship(withAuthored(withCooking(BASE_DIALOGUES)), FRIEND_LIST),
+  SPOKEN,
 );

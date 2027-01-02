@@ -147,7 +147,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     events: {
       2: [
-        'The great forge has not gone out in forty years. My master lit it, and I keep it.',
+        'The great forge has been lit every morning for forty years. My master struck her first, and now I do.',
         'People think smithing is strength. It is mostly patience and a good ear.',
         'Iron sings when it is ready. Cobalt hums. Deepiron says nothing, so you have to watch the color.',
         'Come and stand by the mouth some evening. You learn more watching than talking.',

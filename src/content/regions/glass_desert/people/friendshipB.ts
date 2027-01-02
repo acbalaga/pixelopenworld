@@ -163,7 +163,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'It is nearly light. You ought to go. No, wait. I had it all worked out at three.',
         'I carved something. It is the smallest rune I know. You are supposed to put it on a door.',
         'It only means: somebody is in. That is all. I have never had anywhere to put it.',
-        'I would like to be who is in. Or I would like it to be you, and I come home. A hearth token would do it.',
+        'I would like to be who is in. Or I would like it to be you, and I come home. If that is a yes, it is a hearth token you want.',
       ],
       offer: 'Is that what I think it is? Hold it nearer the lamp. My hands are all dust. Ask me.',
       yes: 'Yes! Yes. I will have to learn what mornings are for. You can explain it to me.',
@@ -383,7 +383,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'Walk out with me a bit. Mind that edge. There. Look back.',
         'Two lots of prints. I have been out here nine years and I have only ever made the one.',
         'I am not a great one for talking. I had a speech. The camel has heard it, and she walked off in the middle.',
-        'I would like there to be two lots. That was all it said, really. It went on a bit. A hearth token would do it.',
+        'I would like there to be two lots. That was all it said, really. It went on a bit. There was a hearth token in it, somewhere near the end.',
       ],
       offer:
         'Is that for... let me wipe my hands. They are never clean. All right. I am listening.',

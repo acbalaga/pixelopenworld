@@ -109,11 +109,11 @@ test('an authored request: accepted from Orla, shown in her words, pinned as her
   await expect(log).toContainText('Defeat 4 Mosslings');
   await log.locator('.pow-request').click();
   const sheet = page.locator('.pow-menu .pow-part-sheet');
-  await expect(sheet).toContainText('Mosslings are chewing up the meadow gardens');
+  await expect(sheet).toContainText('Mosslings have got into the meadow gardens');
   await sheet.getByRole('button', { name: 'Pin' }).click();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
-  await expect(page.locator('.pow-pin-line')).toContainText('Mosslings are chewing up');
+  await expect(page.locator('.pow-pin-line')).toContainText('Mosslings have got into');
   // A press on it opens the way there, or the request's own page (POW-M8-30).
   await page.locator('.pow-pin-line').click();
   await expect(page.locator('.pow-menu')).toBeVisible();

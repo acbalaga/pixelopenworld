@@ -79,7 +79,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.greta',
       title: 'Shaft: the lease',
-      ask: 'Anvil Rest leases its old shafts to people it trusts to dig them. You have done enough here to be trusted. Pick one and sign for it, and come back.',
+      ask: 'Anvil Rest does not sell its shafts. It lends them to people. You do not have to be from here. You only have to be somebody that we would go down after. You are that now. I thought that you might like to be told. Pick one out, if you care to, and sign for it.',
       ways: [
         {
           id: 'lease',
@@ -93,10 +93,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Could I work a shaft?',
         remind: 'About the lease.',
-        accepted: 'Ask me for a shaft when you have the coin. Two levels or three, your choice.',
-        progress: 'A shaft leased from Greta.',
+        accepted:
+          'Ask me for the list when you have the coin. Some go down two levels and some go three. Choose the one that you would like to sit at the top of. You will do a lot of that.',
+        progress:
+          'One shaft, leased from me. There is no hurry. They have been there for three hundred years.',
         report:
-          'Signed and stamped. Now talk to Dirk before you go down. He will want to see it propped.',
+          'Signed and stamped, and your name is on the shift board. It goes up under mine. Now go and see Dirk before you set foot in it. Dirk will want to stand under your roof, and frown.',
       },
     },
     {
@@ -104,7 +106,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.greta',
       title: 'Shaft: make it safe',
-      ask: 'Dirk will not sign a shaft as safe while it is full of rats and rotten timber. Clear three of the rats out, then take him six larch planks for props.',
+      ask: 'Dirk has been to see it. He says that the rats in there have been holding up more of the roof than the timber has. Put three of the rats out, and then take him six larch planks, and he will stand under it again, and we shall see how long he stands there.',
       ways: [
         {
           id: 'props',
@@ -120,9 +122,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is my shaft safe?',
         remind: 'About the props.',
-        accepted: 'Rats first, Dirk says. They chew through anything you put up.',
-        progress: 'Three tunnel rats, then six larch planks for Dirk.',
-        report: 'Dirk has signed it. Now hire hands, if you mean to work it while you are away.',
+        accepted:
+          'Rats first. If you put a prop up in front of a rat, it only thinks that you have brought it some lunch.',
+        progress:
+          'Three tunnel rats, and then six larch planks, to Dirk. He has started asking me when. He likes you. It looks like that.',
+        report:
+          'He stood under it for a quarter of an hour, and then he ate his lunch there. I have known that man to sign for a good deal less. If you want it worked while you are off somewhere else, put hands to it. That is what the crate is for.',
       },
     },
     {
@@ -130,7 +135,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't1',
       giver: 'npc.greta',
       title: 'Shaft: first ore',
-      ask: 'A shaft pays when it is worked. Set a Routine on it and let your hands bring up the first ore. When the crate has something in it, come and tell me.',
+      ask: 'You do not have to live down a hole to have a shaft. Set a Routine on it, and let the hands bring up the ore, and go and do whatever it is that you do. When there is something in the crate, come and tell me. I like to hear about a first one.',
       ways: [
         {
           id: 'routine',
@@ -143,9 +148,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is my shaft paying?',
         remind: 'About the first ore.',
-        accepted: 'Put a pick in the crate and a hand on the shaft. The ore comes up on its own.',
-        progress: 'The first ore from a Routine in your crate.',
-        report: 'Your shaft is working. That makes you one of ours. Here, the town pays its own.',
+        accepted:
+          'Put a pick in the crate, and a hand on the shaft, and then walk away. That is the hard part. People stand there and watch it.',
+        progress:
+          'The first ore from a Routine, in your crate. Dirk went to look. He says that he was passing. It is not on the way to anywhere.',
+        report:
+          'Let me see it. My grandmother kept her first lump on the mantelpiece. It was no good at all. It was mostly mud. So that is you, then. You are on the board, and you are in the book, and the town looks after its own. Here.',
       },
     },
   ]),
@@ -155,7 +163,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ada',
       title: 'Contract: both sides',
-      ask: 'The Iron Oath ordered a set of shield rims from the Union and now says the work is short. Gunnhild will not come down to argue. Go up to Oathhold and hear her side.',
+      ask: 'The Iron Oath ordered a set of shield rims from us, and now they say that the rims are soft. We say that they are not. I wrote Gunnhild a letter about it. She wrote one back. I have read it, and I had to go and take a pump to pieces. Would you go up there, and just listen to her? I do not seem to be able to.',
       ways: [
         {
           id: 'talk',
@@ -169,9 +177,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the Union in trouble?',
         remind: 'About the Oath.',
-        accepted: 'Up the north road, over the Fells. She is always in the yard.',
-        progress: 'Hear Gunnhild out at Oathhold.',
-        report: 'So she says the rims were soft. They were not. There is a way to settle this.',
+        accepted:
+          'Up the north road, over the Fells. She is always in the yard. Let her get right to the end. I think that nobody has.',
+        progress:
+          'Hear Gunnhild out, at Oathhold. I am not waiting to find out. I am polishing this. It was already polished.',
+        report:
+          'A man was hurt? Behind one of ours? She never put that in the letter. She only put that they were soft. I would have gone up there on my KNEES. Right. They were not soft. But that is not really what we are talking about, is it. We had better put this straight.',
       },
     },
     {
@@ -179,7 +190,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ada',
       title: 'Contract: settle it',
-      ask: 'Settle it one of two ways. Strike a better bargain for us at the counters in the valley, so the Union can afford to redo the work. Or make a Fine deepiron shield and show the Oath what Union work looks like.',
+      ask: 'There are two ways to do it. Win us some better prices at the counters down here, so that the Union can afford to make the whole lot over again for nothing. Or make a deepiron shield yourself, Fine work, and let them look at what it ought to have been. I do not mind which. I only want to be able to look up when she walks in.',
       ways: [
         {
           id: 'deal',
@@ -197,9 +208,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'How do we settle it?',
         remind: 'About the contract.',
-        accepted: 'Either way, the Oath will have to admit we deliver.',
-        progress: 'Three better prices won in the valley, or a Fine deepiron shield.',
-        report: 'That will do. Now carry the word up to Gunnhild and see if she will shake on it.',
+        accepted:
+          'The coin is the apology, and the shield is the argument. Either one will do. Choose the one that you would rather carry up a hill.',
+        progress:
+          'Three better prices won in the valley, or a Fine deepiron shield. I have been through the drawings again. There is nothing wrong with them. I have never been so sorry to be right.',
+        report:
+          'Good. That is more than fair, and I want it to be. Now somebody has to go back up there and say it out loud, and if it is me I will start to explain about tempering.',
       },
     },
     {
@@ -207,7 +221,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't3',
       giver: 'npc.ada',
       title: 'Contract: the handshake',
-      ask: 'Go back up to Oathhold and put it to Gunnhild. If she shakes on it, the Union and the Oath are square, and both halls will remember who did it.',
+      ask: 'Go up and put it to her. Tell her that the Union will make them all again. Tell her that I asked after him, by name. His name is Anders. I found out. If she puts her hand out, take it for me, and do not wash until you have shown me.',
       ways: [
         {
           id: 'talk',
@@ -220,9 +234,11 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the Oath ready to talk?',
         remind: 'About the handshake.',
-        accepted: 'Do not let her talk you down. The work was good.',
-        progress: 'Put the terms to Gunnhild.',
-        report: 'Square at last. You did what neither of us could. Here.',
+        accepted: 'She may not say anything. I am told that is how you know it is going well.',
+        progress:
+          'Put the terms to Gunnhild, up at Oathhold. I have made Anders a hook for his coat. It is a silly thing to make for somebody.',
+        report:
+          'She shook on it? Show me. This hand? Well. Oh, she has sent the old rims back, with a note. It says, for the apprentices, so that they can see good work. I am going to have to take another pump to pieces. Here. You did that. We had eight months to do it in.',
       },
     },
   ]),
@@ -231,8 +247,8 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       key: 'fire_witnesses',
       row: 't2',
       giver: 'npc.nan',
-      title: 'Fire: who saw it',
-      ask: 'Number Nine burned the year I left the shafts, and nobody ever said why. Dirk was on the shift above, and Marta weighed what the men brought up that last week. Ask them both what they remember.',
+      title: 'Number Nine: who saw it',
+      ask: 'Number Nine burned the year that I came up for good. Nobody would ever tell me why. They would only look at my hands, and pass me the salt. Dirk was on the shift above. Marta weighed what came up in that last week. They will talk to you, love. You were not there. You do not have to be looked after.',
       ways: [
         {
           id: 'ask',
@@ -250,18 +266,20 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Why did Number Nine burn?',
         remind: 'About the fire.',
-        accepted: 'Dirk will grumble and Marta will want paying for her time. Listen to both.',
-        progress: 'Ask Dirk and Marta what they saw.',
+        accepted:
+          'Dirk will tell you that there is nothing to tell, and then he will tell you. Marta will have it written down. Let them be a bit short with you. It is an old sore place.',
+        progress:
+          'Ask Dirk, and ask Marta, what they remember. I am peeling the same potato. I have got it very small.',
         report:
-          'Bad air on the lower levels, and a lamp left lit. That is what they say. I want to know if it is true.',
+          'Bad air, and a lamp left lit. That is what they all agreed on, is it? It is funny, how they agree on it, in the same words. I do not say that it is a lie. It is a thing with the corners rubbed off. I would like the corners.',
       },
     },
     {
       key: 'fire_levels',
       row: 't2',
       giver: 'npc.nan',
-      title: 'Fire: the lower levels',
-      ask: 'If the air went bad, it went bad down the ladder from the third level, where the old workings are. Go down there and see if the walls are scorched or only black with damp.',
+      title: 'Number Nine: below',
+      ask: 'If the air went bad, then it came up the ladder from under the third level, from the old workings. Go down there, and look at the walls, and put your hand on them. Black with damp is one thing. Black with fire is something else. You will know by the smell. It never goes.',
       ways: [
         {
           id: 'down',
@@ -272,20 +290,22 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       reward: { coin: 120, renown: 1 },
       estMinutes: 15,
       talk: {
-        offer: 'What did you find down there?',
+        offer: 'What is down the ladder?',
         remind: 'About the lower levels.',
-        accepted: 'Take a lamp with a guard on it. And do not linger where it smells sweet.',
-        progress: "Go down the ladder to Number Nine's lower workings.",
+        accepted:
+          'A lamp with a guard on it. And if it starts to smell sweet, like apples, you come away, love. You do not finish what you are doing. You come away.',
+        progress:
+          'Down the ladder, to the lower workings of Number Nine. I keep smelling apples. It is only the crumble.',
         report:
-          'Scorched, then. So it was the air. And if the air is still there, so is what lives in it.',
+          "Scorched. Top to bottom. Then it did come up from there, and somebody's lamp was the least of it. It was not that boy's fault. They let his mother think that it was the boy's fault. And if the air went bad by itself, then it is still down there, being bad.",
       },
     },
     {
       key: 'fire_firedamp',
       row: 't2',
       giver: 'npc.nan',
-      title: 'Fire: the bad air',
-      ask: 'The men called it the Firedamp, as if it were a thing and not a smell. Maybe it is. It is still down there on the last level. Put it out for good, and Number Nine can rest.',
+      title: 'Number Nine: the bad air',
+      ask: 'We used to call it the Firedamp, as if it was a person, and we used to tell it good morning. You would, too. I think it liked that we were frightened. It is down on the last level now with all my friends. Put it out. Put it right out, love. I have waited until I was old so that I could ask somebody.',
       ways: [
         {
           id: 'fight',
@@ -298,9 +318,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the fire out?',
         remind: 'About the Firedamp.',
-        accepted: 'Go careful. It took better miners than either of us.',
-        progress: 'Bring down the Firedamp.',
-        report: 'Out, after all these years. I will tell the cairn. Here, this was put by for it.',
+        accepted:
+          'It is clever, and it is very patient, and it is only air. Remember that it is only air. Do not let it get you talking.',
+        progress:
+          'The Firedamp, on the last level of Number Nine. I have got the kettle on. I am going to keep it on.',
+        report:
+          'Out? Quite out? I am going to go and tell the cairn, and then I am going to knock on a door, and tell an old woman that it was not her boy. I should have liked to have done it sooner. We all had a bit put by for whoever did it. It has been in the flour tin. Here, love. Mind, it is floury.',
       },
     },
   ]),
@@ -310,7 +333,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.jory',
       title: 'Line: the old map',
-      ask: 'This map shows a line under the yards that runs off the edge of the paper. The old sleepers on it are rotten. Bring me two larch planks and I will cut new ones.',
+      ask: 'Look at this! No, look! That is the yard, and that is the gorge line, and what is THAT? It goes right off the edge of the paper! There is a whole line here that nobody has ever told me about, and I have asked everyone, every day, for eleven years! The sleepers will be rotten. Two larch planks, and I can cut new ones.',
       ways: [
         {
           id: 'planks',
@@ -324,9 +347,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What is that map?',
         remind: 'About the sleepers.',
-        accepted: 'Larch, mind. Anything softer splits under a loaded cart.',
-        progress: 'Two larch planks for Jory.',
-        report: 'Sleepers cut. Now the line is only as good as the yard it runs out of.',
+        accepted:
+          'Larch. Anything softer and she will sink in, and then you have not got a railway. You have got two long spoons.',
+        progress:
+          'Two larch planks. I have turned the map over to see if it carries on, on the back. It does not. I have checked several times.',
+        report:
+          'Lovely! Smell that! Sleepers, cut and tarred. Now all that there is between us and it is the Switchyard. And what is in the Switchyard.',
       },
     },
     {
@@ -334,7 +360,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.jory',
       title: 'Line: clear the yard',
-      ask: 'Something big runs the rails in the Switchyard and no cart gets past it. Stop it, with a blade or with the old brake line, and the way to the lost line is open.',
+      ask: 'There is something on the rails in the Switchyard, and it is big, and it does not stop for signals. I have tried to put it on the timetable. I could not make it work. Stop it with a blade, or there is the old brake line, if you would sooner be clever. And then the way through is open!',
       ways: [
         {
           id: 'stop',
@@ -347,9 +373,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Is the yard clear?',
         remind: 'About the Switchyard.',
-        accepted: 'Mind the rails when the bell rings. It means something is coming.',
-        progress: 'Stop Clatterjaw in the Switchyard.',
-        report: 'Quiet down there at last. The lost line is the one the map runs off. Ride it.',
+        accepted:
+          'Get off the rails when the bell rings. Everybody knows that, and everybody waits to see why.',
+        progress:
+          'Clatterjaw, stopped, in the Switchyard. Would you look at its couplings for me? Only if you have a moment. Nobody has ever seen its couplings.',
+        report:
+          'It has gone so quiet! I went down and stood in the middle of the yard, on the actual rails, and ate a sandwich. And there it is, right at the far side, going off into the dark. The line. It is the right gauge and everything. You ought to go first. I want to. You should.',
       },
     },
     {
@@ -357,7 +386,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't4',
       giver: 'npc.jory',
       title: 'Line: the end of it',
-      ask: 'Take a cart down the lost line and see where it stops. There was a platform at the end, the old men said, and a strongbox the company never came back for.',
+      ask: 'Take a cart down it! See where it goes! The old men used to say that there was a platform, and a strongbox that the company never came back for. I do not care about the strongbox. Well. A bit. What I want to know is whether there is a bench. You do not put in a bench unless you think that somebody is going to wait.',
       ways: [
         {
           id: 'ride',
@@ -370,9 +399,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Where does the line end?',
         remind: 'About the terminus.',
-        accepted: 'Set every switch right in one run, or the cart never finds the tunnel.',
-        progress: 'Ride to the terminus and open its strongbox.',
-        report: 'A whole line, and nobody knew. I will draw it on the board. This is yours.',
+        accepted:
+          'You have to set every switch right, in the one run, or the cart never finds the tunnel. If you end up at the quarry, wave, and go round again.',
+        progress:
+          'Ride to the terminus, and open the strongbox. And the bench. Do not forget to look for a bench!',
+        report:
+          'There was a platform! And a BOX! And was there. No, do not tell me. I am going to go and see for myself, on the ten past four. I have put it on the board, in chalk. One train a day, and it does not go anywhere that anybody needs to go. It is the best thing that I have ever done. This is yours!',
       },
     },
   ]),
@@ -382,7 +414,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.brannoc',
       title: 'Anvil: three ores',
-      ask: "My master swore his last piece would be made from all three of the valley's ores. Bring me six iron ore, four cobalt ore and three deepiron ore, and I will start where he left off.",
+      ask: "My master died in the middle of a job. He had told everybody that his last piece would have all three of the valley's ores in it, and he had told nobody what it was. I have got the drawing. It is only a handle. Six iron, four cobalt, and three deepiron, and I will start from where he put the hammer down.",
       ways: [
         {
           id: 'ore',
@@ -400,9 +432,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'What was his last piece?',
         remind: 'About the ore.',
-        accepted: 'Iron from the shallow shafts, cobalt and deepiron from the deep ones.',
-        progress: 'Six iron ore, four cobalt ore and three deepiron ore for Brannoc.',
-        report: 'Good ore, all of it. Now it wants a heat no forge in town can give.',
+        accepted:
+          'Iron from the shallow shafts. Cobalt and deepiron, from the deep ones. Bring them together if you can. He used to say that they ought to get to know each other.',
+        progress:
+          'Six iron ore, four cobalt ore, and three deepiron ore. I have not moved his hammer. I have been working round it for twenty years.',
+        report:
+          'There they are. I had forgotten how they sound in the one bucket. Now I want a fire that is hotter than anything on this street, and there is only one thing that burns like that.',
       },
     },
     {
@@ -410,7 +445,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.brannoc',
       title: 'Anvil: the heat',
-      ask: 'He fired his best work with ember coal from the vents at the bottom of the old mines, three levels down. Dig me four pieces of it and I will have the heat he had.',
+      ask: 'He never told me what he burned. I asked him every week. He said, warm stones. I thought that he was being funny. It was ember coal, from right down at the bottom of the old mines, where the ground has not finished cooling. Dig me four pieces.',
       ways: [
         {
           id: 'coal',
@@ -424,10 +459,11 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
         offer: 'Is the forge hot enough?',
         remind: 'About the ember coal.',
         accepted:
-          "The old works have them, and Copperbottom's second shaft, and the first mine head. Take a good pick. The vents do not give it up easily.",
-        progress: 'Dig four ember coal from the vents.',
+          'Three levels down. The old works have it, and so does the second shaft at Copperbottom, and the first mine head. Take a good pick. It does not want to come up. I would not, either.',
+        progress:
+          'Four ember coal, from the vents. He used to come home with his sleeves singed, and say that he had been for a walk.',
         report:
-          'Hot enough to finish it. But the piece was meant for his own anvil, and that is in the Forge of Ash.',
+          'Warm stones. He told me the truth, every week, for nine years. Right. That is hot enough to finish it. But it is not to be finished on my anvil. It was never meant for mine. His is still in the Forge of Ash.',
       },
     },
     {
@@ -435,7 +471,7 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       row: 't5',
       giver: 'npc.brannoc',
       title: 'Anvil: his own anvil',
-      ask: 'His anvil sits behind a door in the Forge of Ash that only opens for a Fine deepiron hammer. Get in, and open the box he kept beside it. Whatever he left in it, it is yours by right.',
+      ask: 'There is a door in the Forge of Ash that will not open to a key. It opens to a deepiron hammer, Fine work, and nothing else. He made it that way, so that whoever came through it would be somebody that he could talk to. I tried it with mine, when I was young. It was not Fine. I never told anyone. Go on in, and open the box beside the anvil.',
       ways: [
         {
           id: 'niche',
@@ -448,9 +484,12 @@ export const IV_THREAD_STAGES: readonly AuthoredRequest[] = [
       talk: {
         offer: 'Did you find his anvil?',
         remind: "About the master's anvil.",
-        accepted: 'A Fine hammer. Nothing less, or the door stays shut.',
-        progress: "Reach the master's anvil and open his box.",
-        report: 'So it is finished. He would have liked you. Take this, from both of us.',
+        accepted:
+          'Make the hammer first. Take as long as you want over it. He will wait. He is very good at it by now.',
+        progress:
+          "Through the master's door, and open his box. Whatever it is that is in there, it was never meant for me. I have had a long time to get used to that, and it turns out that I do not mind it.",
+        report:
+          'So that is what it was for. Of course it was. He would have liked you. He would not have said so. He would have given you something heavy to hold. Here. This is from both of us.',
       },
     },
   ]),

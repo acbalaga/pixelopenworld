@@ -180,7 +180,9 @@ function pathToOffer(
     (es ?? []).some((e) => 'offerTrial' in e || 'startRequest' in e);
   const seen = new Set<string>();
   type Path = { node: string; choice: number }[];
-  const go = (id: string | null | undefined, path: Path): Path | null => {
+  const go = (at: string | null | undefined, path: Path): Path | null => {
+    // What is said first, unasked, goes on to where a plain talk begins.
+    const id = at === '@start' ? startNode(s, me, npc, true) : at;
     if (!id || seen.has(id) || path.length > 16) return null;
     const node = d.nodes[id];
     if (!node) return null;

@@ -3,11 +3,13 @@ import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withSpoken } from '../../people/spoken';
 import { withRequests } from '../../requests/authored';
 import { IRONVALE_TRIALS } from '../../skills/ironvaleTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { CLAIMS, claimRegion } from '../../world/claims';
 import { FRIEND_LIST } from './people/friendship';
+import { SPOKEN } from './people/spoken';
 import { IV_EVERY } from './requests/authored';
 import { CANARY_FLAGS, COLD_FORGE_FLAGS } from '../../pois/ironvaleSingularSites';
 
@@ -360,9 +362,9 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
-  withRequests(base(), IV_EVERY),
-  FRIEND_LIST,
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withSpoken(
+  withFriendship(withRequests(base(), IV_EVERY), FRIEND_LIST),
+  SPOKEN,
 );
 
 /** The words of the first talks and the shop doors. */
