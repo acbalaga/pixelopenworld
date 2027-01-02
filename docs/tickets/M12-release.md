@@ -82,7 +82,7 @@ Acceptance: before and after sheets for every redrawn asset. Owner sign-off.
 
 ### POW-M12-07A Storybook shading pass
 
-Size: L Depends: M12-07 Status: DRAFT
+Size: L Depends: M12-07 Status: DONE
 Refs: tech/03-asset-pipeline (Storybook shading), MASTER_PLAN D38
 
 Goal: the finished art gets the storybook shading the owner chose (D38), with no sprite redrawn.
@@ -100,7 +100,7 @@ Acceptance: frame time on the lowest device class in the matrix stays inside bud
 
 ### POW-M12-07C Front end redesign: loading, character select, character setup
 
-Size: L Depends: M12-07A Status: DRAFT
+Size: L Depends: M12-07A Status: DONE
 Refs: design/09-ui-ux (Startup, Avatar setup), tech/03-asset-pipeline (Storybook shading), MASTER_PLAN D22, D34, D38
 
 Goal: the first three screens a player sees look as good as the world behind them, in the storybook style (owner request, 2026-12-22).
@@ -316,8 +316,10 @@ Refs: tech/01-architecture, tech/04-quality, ops/deploy.md
 Goal: owner, 2027-01-01: "Full public-ready audit, deslop, and update of the code, README.md". Somebody who finds the repository can tell what it is, where it stands and what it spoils, and the code they open holds nothing left over.
 Pages: README says what is in the game and where it stands today, warns about every place that spoils it, and credits the one thing in it that is not ours. The ticket table, the plan's index and the layout in tech/01 match what is there.
 Address: `docs/ops/deploy.md` says how the game moves to another address without leaving a save behind, and `wrangler.jsonc` says out loud that the old one stays on.
-Code: a test result that was committed by accident is gone.
-Unchanged: play, looks, prices and the save format.
+Pictures: the square, the woods and the night street in the README are drawn again with the new ground and sizes.
+Code: `startGame` was one function of some 4,000 lines. `src/game/world.ts` keeps the start and the loop, and each thing it used to do (drawing the ground, the people, the light, the controls, the notices, saving) has a file of its own beside it. Helpers that were written out in several places have one copy. Signals nothing listened to, types nothing used and a test result that was committed by accident are gone.
+Test: the night storm frame test sets its pace by a clear day on the same machine, so a slow machine no longer fails it and a slow storm still does.
+Unchanged: play, looks, prices and the save format. Checked by running the game from before and after through the same 23 scenes and comparing every drawing call, page and state.
 
 ### POW-M12-08 Device matrix QA
 

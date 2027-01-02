@@ -26,7 +26,8 @@ Cloudflare platform details change. Any ticket touching `wrangler` config, bindi
   src/
     main.ts                 the shell: splash, icon, then the game
     shell/                  the splash, painted before the game's code arrives
-    game/                   starts the game and runs its loop (`world.ts`)
+    game/                   starts the game and runs its loop (`world.ts`), with a file for each thing the
+                            loop does: draw* for the picture, controls, notices, sheets, saving
     sim/                    PURE. Deterministic game logic. No platform access.
       kernel/               entity store, scheduler, rng, fixed-point helpers, events
       systems/              movement, combat, skills, ai, crafting, economy, travelers, ...

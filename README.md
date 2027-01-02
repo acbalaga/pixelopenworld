@@ -24,10 +24,10 @@ Nobody hands you a class or a main quest. You can fight, or you can spend a mont
 
 <table>
   <tr>
-    <td align="center" width="25%"><img src="docs/readme/town.png" alt="Hearthford's square by day, with Travelers around the well and the market stalls"></td>
+    <td align="center" width="25%"><img src="docs/readme/town.png" alt="Hearthford's square by day, with Travelers around the fountain, the well and the bread stall"></td>
     <td align="center" width="25%"><img src="docs/readme/character.png" alt="Creating a character: a preview on top, hairstyles and hair colors as pictures below, and tabs for body, face, hair, clothes and origin"></td>
-    <td align="center" width="25%"><img src="docs/readme/woods.png" alt="A dirt path through Whisperwood, with a river above it"></td>
-    <td align="center" width="25%"><img src="docs/readme/night.png" alt="Hearthford at night, with Travelers standing in the light of the windows"></td>
+    <td align="center" width="25%"><img src="docs/readme/woods.png" alt="A clearing in Whisperwood, with a dirt road above it and a woodcutter's platform below"></td>
+    <td align="center" width="25%"><img src="docs/readme/night.png" alt="Hearthford at night, with Travelers out on a street lit by the windows"></td>
   </tr>
   <tr>
     <td align="center"><sub>Hearthford's square, any afternoon</sub></td>
@@ -48,9 +48,9 @@ Nobody hands you a class or a main quest. You can fight, or you can spend a mont
 - **More than one way past most gates.** If you can't beat what guards the door, there is often a cliff, a boat, a song or a conversation.
 - **Something under the surface.** The game never brings it up. You can finish a long, full game and not notice.
 
-A three minute session gets something done. Seeing everything takes around 180 hours by our own count.
+A three minute session gets something done. Seeing everything should take around 180 hours, by our own estimate.
 
-Every sprite, tile, tune and sound is generated from data in this repository. There are no asset packs, no game framework and no runtime dependencies. There are also no ads, purchases, accounts or analytics. Your save stays on your device, encrypted, and you can export it to a file.
+Every sprite, tile and sound is generated from data in this repository. There are no asset packs, no game framework and no runtime dependencies. There are also no ads, purchases, accounts or analytics. Your save stays on your device, encrypted, and you can export it to a file.
 
 > [!WARNING]
 > **This repository spoils the game.** It holds the whole design, the answer to its mystery included. `docs/design/08-lore-SPOILERS.md`, `docs/tickets/M10-hidden-layer.md` and `src/content/lore/` give it away outright. `docs/design/17-the-unwritten.md`, the region docs, the dialogue and the tests hint at it or spoil places worth finding. If you mean to play, play first.
