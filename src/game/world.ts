@@ -123,7 +123,6 @@ import { FISHING as FISH_BAL } from '../content/balance/fishing';
 import { FISH_STRINGS } from '../content/strings/fishing';
 import { FURNITURE_STRINGS } from '../content/strings/furniture';
 import { PIECE_BY_ID } from '../content/furniture/pieces';
-import { drawCraftStep, drawCraftWork } from '../render/craftStep';
 import {
   drawGatherMeter,
   drawSongMeter,
@@ -280,19 +279,7 @@ import { CrownView, falling } from '../render/crownView';
 import { DesertView, manyfoldOthers } from '../render/desertView';
 import { WeatherFx } from '../render/weatherFx';
 import { INDOOR_LIGHT, LIGHTS, type LightDef } from '../content/world/atmosphere';
-import {
-  drawBeams,
-  drawDarkness,
-  drawDungeonFloor,
-  drawDungeonMood,
-  drawExit,
-  drawSpark,
-  drawWind,
-  fxRoom,
-  knowsExits,
-  type FxFixture,
-  type FxPen,
-} from '../render/dungeonFx';
+import type { FxFixture, FxPen } from '../render/dungeonFx';
 import { traceBeams } from '../sim/systems/beams';
 import { BEACON_LIT_FLAG, LANDMARK_BALANCE } from '../content/balance/landmarks';
 import { TIME, type Weather, WEATHER } from '../content/balance/time';
@@ -1947,6 +1934,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(atlas.image(h), atlas.srcX(h) + 4, atlas.srcY(h) + 3, 16, 16, 0, 0, 16, 16);
   };
+  // Drawings that wait for the sheets' code: a craft's steps, and what moves in a dungeon's rooms.
+  const drawn = sheets.make((m) => m.lateDraw);
   const menu = sheets.make(
     (l) =>
       new l.MenuSheet(root, {
@@ -4070,7 +4059,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           ? undefined
           : state.region === UNWRITTEN
             ? farView()?.room(feetTile(apos).x, feetTile(apos).y)
-            : fxRoom(room.id);
+            : drawn.now?.fxRoom(room.id);
         const view = { x: camera.x, y: camera.y, w: renderer.width, h: renderer.height };
         if (tunnel) {
           renderer.drawRect(
@@ -4093,17 +4082,18 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             dt,
           );
           const working = drawnRoom ? fixturesIn(room) : [];
-          if (drawnRoom) drawDungeonFloor(fxPen, drawnRoom, working, now);
+          if (drawnRoom) drawn.now?.drawDungeonFloor(fxPen, drawnRoom, working, now);
           crownView.drawDrift(fxPen, view, now, settings.get().reducedMotion);
           desertView.drawShade(fxPen, view);
           if (state.region === UNWRITTEN) farView()?.ground(renderer, state, now);
           drawFixtures(now);
           desertView.drawMirages(fxPen, who, now, settings.get().reducedMotion);
           crownView.drawWarning(fxPen);
-          if (drawnRoom && !dark) drawWind(fxPen, working, now);
-          else if (farLandNow(state) === 'white_fells') drawWind(fxPen, fixturesIn(room), now);
+          if (drawnRoom && !dark) drawn.now?.drawWind(fxPen, working, now);
+          else if (farLandNow(state) === 'white_fells')
+            drawn.now?.drawWind(fxPen, fixturesIn(room), now);
           if (drawnRoom && !dark && working.some((f) => FIXTURES[f.kind]?.type === 'beam'))
-            drawBeams(fxPen, traceBeams(state).runs, now);
+            drawn.now?.drawBeams(fxPen, traceBeams(state).runs, now);
           drawFairDressing();
           drawSummerDressing();
           drawWinterDressing();
@@ -4442,7 +4432,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         }
         // A dungeon's own air, and the lamps, fires and glowing things that push it back (POW-M8-12).
         if (drawnRoom && !outdoors && !dark) {
-          drawDungeonMood(fxPen, drawnRoom, view);
+          drawn.now?.drawDungeonMood(fxPen, drawnRoom, view);
           const glow = (x: number, y: number, def: LightDef): void =>
             renderer.drawLight(
               Layer.Grade,
@@ -4489,11 +4479,12 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         if (dark && !tunnel) {
           const here = { x: pxX, y: pxY - 10 };
           const deaf = underView()?.dark(fxPen, state, view, here, settings.get().longSounds);
-          if (!deaf) drawDarkness(fxPen, view, here, DARK);
-          const exits = knowsExits(pathMods(state, who));
+          if (!deaf) drawn.now?.drawDarkness(fxPen, view, here, DARK);
+          const exits = drawn.now?.knowsExits(pathMods(state, who));
           for (const f of drawnRoom ? fixturesIn(room) : [])
-            if (FIXTURES[f.kind]?.glows) drawSpark(fxPen, f, now);
-            else if (exits && FIXTURES[f.kind]?.type === 'portal') drawExit(fxPen, f, now);
+            if (FIXTURES[f.kind]?.glows) drawn.now?.drawSpark(fxPen, f, now);
+            else if (exits && FIXTURES[f.kind]?.type === 'portal')
+              drawn.now?.drawExit(fxPen, f, now);
         }
         underView()?.over(fxPen, state, now, settings.get().oddHint);
         drawHeed(fxPen, state, { x: pxX, y: pxY - 10 }, now);
@@ -4875,7 +4866,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
             stepGeom = { ...r, k: v.dpr / v.scale };
             const t = state.tick - cs.start;
             const still = settings.get().reducedMotion;
-            draw = (rr) => drawCraftStep(rr, r, view, t, still, waits);
+            draw = (rr) => drawn.now?.drawCraftStep(rr, r, view, t, still, waits);
             // One short line in the strip under it: how it is played, then how each stroke went.
             const waits = stepWaits(cs);
             // How it is played, from the press that starts it until the first stroke is judged.
@@ -4905,7 +4896,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           } else if (meterNow && 'work' in meterNow) {
             const r = meterRect(anchor, mvp, 'track');
             const { done, n, of } = meterNow.work;
-            draw = (rr) => drawCraftWork(rr, r, done);
+            draw = (rr) => drawn.now?.drawCraftWork(rr, r, done);
             if (of > 1)
               craftText = () =>
                 fonts.small.draw(
