@@ -106,5 +106,39 @@ const CORE: readonly Rumor[] = [
   },
 ];
 
+/** How people live here, jobs or no jobs (POW-M12-25). */
+const LIVING_RUMORS: readonly Rumor[] = [
+  {
+    id: 'rumor.no_hurry',
+    about: 'tip',
+    text: 'if you take a job and leave it, it waits. nobody comes looking for you',
+    true: true,
+  },
+  {
+    id: 'rumor.sales_renown',
+    about: 'tip',
+    text: 'sell enough in a land and people there start to know you. no errands needed',
+    true: true,
+  },
+  {
+    id: 'rumor.edda_field',
+    about: 'tip',
+    text: 'Edda rents out a field. i know someone who does nothing else, and they are very happy',
+    true: true,
+  },
+  {
+    id: 'rumor.pot_guess',
+    about: 'recipe',
+    text: 'nobody taught me half of what i cook. put things in the pot and see what it says',
+    true: true,
+  },
+  {
+    id: 'rumor.job_fine',
+    about: 'tip',
+    text: 'they fine you if you leave a job too long, so only take one at a time',
+    true: false,
+  },
+];
+
 /** The core rumors and the full set (POW-M5-15). */
-export const RUMORS: readonly Rumor[] = [...CORE, ...MORE_RUMORS, ...PIT_RUMORS];
+export const RUMORS: readonly Rumor[] = [...CORE, ...MORE_RUMORS, ...LIVING_RUMORS, ...PIT_RUMORS];

@@ -25,9 +25,11 @@ function reachable(state: SimState, who: EntityId, npc: string): { effects: Effe
   const first = startNode(state, who, npc);
   if (!d || first === null) return { effects: out };
   const seen = new Set<string>();
-  const visit = (at: string | null | undefined, depth: number): void => {
-    // `@start` goes on to the node a plain talk begins at (POW-M6-09).
+  const visit = (at: string | null | undefined, from: number): void => {
+    // `@start` goes on to the node a plain talk begins at (POW-M6-09), and the walk counts from there:
+    // what a person says first, unasked, must not hide the job behind it.
     const id = at === '@start' ? startNode(state, who, npc, true) : at;
+    const depth = at === '@start' ? 0 : from;
     if (!id || depth > RB.giverMarkDepth || seen.has(id)) return;
     const node: DialogueNode | undefined = d.nodes[id];
     if (!node) return;

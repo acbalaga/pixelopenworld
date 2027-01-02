@@ -39,14 +39,14 @@ export const FRIENDS_A: readonly FriendDef[] = [
     events: {
       2: [
         'You know, I keep the ledger in my head and the coin in a box. Today the box is lighter than the ledger.',
-        'My father started this counter. He said a shop is a promise that the door will be open.',
+        'My father started this counter. He said anybody can sell a thing. The trick is to be open.',
         'So I open it. Every morning, early, before the baker next door has his bread out.',
         'Come by before the bell some day. I will show you how the shelves are set. There is more to it than it looks.',
       ],
       4: [
         'I will tell you what I tell nobody. I am a poor haggler.',
         'I price things fair, and people take advantage, and I let them. It keeps the street friendly.',
-        'You are the first customer in years who argues with me the way I wish I could argue with them.',
+        'So now and then I put a price too high on purpose, to see if anybody will argue. Nobody does. They go home and feel bad.',
         'Sit a minute. The kettle is on, and the counter can wait.',
         'Whatever you build out there, you will always have a price from me that I am not ashamed of.',
       ],
@@ -87,14 +87,14 @@ export const FRIENDS_A: readonly FriendDef[] = [
       2: [
         'People think the loud part is the work. The loud part is the easy part.',
         'The quiet part is the second before the strike, when you decide where the metal wants to go.',
-        'I tell you this because you stood and watched without asking me to hurry. Few do.',
+        'Most people come in for the loud part. You are still standing here, so I am telling you about the other one.',
         'Come back when the forge is hot. I will let you hold the tongs.',
       ],
       4: [
         'There is a blade on that wall I never finished. Eleven years it has hung there.',
         'It is not a bad blade. It is a blade I could not decide about.',
         'I have started to think some things are meant to stay unfinished, so that you know what finishing feels like.',
-        'You get that, I think. You do not rush the metal.',
+        'Or else I am a coward about one sword. It could be that.',
         'If you ever want something made, say so. I will put the unfinished one aside and start fresh.',
       ],
     },
@@ -134,7 +134,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
       2: [
         'Everyone comes in for the cloth. Hardly anyone asks about the thread.',
         'Thread is what holds it. The cloth gets the praise, and the thread holds the cloth.',
-        'I like a person who asks the thread question. You asked, last week, so I thought you should know that I noticed.',
+        'Go on, ask me about it. Nobody ever has. I have had the answer ready for six years.',
         'Come closer. Let me fit that sleeve. It has been bothering me since you walked in.',
       ],
       4: [
@@ -180,7 +180,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     events: {
       2: [
         'Keep your fingers off the nightshade, and out of your mouth afterwards.',
-        'I say that to everyone, and half of them roll their eyes. You wrote it down. I saw you.',
+        'I say that to everyone, and half of them roll their eyes. The other half I see again within the week.',
         'People think herbs are gentle. A herb is only as gentle as its dose.',
         'Stay a moment. I will show you which of the dried leaves are worth the trouble.',
       ],
@@ -225,14 +225,14 @@ export const FRIENDS_A: readonly FriendDef[] = [
       2: [
         "There is a stool by the fire that nobody sits on. It was my mother's.",
         'I let travelers take it when the inn is full, but I watch who sits. It tells me something.',
-        'You sat there last night without asking. I was about to say something. Then I did not.',
-        'It suits you. Tell me what you want for supper. I will see what the pot can do.',
+        'You could have it, if you wanted. I was about to say not to. Then I heard myself not say it.',
+        'Nobody has to be anybody, on that stool. Tell me what you want for supper, and I will see what the pot can do.',
       ],
       4: [
         'I have cooked for a thousand strangers and remembered maybe twenty faces.',
         "It is not that I forget. It is that a cook's memory lives in the taste, not the face.",
-        'I remember what you like. A little salt, never too sweet. You eat slowly, as if listening.',
-        'That is the highest thing a cook can know about a person.',
+        'I can tell you who wanted more salt, in the year of the bad frost, and not what any of them were called.',
+        'So if I forget your name one day, do not take it hard. I will know you by the soup.',
         'Sit. I will not ask what you want. I know.',
       ],
     },
@@ -326,7 +326,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     events: {
       2: [
         'I measure the ink in a day by the page. Most days it is two pages and a smudge.',
-        'You asked me what I was writing, and I said it was nothing. That was not true.',
+        'People ask me what I am writing, and I say that it is nothing. It is not true.',
         'It is a list of the questions I do not yet know how to ask.',
         'The list is long. It is also the best thing I own. Come and read it some evening.',
       ],
@@ -377,7 +377,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     events: {
       2: [
         'I walk in the mornings because the road is wide then, and no one asks where I am going.',
-        'You asked, and I answered. I think that is the first time I have answered it plainly.',
+        'If anyone did, I would have to answer. I have been practicing. Ask me now.',
         'I am going toward the next hill. Past that, I will see.',
         'Walk with me a stretch if you like. I do not mind company.',
       ],

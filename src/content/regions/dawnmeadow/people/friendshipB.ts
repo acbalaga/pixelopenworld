@@ -45,7 +45,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
       ],
       4: [
         'I built the bell tower stairs when I was young. I cannot climb them anymore without thinking about each step.',
-        'Every step is a promise someone will not fall. I made forty-four of them.',
+        'Forty-four of them. I put my whole weight on each one before I made the next.',
         'It is odd, to be proud of something people only notice when it fails.',
         'I would like to build something that people notice because it is a pleasure. A house, a bench by the river.',
         'You have a good eye for it. If you ever want a plan drawn, come to me first.',
@@ -117,8 +117,8 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'Come in the evening. The lantern makes the brass look like fire.',
       ],
       4: [
-        'I took apart my first clock when I was six, and could not put it back.',
-        'My father said, do not be sorry. Be curious. The clock is only sorry if you stop.',
+        'I took the lock off our front door when I was six, and could not put it back. It was the middle of winter.',
+        'My father put a chair against the door and said, well, now we both want to know how it works.',
         'I never stopped. Every broken thing is a question someone left me.',
         'You bring me the questions. That is why I like you around.',
         'Whatever you break, bring it here. We will see what it wants to become.',
@@ -188,7 +188,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
       4: [
         'I have ground grain for forty harvests. I remember them by the smell, not the year.',
         'This one smells of rain and warm straw. It is a good one.',
-        'You have helped it along. The sluice, the gears, the sails. I do not say it much.',
+        'My knees say that I have perhaps ten more in me. My knees said that ten years ago.',
         'A miller depends on others. On the farmer, the stream, the wind.',
         'I am glad you are one of them.',
       ],
@@ -226,7 +226,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
       2: [
         'Dad says I should be in by supper. The barley says I should be out until dusk.',
         'I am never sure who to listen to. They are both a little right.',
-        'You listen to both. I noticed. You told Dad about the fence and me about the field.',
+        'So I eat my supper on the fence, looking at the barley. Nobody is happy, but everybody is fed.',
         'Come out at sunrise some morning. The whole farm is gold for an hour.',
       ],
       4: [
@@ -324,7 +324,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     events: {
       2: [
         'Stand back from the lip. Every day I say it, and every day someone does not listen.',
-        'You listen. I have watched you keep your feet clear all week.',
+        'You have still got all your toes, so you must listen. Or you are lucky. Listen anyway.',
         'It is a small thing. In a quarry, small things are the whole job.',
         'Come by at the shift change. I will show you how we read the face.',
       ],
@@ -424,13 +424,13 @@ export const FRIENDS_B: readonly FriendDef[] = [
         'The town brings me its troubles in a line. Today the line was long.',
         'Most are small. A fence, a cart, a quarrel over a gate latch.',
         'But a reeve who does not listen to the small ones will not hear the large ones when they come.',
-        'You listen well, too. Come up to the tower on a quiet day. I will show you the town from above.',
+        'Come up to the tower on a quiet day. I will show you the town from above.',
       ],
       4: [
         'There is a bench at the top of the bell tower, where nobody comes.',
         'I sit there when the day is heavy. From up there, the whole town looks like a thing someone made with care.',
         'I forget, in the ledger, that it is made of people.',
-        'You remind me. You stand in the square and greet people as if each one mattered.',
+        'Then somebody waves from the square, and I have to wave back, and it is people again.',
         'Come up sometime. Bring bread. I will bring the view.',
       ],
     },

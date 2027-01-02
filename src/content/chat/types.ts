@@ -70,13 +70,25 @@ export const TRIGGERS = [
   /** The Crown (POW-M9-08): the same. */
   'state.crown',
   'state.answer',
-  /** A generic nod to a public deed of the player. */
-  'playerDeed',
   /** The player's public deeds that exist today (M5-15): a boss resolved, a Trial passed, a rank, a Singular. */
   'deed.boss',
   'deed.trial',
   'deed.rank',
   'deed.singular',
+  /**
+   * What the player does with a day that nobody asked for (POW-M12-25): a Path earned, a creature
+   * tamed, a fish longer than their last, a giant crop, a song played well, a home, a boat, a night
+   * under the sky, a Masterwork.
+   */
+  'deed.path',
+  'deed.tamed',
+  'deed.catch',
+  'deed.harvest',
+  'deed.song',
+  'deed.home',
+  'deed.boat',
+  'deed.night',
+  'deed.made',
   /** The player passed a Traveler on a board. Emitted by the rankings ticket (M5-09). */
   'deed.passed',
   /** A Traveler bought from the player's stall or counter (M6-11, `shopSold`). */
@@ -107,6 +119,8 @@ export const SLOT_NAMES = [
   'dungeon',
   'weather',
   'time',
+  /** The title of a Path the player earned (POW-M12-25). */
+  'path',
   /** A line from the rumor table, for answers only. */
   'rumor',
 ] as const;

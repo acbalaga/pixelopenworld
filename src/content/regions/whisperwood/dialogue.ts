@@ -2,10 +2,12 @@ import { testsDoor } from '../../requests/work';
 import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withSpoken } from '../../people/spoken';
 import { withRequests } from '../../requests/authored';
 import { WW_EVERY } from './requests/authored';
 import { WHISPERWOOD_TRIALS, rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { FRIEND_LIST } from './people/friendship';
+import { SPOKEN } from './people/spoken';
 
 /**
  * Whisperwood's people as NPCs (POW-M8-03C, regions/02-whisperwood section 9): how each looks, what
@@ -208,9 +210,9 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
-  withRequests(base(), WW_EVERY),
-  FRIEND_LIST,
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withSpoken(
+  withFriendship(withRequests(base(), WW_EVERY), FRIEND_LIST),
+  SPOKEN,
 );
 
 /** The words of the first talks and the shop doors. */
@@ -233,7 +235,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.ondine.greet':
     'Runes are patient. They wait in the stone until someone reads them right. Sit, if you like.',
   'dlg.liss.greet':
-    'Cut, sting or fever? Tell me which and I will tell you what to drink, and what not to.',
+    'Show me where it hurts. If it does not hurt, show me what you ate. Most of this forest is one or the other.',
   'dlg.kestrel.greet':
     'The wind comes over the pine first. I hear it before Mossgate does. Today it is mild.',
   'dlg.kestrel.c_tell': 'What can you see from the pine?',
@@ -249,7 +251,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'dlg.wynn.greet': 'Careful of the loom, it bites. Silk is slow work, and I like it slow.',
   'dlg.fidget.greet':
     'Hold this. No, the other end. Thank you. Lanterns, latches, little engines: ask.',
-  'dlg.hale.greet': 'Quiet on the boards. The fish hear you long before you see them.',
+  'dlg.hale.greet': 'Mind the third board, it talks. Now sit. The carp are thinking about it.',
   'dlg.agaric.greet':
     'Shoes off the moss, dear. It was here first. Sit on the stump. No, the other stump.',
 };

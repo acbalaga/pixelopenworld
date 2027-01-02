@@ -4,6 +4,7 @@ import { DEEDS } from './deeds';
 import { INDIVIDUALS } from './individuals';
 import { EXCHANGES as BASE_EXCHANGES, KNOWLEDGE } from './knowledge';
 import { PAIR_EXCHANGES } from './exchanges';
+import { LIVING } from './living';
 import { LFG } from './lfg';
 import { QA } from './qa';
 import { TALK } from './talk';
@@ -36,6 +37,7 @@ export const TEMPLATES: readonly ChatTemplate[] = [
   ...MEAL,
   ...TALK,
   ...DEEDS,
+  ...LIVING,
   ...INDIVIDUALS,
   ...CAMP,
   ...EVENTS,

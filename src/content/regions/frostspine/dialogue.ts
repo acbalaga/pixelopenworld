@@ -3,12 +3,14 @@ import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withSpoken } from '../../people/spoken';
 import { withRequests } from '../../requests/authored';
 import { FROSTSPINE_TRIALS } from '../../skills/frostspineTrials';
 import { NIGHT_SONG } from '../../world/dungeons/pilgrimsWay';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
+import { SPOKEN } from './people/spoken';
 import { FS_EVERY } from './requests/authored';
 
 /**
@@ -221,9 +223,9 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
-  withRequests(base(), FS_EVERY),
-  FRIEND_LIST,
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withSpoken(
+  withFriendship(withRequests(base(), FS_EVERY), FRIEND_LIST),
+  SPOKEN,
 );
 
 /** The words of the first talks and the shop doors. */

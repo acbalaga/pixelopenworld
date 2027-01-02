@@ -1,6 +1,8 @@
 import { LANTERN_BALANCE as L } from '../../balance/lanterns';
 import type { BossDef } from '../../creatures/bosses/types';
 import { friendStrings } from '../../people/friendship';
+import { spokenStrings } from '../../people/spoken';
+import { SPOKEN } from './people/spoken';
 import { byId, emptyPack, type RegionPack } from '../../registry';
 import {
   WHISPERWOOD_BOSS_CREATURES,
@@ -85,6 +87,6 @@ export const PACK: RegionPack = {
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
   strings: {
     requests: wwRequestStrings(),
-    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST) },
+    dialogue: { ...STRINGS, ...friendStrings(FRIEND_LIST), ...spokenStrings(SPOKEN) },
   },
 };

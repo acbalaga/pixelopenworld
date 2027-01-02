@@ -3,12 +3,14 @@ import type { DollSpec } from '../../dolls/parts';
 import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
 import { seedStock } from '../../farming/seedStock';
 import { withFriendship } from '../../people/friendshipDialogue';
+import { withSpoken } from '../../people/spoken';
 import { SM_HIDDEN_FLAGS } from '../../pois/sunkenMireSingularSites';
 import { withRequests } from '../../requests/authored';
 import { SUNKEN_MIRE_TRIALS } from '../../skills/sunkenMireTrials';
 import { rankTrialButton, rankTrialId } from '../../skills/whisperwoodTrials';
 import { lastOffers } from '../../skills/lastOffers';
 import { FRIEND_LIST } from './people/friendship';
+import { SPOKEN } from './people/spoken';
 import { SM_EVERY } from './requests/authored';
 
 /**
@@ -224,9 +226,9 @@ function base(): Record<string, Dialogue> {
   return out;
 }
 
-export const DIALOGUES: Readonly<Record<string, Dialogue>> = withFriendship(
-  withRequests(base(), SM_EVERY),
-  FRIEND_LIST,
+export const DIALOGUES: Readonly<Record<string, Dialogue>> = withSpoken(
+  withFriendship(withRequests(base(), SM_EVERY), FRIEND_LIST),
+  SPOKEN,
 );
 
 /** The words of the first talks and the shop doors. */

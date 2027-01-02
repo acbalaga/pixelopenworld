@@ -31,6 +31,14 @@ export function requestState(j: Journal, id: string): 'none' | 'active' | 'ready
   return j.requests[id]?.state ?? 'none';
 }
 
+/**
+ * Jobs finished: each of the people's own, and every one from a board. The ledger counts those, since
+ * the oldest leave the journal.
+ */
+export const jobsDone = (state: SimState, j: Journal): number =>
+  Object.values(j.requests).filter((r) => r.state === 'done' && !r.gen).length +
+  (state.ledger.requestRewards.n ?? 0);
+
 /** True if every condition holds for `who`. */
 export function holds(state: SimState, who: EntityId, conds: readonly Cond[] | undefined): boolean {
   if (!conds) return true;
@@ -72,6 +80,12 @@ export function holds(state: SimState, who: EntityId, conds: readonly Cond[] | u
       return (c.partner === '*' ? p !== null : p === c.partner) !== (c.not === true);
     }
     if ('house' in c) return state.home.house > 0 === c.house;
+    if ('jobs' in c) {
+      const n = jobsDone(state, j);
+      if (n < (c.jobs.atLeast ?? 0) || n >= (c.jobs.below ?? Infinity)) return false;
+      const inHand = Object.values(j.requests).some((q) => q.state !== 'done');
+      return !(c.jobs.idle && inHand);
+    }
     if ('phase' in c) return c.phase.includes(dayPhase(state.worldTick));
     if ('season' in c) return c.season.includes(seasonOf(state.worldTick));
     if ('weather' in c) return c.weather.includes(currentWeather(state));

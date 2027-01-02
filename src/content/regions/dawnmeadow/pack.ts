@@ -1,5 +1,7 @@
 import type { BossDef } from '../../creatures/bosses/types';
 import { friendStrings } from '../../people/friendship';
+import { spokenStrings } from '../../people/spoken';
+import { SPOKEN } from './people/spoken';
 import { byId, type RegionPack } from '../../registry';
 import { RUMORS as CHAT_RUMORS } from './chat/rumors';
 import { OLD_BRAMBLEHIDE_BOSS } from './creatures/bosses/rootway';
@@ -66,5 +68,8 @@ export const PACK: RegionPack = {
   pois: { defs: byId(DAWNMEADOW_POIS), secrets: REGION_SECRETS },
   dialogue: { npcs: NPCS, shops: SHOPS, dialogues: DIALOGUES },
   chat: { rumors: CHAT_RUMORS, mapRumors: MAP_RUMORS },
-  strings: { requests: authoredStrings(), dialogue: friendStrings(FRIEND_LIST) },
+  strings: {
+    requests: authoredStrings(),
+    dialogue: { ...friendStrings(FRIEND_LIST), ...spokenStrings(SPOKEN) },
+  },
 };

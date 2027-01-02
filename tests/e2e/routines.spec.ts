@@ -52,6 +52,9 @@ async function buyClaim(page: Page): Promise<void> {
   await page.keyboard.press('KeyE');
   const talk = page.locator('.pow-talk');
   await expect(talk).toBeVisible();
+  // Well known here and never a job taken: Edda remarks on that first, in one line (POW-M12-25).
+  await expect(talk).toContainText('your name on that board');
+  await talk.getByRole('button', { name: 'Continue' }).click();
   await talk.getByRole('button', { name: 'Is there anything else?' }).click();
   await talk.getByRole('button', { name: 'I want a place to work, a claim.' }).click();
   await shot(page, 'm7-20-claim-offer');

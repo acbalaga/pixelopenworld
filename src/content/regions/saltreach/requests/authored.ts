@@ -26,7 +26,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r1',
     giver: 'npc.gannet',
     title: 'Fresh for the Market',
-    ask: 'The dawn market opens at first light and the stalls are short. Land six fish before the sun is up and I will see they go to the front of the table.',
+    ask: 'The dawn market opens whether there is fish in it or not, and lately it has been mostly tables. Six fish, landed before the sun is properly up. They can be small. They can be ugly. I have sold uglier, and people thanked me.',
     ways: [
       {
         id: 'dawn',
@@ -39,9 +39,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Are the stalls full?',
       remind: 'About the dawn catch.',
-      accepted: 'Any fish will do. Sea, pier or flats. The light is the hard part.',
-      progress: 'Six fish, landed at dawn.',
-      report: 'Still cold. That is how the market likes them. Here.',
+      accepted:
+        'Sea, pier or flats, it is all one to the market. Get there while it is still dark and do nothing for a while. Doing nothing is when it happens.',
+      progress:
+        'Six fish, at first light. The gulls will be up before you. Do not race them. It only encourages them.',
+      report:
+        'Still cold, and that one is looking at me. They will go at the front of the table. And I saw you sit through the whole second hour. Not many do.',
     },
   },
   {
@@ -49,7 +52,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r2',
     giver: 'npc.orrin',
     title: 'Rats in the Ice House',
-    ask: 'Wreck rats have the Harbor Cellar, and the ice house is under it. Go down and clear the rooms, or leave three snares with me and I will set them myself.',
+    ask: 'There are wreck rats in the Harbor Cellar, and the ice house is under the Harbor Cellar. I have been asked to post a notice about it. The notice is not the problem. Go down and clear the way through, or bring me three snares, and I will deal with it personally, and we will not discuss how it went.',
     ways: [
       {
         id: 'clear',
@@ -68,9 +71,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is something in the stores?',
       remind: 'About the rats.',
-      accepted: 'The cellar hatch is by the quay. Mind the ice, it does not stay put.',
-      progress: 'The cellar cleared, or three snares.',
-      report: 'Quiet below at last. Take this.',
+      accepted:
+        'The cellar hatch is by the quay. Mind the ice. It is stacked by somebody who has since left.',
+      progress:
+        'The way through the cellar, or three snares. I have put up the notice. They have eaten it.',
+      report:
+        'Nothing down there but ice, as advertised. I have taken down what was left of the notice. Your fee, and a receipt. Everybody gets a receipt.',
     },
   },
   {
@@ -78,7 +84,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r3',
     giver: 'npc.quill',
     title: 'A Chowder Worth the Name',
-    ask: 'The harbor feast needs a chowder that will not shame the port. Spiced chowder, Fine or better. I will pay for the pot and not ask what is in it.',
+    ask: 'The harbor feast needs a chowder, and last year we served one that is still spoken of. I do not want it spoken of again. A spiced chowder, Fine or better, and I shall pay for the pot and stand beside it looking proud.',
     ways: [
       {
         id: 'chowder',
@@ -92,9 +98,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the feast planned?',
       remind: 'About the chowder.',
-      accepted: 'Dagny at the Salted Anchor knows the pot. Ask her about the spice.',
-      progress: 'A spiced chowder, Fine or better.',
-      report: 'That will do the port proud. Thank you.',
+      accepted:
+        'Dagny at the Salted Anchor knows the spice. Do not tell her that the feast asked you first. I shall tell her. From some distance.',
+      progress:
+        'A spiced chowder, Fine or better. I have chosen my hat. That is the easy part done.',
+      report:
+        'Good heavens. Who taught you to do that to a fish? I am going to have a second bowl, for the record, and then I am going to write down that there was a second bowl.',
     },
   },
   {
@@ -102,7 +111,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r4',
     giver: 'npc.dunstan',
     title: 'Canvas for the Merrow',
-    ask: 'I am refitting a hull for the yard and it wants sail. Two lengths of sail canvas, Fine work or better, and I will not need to send to the loft twice.',
+    ask: 'I have a hull on the slip that is ready to go everywhere, and nothing to go there with. Two lengths of sail canvas, Fine work or better. If I send to the loft again, Perrin will want to talk about seams, and I will lose the whole morning. Gladly. But I will lose it.',
     ways: [
       {
         id: 'canvas',
@@ -114,11 +123,14 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     estMinutes: 12,
     requires: [{ awake: 'skill.tailoring' }],
     talk: {
-      offer: 'Is the yard short of anything?',
+      offer: 'Is the yard short of canvas?',
       remind: 'About the canvas.',
-      accepted: 'Perrin cuts it on Ropewalk Street, if you do not sew it yourself.',
-      progress: 'Two lengths of Fine sail canvas.',
-      report: 'Tight weave. She will take wind. Here.',
+      accepted:
+        'If you do not sew your own, Perrin cuts it, on Ropewalk Street. Take a hat. There is a lot to hear.',
+      progress:
+        'Two lengths of Fine sail canvas. She keeps creaking at me. She knows what day it is.',
+      report:
+        'Hold that up to the light. Not a pinhole. She is going to lean on that and it is going to lean straight back. Here, and mind the pitch on the coin.',
     },
   },
   {
@@ -126,7 +138,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r5',
     giver: 'npc.dunstan',
     title: 'A Hull Patch',
-    ask: 'A coaster came in holed and the patch wants tarred planks. Six of them, and straight, or the seams will weep.',
+    ask: 'A coaster limped in yesterday with a hole you could pass a cat through. Somebody did. Six tarred planks, and straight, because water is very good at finding the one that is not.',
     ways: [
       {
         id: 'planks',
@@ -140,9 +152,11 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is that hull still dry?',
       remind: 'About the planks.',
-      accepted: 'Ash and pitch, and patience while it cures.',
-      progress: 'Six tarred planks.',
-      report: 'That will hold the sea out. Take this.',
+      accepted:
+        'Ash, and pitch, and then leave them be while they cure. That last part is a real step. People skip it. Then they swim.',
+      progress: 'Six tarred planks. We got the cat back. It wants to stay.',
+      report:
+        'Straight, the lot of them. That will hold out the sea and keep in the cat. This is yours.',
     },
   },
   {
@@ -150,7 +164,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r6',
     giver: 'npc.dunstan',
     title: 'Pitch for the Yard',
-    ask: 'The pitch pot is dry and every seam in the yard wants it. Four lumps of pitch, boiled and set, and I will not have to stop work.',
+    ask: 'The pitch pot is scraped clean and there are four hulls in the yard looking at me. Four lumps of pitch, boiled and set, and we can all stop listening to them drip.',
     ways: [
       {
         id: 'pitch',
@@ -161,11 +175,14 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     reward: { coin: 65, renown: 1 },
     estMinutes: 8,
     talk: {
-      offer: 'Is the yard short of anything?',
+      offer: 'Is the yard short of pitch?',
       remind: 'About the pitch.',
-      accepted: 'Boil it low. It burns if you look away.',
-      progress: 'Four lumps of pitch.',
-      report: 'Black and sticky, as it should be. Here.',
+      accepted:
+        'Boil it low. It will sit there for an hour doing nothing, and the second that you look out of the window it goes up. I have been looking out of windows for a long time. I know.',
+      progress:
+        'Four lumps of pitch. I have got a bucket under each of them. I am starting to hear a tune.',
+      report:
+        'Black as a hat, and it sticks to everything. That is right, that is how you know. It will be on your hands until about Thursday.',
     },
   },
   {
@@ -173,7 +190,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r7',
     giver: 'npc.quill',
     title: 'The Gull Thief',
-    ask: 'A gull took the harbor seal off my desk, ring and all, and nested with it on the ledges. Climb up to where they roost and bring it home. Do not make a fuss about the gulls.',
+    ask: 'A gull has taken the harbor seal off my desk. The stamp. It is brass, it is two hundred years old, and she has nested on it. I cannot sign a ship in without it, and I am told that there are eggs. Climb up to the top ledge and see if it is all right. Only look. I would not ask a mother to get up.',
     ways: [
       {
         id: 'ledges',
@@ -188,9 +205,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is anything missing from your desk?',
       remind: 'About the seal.',
-      accepted: 'The cliff ledges west of Gullrock. Climbing hands, and a steady stomach.',
-      progress: 'The top ledge of the gull roost.',
-      report: 'Not a scratch. I should have kept it in the drawer. Take this.',
+      accepted:
+        'The cliff ledges, west of Gullrock. You want climbing hands and a steady stomach. If she looks at you, look at something else.',
+      progress:
+        'The top ledge of the gull roost. I have been signing ships in with a potato. It is going very well.',
+      report:
+        'And it is under her, and it is warm, and there are three? Three! Then she may have the loan of it until they fly. I have written it in the book. Seal: on leave. This is for the climb.',
     },
   },
   {
@@ -198,7 +218,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r8',
     giver: 'npc.ruth',
     title: 'Jackals at the Pens',
-    ask: 'A pack of dune jackals comes down to the pens after dark, and I would like to keep my hens. Drive off five, and do it at night, when they are there.',
+    ask: 'Dune jackals come down to the pens after dark. I have nine hens. I had eleven. I am not sentimental about a hen, but I had got used to the number. Put down five of them, at night, when they are there to be put down.',
     ways: [
       {
         id: 'night',
@@ -212,9 +232,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is anything at the pens?',
       remind: 'About the jackals.',
-      accepted: 'They come in off the dunes, on the west side. Bring a light.',
-      progress: 'Five Dune Jackals, at night.',
-      report: 'The hens slept through it. First time in a month. Here.',
+      accepted:
+        'They come in off the dunes on the west side. Take a light. Not for them. For your feet. I have left things lying about.',
+      progress:
+        'Five Dune Jackals, by night. I am sitting up with the hens. They think that it is a party.',
+      report:
+        'I heard it all go quiet, and I counted, and then I counted again. Nine. One of them has laid an egg on my good coat. That is for you, and so is the coin. The egg, I mean. Not the coat.',
     },
   },
   {
@@ -222,7 +245,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r9',
     giver: 'npc.ruth',
     title: 'Kelp for the Fields',
-    ask: 'Brinefield soil wants feeding and the old way is the tideline weed. I am short of hands for the hauling. Six sacks of compost does the same work, and keeps your boots dry.',
+    ask: 'You feed this ground or it sulks. The old way is kelp off the tideline, and it works, and you smell of it until spring. My back has asked me to find another way. Six sacks of compost will do the same job and I can go indoors afterwards.',
     ways: [
       {
         id: 'compost',
@@ -235,9 +258,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'How are the fields?',
       remind: 'About the compost.',
-      accepted: 'Any heap will do. Farmers keep one by the gate.',
-      progress: 'Six sacks of compost.',
-      report: 'That feeds the next crop. Thank you.',
+      accepted:
+        'Any heap will do, as long as it has been left alone. Put your hand in. If it is warm, it is ready. If something moves, give it another week.',
+      progress:
+        'Six sacks of compost. The beets have noticed. They have stopped growing and are waiting to see what I do.',
+      report:
+        'That is lovely stuff. Smell that. Well, do not. Come back in a month and I will show you a beet, and you may say something polite about the size.',
     },
   },
   {
@@ -245,7 +271,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r10',
     giver: 'npc.ottilie',
     title: 'A Price on Salt',
-    ask: 'Salt moves on the market all week. Buy it when it is cheap, hold it, and bring me ten that you did not pay full price for. A factor learns more from a haggle than from a ledger.',
+    ask: 'Everybody buys salt. Hardly anybody notices what it costs. Win two better prices from a counter on this coast, and then bring me ten salt. I do not need the salt. I need to see your face when you have paid less for it than the person in front of you.',
     ways: [
       {
         id: 'salt',
@@ -262,9 +288,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'How is the market?',
       remind: 'About the salt.',
-      accepted: 'Orrin posts the prices. Haggle twice, down here, and bring the salt to me.',
-      progress: 'Two better prices, then ten salt.',
-      report: 'You pay less than most, and you know why. Here.',
+      accepted:
+        'Orrin posts the prices, and then has to stand beside them all day. Haggle twice, anywhere on the coast. Then the salt, to me.',
+      progress:
+        'Two better prices, then ten salt. I have eleven sacks of it downstairs. That is not the point, and you know that it is not.',
+      report:
+        'There it is. That is the face. You cannot teach it. I have tried, with charts. Here is your fee, and it is a fair one, and you ought to have asked me for more.',
     },
   },
   {
@@ -272,7 +301,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r11',
     giver: 'npc.ottilie',
     title: 'The Short Ledger',
-    ask: 'A page is missing from the Customs House ledger, and it has gone short for a year. The vault is behind three bells that ring in order. Find the page and I will find who owes it.',
+    ask: 'The Customs House has come up short every month for a year, by the same amount. Thieves are not that tidy. There is a vault under the building, behind three bells. Get in there and look at the ledger with your own eyes. I want to know if a page has been torn out, or if it has been cut.',
     ways: [
       {
         id: 'vault',
@@ -287,9 +316,11 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the Ledger short?',
       remind: 'About the vault.',
-      accepted: 'It is under the Customs House. The bells will tell you the order if you listen.',
-      progress: 'The Customs House vault.',
-      report: "Written in a clerk's own hand. That is all I needed. Thank you.",
+      accepted:
+        'Under the Customs House. The bells ring in an order, and they will tell you what it is, if you stop walking about and listen.',
+      progress: 'The Customs House vault. Torn or cut. It matters a great deal. A thief tears.',
+      report:
+        'Cut. With a ruler. Then it was a clerk, and it was somebody who was ashamed of it, and I know who. I am going to go and talk, quietly, to an old man with a sick wife. The books can wait until I have. This is yours.',
     },
   },
   {
@@ -297,7 +328,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r12',
     giver: 'npc.abel',
     title: 'Lamp Oil for Lampwick',
-    ask: 'The lamp drinks a flask a night and the isle has no pots. Six flasks of lamp oil, carried over the causeway while the tide is out.',
+    ask: 'The lamp drinks a flask a night, and there is nowhere on this isle to buy one. I have started to do without one in the kitchen. I ate a candle yesterday. I thought that it was cheese. Six flasks of lamp oil, please, over the causeway while the tide is out.',
     ways: [
       {
         id: 'oil',
@@ -311,9 +342,11 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the lamp lit?',
       remind: 'About the oil.',
-      accepted: 'Orrin sells it at the Market Hall. Cross at low tide or wade.',
-      progress: 'Six flasks of lamp oil.',
-      report: 'That is six nights of light. Thank you.',
+      accepted:
+        'Orrin sells it at the Market Hall. Cross at low water, or wade, or come in a boat. If you hear me singing, that is the kettle.',
+      progress: 'Six flasks of lamp oil. I had my supper by feel. It went all right, in the end.',
+      report:
+        "Six. That is nearly a week when I can see my own spoon. I will put you in the log tonight. 'Quiet night. Oil came.'",
     },
   },
   {
@@ -321,7 +354,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r13',
     giver: 'npc.abel',
     title: 'The Signal Log',
-    ask: 'The old keepers logged their signals in a hand I cannot read. Two of the logs are down the coast. Read both, and tell me what a bright night was meant to say.',
+    ask: 'The old keepers logged every signal that they sent, in a hand I cannot read, and there is one they used over and over that I have never seen in any book. Two of their logs are somewhere down the coast. Read both, and tell me what it was that they kept saying.',
     ways: [
       {
         id: 'read',
@@ -335,9 +368,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'What are you reading?',
       remind: 'About the logs.',
-      accepted: 'One is under the Customs House. The other is by the coast. Both are stone.',
-      progress: 'Two logs, read through.',
-      report: 'A flash for the tide, two for the pass. It is plain, once you see it. Here.',
+      accepted:
+        'One is under the Customs House. The other is further down the coast. They cut them in stone. They must have thought that somebody would want to know.',
+      progress:
+        'Two old logs, read right through. I have been flashing it from the lamp, just to see. Nobody has answered. I did feel rude.',
+      report:
+        'One flash for the tide, two for the pass. And the long one, at the end, every night, with no ship there. It only says good night. They were saying it to the next light along. I think I will start.',
     },
   },
   {
@@ -345,7 +381,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r14',
     giver: 'npc.vell',
     title: 'A Tonic for the Crossing',
-    ask: 'Every ferry day I sell out of the seasick draught. I am low on antidote, which is the base. Three of them and I will brew the rest.',
+    ask: 'It is ferry day, so by noon I will have sold every seasick draught on the shelf to people who swore last time that they did not need it. Antidote is the base, and I am low. Three of them, and I will do the rest, and the ferry will have a floor that you can walk on.',
     ways: [
       {
         id: 'antidote',
@@ -359,9 +395,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the shelf bare?',
       remind: 'About the antidote.',
-      accepted: 'Any apothecary can make it. Sunwort, salt and dew.',
-      progress: 'Three antidotes.',
-      report: 'Good. The crossing will be kinder to someone this week.',
+      accepted:
+        'Any apothecary can brew it. Sunwort, salt and dew. Measure the salt. Do not do it by feel. I can hear people doing it by feel from here.',
+      progress:
+        'Three antidotes. A man just told me that he has the stomach of a horse. I have sold him a bucket.',
+      report:
+        'Clear to the bottom, all three. I shook one to see if I could find anything to complain about. I could not. It has spoiled my morning. Here.',
     },
   },
   {
@@ -369,7 +408,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r15',
     giver: 'npc.maren',
     title: 'Eggs from the Ledges',
-    ask: 'Razorbeak eggs sell in town, and the pairs nest on three ledges. I will not climb with the birds home. Go up the first two ledges, take what is spare, and come back without cracking any.',
+    ask: 'There are razorbeaks nesting all up the ledges, and I only ever take from a nest that has too many. To do that, I have to know which. My shoulder is strapped up, so it will have to be your shoulder. Climb as far as the second ledge and count for me. Do not touch. They know where I live.',
     ways: [
       {
         id: 'climb',
@@ -383,9 +422,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Are the ledges busy?',
       remind: 'About the eggs.',
-      accepted: 'Slow hands, soft feet. The birds forgive neither.',
-      progress: 'The second ledge, and back.',
-      report: 'Whole, every one. You have the knack. Take this.',
+      accepted:
+        'The cliff west of Gullrock. Slow hands, and talk to them on the way up, so that they hear you coming. I tell them about my mother. They seem to like it.',
+      progress:
+        'The second ledge, and a count. One of them has been walking up and down outside my window. She is checking.',
+      report:
+        'Four, and three, and a greedy one with six. Then I will have two off her in the spring, and she will never notice, because she cannot count. You can. That is worth paying for.',
     },
   },
   {
@@ -393,7 +435,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r16',
     giver: 'npc.halvard',
     title: 'Crabs on the Causeway',
-    ask: 'Saltcrabs come up the causeway on the ebb and take the marker posts for their own. Put six down before the tide turns, so the carts can cross.',
+    ask: 'Saltcrabs come up on to the causeway with the ebb. They have each picked a marker post, and they will not be told. No cart can get past, and there is a man out there with a load of cabbages who has started to cry. Six of them, before the water turns.',
     ways: [
       {
         id: 'crabs',
@@ -407,9 +449,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the road clear?',
       remind: 'About the causeway.',
-      accepted: 'South of the west gate, on the flats. Mind the claws, and the tide.',
-      progress: 'Six Saltcrabs.',
-      report: 'Carts will cross tonight. Good work. Here.',
+      accepted:
+        'South of the west gate, out on the flats. Watch the left claw. It is always the left. And watch the tide, which does not have a left.',
+      progress:
+        'Six Saltcrabs. I have had to write them up. Obstruction, six counts. None of them would give a name.',
+      report:
+        'The road is open, and the cabbages are through. He left you one. I have it in the guard house. It is a good one. And this, which is from the town.',
     },
   },
   {
@@ -417,7 +462,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r17',
     giver: 'npc.halvard',
     title: 'A Pike for the Watch',
-    ask: 'A watchman broke his pike on a boarding hook. Bring me an iron spear, Fine work or better, and the watch will carry it with pride.',
+    ask: 'One of my watchmen broke his pike on a boarding hook, and he has been doing the night round with a broom. He does it very well, and that is the worst part. An iron spear, please. Fine work, or better.',
     ways: [
       {
         id: 'pike',
@@ -431,9 +476,11 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Does the watch need arms?',
       remind: 'About the pike.',
-      accepted: 'Iron head, ash shaft, and a true weight. Do not skimp the balance.',
-      progress: 'An iron spear, Fine or better.',
-      report: 'It sits right in the hand. The watch thanks you.',
+      accepted:
+        'Iron head, ash shaft. Lay it across one finger when you are done. If it lies there and thinks about it, that is a spear.',
+      progress: 'One iron spear, Fine or better. He has sharpened the broom.',
+      report:
+        'Look at that. Across one finger. He is going to walk taller, and he was not short. The broom is going up over the door. He asked me if it could.',
     },
   },
   {
@@ -441,7 +488,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r18',
     giver: 'npc.brannagh',
     title: "Brannagh's Challenge",
-    ask: 'The quay ring wants a challenger. Three bouts, one after another, and you do not get hit between them. Do that and I will say you can fight.',
+    ask: 'Nobody will get in the ring with me. I have started letting them win and they STILL will not. So you will have to do. Three bouts, one after another, and nobody lays a tooth on you between the first and the last. The other side is rats, yes. They turn up. I respect that.',
     ways: [
       {
         id: 'bouts',
@@ -455,9 +502,11 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Any takers on the quay?',
       remind: 'About the ring.',
       accepted:
-        'After dark they come ashore north of the long pier, past the last houses. That is the ring. The rats will not wait.',
-      progress: 'Three bouts, none of them hit.',
-      report: 'Not bad. Not bad at all. Here.',
+        'North of the long pier, past the last houses, after dark. That is where they come ashore. They do not wait for a bell, so do not stand there waiting for one.',
+      progress:
+        'Three bouts, and not one bite. I have put a chair out for myself. First time I have ever had to bring the chair.',
+      report:
+        "HA! Did you see the third one's face? I did. I was on the chair. I will say that you can fight, and I will say it loudly, and I will say it near people. Here.",
     },
   },
   {
@@ -465,7 +514,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r19',
     giver: 'npc.brannagh',
     title: "Sprat's Wire",
-    ask: 'Sprat strung a loft over the harbor and dares everyone to cross. I lost three bets to it. Cross the Rope Loft top to bottom and do not fall, and I will tell her you did.',
+    ask: 'Sprat strung a loft over the harbor and bets people that they cannot cross it. I have lost three times. I am not built for it. I am built for the other thing, where you hit the water. Go across the Rope Loft, top to bottom, and do not fall. I want to see her face.',
     ways: [
       {
         id: 'cross',
@@ -480,9 +529,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'What was the bet?',
       remind: 'About the wire.',
-      accepted: 'The loft is by the ropewalk, high up. The ropes swing. Pick your time.',
-      progress: 'The Rope Loft, top to bottom.',
-      report: 'Across, and dry. I owe you a drink. Here, coin will do.',
+      accepted:
+        'By the ropewalk, high up. The ropes swing, and they swing together, so watch one of them and you have watched all of them. I worked that out on the way down.',
+      progress:
+        'The Rope Loft, top to bottom. She has asked me what I am grinning at. I said, teeth.',
+      report:
+        'She gave me back ALL of it. She said that you went over as if you were late for something. I will buy you a drink, but I would drink it, so here is the coin.',
     },
   },
   {
@@ -490,7 +542,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r20',
     giver: 'npc.orrin',
     title: 'Market Day Rush',
-    ask: 'Market day, and the Hall board is covered in orders nobody has time to fill. Take five off it, goods from your own bag, and the Travelers pay a little over the price for the trouble. I will add to it.',
+    ask: 'It is market day, and the board in the Hall is covered in orders that nobody is filling, because everybody is at the board reading it. Take five of them, out of your own bag. The Travelers pay a little over the price for the trouble. I shall add something, and I shall not make a speech.',
     ways: [
       {
         id: 'orders',
@@ -504,9 +556,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the Hall board full?',
       remind: 'About the board.',
-      accepted: 'The terminal in the Hall has an Orders tab. Market day is when they pile up.',
-      progress: 'Five orders filled, on a market day.',
-      report: 'That board has not been that clear in a year. Here.',
+      accepted:
+        'The terminal in the Hall has an Orders tab. It is a market day job. On any other day the board is empty, and people stand and look at that.',
+      progress:
+        'Five buy orders, filled on a market day. Somebody has posted one for a hug. I am not counting that one.',
+      report:
+        'I can see the wood of the board. There is a picture under there. Somebody painted a fish. I have worked in this Hall for nineteen years. Here, before I become unlike myself.',
     },
   },
   {
@@ -514,7 +569,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r21',
     giver: 'npc.tibbet',
     title: 'Nails and Rivets',
-    ask: 'The yard burns through nails and the smithy cannot keep up. Eight iron ingots, and I will draw the wire and cut them myself.',
+    ask: 'Do you know how many nails there are in a boat? Nor does Dunstan, because he keeps coming back. Eight iron ingots, and I will draw the wire and cut them myself. It is the only job where I can think about something else, and I have a great deal of something else.',
     ways: [
       {
         id: 'iron',
@@ -528,9 +583,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the shed busy?',
       remind: 'About the iron.',
-      accepted: 'Iona at the smithy has the forge. Ask her about heat.',
-      progress: 'Eight iron ingots.',
-      report: 'Plenty of nails in that. Take this.',
+      accepted:
+        'Iona has the forge, if you would rather not make your own. She will ask what it is for. Say nails, and watch a proud woman suffer.',
+      progress:
+        'Eight iron ingots. Dunstan has been in to borrow a nail. One nail. He has gone away happy, and that cannot last.',
+      report:
+        'Eight, and no slag in them. That is about four thousand nails. I am going to make the first one very slowly, with a little hat on it, and then I am going to be quick.',
     },
   },
   {
@@ -538,7 +596,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r22',
     giver: 'npc.tibbet',
     title: 'Fix the Tide Board',
-    ask: 'The tide board in the square slips a notch a week, and half the port plans around it. It wants new gears: two copper ingots and some scrap to cut them from.',
+    ask: 'The tide board in the square slips a notch every week. Half the town plans its day by it, and the other half by the sea, and they meet at lunch and argue. It wants new gears. Two copper ingots for the wheels, and four scrap to cut the teeth from.',
     ways: [
       {
         id: 'gears',
@@ -555,9 +613,12 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     talk: {
       offer: 'Is the board running true?',
       remind: 'About the gears.',
-      accepted: 'Copper for the wheels, scrap for the teeth. I will fit them tonight.',
-      progress: 'Two copper ingots, then four scrap.',
-      report: 'Right on the tide. The port will notice, and not say so. Here.',
+      accepted:
+        'Copper first, then the scrap. I will fit them tonight, when there is nobody about to tell me what time they think it is.',
+      progress:
+        'Two copper ingots, then four scrap. This morning it said high water, and there was a dog standing in the harbor looking at it.',
+      report:
+        'There. Listen to that tick. Right on the tide, and the port will notice by Friday, and it will not say a word to me. That is how I shall know. This is for you.',
     },
   },
   {
@@ -565,7 +626,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r23',
     giver: 'npc.maren',
     title: 'What Walks the Cliff',
-    ask: 'Something big walks the cliff top. It is not a gull and it is not a goat. The eggs are fine, but I would sleep better if it went. Whatever it is, deal with it.',
+    ask: 'Something walks about on the cliff top, by day, as if it owned it. It is not a gull and it is not a goat. I have said good morning to it from a long way off, and it looked round, and I have not said good morning to it since. See it off. I would like to have my cliff back.',
     ways: [
       {
         id: 'defeat',
@@ -580,9 +641,11 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
       offer: 'What is on the cliff?',
       remind: 'About the visitor.',
       accepted:
-        'The cliff top west of Gullrock, past the ledges. By day you will see it a long way off. Take food, and your best.',
-      progress: 'The Slagback on the cliff top.',
-      report: 'The cliff is quiet. Thank you. I mean it. Here.',
+        'The cliff top west of Gullrock, past the ledges. You will see it a long way off, and that is the only kind thing I can say about it. Eat first. Take the best that you have got.',
+      progress:
+        'The Slagback, on the cliff top. The razorbeaks have all moved round to the one side. They look like people on a boat.',
+      report:
+        'I went up this morning and there was nothing there but wind. I sat down right in the middle of where it used to stand. I do not say this kind of thing, so I will say it quickly. Thank you. That is all. Take it.',
     },
   },
   {
@@ -590,7 +653,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r24',
     giver: 'npc.ebb',
     title: 'Offerings for the Shrine',
-    ask: "The shrine is left an offering at each low tide, and the shells have gone out of reach. Bring me three lumps of salt for it. Salt is the sea's own, and it will do.",
+    ask: 'There is an offering left at each low tide, and it has always been shells. The sea has taken to giving them back. I found them in a row on the step this morning. I think it may be tired of shells. Bring me three salt. It is its own, and it may be glad to see it.',
     ways: [
       {
         id: 'salt',
@@ -604,9 +667,10 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Is the shrine tended?',
       remind: 'About the offering.',
       accepted:
-        'I will leave it at the next low water. The sea does not say thank you. It does not need to.',
-      progress: 'Three salt.',
-      report: 'Left, and taken. Go well.',
+        'I put it out at the next low water. After that it is between the two of them, the stone and the sea. I go indoors. I do not like to stare.',
+      progress: 'Three salt. There were more shells today. It has started to sort them by size.',
+      report:
+        'It went in the night, and there was nothing on the step but one wet pebble, in the middle. I have put it on my windowsill. That makes two of us who have been thanked. This is from me.',
     },
   },
   {
@@ -614,7 +678,7 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
     row: 'r25',
     giver: 'npc.gannet',
     title: 'A Song on the Pier',
-    ask: 'The keepers used to sing a shanty on the long pier at dusk, and nobody has since. Learn it and sing it at the end of the pier when the light goes. The words are on the plaque outside the hall.',
+    ask: 'The keepers used to stand on the end of the long pier at dusk and sing the lamps on. That is what they called it. Nobody does it now, because nobody wants to be the one doing it. Learn the shanty and sing it, out at the end, when the light goes. The words are on the plaque outside the hall.',
     ways: [
       {
         id: 'sing',
@@ -639,9 +703,11 @@ export const SR_AUTHORED: readonly AuthoredRequest[] = [
       offer: 'Is the pier quiet?',
       remind: 'About the shanty.',
       accepted:
-        'At dusk, out at the end. The tune is in the plaque, if you can read a beat. It wants a flute and a practised breath.',
-      progress: 'The shanty, at dusk, at the end of the pier.',
-      report: 'I heard it from the hall. It came back off the water. Here.',
+        'You want a flute and a practised breath. Dusk, at the far end. Sing it to the water, not to us. We will be there, and we will be looking at our boots.',
+      progress:
+        'The shanty, at the end of the pier, at dusk. Three people have asked me, quite casually, what time the sun goes down.',
+      report:
+        'It came back off the water a beat late, as if there was somebody out there joining in. Old Perch took his hat off. I have known that man since I could walk, and I did not know that he had hair. Here.',
     },
   },
 ];
