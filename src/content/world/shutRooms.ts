@@ -4,7 +4,7 @@ import { drawRoom, markOf, type RoomKeys, type RoomMap } from './dungeons/draw';
 import { fill } from './dungeons/undercroftParts';
 import type { FixtureDef, RoomDef } from './fixtures';
 import { SHUT_ROOM_TILES } from './shutRoomTiles';
-import { HEARTHFORD } from './stamps/hearthford';
+import { BARE_HEARTHFORD } from './stamps/hearthford';
 
 /**
  * What is behind the eight shut doors of the Undercroft (POW-M10-07 and 08, design/08-lore-SPOILERS). Rooms
@@ -222,9 +222,8 @@ const HALL_ROOM: ShutRoom = {
 /** The third: a town with nobody in it. It is the first town, tile for tile, and nothing in it does anything. */
 const TOWN = { w: 60, h: 60 } as const;
 const townStamp = (): StampV2 => ({
-  ...HEARTHFORD,
+  ...BARE_HEARTHFORD,
   id: 'uc_quiet_town',
-  objects: [],
 });
 
 const all: readonly ShutRoom[] = [...ROOMS, HALL_ROOM];

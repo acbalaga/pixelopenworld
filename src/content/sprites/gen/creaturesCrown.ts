@@ -256,12 +256,11 @@ function drakeMaker(id: string, body: Tones4, eye: number, comb: number, wings: 
 export function crownCreatureSprites(): SpriteDef[] {
   return [
     // The courts.
-    figureMaker('creature.footman', { figure: 'drowned', body: MARBLE, accent: GOLD, size: 24 }),
-    birdMaker('creature.gilt_pheasant', { size: 16, body: GOLD, wing: ROSE, beak: 1, crest: true }),
-    birdMaker('creature.gargoyle', { size: 24, body: SLATE, wing: STORM, beak: 0, kind: 'bat' }),
+    figureMaker('creature.footman', { figure: 'drowned', body: MARBLE, accent: GOLD }),
+    birdMaker('creature.gilt_pheasant', { body: GOLD, wing: ROSE, beak: 1, crest: true }),
+    birdMaker('creature.gargoyle', { body: SLATE, wing: STORM, beak: 0, kind: 'bat' }),
     // The terraces.
     quadMaker('creature.topiary_stag', {
-      size: 24,
       build: 'deer',
       body: HEDGE,
       snout: 8,
@@ -275,7 +274,6 @@ export function crownCreatureSprites(): SpriteDef[] {
     // The crownwood.
     drakeMaker('creature.bark_drake', BARK, 21, 46, false),
     quadMaker('creature.thunder_elk', {
-      size: 32,
       build: 'deer',
       body: STORM,
       snout: 0,
@@ -286,7 +284,6 @@ export function crownCreatureSprites(): SpriteDef[] {
       pale: 27,
     }),
     birdMaker('creature.lantern_owl', {
-      size: 20,
       body: [33, 45, 46, 47],
       wing: BARK,
       beak: 22,
@@ -294,18 +291,17 @@ export function crownCreatureSprites(): SpriteDef[] {
     }),
     // The drift.
     rayMaker('creature.skimmer', 28, BLUE, 3, 47),
-    birdMaker('creature.rift_hawk', { size: 20, body: VIOLET, wing: MARBLE, beak: 47 }),
-    crabMaker('creature.grapnel', { body: SLATE, claw: GOLD, kind: 'tortoise', size: 24 }),
+    birdMaker('creature.rift_hawk', { body: VIOLET, wing: MARBLE, beak: 47 }),
+    crabMaker('creature.grapnel', { body: SLATE, claw: GOLD, kind: 'tortoise' }),
     // The storm rim.
     drakeMaker('creature.storm_drake', VIOLET, 23, 23, true),
     wispMaker('creature.spark_swarm', [25, 26, 27, 23], 'spore'),
     // Dungeon-only.
-    figureMaker('creature.guest', { figure: 'drowned', body: PLUM, accent: ROSE, size: 20 }),
+    figureMaker('creature.guest', { figure: 'drowned', body: PLUM, accent: ROSE }),
     figureMaker('creature.loose_stone', {
       figure: 'rubblet',
       body: MARBLE,
       accent: SLATE,
-      size: 20,
     }),
     // The four bosses of the dungeons.
     dressed(
@@ -313,7 +309,6 @@ export function crownCreatureSprites(): SpriteDef[] {
         figure: 'rubblet',
         body: MARBLE,
         accent: GOLD,
-        size: 40,
       }),
       (im, x, y) => {
         // The wedge it was cut as, standing on what it has made of itself.
@@ -329,7 +324,6 @@ export function crownCreatureSprites(): SpriteDef[] {
         figure: 'drowned',
         body: STORM,
         accent: GOLD,
-        size: 36,
       }),
       (im, x, y, p) => {
         im.rect(x - 5, y, x + 4, y + 2, GOLD[2]);
@@ -345,7 +339,6 @@ export function crownCreatureSprites(): SpriteDef[] {
         figure: 'drowned',
         body: PLUM,
         accent: CLOUD,
-        size: 36,
       }),
       (im, x, y, p) => {
         // A white wig, and a staff with a gold knob.
@@ -359,7 +352,7 @@ export function crownCreatureSprites(): SpriteDef[] {
       },
     ),
     dressed(
-      figureMaker('creature.regent', { figure: 'drowned', body: SLATE, accent: GOLD, size: 40 }),
+      figureMaker('creature.regent', { figure: 'drowned', body: SLATE, accent: GOLD }),
       (im, x, y) => {
         // The circlet with no crown on it, and the light where a face would be.
         im.rect(x - 6, y + 1, x + 5, y + 3, GOLD[2]);

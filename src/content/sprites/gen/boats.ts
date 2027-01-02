@@ -27,17 +27,17 @@ interface Look {
 }
 
 const LOOKS: Readonly<Record<string, Look>> = {
-  skiff: { len: 18, beam: 8, hull: WOOD, trim: WOOD[0], sail: 3, masts: [[0.45, 9]] },
-  sloop: { len: 26, beam: 10, hull: STONE, trim: STONE[0], sail: 3, masts: [[0.45, 14]] },
+  skiff: { len: 28, beam: 12, hull: WOOD, trim: WOOD[0], sail: 3, masts: [[0.45, 14]] },
+  sloop: { len: 38, beam: 14, hull: STONE, trim: STONE[0], sail: 3, masts: [[0.45, 22]] },
   cutter: {
-    len: 34,
-    beam: 12,
+    len: 50,
+    beam: 18,
     hull: FLAME,
     trim: FLAME[0],
     sail: 3,
     masts: [
-      [0.3, 16],
-      [0.62, 12],
+      [0.3, 27],
+      [0.62, 21],
     ],
   },
 };

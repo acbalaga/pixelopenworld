@@ -42,6 +42,8 @@ export const RETIRED_PIECES: Readonly<
   dawnmeadow: [
     ['fixture.rest_point', 50, 109],
     ['fixture.rest_point', 50, 117],
+    // Hearthford's fountain, before it was the size of one (POW-M12-32).
+    ['fixture.fountain', 189, 196],
     // Trees and patches from before the town's houses were built, left standing in their walls: both
     // houses for sale, the inn and home 8 (POW-M9-23).
     ['node.herb_patch', 206, 187],
@@ -52,5 +54,43 @@ export const RETIRED_PIECES: Readonly<
     ['node.oak_tree', 213, 205],
     ['node.oak_tree', 170, 205],
     ['node.oak_tree', 215, 215],
+  ],
+};
+
+/**
+ * Tiles that something bigger stands on now, in lands that were not drawn again: the basin of a fountain
+ * and the table of a stall (POW-M12-32). Whoever stood there is set beside it.
+ */
+export const FILLED_TILES: Readonly<Record<string, readonly (readonly [number, number])[]>> = {
+  saltreach: [
+    [193, 148],
+    [194, 148],
+    [195, 148],
+    [193, 149],
+    [195, 149],
+  ],
+  ironvale: [
+    [183, 182],
+    [184, 182],
+    [185, 182],
+    [183, 183],
+    [185, 183],
+    [196, 191],
+    [198, 191],
+    [201, 191],
+    [203, 191],
+  ],
+  // The quiet town, where the well moved a tile.
+  undercroft: [
+    [120, 324],
+    [120, 325],
+  ],
+  glass_desert: [
+    [17, 447],
+    [19, 447],
+    [21, 447],
+    [23, 447],
+    [25, 447],
+    [27, 447],
   ],
 };

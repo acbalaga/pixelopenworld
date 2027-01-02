@@ -172,6 +172,7 @@ function mirage(): StampV2 {
     [22, 63],
     [26, 63],
   ]);
+  for (const x of [17, 19, 21, 23, 25, 27]) b.object(x, 63, 'tile.solid');
   b.object(16, 62, 'tile.sail_post').object(29, 62, 'tile.sail_post');
   b.overhead(20, 61, 'tile.sail_0').overhead(25, 61, 'tile.sail_1');
   b.place('fixture.market_terminal', 32, 63);

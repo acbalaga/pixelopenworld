@@ -105,3 +105,6 @@ export const ITEMS_BALANCE = {
     >,
   },
 } as const;
+
+/** How big a thing lies on the ground, as the longest side of its picture in px: a coin or a ring, and what fits in a hand. */
+export const DROP_PX = { tiny: 8, hand: 10 } as const;

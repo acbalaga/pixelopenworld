@@ -1,6 +1,18 @@
 import type { AnimDef, AtlasGroup, SpriteDef } from '../types';
 import { Img, outlined, toSprite, type Tones4 } from './img';
-import { ball, eyeAt, frontLift, gait, pair, reachOf, sculpt, stroke, tube } from './creatureKit';
+import {
+  ball,
+  eyeAt,
+  frontLift,
+  gait,
+  pair,
+  reachOf,
+  sculpt,
+  stroke,
+  tube,
+  Zoom,
+} from './creatureKit';
+import { sizeOf } from './creatureSizes';
 import { dawnmeadowCreatureSprites } from './creaturesDawnmeadow';
 import { whisperwoodCreatureSprites } from './creaturesWhisperwood';
 import { saltreachCreatureSprites } from './creaturesSaltreach';
@@ -231,13 +243,16 @@ interface BloomLook {
 }
 
 function bloomMaker(id: string, look: BloomLook): Maker {
+  const size = sizeOf(id);
+  const k = size / 16;
   return {
     id,
-    size: 16,
-    origin: [8, 14],
+    size,
+    origin: [size / 2, Math.round(14 * k)],
     walks: look.walks ?? false,
     draw(p) {
-      const im = new Img(16, 16);
+      const im = new Img(size, size);
+      const z = new Zoom(im, k);
       const right = p.view === 'right';
       // The head nods from side to side as it creeps.
       const nod = p.step < 0 ? 0 : ([0, 1, 0, -1][p.step] as number);
@@ -246,8 +261,7 @@ function bloomMaker(id: string, look: BloomLook): Maker {
       // Roots that feel their way when it creeps, a bent stem, and two leaves that lift as it sways.
       const creep = p.step < 0 ? 0 : ([1, 0, -1, 0][p.step] as number);
       const lift = p.stretch > 0 ? 1 : 0;
-      stroke(
-        im,
+      z.stroke(
         [
           [7, 13],
           [5 + creep, 14],
@@ -255,8 +269,7 @@ function bloomMaker(id: string, look: BloomLook): Maker {
         1,
         look.stem[1],
       );
-      stroke(
-        im,
+      z.stroke(
         [
           [8, 13],
           [10 - creep, 14],
@@ -264,8 +277,7 @@ function bloomMaker(id: string, look: BloomLook): Maker {
         1,
         look.stem[0],
       );
-      stroke(
-        im,
+      z.stroke(
         [
           [7.5, 13],
           [7 + (cx - 8) * 0.4, 11],
@@ -279,22 +291,21 @@ function bloomMaker(id: string, look: BloomLook): Maker {
         [6, 12 - lift, -1],
         [9, 13 - lift, 1],
       ] as const) {
-        im.rect(Math.min(x, x + flip * 3), y, Math.max(x, x + flip * 3), y, look.stem[1]);
-        im.rect(
+        z.rect(Math.min(x, x + flip * 3), y, Math.max(x, x + flip * 3), y, look.stem[1]);
+        z.rect(
           Math.min(x + flip, x + flip * 3),
           y - 1,
           Math.max(x + flip, x + flip * 3),
           y - 1,
           look.stem[2],
         );
-        im.set(x + flip * 3, y - 2, look.stem[3]);
+        z.set(x + flip * 3, y - 2, look.stem[3]);
       }
       // Petals: five round lobes, flung wide to strike and drawn in when hurt.
       const r = p.rear ? 3.5 : p.open ? 3.1 : 2.9 + p.stretch * 0.2;
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.5 + (p.rear ? 0.3 : 0);
-        sculpt(
-          im,
+        z.sculpt(
           [ball(cx + Math.cos(a) * r * (right ? 0.8 : 1), cy + Math.sin(a) * r * 0.85, 2, 1.8)],
           look.head,
           {
@@ -304,17 +315,17 @@ function bloomMaker(id: string, look: BloomLook): Maker {
       }
       if (p.view === 'up') {
         // The back of the flower: a calyx of green over the petals.
-        sculpt(im, [ball(cx, cy, 2.2, 2)], look.stem);
+        z.sculpt([ball(cx, cy, 2.2, 2)], look.stem);
         return im;
       }
       const fx = cx + (right ? 1 : 0);
-      sculpt(im, [ball(fx, cy, 3, 2.7)], look.inner);
+      z.sculpt([ball(fx, cy, 3, 2.7)], look.inner);
       const eye = p.hurt ? look.inner[0] : 0;
-      for (const ex of right ? [fx + 1] : [fx - 2, fx + 1]) im.set(ex, cy - 1, eye);
+      for (const ex of right ? [fx + 1] : [fx - 2, fx + 1]) z.set(ex, cy - 1, eye);
       if (p.open) {
-        im.rect(fx - (right ? 0 : 1), cy, fx + (right ? 2 : 0), cy + 1, 0);
-        im.set(fx + (right ? 1 : 0), cy + 1, 20);
-      } else im.rect(fx - (right ? 0 : 1), cy + 1, fx + (right ? 1 : 0), cy + 1, 0);
+        z.rect(fx - (right ? 0 : 1), cy, fx + (right ? 2 : 0), cy + 1, 0);
+        z.set(fx + (right ? 1 : 0), cy + 1, 20);
+      } else z.rect(fx - (right ? 0 : 1), cy + 1, fx + (right ? 1 : 0), cy + 1, 0);
       return im;
     },
   };

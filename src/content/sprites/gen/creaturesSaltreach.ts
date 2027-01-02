@@ -1,6 +1,17 @@
 import type { SpriteDef } from '../types';
 import { Img, type Tones4 } from './img';
-import { ball, eyeAt, pair, patch, reachOf, sculpt, stamp, stroke, tube } from './creatureKit';
+import {
+  ball,
+  eyeAt,
+  pair,
+  patch,
+  reachOf,
+  sculpt,
+  stamp,
+  stroke,
+  tube,
+  Zoom,
+} from './creatureKit';
 import { regionSprite, type Maker } from './creatures';
 import {
   birdMaker,
@@ -30,57 +41,61 @@ const WOOD: Tones4 = [4, 5, 6, 7];
 
 const GROUP = 'region-3' as const;
 
+/** The side of the shark's picture: longer than a person is tall. */
+const SHARK = 36;
+
 /** A shark at the waterline: a long back, a tall fin, a sweeping tail and a curl of foam. */
 function sharkMaker(id: string): Maker {
+  const k = SHARK / 24;
   return {
     id,
-    size: 24,
-    origin: [12, 15],
+    size: SHARK,
+    origin: [SHARK / 2, Math.ceil(15 * k)],
     walks: true,
     draw(p) {
-      const im = new Img(24, 24);
+      const im = new Img(SHARK, SHARK);
+      const z = new Zoom(im, k);
       const n = p.step < 0 ? (p.stretch > 0 ? 1 : 0) : p.step;
       const sway = [0.7, 1.4, -0.7, -1.4][n] as number;
       if (p.view === 'right') {
         const x = 12 + reachOf(p) * 1.5;
         const y = 14 - p.bob - (p.rear ? 1 : 0);
         // The tail, two swept lobes, then the back, the fin and the pale throat.
-        sculpt(im, [tube(x - 7, y, 1.2, x - 9.4, y - 3.4 + sway, 0.8)], STONE);
-        sculpt(im, [tube(x - 7, y, 1.2, x - 9.2, y + 2.4 + sway, 0.7)], STONE, { dim: -0.3 });
-        sculpt(
-          im,
+        z.sculpt([tube(x - 7, y, 1.2, x - 9.4, y - 3.4 + sway, 0.8)], STONE);
+        z.sculpt([tube(x - 7, y, 1.2, x - 9.2, y + 2.4 + sway, 0.7)], STONE, { dim: -0.3 });
+        z.sculpt(
           [tube(x + 3, y, 3.1, x - 7, y + 0.2, 1.1), tube(x + 3, y, 3, x + 8, y - 0.2, 1.2)],
           STONE,
         );
-        patch(im, x + 3, y + 3, 7, 1.9, STONE, [1, 2, 2, PALE]);
+        patch(im, (x + 3) * k, (y + 3) * k, 7 * k, 1.9 * k, STONE, [1, 2, 2, PALE]);
         for (let i = 0; i < 6; i++)
-          im.rect(
+          z.rect(
             Math.floor(x - 2 - i * 0.4),
             Math.floor(y - 2 - i),
             Math.floor(x + 1.6 - i * 0.75),
             Math.floor(y - 2 - i),
             i === 5 ? STONE[3] : STONE[2],
           );
-        im.rect(
+        z.rect(
           Math.floor(x + 1.4),
           Math.floor(y - 3),
           Math.floor(x + 1.4),
           Math.floor(y - 2),
           STONE[1],
         );
-        sculpt(im, [tube(x + 1.5, y + 1.6, 1.1, x - 1, y + 4.4, 0.6)], STONE, { dim: -0.4 });
+        z.sculpt([tube(x + 1.5, y + 1.6, 1.1, x - 1, y + 4.4, 0.6)], STONE, { dim: -0.4 });
         for (const u of [3.2, 4.4])
-          im.rect(
+          z.rect(
             Math.floor(x + u),
             Math.floor(y - 1),
             Math.floor(x + u),
             Math.floor(y + 0.6),
             STONE[0],
           );
-        im.set(Math.floor(x + 6.2), Math.floor(y - 1), p.hurt ? 1 : 0);
+        z.set(Math.floor(x + 6.2), Math.floor(y - 1), p.hurt ? 1 : 0);
         if (p.open) {
-          im.rect(Math.floor(x + 5), Math.floor(y + 1), Math.floor(x + 8), Math.floor(y + 1), PALE);
-          im.rect(
+          z.rect(Math.floor(x + 5), Math.floor(y + 1), Math.floor(x + 8), Math.floor(y + 1), PALE);
+          z.rect(
             Math.floor(x + 5),
             Math.floor(y + 2),
             Math.floor(x + 7),
@@ -94,18 +109,18 @@ function sharkMaker(id: string): Maker {
         const y = 12 - p.bob + (down ? Math.max(0, reachOf(p)) : 0);
         const tail = y - f * 7;
         pair(im, (h) =>
-          sculpt(h, [tube(10, y + f, 1.2, 6.2, y - f * 1.2, 0.7)], STONE, { dim: -0.1 }),
+          new Zoom(h, k).sculpt([tube(10, y + f, 1.2, 6.2, y - f * 1.2, 0.7)], STONE, {
+            dim: -0.1,
+          }),
         );
-        sculpt(
-          im,
+        z.sculpt(
           [
             tube(12, y + f * 3, 2.9, 12 + sway * 0.6, tail, 1),
             tube(12, y + f * 3, 2.8, 12, y + f * 6, 1.5),
           ],
           STONE,
         );
-        stroke(
-          im,
+        z.stroke(
           [
             [9 + sway, tail - 1],
             [12 + sway, tail],
@@ -114,13 +129,13 @@ function sharkMaker(id: string): Maker {
           1,
           STONE[2],
         );
-        im.rect(11, Math.floor(y - 3), 12, Math.floor(y + 1), STONE[3]);
-        im.rect(12, Math.floor(y - 2), 12, Math.floor(y + 1), STONE[0]);
+        z.rect(11, Math.floor(y - 3), 12, Math.floor(y + 1), STONE[3]);
+        z.rect(12, Math.floor(y - 2), 12, Math.floor(y + 1), STONE[0]);
         if (down) {
-          pair(im, (h) => void h.set(9, Math.floor(y + 4), p.hurt ? 1 : 0));
+          pair(im, (h) => void new Zoom(h, k).set(9, Math.floor(y + 4), p.hurt ? 1 : 0));
           if (p.open) {
-            im.rect(10, Math.floor(y + 6), 13, Math.floor(y + 6), PALE);
-            im.rect(11, Math.floor(y + 7), 12, Math.floor(y + 7), FLAME[0]);
+            z.rect(10, Math.floor(y + 6), 13, Math.floor(y + 6), PALE);
+            z.rect(11, Math.floor(y + 7), 12, Math.floor(y + 7), FLAME[0]);
           }
         }
       }
@@ -288,7 +303,6 @@ export function saltreachCreatureSprites(): SpriteDef[] {
     serpentMaker('creature.coilback'),
     // POW-M8-06 part A: the land and shore roster, in the coast's sand, shell, kelp and slag.
     quadMaker('creature.sand_hopper', {
-      size: 16,
       build: 'low',
       body: SAND,
       snout: 2,
@@ -299,7 +313,6 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     quadMaker('creature.shore_otter', {
-      size: 16,
       build: 'low',
       body: WOOD,
       snout: 3,
@@ -312,7 +325,6 @@ export function saltreachCreatureSprites(): SpriteDef[] {
     crabMaker('creature.shellback_tortoise', { body: KELP, claw: SHELL, kind: 'tortoise' }),
     wispMaker('creature.saltwisp', [13, 14, 15, 3]),
     quadMaker('creature.dune_jackal', {
-      size: 20,
       build: 'hound',
       body: SAND,
       snout: 1,
@@ -325,7 +337,6 @@ export function saltreachCreatureSprites(): SpriteDef[] {
     crabMaker('creature.saltcrab', { body: [2, 3, 3, 3], claw: SHELL }),
     leechMaker('creature.brine_slug', [44, 45, 46, 47]),
     quadMaker('creature.cliff_goat', {
-      size: 20,
       build: 'stout',
       body: STONE,
       snout: 3,
@@ -335,9 +346,8 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       tail: 'short',
       pale: 3,
     }),
-    birdMaker('creature.gull_raider', { size: 16, body: [2, 3, 3, 3], wing: STONE, beak: 46 }),
+    birdMaker('creature.gull_raider', { body: [2, 3, 3, 3], wing: STONE, beak: 46 }),
     quadMaker('creature.wreck_rat', {
-      size: 16,
       build: 'low',
       body: STONE,
       snout: 3,
@@ -349,41 +359,36 @@ export function saltreachCreatureSprites(): SpriteDef[] {
     }),
     leechMaker('creature.kelp_lurker', KELP, 'eel'),
     figureMaker('creature.drowned_sailor', { figure: 'drowned', body: WATER, accent: KELP }),
-    birdMaker('creature.storm_petrel', { size: 16, body: STONE, wing: [17, 18, 19, 3], beak: 0 }),
+    birdMaker('creature.storm_petrel', { body: STONE, wing: [17, 18, 19, 3], beak: 0 }),
     figureMaker('creature.barnacle_brute', {
       figure: 'rubblet',
       body: STONE,
       accent: BONE,
-      size: 20,
     }),
     birdMaker('creature.razorbeak', {
-      size: 20,
       body: STONE,
       wing: [16, 17, 18, 19],
       beak: 46,
       crest: true,
     }),
-    figureMaker('creature.slagback', { figure: 'rubblet', body: STONE, accent: FLAME, size: 20 }),
+    figureMaker('creature.slagback', { figure: 'rubblet', body: STONE, accent: FLAME }),
     crabMaker('creature.coral_crawler', { body: [20, 21, 22, 23], claw: [24, 25, 26, 27] }),
     birdMaker('creature.cave_shrieker', {
-      size: 16,
       body: VIOLET,
       wing: [24, 24, 25, 26],
       beak: 0,
       kind: 'bat',
     }),
     // Kingclaw: a saltcrab the size of a fishing boat, drawn twice the size.
-    crabMaker('creature.kingclaw', { body: SHELL, claw: [20, 21, 22, 23], size: 32 }),
+    crabMaker('creature.kingclaw', { body: SHELL, claw: [20, 21, 22, 23] }),
     // The Sea Hag's Crab: a hermit crab in a wrecked bell, in verdigris bronze.
     crabMaker('creature.sea_hags_crab', {
       body: SAND,
       claw: [28, 29, 30, 31],
       kind: 'bell',
-      size: 32,
     }),
     // The Razorbeak Queen: a razorbeak half again the size, in pale stone with a gold beak.
     birdMaker('creature.razorbeak_queen', {
-      size: 24,
       body: [20, 21, 22, 23],
       wing: [16, 17, 18, 19],
       beak: 46,
@@ -396,7 +401,6 @@ export function saltreachCreatureSprites(): SpriteDef[] {
       figure: 'drowned',
       body: STONE,
       accent: SAND,
-      size: 20,
     }),
   ].map((m) => regionSprite(m, GROUP));
 }

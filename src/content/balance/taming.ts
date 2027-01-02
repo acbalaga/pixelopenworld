@@ -46,6 +46,8 @@ export const TAMING = {
   strengthPct: [60, 70, 80, 90, 100, 110] as readonly number[],
   /** A companion's competence for party scale (POW-M6-22), 0 to 1, by bond hearts 0 to 5. */
   competence: [0.2, 0.3, 0.45, 0.6, 0.8, 1] as readonly number[],
+  /** A rider's feet hang this many px under the middle of the mount's picture. Looks only. */
+  seatPx: 7,
   /**
    * Mounts. Speed is a share of walk speed (percent) by ground. Whatever the ground, the rider never
    * goes faster than `mountMaxSpeed`, so the loaded window (two chunks out) always leads the rider.

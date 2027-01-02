@@ -27,7 +27,6 @@ const WATER: Tones4 = [12, 13, 14, 15];
 export function dawnmeadowCreatureSprites(): SpriteDef[] {
   return [
     quadMaker('creature.meadow_hare', {
-      size: 16,
       build: 'low',
       body: [36, 37, 38, 39],
       snout: 40,
@@ -37,10 +36,9 @@ export function dawnmeadowCreatureSprites(): SpriteDef[] {
       tail: 'short',
       pale: 3,
     }),
-    birdMaker('creature.hedge_sparrow', { size: 16, body: [36, 37, 38, 39], wing: WOOD, beak: 46 }),
+    birdMaker('creature.hedge_sparrow', { body: [36, 37, 38, 39], wing: WOOD, beak: 46 }),
     wispMaker('creature.moor_wisp'),
     quadMaker('creature.downs_ram', {
-      size: 20,
       build: 'stout',
       body: [1, 2, 3, 3],
       wool: true,
@@ -52,7 +50,6 @@ export function dawnmeadowCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     quadMaker('creature.grain_rat', {
-      size: 16,
       build: 'low',
       body: [17, 18, 19, 19],
       snout: 41,
@@ -62,7 +59,6 @@ export function dawnmeadowCreatureSprites(): SpriteDef[] {
       tail: 'long',
     }),
     quadMaker('creature.fox', {
-      size: 16,
       build: 'hound',
       body: FIRE,
       snout: 3,
@@ -74,7 +70,6 @@ export function dawnmeadowCreatureSprites(): SpriteDef[] {
     }),
     figureMaker('creature.strawman', { figure: 'strawman', body: STRAW, accent: WOOD }),
     quadMaker('creature.burrow_mole', {
-      size: 16,
       build: 'low',
       body: [17, 17, 18, 18],
       snout: 42,
@@ -84,7 +79,6 @@ export function dawnmeadowCreatureSprites(): SpriteDef[] {
       tail: 'short',
     }),
     birdMaker('creature.thistle_wasp', {
-      size: 16,
       body: STRAW,
       wing: WATER,
       beak: 0,
@@ -101,18 +95,15 @@ export function dawnmeadowCreatureSprites(): SpriteDef[] {
       figure: 'engine',
       body: STONE,
       accent: FIRE,
-      size: 24,
     }),
     figureMaker('creature.rubblet', { figure: 'rubblet', body: STONE, accent: STONE }),
     birdMaker('creature.crag_hawk', {
-      size: 20,
       body: WOOD,
       wing: [4, 5, 5, 6],
       beak: 46,
       crest: true,
     }),
     quadMaker('creature.moorhound', {
-      size: 20,
       build: 'hound',
       body: METAL,
       snout: 1,
@@ -122,7 +113,6 @@ export function dawnmeadowCreatureSprites(): SpriteDef[] {
       tail: 'long',
     }),
     quadMaker('creature.hollowhorn', {
-      size: 40,
       build: 'deer',
       body: [32, 33, 34, 35],
       snout: 36,

@@ -1,5 +1,6 @@
 import type { SpriteDef } from '../types';
 import { Img, layCourses, outlined, rng, shadedEllipse, type Tones4, toSprite } from './img';
+import { stall } from './propSizes';
 import { fill, rippleTile, scatter, windowIn, wrap } from './groundKit';
 
 /*
@@ -1108,19 +1109,14 @@ function smallProps(): SpriteDef[] {
       im.rect(1, 10, 14, 10, WOOD[0]);
       for (const x of [2, 13]) im.rect(x, 11, x, 14, WOOD[1]);
     }),
-    draw('tile.spice_stall', (im) => {
-      im.rect(0, 1, 15, 4, FLAME[2]);
-      for (let x = 0; x < 16; x += 4) im.rect(x, 1, x + 1, 4, PALE);
-      im.rect(1, 8, 14, 12, WOOD[1]);
-      for (const [x, c] of [
-        [2, FLAME[1]],
-        [6, STRAW[2]],
-        [10, LEAF[1]],
-      ] as const) {
-        im.rect(x, 7, x + 3, 9, c);
-        im.set(x + 1, 6, c);
-      }
-      for (const x of [1, 14]) im.rect(x, 4, x, 14, WOOD[0]);
+    toSprite('tile.spice_stall', GROUP, [16, 32], {
+      base: outlined(
+        stall([FLAME, [PALE, PALE, PALE, PALE]], WOOD, WOOD[0], [
+          { c: FLAME, w: 6, h: 5 },
+          { c: STRAW, w: 8, h: 4 },
+          { c: LEAF, w: 6, h: 5 },
+        ]),
+      ),
     }),
     draw('tile.cushions', (im) => {
       shadedEllipse(im, 5, 11, 4, 2.6, ROSE);

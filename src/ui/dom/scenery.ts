@@ -291,7 +291,7 @@ export function paintScenery(
         for (const r of [15, 9])
           for (let yy = -r; yy <= r; yy++) {
             const half = Math.floor(Math.sqrt(r * r - yy * yy));
-            ctx.fillRect(mid + x - half, line + y - 10 + yy, half * 2 + 1, 1);
+            ctx.fillRect(mid + x - half, line + y - 26 + yy, half * 2 + 1, 1);
           }
   }
 }

@@ -291,6 +291,23 @@ Kept: the save's shape, collision, every number. Hearthford's well stands where 
 Acceptance: `tests/unit/ground-edge.test.ts`: a picture never more than five px from its tile, and the same px from either side of a border. `tests/unit/facades.test.ts`, `tests/unit/name-tags.test.ts`, `tests/unit/volumes.test.ts`, `tests/unit/theme.test.ts`.
 Follow-ups: no ambience slider until there is ambience. Colorblind presets and captions stay with POW-M12-02. Not tried on a phone.
 
+### POW-M12-32 True sizes
+
+Size: L Depends: M12-31 Status: DONE
+Refs: tech/03-asset-pipeline (True sizes)
+
+Goal: owner, 2027-01-02: "the fountain is too small. Check other scaling of other items and art. Doesn't necessarily need to be 1:1 but at the very least big items are big, small items are small, big monsters are big, small monsters are small." Houses stay as they are.
+Found, each picture set beside the player: a pony knee high, an ox and a bear under a person, golems to the waist, people-like foes the size of a child, a few bosses half as big as the body a blow could touch, wasps and sparrows as wide as a person, a cow the size of a hen, a fountain the size of a bucket, market stalls lower than who keeps them, lamps and signs to the chest, boats shorter than who sails them, a coin on the grass as big as a head, and a rider who hid the mount they stood in front of.
+Creatures: 93 are drawn at their own size (`sprites/gen/creatureSizes.ts`). Bodies, reach and every number are as they were, so each fight is too. Health bars and marks follow the picture.
+Towns: a new fountain in three towns, new market and spice stalls, taller signs, boards, lamps, bunting, targets and scarecrows (`sprites/gen/propSizes.ts`), with their light as high as their lamp. What a big piece covers is solid. Hearthford's fountain and well stand one tile further west. Whoever a save left under one is set beside it.
+Animals in a pen: hens and rabbits smaller, sheep, goats, pigs and cows larger.
+Boats: each half as long again, with the wake at the stern.
+On the ground: coins, rings and hand goods are smaller than their icon (`render/dropIcons.ts`). Gear and tools keep theirs.
+Riding: the rider sits on the mount, and the mount looks where the rider does.
+Kept: the save's shape, every number, houses, icons in every menu, and all that stands past the edge (the owner is testing there).
+Acceptance: `tests/unit/trueSizes.test.ts`: each land's creatures in order of size, no picture far over its body, towns, pens and boats against a person, what lies on the ground, and a save under each piece that grew.
+Follow-ups: the sizes past the edge, after Gate G11. Not tried on a phone.
+
 ### POW-M12-08 Device matrix QA
 
 Size: L Depends: M12-02 to M12-07A, M12-07C (and M12-07B if the owner takes it) Status: DRAFT

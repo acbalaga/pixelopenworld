@@ -72,7 +72,10 @@ export interface Renderer {
     color: string,
     alpha: number,
   ): void;
-  /** Draws an atlas frame with its origin at world (x, y). Get handles from the atlas once. */
+  /**
+   * Draws an atlas frame with its origin at world (x, y). Get handles from the atlas once. `raise` is
+   * how far over the ground it is drawn, px: it sorts by the ground under it.
+   */
   drawSprite(
     layer: LayerId,
     handle: number,
@@ -81,6 +84,7 @@ export interface Renderer {
     flipX?: boolean,
     alpha?: number,
     scale?: number,
+    raise?: number,
   ): void;
   /** Draws a prepared canvas (for example a cached chunk) with its top left at world (x, y). One draw call. */
   drawBlit(layer: LayerId, source: CanvasImageSource, x: number, y: number): void;
@@ -136,6 +140,7 @@ class Commands {
     flip: boolean,
     alpha = 1,
     scale = 1,
+    raise = 0,
   ): void {
     const i = this.n++;
     this.layer[i] = layer;
@@ -148,7 +153,7 @@ class Commands {
     this.flip[i] = flip ? 1 : 0;
     this.alpha[i] = alpha;
     this.blend[i] = '';
-    this.sortY[i] = y;
+    this.sortY[i] = y + raise;
   }
 }
 
@@ -270,8 +275,9 @@ export class Canvas2DRenderer implements Renderer {
     flipX = false,
     alpha = 1,
     scale = 1,
+    raise = 0,
   ): void {
-    this.cmds.pushSprite(layer, handle, x, y, flipX, alpha, scale);
+    this.cmds.pushSprite(layer, handle, x, y, flipX, alpha, scale, raise);
   }
 
   drawBlit(layer: LayerId, source: CanvasImageSource, x: number, y: number): void {

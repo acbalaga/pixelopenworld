@@ -300,7 +300,6 @@ const SLEEPER: Maker = {
 export function undercroftCreatureSprites(): SpriteDef[] {
   return [
     quadMaker('creature.cellar_cat', {
-      size: 16,
       build: 'low',
       body: SOOT,
       snout: 2,
@@ -310,7 +309,6 @@ export function undercroftCreatureSprites(): SpriteDef[] {
       tail: 'long',
     }),
     quadMaker('creature.cellar_rat', {
-      size: 16,
       build: 'low',
       body: DUST,
       snout: 41,
@@ -320,31 +318,29 @@ export function undercroftCreatureSprites(): SpriteDef[] {
       tail: 'long',
     }),
     birdMaker('creature.vault_shrieker', {
-      size: 16,
       body: SOOT,
       wing: COAT,
       beak: 3,
       kind: 'bat',
     }),
     crabMaker('creature.rootlet', { body: ROOT, claw: LEAF, kind: 'spider' }),
-    crabMaker('creature.root_crawler', { body: ROOT, claw: DUST, kind: 'beetle', size: 20 }),
+    crabMaker('creature.root_crawler', { body: ROOT, claw: DUST, kind: 'beetle' }),
     leechMaker('creature.lamp_grub', LAMP, 'grub'),
     dressed(
-      figureMaker('creature.snuffer', { figure: 'drowned', body: SOOT, accent: WAX, size: 16 }),
+      figureMaker('creature.snuffer', { figure: 'drowned', body: SOOT, accent: WAX }),
       (im, x, y) => {
         // The cap it puts them out with.
         im.rect(x - 2, y - 1, x + 1, y, 29);
         im.rect(x - 1, y - 3, x, y - 2, 30);
       },
     ),
-    leechMaker('creature.glass_eel', GLASS, 'eel', 20),
-    figureMaker('creature.lodger', { figure: 'drowned', body: COAT, accent: DUST, size: 24 }),
+    leechMaker('creature.glass_eel', GLASS, 'eel'),
+    figureMaker('creature.lodger', { figure: 'drowned', body: COAT, accent: DUST }),
     dressed(
       figureMaker('creature.night_porter', {
         figure: 'bones',
         body: DUST,
         accent: PORTER,
-        size: 20,
       }),
       (im, x, y) => {
         im.rect(x - 4, y, x + 3, y + 1, PORTER[1]);
@@ -353,7 +349,7 @@ export function undercroftCreatureSprites(): SpriteDef[] {
     ),
     // The two bosses.
     dressed(
-      figureMaker('creature.taproot', { figure: 'rubblet', body: ROOT, accent: LEAF, size: 40 }),
+      figureMaker('creature.taproot', { figure: 'rubblet', body: ROOT, accent: LEAF }),
       (im, x, y, p) => {
         // A crown of its own roots, and none of them still.
         for (const [k, s] of [-3, -1, 1, 3].entries()) {
@@ -368,9 +364,9 @@ export function undercroftCreatureSprites(): SpriteDef[] {
     ),
     LANTERNJAW,
     SWARM,
-    crabMaker('creature.lode_crab', { body: BLACK, claw: IRON, kind: 'crab', size: 20 }),
+    crabMaker('creature.lode_crab', { body: BLACK, claw: IRON, kind: 'crab' }),
     dressed(
-      figureMaker('creature.listener', { figure: 'drowned', body: COAT, accent: SOOT, size: 24 }),
+      figureMaker('creature.listener', { figure: 'drowned', body: COAT, accent: SOOT }),
       (im, x, y, p) => {
         // Ears, and more ears than head. There is nothing where the eyes would be.
         const w = p.open ? 7 : 5;
@@ -383,7 +379,7 @@ export function undercroftCreatureSprites(): SpriteDef[] {
       },
     ),
     dressed(
-      figureMaker('creature.chorister', { figure: 'drowned', body: DUST, accent: COAT, size: 24 }),
+      figureMaker('creature.chorister', { figure: 'drowned', body: DUST, accent: COAT }),
       (im, x, y, p) => {
         for (const s of p.view === 'right' ? [-1] : [-1, 1])
           im.rect(x + s * 4 - 1, y, x + s * 4 + 1, y + 5, DUST[3]);
@@ -396,7 +392,6 @@ export function undercroftCreatureSprites(): SpriteDef[] {
         figure: 'rubblet',
         body: PALE,
         accent: BRASS,
-        size: 24,
       }),
       (im, x, y) => {
         // An iron ring in the top of it, for the hook it came off.
@@ -405,9 +400,9 @@ export function undercroftCreatureSprites(): SpriteDef[] {
         im.rect(x + 2, y - 3, x + 2, y, IRON[1]);
       },
     ),
-    figureMaker('creature.pan_wight', { figure: 'bones', body: PALE, accent: BRASS, size: 24 }),
-    figureMaker('creature.same_again', { figure: 'strawman', body: PAPER, accent: LEAF, size: 24 }),
-    birdMaker('creature.dream', { size: 20, body: COAT, wing: WAX, beak: 27, kind: 'moth' }),
+    figureMaker('creature.pan_wight', { figure: 'bones', body: PALE, accent: BRASS }),
+    figureMaker('creature.same_again', { figure: 'strawman', body: PAPER, accent: LEAF }),
+    birdMaker('creature.dream', { body: COAT, wing: WAX, beak: 27, kind: 'moth' }),
     LODESTONE,
     WEIGHER,
     SLEEPER,

@@ -107,6 +107,8 @@ function anvilRest(): StampV2 {
     [59, 53],
   ]);
   b.place('fixture.fountain', 56, 55);
+  for (const x of [55, 56, 57]) b.object(x, 54, 'tile.solid');
+  for (const x of [55, 57]) b.object(x, 55, 'tile.solid');
   each(b, 'tile.stone_bench', [
     [52, 57],
     [61, 57],
@@ -240,6 +242,7 @@ function anvilRest(): StampV2 {
   part('assay_court', 'market', 66, 59, 18, 7);
   b.place('fixture.assay_stall', 69, 63);
   b.place('fixture.assay_stall', 74, 63);
+  for (const x of [68, 70, 73, 75]) b.object(x, 63, 'tile.solid');
   b.place('fixture.market_terminal', 80, 63);
   each(b, 'tile.crate', [
     [67, 60],

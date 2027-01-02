@@ -32,9 +32,10 @@ export const TOWN_PARTS: TownPart[] = [];
  * wall and four gates. A cross of streets 4 tiles wide, a civic square at the middle, a craft row
  * to the north east, the rune house, the guard yard, the inn with its yard, the market street, eight
  * homes and the bell tower. Every M3 station is placed in front of its workshop. The square holds
- * civic things only.
+ * civic things only. `bare` is the town without its people and its pieces, so nothing covers the tiles
+ * round a piece that is not there.
  */
-function hearthford(): StampV2 {
+function hearthford(bare = false): StampV2 {
   const b = new StampBuilder(HEARTHFORD_SIZE, HEARTHFORD_SIZE, Terrain.Grass);
   const part = (
     id: string,
@@ -45,7 +46,7 @@ function hearthford(): StampV2 {
     h: number,
   ): Rect => {
     const rect = { x, y, w, h };
-    TOWN_PARTS.push({ id, kind, rect });
+    if (!bare) TOWN_PARTS.push({ id, kind, rect });
     return rect;
   };
 
@@ -73,12 +74,18 @@ function hearthford(): StampV2 {
   b.place('fixture.party_board', 32, 25);
   for (const x of [18, 19, 20]) b.object(x, 24, 'tile.board');
   // The well. Its picture stands on the middle tile and covers all six.
-  b.ground(21, 32, Terrain.Water);
-  for (const x of [20, 21, 22]) b.object(x, 32, 'tile.solid');
-  for (const x of [20, 22]) b.object(x, 33, 'tile.solid');
-  b.object(21, 33, 'tile.town_well');
+  b.ground(20, 32, Terrain.Water);
+  for (const x of [19, 20, 21]) b.object(x, 32, 'tile.solid');
+  for (const x of [19, 21]) b.object(x, 33, 'tile.solid');
+  b.object(20, 33, 'tile.town_well');
   // The fountain, beside the well: the middle of the square on fair day (POW-M6-10).
-  b.place('fixture.fountain', 25, 32);
+  b.place('fixture.fountain', 24, 32);
+  // Its basin covers the tiles round it, and so does a stall's table.
+  const cover = (y: number, ...xs: number[]): void => {
+    if (!bare) for (const x of xs) b.object(x, y, 'tile.solid');
+  };
+  cover(31, 23, 24, 25);
+  cover(32, 23, 25);
   // Benches, and the Pilgrim on one.
   b.object(34, 32, 'tile.crate');
   b.object(35, 32, 'tile.crate');
@@ -185,6 +192,7 @@ function hearthford(): StampV2 {
   // The two day stalls (POW-M6-11): a player with a license rents a day at one of them.
   b.place('fixture.market_stall_0', 32, 42);
   b.place('fixture.market_stall_1', 35, 42);
+  cover(42, 31, 33, 34, 36);
   // The market terminal (POW-M5-10): the auction board at the end of the stalls.
   b.place('fixture.market_terminal', 36, 44);
   // An old cook pot on the porch of the empty house (home 5, below). Nothing marks it (M4-20).
@@ -270,3 +278,5 @@ function hearthford(): StampV2 {
 }
 
 export const HEARTHFORD: StampV2 = hearthford();
+/** The same town with no pieces in it. */
+export const BARE_HEARTHFORD: StampV2 = { ...hearthford(true), objects: [] };

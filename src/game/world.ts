@@ -261,6 +261,7 @@ import { PixelFont } from '../ui/text/pixelFont';
 import { drawTelegraphs, drawTells } from '../render/telegraph';
 import { drawCommitMarks, drawWarnings } from '../render/warning';
 import { ChunkRenderer, TILE_PX } from '../render/chunks';
+import { DropIcons } from '../render/dropIcons';
 import { lightLevel, skyOverlays } from '../render/grade';
 import { LightIndex } from '../render/lights';
 import { CROWN_JUMP, UNDERCROFT } from '../content/world/undercroftStairs';
@@ -295,7 +296,7 @@ import { Terrain } from '../content/world/tileset';
 import { berthTile } from '../sim/boats';
 import { HAZARDS, hazardBlocks } from '../content/sea';
 import { newBoat } from '../sim/boatState';
-import { BOAT_TIERS } from '../content/balance/boats';
+import { BOAT_TIERS, WAKE_ASTERN } from '../content/balance/boats';
 import { DOCK_BY_ID } from '../content/boats';
 import { SWIM } from '../content/balance/swim';
 import { TIDE_STRINGS } from '../content/strings/tide';
@@ -862,6 +863,12 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     // An Old one stands twice as high (POW-M11-03).
     return state.entities.comps.ai[id]?.twists?.includes('old') ? h * 2 : h;
   };
+  /** How high the player sits on the mount under them, px, or 0 on foot. */
+  const seatOf = (): number => {
+    const sprite = state.taming.mounted ? companionDrawList(state)[0]?.sprite : undefined;
+    if (!sprite) return 0;
+    return Math.max(0, atlas.height(atlas.firstFrame(sprite)) / 2 - TAMING.seatPx);
+  };
   const animOf = (id: string, name: string, facing: number): number => {
     const dir = FACE_NAME[facing as 0 | 2 | 4 | 6];
     const key = `${id}#${name}#${dir}`;
@@ -1230,6 +1237,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
     }
     return h;
   };
+  const dropIcons = new DropIcons(atlas, iconOf);
   // Whisperwood's landmarks (POW-M8-02 part B): drawn above the canopy and lit at night. Each
   // stands on its tile: its sprite's bottom middle at the tile's bottom middle.
   const landmarkBoxes: (PlaceBox & { id: string; handle: number })[] =
@@ -1338,10 +1346,10 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
       const pop = ITEMS_BALANCE.loot.popTicks;
       const t = Math.min(1, Math.max(0, k.age / pop));
       const lift = k.age >= pop ? 0 : Math.round(10 * 4 * t * (1 - t));
-      const icon = ITEMS[k.item]?.icon;
-      if (icon) {
-        // Centered on the drop by the icon's own width, so a 16 px icon does not sit left of it.
-        const h = iconOf(icon);
+      const def = ITEMS[k.item];
+      if (def) {
+        // Centered on the drop by the picture's own width, so a 16 px icon does not sit left of it.
+        const h = dropIcons.of(def);
         renderer.drawSprite(
           Layer.Objects,
           h,
@@ -2793,7 +2801,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         berths.set(at, b);
       }
       // Tiers lying at one berth stand a little apart so each can be seen.
-      const off = BOAT_TIERS.indexOf(t) * 6;
+      const off = BOAT_TIERS.indexOf(t) * 12;
       drawBoat(t, 2, false, b.x * 16 + 8, b.y * 16 + 14 + off);
     }
   };
@@ -2801,12 +2809,19 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
   const frostLine = (text: string): void => notices.toast(text, 'frost');
   // Whoever came off the edge of the Crown is told so where they come down (POW-M9-09).
   let jumped = crossedInto === UNDERCROFT;
-  const drawActor = (spriteId: string, id: number, now: number, x: number, y: number): void => {
+  const drawActor = (
+    spriteId: string,
+    id: number,
+    now: number,
+    x: number,
+    y: number,
+    face?: number,
+  ): void => {
     // A diver is under the water: only their bubbles show (POW-M9-02).
     if (isDiving(state, id) || isUnder(state, id)) return;
     const f = state.entities.comps.fighter[id];
     const v = state.entities.comps.vel[id];
-    let facing = state.entities.comps.avatar[id]?.facing ?? (f ? cardinalOf(f.aim) : 4);
+    let facing = face ?? state.entities.comps.avatar[id]?.facing ?? (f ? cardinalOf(f.aim) : 4);
     const working = id === who ? workOf() : null;
     let name = 'idle';
     let t = now;
@@ -2882,8 +2897,8 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         renderer.drawSprite(
           Layer.Detail,
           boatFrames.wake[k] as number,
-          x + back * 14,
-          y + down * 10,
+          x + back * WAKE_ASTERN[aboard],
+          y + down * (WAKE_ASTERN[aboard] - 4),
           false,
           0.9,
         );
@@ -2936,6 +2951,7 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
         );
     }
     const carted = id === who && state.rail?.rider === who;
+    const seat = id === who ? seatOf() : 0;
     const stroke = Math.floor(now / (SWIM.strokeTicks * (1000 / 30))) % 2;
     renderer.drawSprite(
       Layer.Objects,
@@ -2953,11 +2969,13 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
                 ? y + 2
                 : sledding
                   ? y - 4
-                  : y,
+                  : y - seat,
       atlas.animFlip(a),
       (dead ? 0.35 : blink ? 0.45 : 1) *
         (id === who ? born(now) * (skillFx?.solid(id) ?? 1) * paleness(state, id, now) : 1),
       twisted?.scale,
+      // Facing us, the mount's head is before its rider. Every other way, the rider's leg is.
+      seat > 0 ? seat + (facing === 4 ? -1 : 1) : 0,
     );
     if (spilled) renderer.drawSprite(Layer.Objects, frostFrames.over, x + 9, y + 2, false, 1);
     if (carted) drawCart(x, y);
@@ -4535,10 +4553,14 @@ export async function startGame(canvas: HTMLCanvasElement): Promise<void> {
           if (sprite) drawActor(sprite, shade.ent, now, x, y);
         }
         // A companion is drawn like the creature it is, and a rider sits on it (M6-06).
-        for (const c of dark ? [] : companionDrawList(state)) {
+        companionDrawList(state).forEach((c, i) => {
           const p = state.entities.comps.pos[c.id];
-          if (p) drawActor(c.sprite, c.id, now, Math.round(p.x / 256), Math.round(p.y / 256));
-        }
+          if (dark || !p) return;
+          // Under a rider it is where the rider is, to the px, and looks where the rider looks.
+          if (i === 0 && state.taming.mounted)
+            drawActor(c.sprite, c.id, now, pxX, pxY, avatar.facing);
+          else drawActor(c.sprite, c.id, now, Math.round(p.x / 256), Math.round(p.y / 256));
+        });
         for (const id of dark ? [] : state.entities.comps.ai.keys()) {
           const ai = state.entities.comps.ai[id];
           const p = state.entities.comps.pos[id];

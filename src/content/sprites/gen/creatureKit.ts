@@ -190,3 +190,49 @@ export function frontLift(p: Pose, which: 0 | 1): number {
 
 /** How far the body leans into a strike along its facing: back while winding up, then forward. */
 export const reachOf = (p: Pose): number => (p.lunge < 0 ? -0.8 : p.lunge > 1 ? 1 : p.lunge * 0.4);
+
+/**
+ * A 16 px drawing done at `k` times the size (a flower the size of a cart, a hen beside a cow). Places are in the small
+ * drawing's pixels. Rounded parts come out smooth, and a dot is a square `k` px wide.
+ */
+export class Zoom {
+  constructor(
+    readonly im: Img,
+    readonly k: number,
+  ) {}
+  rect(x0: number, y0: number, x1: number, y1: number, c: number | null): void {
+    const { k } = this;
+    const [x, y] = [Math.round(x0 * k), Math.round(y0 * k)];
+    // Never thinner than a pixel, for what is drawn smaller than it was.
+    const right = Math.max(x, Math.round((x1 + 1) * k) - 1);
+    this.im.rect(x, y, right, Math.max(y, Math.round((y1 + 1) * k) - 1), c);
+  }
+  /** A line of dots, as thick as a dot. */
+  line(x0: number, y0: number, x1: number, y1: number, c: number): void {
+    const n = Math.max(1, Math.abs(x1 - x0), Math.abs(y1 - y0));
+    for (let i = 0; i <= n; i++)
+      this.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c);
+  }
+  set(x: number, y: number, c: number | null): void {
+    this.rect(x, y, x, y, c);
+  }
+  stroke(pts: readonly (readonly [number, number])[], w: number, c: number, shade = c): void {
+    const { k } = this;
+    stroke(
+      this.im,
+      pts.map(([x, y]) => [x * k, y * k] as const),
+      Math.round(w * k),
+      c,
+      shade,
+    );
+  }
+  sculpt(parts: readonly Part[], tones: Tones4, coat: Coat = {}): void {
+    const { k } = this;
+    const big = parts.map((p) =>
+      'rx' in p
+        ? ball(p.x * k, p.y * k, p.rx * k, p.ry * k)
+        : tube(p.x * k, p.y * k, p.r * k, p.x1 * k, p.y1 * k, p.r1 * k),
+    );
+    sculpt(this.im, big, tones, coat);
+  }
+}

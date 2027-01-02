@@ -142,10 +142,9 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
       bill: 'long',
       crest: 16,
     }),
-    figureMaker('creature.bog_walker', { figure: 'drowned', body: PEAT, accent: LEAF, size: 24 }),
+    figureMaker('creature.bog_walker', { figure: 'drowned', body: PEAT, accent: LEAF }),
     // White Fells.
     quadMaker('creature.fell_bear', {
-      size: 40,
       build: 'bear',
       body: SNOW,
       snout: 0,
@@ -156,7 +155,6 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     quadMaker('creature.drift_hound', {
-      size: 24,
       build: 'hound',
       body: SNOW,
       snout: 0,
@@ -167,7 +165,6 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
     }),
     // Red Waste.
     quadMaker('creature.pillar_lizard', {
-      size: 24,
       build: 'low',
       body: RED,
       snout: 32,
@@ -187,7 +184,6 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
     }),
     // Long Grass.
     quadMaker('creature.grass_cat', {
-      size: 24,
       build: 'hound',
       body: SEED,
       snout: 32,
@@ -197,19 +193,16 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
       tail: 'long',
       pale: 39,
     }),
-    birdMaker('creature.great_crane', { size: 28, body: SNOW, wing: BLACK, beak: 21, crest: true }),
+    birdMaker('creature.great_crane', { body: SNOW, wing: BLACK, beak: 21, crest: true }),
     // Stone Wood.
-    bare(
-      figureMaker('creature.stonebark', { figure: 'stump', body: STONE, accent: FOG, size: 40 }),
-    ),
-    crabMaker('creature.trunk_crawler', { body: STONE, claw: BLACK, kind: 'spider', size: 24 }),
+    bare(figureMaker('creature.stonebark', { figure: 'stump', body: STONE, accent: FOG })),
+    crabMaker('creature.trunk_crawler', { body: STONE, claw: BLACK, kind: 'spider' }),
     // Warm Ground.
-    figureMaker('creature.mud_toad', { figure: 'toad', body: MUD, accent: FLAME, size: 24 }),
-    crabMaker('creature.vent_crab', { body: MUD, claw: FLAME, kind: 'crab', size: 24 }),
+    figureMaker('creature.mud_toad', { figure: 'toad', body: MUD, accent: FLAME }),
+    crabMaker('creature.vent_crab', { body: MUD, claw: FLAME, kind: 'crab' }),
     // The great foes (POW-M11-08): the same shapes, a good deal bigger.
-    figureMaker('creature.old_sump', { figure: 'toad', body: PEAT, accent: LEAF, size: 40 }),
+    figureMaker('creature.old_sump', { figure: 'toad', body: PEAT, accent: LEAF }),
     quadMaker('creature.hoarmane', {
-      size: 40,
       build: 'hound',
       body: FOG,
       snout: 0,
@@ -220,7 +213,6 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     quadMaker('creature.noontide', {
-      size: 40,
       build: 'low',
       body: SAND,
       snout: 33,
@@ -231,7 +223,6 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
       pale: 23,
     }),
     quadMaker('creature.swathe', {
-      size: 40,
       build: 'hound',
       body: SEED,
       snout: 0,
@@ -241,7 +232,7 @@ export function unwrittenCreatureSprites(): SpriteDef[] {
       tail: 'long',
       pale: 3,
     }),
-    figureMaker('creature.the_last_step', { figure: 'stump', body: STONE, accent: LEAF, size: 48 }),
-    crabMaker('creature.kettleback', { body: BLACK, claw: FLAME, kind: 'crab', size: 40 }),
+    figureMaker('creature.the_last_step', { figure: 'stump', body: STONE, accent: LEAF }),
+    crabMaker('creature.kettleback', { body: BLACK, claw: FLAME, kind: 'crab' }),
   ].map((m) => regionSprite(m, GROUP));
 }
