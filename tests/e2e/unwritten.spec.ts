@@ -104,7 +104,7 @@ test('an outpost is claimed, and caravans are sent, on a phone', async ({ page }
   await expect(page.locator('.pow-menu')).toContainText('6 of 6');
   await fits(page, 'm11-great-foes');
   await tap(page, 'claim');
-  await expect(page.locator('[data-key="build-plot"]')).toBeVisible();
+  await expect(page.locator('[data-key="kind-plot"]')).toBeVisible();
   await fits(page, 'm11-outpost-claimed');
   await page.locator('[data-key="give-up"]').scrollIntoViewIfNeeded();
   await fits(page, 'm11-outpost-give-up');

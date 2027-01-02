@@ -6,19 +6,23 @@ import {
   type HomeKind,
 } from '../content/balance/housing';
 import { FOREVER } from './housing';
+import { CLAIMS, claimCrate, claimOffer, claimRegion } from '../content/world/claims';
 import { Terrain } from '../content/world/tileset';
-import { getComp, query, type EntityId } from './kernel/entities';
+import { destroy, getComp, query, type EntityId } from './kernel/entities';
 import { emit } from './kernel/events';
 import { SUBPX } from './kernel/fixed';
 import { countItem, removeItem } from './items';
 import { fitStorage } from './storage';
 import { spendCoin } from './ledger';
 import { spawnFixture } from './systems/fixtures';
+import { attune } from './systems/waystones';
 import { dayIndex } from './time';
-import type { SimState } from './state';
+import type { Inventory, SimState } from './state';
 import type { Built } from './homesteadState';
 import { farSim } from './far/hook';
+import { homeWorks, type HomeOp } from './homeHook';
 import {
+  HOMESTEAD_REGION,
   homeSite,
   OUTPOST_STORE,
   siteAt,
@@ -31,7 +35,13 @@ import { Solid } from './world/chunk';
 import { chunkKeyOfTile } from './world/deltas';
 import { overlap } from './systems/box';
 
-export { newHomestead, normalHomestead, type Built, type HomesteadState } from './homesteadState';
+export {
+  newHomestead,
+  normalHomestead,
+  type Built,
+  type HomesteadState,
+  type Planned,
+} from './homesteadState';
 export { HOMESTEAD_REGION } from './sites';
 
 /**
@@ -77,10 +87,15 @@ export function footprint(b: Pick<Built, 'kind' | 'x' | 'y'>): Rect {
   return { x: b.x, y: b.y, w: k.w, h: k.h };
 }
 
-/** The tile a structure's fixture stands on. A pen and a stable are drawn inside their ring. */
+/**
+ * The tile a structure's fixture stands on. A pen's is the first inside its rail. A storehouse and a
+ * stable are houses: theirs is under the door, in the bottom row (POW-M12-35).
+ */
 export function anchorOf(b: Pick<Built, 'kind' | 'x' | 'y'>): { tx: number; ty: number } {
-  return b.kind === 'pen' || b.kind === 'stable'
-    ? { tx: b.x + 1, ty: b.y + 1 }
+  if (b.kind === 'pen') return { tx: b.x + 1, ty: b.y + 1 };
+  const { w, h } = HS.kinds[b.kind];
+  return b.kind === 'store' || b.kind === 'stable'
+    ? { tx: b.x + w / 2, ty: b.y + h - 1 }
     : { tx: b.x, ty: b.y };
 }
 
@@ -141,29 +156,47 @@ function freeRef(on: Site, kind: 'plot' | 'pen'): number {
   return -1;
 }
 
+/**
+ * What a build on a site draws on: the bag first, then the chest the homestead shares, or an outpost's own
+ * storehouse (POW-M12-35).
+ */
+function stockOf(state: SimState, who: EntityId, on: Site): Inventory[] {
+  const bag = getComp(state.entities, who, 'inventory');
+  const store = on.claim ? { slots: on.claim.store } : getComp(state.entities, who, 'storage');
+  return [bag, store].flatMap((s) => (s ? [s as Inventory] : []));
+}
+
+/** How many of an item there are to build with on a site. */
+export const heldFor = (state: SimState, who: EntityId, on: Site, item: string): number =>
+  stockOf(state, who, on).reduce((n, s) => n + countItem(s, item), 0);
+
 /** Why a payment cannot be made, or null. */
-function whyNotPay(state: SimState, who: EntityId, cost: HomeCost): string | null {
+function whyNotPay(state: SimState, who: EntityId, cost: HomeCost, on: Site): string | null {
   const a = getComp(state.entities, who, 'avatar');
-  const inv = getComp(state.entities, who, 'inventory');
-  if (!a || !inv) return 'deed';
+  if (!a) return 'deed';
   if (a.coin < cost.coin) return 'coin';
   for (const [item, qty] of Object.entries(cost.items))
-    if (countItem(inv, item) < qty) return 'items';
+    if (heldFor(state, who, on, item) < qty) return 'items';
   return null;
 }
 
-function pay(state: SimState, who: EntityId, cost: HomeCost): void {
-  const inv = getComp(state.entities, who, 'inventory');
-  if (!inv) return;
+function pay(state: SimState, who: EntityId, cost: HomeCost, on: Site): void {
   spendCoin(state, who, cost.coin, 'homestead');
-  for (const [item, qty] of Object.entries(cost.items)) removeItem(inv, item, qty);
+  for (const [item, qty] of Object.entries(cost.items)) {
+    let left = qty;
+    for (const s of stockOf(state, who, on)) {
+      const n = Math.min(left, countItem(s, item));
+      if (n > 0) removeItem(s, item, n);
+      left -= n;
+    }
+  }
 }
 
 /**
  * Is the ground of a footprint open: nothing solid, nothing standing on it, and grass or dirt at the
  * homestead. The ground of a claim was cleared, whatever it is.
  */
-function groundClear(state: SimState, r: Rect, on: Site): boolean {
+function groundClear(state: SimState, r: Rect, on: Site, own?: Stand): boolean {
   const world = state.world;
   if (world) {
     for (let y = r.y; y < r.y + r.h; y++)
@@ -179,12 +212,69 @@ function groundClear(state: SimState, r: Rect, on: Site): boolean {
     if (!p) return false;
     const tx = Math.floor(p.x / SUBPX / TILE);
     const ty = Math.floor((p.y / SUBPX - 1) / TILE);
+    if (own && tx === own.tx && ty === own.ty) return false;
     return tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h;
   };
   // Posts and the structures themselves are not in the way of a footprint that does not overlap them.
   for (const key of ['node', 'npc', 'fixture'] as const)
     for (const id of query(state.entities, key, 'pos')) if (stands(id)) return false;
   return true;
+}
+
+/** Where a structure stands when it is built at a tile: the Waystone has one place of its own. */
+export const spotFor = (kind: HomeKind, x: number, y: number): { x: number; y: number } =>
+  kind === 'waystone' ? HS.waystoneAt : { x, y };
+
+/** Why there can be no more of a kind on a site, `built` being what stands there, or null. */
+export function whyNotKind(
+  on: Site,
+  kind: HomeKind,
+  station: string | undefined,
+  built: readonly Pick<Built, 'kind' | 'station'>[] = on.built,
+): string | null {
+  const have = built.filter((b) => b.kind === kind);
+  if (have.length >= on.most[kind]) return 'cap';
+  if (kind !== 'workshop') return null;
+  if (!station || !HS.stations.includes(station)) return 'station';
+  return have.some((b) => b.station === station) ? 'station' : null;
+}
+
+/**
+ * Why a structure does not fit at a tile of a site, or null. `built` is what is in its way there, and
+ * `own` what shows it now, when it only moves.
+ */
+export function whyNotFit(
+  state: SimState,
+  on: Site,
+  kind: HomeKind,
+  x: number,
+  y: number,
+  built: readonly Pick<Built, 'kind' | 'x' | 'y'>[] = on.built,
+  own?: Stand,
+): string | null {
+  const rect = footprint({ kind, ...spotFor(kind, x, y) });
+  if (!inside(rect, on.area)) return 'site';
+  if (built.some((b) => overlap(rect, footprint(b)))) return 'blocked';
+  if (kind !== 'waystone' && overlap(rect, on.stone)) return 'stone';
+  return groundClear(state, rect, on, own) ? null : 'ground';
+}
+
+/** Whether the player stands where something solid would go. Plots and pens are walked on. */
+export function underfoot(
+  state: SimState,
+  who: EntityId,
+  kind: HomeKind,
+  x: number,
+  y: number,
+): boolean {
+  const p = getComp(state.entities, who, 'pos');
+  if (!p || kind === 'plot' || kind === 'pen') return false;
+  const r = footprint({ kind, ...spotFor(kind, x, y) });
+  const [px, py] = [p.x / SUBPX, p.y / SUBPX];
+  // Half the width and the depth of the player's feet.
+  return (
+    px + 6 > r.x * 16 && px - 6 < (r.x + r.w) * 16 && py > r.y * 16 && py - 6 < (r.y + r.h) * 16
+  );
 }
 
 /** Why `kind` cannot be built at (x, y) now, as a string key, or null. */
@@ -200,19 +290,13 @@ export function whyNotBuild(
   if (!on) return sitesOf(state).length > 0 ? 'site' : 'deed';
   if (!(HOME_KINDS as readonly string[]).includes(kind)) return 'kind';
   const k = kind as HomeKind;
-  const def = HS.kinds[k];
-  const have = on.built.filter((b) => b.kind === k);
-  if (have.length >= on.most[k]) return 'cap';
-  if (k === 'workshop' && (!station || !HS.stations.includes(station))) return 'station';
-  if (k === 'workshop' && have.some((b) => b.station === station)) return 'station';
-  const at = k === 'waystone' ? HS.waystoneAt : { x, y };
-  const rect = { x: at.x, y: at.y, w: def.w, h: def.h };
-  if (!inside(rect, on.area)) return 'site';
-  for (const b of on.built) if (overlap(rect, footprint(b))) return 'blocked';
-  if (k !== 'waystone' && overlap(rect, on.stone)) return 'blocked';
-  if (!groundClear(state, rect, on)) return 'ground';
-  if ((k === 'plot' || k === 'pen') && freeRef(on, k) < 0) return 'cap';
-  return whyNotPay(state, who, def.tiers[0]!);
+  return (
+    whyNotKind(on, k, station) ??
+    whyNotFit(state, on, k, x, y) ??
+    ((k === 'plot' || k === 'pen') && freeRef(on, k) < 0 ? 'cap' : null) ??
+    (underfoot(state, who, k, x, y) ? 'here' : null) ??
+    whyNotPay(state, who, HS.kinds[k].tiers[0]!, on)
+  );
 }
 
 /** The land a build at a tile goes on. Without a deed there is none, and off the land the homestead answers. */
@@ -256,6 +340,14 @@ export function stableSlots(state: SimState): number {
   return b ? (HS.tierStableSlots[b.tier - 1] ?? 0) : 0;
 }
 
+/** Takes out of the plan what a structure now stands on. */
+export function unplan(state: SimState, on: Site, r: Rect): void {
+  const { plan } = state.homestead;
+  const left = plan?.filter((p) => p.site !== on.id || !overlap(r, footprint(p)));
+  if (left?.length) state.homestead.plan = left;
+  else delete state.homestead.plan;
+}
+
 /** Builds a structure: pays the first tier, records it and stands its fixture. */
 export function build(
   state: SimState,
@@ -272,8 +364,8 @@ export function build(
   }
   const k = kind as HomeKind;
   const on = buildSite(state, x, y)!;
-  const at = k === 'waystone' ? HS.waystoneAt : { x, y };
-  pay(state, who, HS.kinds[k].tiers[0]!);
+  const at = spotFor(k, x, y);
+  pay(state, who, HS.kinds[k].tiers[0]!, on);
   const b: Built = {
     id: state.homestead.next++,
     kind: k,
@@ -284,8 +376,10 @@ export function build(
     ...(k === 'workshop' && station ? { station } : {}),
   };
   on.built.push(b);
+  unplan(state, on, footprint(b));
   applyEffects(state, who, b, on);
   placeHomestead(state, null);
+  if (k === 'waystone') attune(state, who, on.region, on.id);
   emit(state.events, { type: 'homeBuilt', who, id: b.id, kind: k, tier: 1 });
   return true;
 }
@@ -301,11 +395,12 @@ export function structure(state: SimState, id: number): { b: Built; on: Site } |
 
 /** Why structure `id` cannot be raised a tier, or null. */
 export function whyNotUpgrade(state: SimState, who: EntityId, id: number): string | null {
-  const b = structure(state, id)?.b;
-  if (!b) return 'kind';
+  const at = structure(state, id);
+  if (!at) return 'kind';
+  const { b, on } = at;
   const next = costOf(b.kind, b.tier + 1);
   if (!next) return 'top';
-  return whyNotPay(state, who, next);
+  return whyNotPay(state, who, next, on);
 }
 
 /** Raises a structure one tier: pays that tier's cost. Plots also gain a step of soil. */
@@ -316,7 +411,7 @@ export function upgrade(state: SimState, who: EntityId, id: number): boolean {
     return false;
   }
   const { b, on } = structure(state, id)!;
-  pay(state, who, costOf(b.kind, b.tier + 1)!);
+  pay(state, who, costOf(b.kind, b.tier + 1)!, on);
   b.tier++;
   applyEffects(state, who, b, on);
   if (b.kind === 'plot') {
@@ -332,7 +427,7 @@ export function homesteadCommand(
   state: SimState,
   who: EntityId,
   c: {
-    op: 'build' | 'upgrade' | 'claim' | 'giveUp';
+    op: HomeOp;
     kind?: string;
     x?: number;
     y?: number;
@@ -342,47 +437,97 @@ export function homesteadCommand(
 ): boolean {
   if (c.op === 'build') return build(state, who, c.kind ?? '', c.x ?? 0, c.y ?? 0, c.station);
   if (c.op === 'upgrade') return upgrade(state, who, c.id ?? -1);
+  if (c.op !== 'claim' && c.op !== 'giveUp') return homeWorks()?.(state, who, c) ?? false;
   // A claim is made and given up standing on it, by the land's own rules (`sim/far/claims`).
   const claims = farSim(state)?.claims;
   return (c.op === 'claim' ? claims?.claim(state, who) : claims?.giveUp(state, who)) ?? false;
 }
 
+/** A fixture and the tile it stands on. */
+export interface Stand {
+  kind: string;
+  tx: number;
+  ty: number;
+}
+
+/** What shows a structure, and where. */
+export const standOf = (b: Built, on: Site): Stand => ({
+  kind: fixtureKindOf(b, on),
+  ...anchorOf(b),
+});
+
 /** What should stand on a site: the posts once it is the player's, then each structure. */
-export const standsOn = (on: Site): { kind: string; tx: number; ty: number }[] => [
+export const standsOn = (on: Site): Stand[] => [
   ...postTiles(on.area).map((p) => ({ kind: 'fixture.home_post', ...p })),
-  ...on.built.map((b) => ({ kind: fixtureKindOf(b, on), ...anchorOf(b) })),
+  ...on.built.map((b) => standOf(b, on)),
 ];
 
-/** What should stand on the player's land in the region that is loaded. */
-const wanted = (state: SimState): { kind: string; tx: number; ty: number }[] =>
-  sitesOf(state)
+/** At each site open to a claim: its crate once it is the player's, and a sign until then. */
+const claimStands = (state: SimState): Stand[] =>
+  state.region === HOMESTEAD_REGION
+    ? Object.values(CLAIMS)
+        .filter((c) => claimRegion(c) === HOMESTEAD_REGION)
+        .map(({ id, at: [tx, ty] }) => ({
+          kind: state.automation.claims[id] ? claimCrate(id) : claimOffer(id),
+          tx,
+          ty,
+        }))
+    : [];
+
+/** What should stand of the player's in the region that is loaded. */
+const wanted = (state: SimState): Stand[] => [
+  ...sitesOf(state)
     .filter((on) => siteIsHere(state, on))
-    .flatMap(standsOn);
+    .flatMap(standsOn),
+  ...claimStands(state),
+];
+
+/** The tile a fixture stands on. */
+const tileOf = (p: { x: number; y: number }): { tx: number; ty: number } => ({
+  tx: Math.floor(p.x / SUBPX / TILE),
+  ty: Math.floor(p.y / SUBPX / TILE) - 1,
+});
+const markOf = (w: Stand): string => `${w.kind}@${w.tx},${w.ty}`;
+
+/** The fixtures that stand only on land of the player's. A workshop's station stands elsewhere too. */
+const OWN = /^fixture\.(home|far_(plot|pen|store))/;
 
 /**
  * Stands the fixtures that belong in a chunk (`key`) or in every chunk (`null`), skipping any that
- * already stand. Called when a chunk goes live and after a build. Idempotent.
+ * already stand, and takes away any the land no longer has there. Called when a chunk goes live and
+ * after a build. Idempotent.
  */
 export function placeHomestead(state: SimState, key: string | null): number {
-  const list = wanted(state).filter((w) => key === null || chunkKeyOfTile(w.tx, w.ty) === key);
-  if (list.length === 0) return 0;
+  const all = wanted(state);
+  if (all.length === 0) return 0;
+  const want = new Set(all.map(markOf));
   const have = new Set<string>();
   for (const id of query(state.entities, 'fixture', 'pos')) {
-    const f = getComp(state.entities, id, 'fixture');
-    const p = getComp(state.entities, id, 'pos');
-    if (f && p)
-      have.add(`${f.kind}@${Math.floor(p.x / SUBPX / TILE)},${Math.floor(p.y / SUBPX / TILE) - 1}`);
+    const { kind } = getComp(state.entities, id, 'fixture')!;
+    const mark = markOf({ kind, ...tileOf(getComp(state.entities, id, 'pos')!) });
+    if (OWN.test(kind) && !want.has(mark)) destroy(state.entities, id);
+    else have.add(mark);
   }
   let added = 0;
-  for (const w of list) {
-    if (have.has(`${w.kind}@${w.tx},${w.ty}`)) continue;
+  for (const w of all) {
+    const chunk = chunkKeyOfTile(w.tx, w.ty);
     // Only where its chunk is live, so a build never stands a fixture in unloaded ground.
-    if (state.stream && key === null && !state.stream.live.has(chunkKeyOfTile(w.tx, w.ty)))
-      continue;
+    const live = key === null ? !state.stream || state.stream.live.has(chunk) : chunk === key;
+    if (!live || have.has(markOf(w))) continue;
     spawnFixture(state, w.kind, w.tx, w.ty);
     added++;
   }
   return added;
+}
+
+/** Takes away fixtures that stood for something of the player's, before it stands elsewhere or not at all. */
+export function unstand(state: SimState, gone: readonly Stand[]): void {
+  const marks = new Set(gone.map(markOf));
+  for (const id of query(state.entities, 'fixture', 'pos')) {
+    const { kind } = getComp(state.entities, id, 'fixture')!;
+    if (marks.has(markOf({ kind, ...tileOf(getComp(state.entities, id, 'pos')!) })))
+      destroy(state.entities, id);
+  }
 }
 
 /** Without a chunk stream (tests, small maps) the fixtures are kept standing once a second. */

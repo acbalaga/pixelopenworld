@@ -33,9 +33,10 @@ test('the land is built out and the Chronicle lists it, with a build button that
   await expect(hs).toBeVisible();
   await hs.scrollIntoViewIfNeeded();
   await shot(page, 'm6-08-homestead-page');
-  // A raise button pays and lifts the tier.
-  await page.locator('[data-key^="raise-"]').first().click();
-  await expect(page.locator('.pow-companions').first()).toContainText('Tier 2');
+  // A tap on what stands opens its card. Its raise button pays and lifts the tier.
+  await hs.locator('[data-key^="open-"]').first().click();
+  await hs.locator('[data-key^="raise-"]').click();
+  await expect(hs.locator('.pow-card-title').first()).toContainText('Tier 2');
   expect(problems.pageErrors).toEqual([]);
   expect(problems.console).toEqual([]);
 });

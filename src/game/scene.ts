@@ -1,7 +1,7 @@
 import { OUTDOORS } from '../content/world/rooms';
 import { SettingsStore } from '../platform/settings';
 import { Camera } from '../render/camera';
-import type { FxPen } from '../render/dungeonFx';
+import type { HomePen } from '../render/homeView';
 import { CombatFeedback } from '../render/feedback';
 import { Canvas2DRenderer } from '../render/renderer';
 import type { SkillFx } from '../render/skillFx';
@@ -36,8 +36,8 @@ export interface Scene extends Look {
   crownView: Late<InstanceType<LateDraw['CrownView']>>;
   /** The drawings of spells and skills, or null until their code is in (POW-M9-21). */
   skillFx: SkillFx | null;
-  /** What the dungeon drawings draw through (POW-M8-12). */
-  pen: FxPen;
+  /** What the dungeon drawings draw through (POW-M8-12), and the player's land. */
+  pen: HomePen;
   fonts: { small: PixelFont; large: PixelFont };
   /** Free flight, with no game running under it (`?fly=1`). */
   fly: boolean;

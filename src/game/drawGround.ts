@@ -65,6 +65,7 @@ export function createGround(
     desertView.now?.drawShade(pen, view);
     if (state.region === UNWRITTEN) farView()?.ground(renderer, state, now);
     drawFixtures(now);
+    if (!drawnRoom) drawn.now?.drawHome(pen, state, view, now);
     desertView.now?.drawMirages(pen, who, now, still);
     crownView.now?.drawWarning(pen);
     if (drawnRoom && !dark) drawn.now?.drawWind(pen, working, now);

@@ -55,7 +55,8 @@ const REAL: DialogueRefs = {
  * The most choices a node can show at once. An offer and a reminder for one request test its state
  * (not yet taken, or under way), so only one of the two is ever on screen: the pair counts once.
  * On a page of work each job shows only when its turn falls on that page, so however many jobs it
- * lists, no more than the page holds are on screen.
+ * lists, no more than the page holds are on screen. Two choices with the same words are one door in
+ * two states, open or saying what it still takes, and count once.
  */
 export function mostShown(choices: readonly Choice[]): number {
   const seen = new Set<string>();
@@ -66,10 +67,9 @@ export function mostShown(choices: readonly Choice[]): number {
     // The request whose state decides whether this choice shows: its offer (not yet taken) or its
     // reminder (under way). The two never show together, whatever else the offer needs.
     const only = c.if?.find((k) => 'request' in k && (k.is === 'none' || k.is === 'active'));
-    if (only && 'request' in only) {
-      if (seen.has(only.request)) continue;
-      seen.add(only.request);
-    }
+    const key = only && 'request' in only ? only.request : c.text;
+    if (seen.has(key)) continue;
+    seen.add(key);
     const turn = c.if?.find((k) => 'anyOf' in k && k.below !== undefined);
     if (turn && 'anyOf' in turn) {
       page = Math.max(page, (turn.below as number) - turn.atLeast);

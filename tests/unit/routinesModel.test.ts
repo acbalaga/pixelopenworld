@@ -136,7 +136,9 @@ describe('the Routines tab model', () => {
     expect(idleCompanions(r.s).map((c) => c.name)).toEqual(['Moss']);
     expect(enlistCompanion(r.s, 77)).not.toBeNull();
     expect(idleCompanions(r.s)).toEqual([]);
-    expect(routinesView(r.s, r.me).cards.find((c) => c.name === 'Moss')!.canLeave).toBe(true);
+    expect(routinesView(r.s, r.me).cards.find((c) => c.name === 'Moss')!.leave).toBe(
+      'Back to the stable',
+    );
     // Called to travel, it leaves the list; on a Routine it stays at work until that is stopped.
     expect(companionCommand(r.s, r.me, { op: 'out', id: 77 })).toBe(true);
     expect(r.s.automation.workers.some((w) => w.companion === 77)).toBe(false);

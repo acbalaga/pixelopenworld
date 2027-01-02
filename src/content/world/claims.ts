@@ -25,6 +25,11 @@ export interface ClaimDef {
    */
   region?: string;
   seller?: string;
+  /**
+   * Where the map marks it (POW-M12-35). In Dawnmeadow it is the open tile its crate stands on, and until
+   * it is bought a sign. A shaft has a sign of its own at its mouth, and this is that.
+   */
+  at: readonly [number, number];
   price?: number;
   renown?: number;
   kinds?: readonly string[];
@@ -32,6 +37,14 @@ export interface ClaimDef {
 
 /** The node kinds a claim holds: its own, and a shaft's other ores. */
 export const claimKinds = (c: ClaimDef): readonly string[] => c.kinds ?? [c.kind];
+
+/** What stands at a claim: its crate, or the sign of one nobody has bought. */
+export const claimCrate = (id: string): string => `fixture.home_claim_${id}`;
+export const claimOffer = (id: string): string => `fixture.home_offer_${id}`;
+
+/** The claim a crate or a sign belongs to, or null. */
+export const claimOfFixture = (kind: string): string | null =>
+  /^fixture\.home_(?:claim|offer)_(.+)$/.exec(kind)?.[1] ?? null;
 
 /** The region a claim is in. */
 export const claimRegion = (c: ClaimDef): string => c.region ?? 'dawnmeadow';
@@ -54,6 +67,8 @@ const shaft = (
   n: number,
   levels: number,
   ores: readonly (keyof typeof VEIN)[],
+  /** Its sign at the mouth, in `world/mines/ironvale`. */
+  at: readonly [number, number],
 ): ClaimDef => ({
   id,
   name: `claim.${id}.name`,
@@ -63,6 +78,7 @@ const shaft = (
   y0: 12 * 32,
   x1: n * 64 + 63,
   y1: 12 * 32 + levels * 16 - 1,
+  at,
   region: 'ironvale',
   seller: 'npc.greta',
   price: A.shaftClaim.priceByLevels[levels]!,
@@ -70,12 +86,12 @@ const shaft = (
 });
 
 const IRONVALE_SHAFTS: readonly ClaimDef[] = [
-  shaft('copperbottom_1', 0, 2, ['iron', 'cobalt', 'deepiron']),
-  shaft('copperbottom_2', 1, 3, ['iron', 'cobalt', 'deepiron', 'ember']),
-  shaft('mine_head_1', 2, 3, ['iron', 'cobalt', 'deepiron', 'ember']),
-  shaft('mine_head_2', 3, 2, ['iron', 'cobalt', 'deepiron']),
-  shaft('quarry_cut', 4, 2, ['iron', 'cobalt', 'deepiron']),
-  shaft('old_works', 5, 3, ['iron', 'cobalt', 'deepiron', 'ember']),
+  shaft('copperbottom_1', 0, 2, ['iron', 'cobalt', 'deepiron'], [94, 210]),
+  shaft('copperbottom_2', 1, 3, ['iron', 'cobalt', 'deepiron', 'ember'], [109, 209]),
+  shaft('mine_head_1', 2, 3, ['iron', 'cobalt', 'deepiron', 'ember'], [56, 206]),
+  shaft('mine_head_2', 3, 2, ['iron', 'cobalt', 'deepiron'], [78, 140]),
+  shaft('quarry_cut', 4, 2, ['iron', 'cobalt', 'deepiron'], [105, 113]),
+  shaft('old_works', 5, 3, ['iron', 'cobalt', 'deepiron', 'ember'], [64, 59]),
 ];
 
 export const CLAIMS: Readonly<Record<string, ClaimDef>> = Object.fromEntries(
@@ -90,6 +106,7 @@ export const CLAIMS: Readonly<Record<string, ClaimDef>> = Object.fromEntries(
         y0: 56,
         x1: 199,
         y1: 90,
+        at: [179, 73],
       },
       // The oak grove east of the Lark: four oaks.
       {
@@ -100,6 +117,7 @@ export const CLAIMS: Readonly<Record<string, ClaimDef>> = Object.fromEntries(
         y0: 132,
         x1: 270,
         y1: 174,
+        at: [257, 157],
       },
       // The herb meadow in the south west: six patches.
       {
@@ -110,6 +128,7 @@ export const CLAIMS: Readonly<Record<string, ClaimDef>> = Object.fromEntries(
         y0: 245,
         x1: 110,
         y1: 265,
+        at: [97, 253],
       },
       // The Lark bank: three fishing spots in a line down the river. Reedmouth's own water has
       // only one estuary spot and two of marsh, too few for one kind, so the jetty is not claimed.
@@ -121,6 +140,7 @@ export const CLAIMS: Readonly<Record<string, ClaimDef>> = Object.fromEntries(
         y0: 110,
         x1: 266,
         y1: 180,
+        at: [244, 147],
       },
       ...IRONVALE_SHAFTS,
     ] satisfies ClaimDef[]

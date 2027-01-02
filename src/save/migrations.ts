@@ -8,6 +8,7 @@ import { TIME } from '../content/balance/time';
 import { ITEMS } from '../content/items';
 import { TECHNIQUES, TECHNIQUE_LIST } from '../content/combat/techniques';
 import { PATHS } from '../content/paths';
+import { stoneKey } from '../content/world/waystones';
 import { SKILLS } from '../content/skills';
 import { RECIPES } from '../content/items/recipes';
 import { forSale } from '../content/items/recipeSellers';
@@ -1174,6 +1175,18 @@ export const MIGRATIONS: Record<number, (old: SavePlain) => SavePlain> = {
     const sim = deserializeState(old.sim);
     sim.overDrops = true;
     return { ...old, schema: 82, sim: serializeState(sim) };
+  },
+  /**
+   * 82 to 83 (POW-M12-35): a plan for the player's land, which nobody has yet. A homestead's Waystone had no
+   * name, so the map never offered a trip to it: whoever built one has it among their stones.
+   */
+  82: (old) => {
+    const state = deserializeState(old.sim);
+    if (state.homestead.built.some((b) => b.kind === 'waystone')) {
+      const key = stoneKey('dawnmeadow', 'homestead');
+      if (!state.map.waystones.includes(key)) state.map.waystones.push(key);
+    }
+    return { ...old, schema: 83, sim: serializeState(state) };
   },
 };
 

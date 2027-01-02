@@ -511,6 +511,12 @@ export type SimEvent =
   | { type: 'deedGiven'; who: number }
   | { type: 'homeBuilt'; who: number; id: number; kind: string; tier: number }
   | { type: 'homeDenied'; who: number; why: string }
+  /** A structure was moved, or taken down (POW-M12-35). */
+  | { type: 'homeMoved'; who: number; id: number }
+  | { type: 'homeTakenDown'; who: number; kind: string; station?: string }
+  /** A worker's job came to a stop while the game was open (POW-M12-35). */
+  | { type: 'workStopped'; worker: number }
+  | { type: 'handHired'; worker: number }
   /** An outpost was claimed, and its chunk cleared; or given up (POW-M11-06B). */
   | { type: 'outpostClaimed'; who: number; outpost: string; cx: number; cy: number }
   | { type: 'outpostLeft'; who: number; outpost: string }

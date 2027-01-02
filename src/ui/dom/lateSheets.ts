@@ -4,6 +4,7 @@ import { CrownView, falling } from '../../render/crownView';
 import * as desertRooms from '../../render/desertRooms';
 import { DesertView, manyfoldOthers } from '../../render/desertView';
 import * as dungeonFx from '../../render/dungeonFx';
+import { drawHome } from '../../render/homeView';
 
 /**
  * The Menu and every sheet a tap in the world opens, as one chunk off the start path (POW-M12-11).
@@ -29,7 +30,7 @@ export { StallSheet } from './stallSheet';
 export { TalkSheet } from './talk';
 export { TravelerCard } from './travelerCard';
 
-/** What the world draws only in a craft, a dungeon or a far land, so a start does not wait for it. */
+/** What the world draws only in a craft, a dungeon, a far land or on the player's own, so a start does not wait for it. */
 export const lateDraw = {
   ...dungeonFx,
   ...desertRooms,
@@ -37,6 +38,7 @@ export const lateDraw = {
   drawCraftWork,
   crownFrame,
   drawCrownBoss,
+  drawHome,
   CrownView,
   DesertView,
   falling,

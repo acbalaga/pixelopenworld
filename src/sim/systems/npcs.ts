@@ -15,7 +15,7 @@ import { offerTrial } from '../skills';
 import { addRenown } from '../renown';
 import { lease } from '../farming';
 import { buyAnimal, leasePens } from '../husbandry';
-import { grantDeed } from '../homestead';
+import { grantDeed, placeHomestead } from '../homestead';
 import { mill } from '../cooking';
 import { onTalk, startRequest, turnIn } from './requests';
 import type { SimState } from '../state';
@@ -79,9 +79,13 @@ export function applyEffect(state: SimState, who: EntityId, e: Effect): void {
   else if ('buyAnimal' in e) buyAnimal(state, who, e.buyAnimal);
   else if ('deed' in e) grantDeed(state, who);
   else if ('mill' in e) mill(state, who);
-  else if ('buyClaim' in e) buyClaim(state, who, e.buyClaim);
-  else if ('hireHand' in e) hireHand(state, who);
-  else if ('payHands' in e) {
+  else if ('buyClaim' in e) {
+    // The sign at the site comes down and the crate goes up.
+    if (buyClaim(state, who, e.buyClaim)) placeHomestead(state, null);
+  } else if ('hireHand' in e) {
+    const hand = hireHand(state, who);
+    if (hand) emit(state.events, { type: 'handHired', worker: hand.id });
+  } else if ('payHands' in e) {
     for (const w of state.automation.workers)
       if (w.kind === 'hand' && w.role !== 'clerk') payHand(state, who, w.id, e.payHands);
   } else if ('partner' in e) setPartner(state, who, e.partner.npc, e.partner.op);

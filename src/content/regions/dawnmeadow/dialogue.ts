@@ -2,7 +2,9 @@ import { COLD_OVEN_FLAGS } from '../../singulars';
 import { CLAIMS, claimRegion } from '../../world/claims';
 import { EVERY } from './requests/authored';
 import { AUTHORED_TRIALS } from '../../skills/dawnmeadowTrials';
+import { AUTOMATION, WORKERS } from '../../balance/automation';
 import { FARMING } from '../../balance/farming';
+import { HOMESTEAD } from '../../balance/housing';
 import { COOKING } from '../../balance/cooking';
 import { PIECES } from '../../furniture/pieces';
 import { PATTERN_BOOKS } from '../../items/furniture';
@@ -17,7 +19,12 @@ import { requestFlow } from '../../requests/flow';
 import { testsDoor, workDoor, workNodes } from '../../requests/work';
 import { FRIEND_LIST } from './people/friendship';
 import { SPOKEN } from './people/spoken';
-import type { Choice, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
+import type { Choice, Cond, Dialogue, DialogueNode, NpcDef, ShopDef } from '../../dialogue/types';
+
+/** Known in the Meadow: this much Renown or more. */
+const knownHere = (atLeast: number): Cond => ({ renown: { region: 'dawnmeadow', atLeast } });
+/** The other side of a condition, for the door that says what is still wanted. */
+const unless = (c: Cond): Cond => ({ anyOf: [[c]], atLeast: 0, below: 1 });
 
 /** The slice NPCs. Their looks are paper doll specs, so they cost no new art. */
 export const NPCS: Readonly<Record<string, NpcDef>> = {
@@ -1194,16 +1201,24 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
         id: 'more',
         text: 'dlg.reeve.more',
         choices: [
-          { text: 'dlg.reeve.c_deed', next: 'land', if: [{ flag: 'cleared:boss.hedge_warden' }] },
+          { text: 'dlg.reeve.c_deed', next: 'land', if: [{ flag: HOMESTEAD.bossFlag }] },
+          // Before its time each door opens on what it still takes (POW-M12-35).
+          {
+            text: 'dlg.reeve.c_land',
+            next: 'land_later',
+            if: [{ flag: HOMESTEAD.bossFlag, not: true }],
+          },
+          { text: 'dlg.reeve.c_hands', next: 'hands', if: [knownHere(WORKERS.hireRenown)] },
           {
             text: 'dlg.reeve.c_hands',
-            next: 'hands',
-            if: [{ renown: { region: 'dawnmeadow', atLeast: 10 } }],
+            next: 'hands_later',
+            if: [unless(knownHere(WORKERS.hireRenown))],
           },
+          { text: 'dlg.reeve.c_claims', next: 'claims', if: [knownHere(AUTOMATION.claim.renown)] },
           {
             text: 'dlg.reeve.c_claims',
-            next: 'claims',
-            if: [{ renown: { region: 'dawnmeadow', atLeast: 15 } }],
+            next: 'claims_later',
+            if: [unless(knownHere(AUTOMATION.claim.renown))],
           },
           { text: 'dlg.c_bye', next: null },
         ],
@@ -1215,22 +1230,32 @@ const BASE_DIALOGUES: Readonly<Record<string, Dialogue>> = {
           // Edda's claims are Dawnmeadow's; Ironvale's shafts are Greta's (POW-M8-08 part C1).
           ...Object.keys(CLAIMS)
             .filter((id) => claimRegion(CLAIMS[id]!) === 'dawnmeadow')
-            .map((id) => ({
-              text: `dlg.reeve.c_claim_${id}`,
-              next: 'claimed',
-              if: [{ flag: `claim:${id}`, not: true }, { coin: 400 }],
-              do: [{ buyClaim: id }],
-            })),
+            .flatMap((id): Choice[] => {
+              const text = `dlg.reeve.c_claim_${id}`;
+              const open: Cond = { flag: `claim:${id}`, not: true };
+              const price: Cond = { coin: AUTOMATION.claim.price };
+              return [
+                { text, next: 'claimed', if: [open, price], do: [{ buyClaim: id }] },
+                { text, next: 'claim_short', if: [open, unless(price)] },
+              ];
+            }),
+          { text: 'dlg.reeve.c_how', next: 'how' },
           { text: 'dlg.c_bye', next: null },
         ],
       },
       claimed: { id: 'claimed', text: 'dlg.reeve.claimed', next: null },
+      claim_short: { id: 'claim_short', text: 'dlg.reeve.claim_short', next: null },
+      claims_later: { id: 'claims_later', text: 'dlg.reeve.claims_later', next: null },
+      hands_later: { id: 'hands_later', text: 'dlg.reeve.hands_later', next: null },
+      land_later: { id: 'land_later', text: 'dlg.reeve.land_later', next: null },
+      how: { id: 'how', text: 'dlg.reeve.how', next: null },
       hands: {
         id: 'hands',
         text: 'dlg.reeve.hands',
         choices: [
           { text: 'dlg.reeve.c_hire', next: 'hired', do: [{ hireHand: true }] },
           { text: 'dlg.reeve.c_pay', next: 'paid', do: [{ payHands: 7 }] },
+          { text: 'dlg.reeve.c_how', next: 'how' },
           { text: 'dlg.c_bye', next: null },
         ],
       },

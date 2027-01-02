@@ -26,6 +26,7 @@ const view = (o: Partial<MapView> = {}): MapView => ({
   outside: null,
   percent: 10,
   revealed: 5,
+  own: [],
   places: [
     { key: 'place.quarry', placeId: 'quarry', kind: 'landmark', name: 'The quarry', x: 100, y: 40 },
     {

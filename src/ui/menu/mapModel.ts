@@ -41,6 +41,7 @@ import {
 import type { MineSheet } from './mineSheet';
 import { withLamps } from './depthSheet';
 import { groundSheet, mouthOf } from './mapGround';
+import { homeStone, ownGround, ownMarks, type OwnGround } from './ownMarks';
 import { requestMarks } from './questMarks';
 import { clockView } from './model';
 import { modAdd, pathMods } from '../../sim/mods';
@@ -67,7 +68,7 @@ export interface MapContext {
   grounds?: Readonly<Record<string, string>>;
 }
 
-export type PlaceKind = 'landmark' | 'waystone' | 'rumor';
+export type PlaceKind = 'landmark' | 'waystone' | 'own' | 'rumor';
 
 export interface PlaceView {
   key: string;
@@ -137,6 +138,8 @@ export interface MapView {
   /** Blocks uncovered, so a view can tell when the picture changed. */
   revealed: number;
   places: PlaceView[];
+  /** The ground the player's own buildings take, and the plan's (POW-M12-35). */
+  own: OwnGround[];
   /** Places named by a request under way (POW-M6-28), seen or not, with the requests' titles. */
   marks: RequestMark[];
   /** Waystones attuned, with whether travel is possible now (M4-07). */
@@ -277,6 +280,16 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
         x: w.x,
         y: w.y,
       });
+  const stone = ctx.region === HOMESTEAD_PLACE.region ? homeStone(state) : null;
+  if (stone)
+    places.push({
+      key: 'waystone.homestead',
+      kind: 'waystone',
+      name: S.waystones.homestead,
+      x: stone.x,
+      y: stone.y,
+    });
+  for (const o of ownMarks(state, ctx.region, seen)) places.push({ kind: 'own', ...o });
   // The caravan city, at the well it is at today, once its gate or its stone has been seen (POW-M9-06).
   if (ctx.region === CAMP_REGION) {
     const g = campGate(campNow(state));
@@ -315,6 +328,7 @@ export function mapView(state: SimState, who: EntityId, ctx: MapContext): MapVie
     percent: percentCounted(fog, ctx),
     revealed: countRevealed(fog),
     places,
+    own: ownGround(state, ctx.region),
     // From out on the sand, whoever is in the city is wherever its gate is.
     marks:
       player && inMirage(ctx.region, player.x, player.y)

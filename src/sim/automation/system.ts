@@ -1,5 +1,6 @@
 import { AUTOMATION as A } from '../../content/balance/automation';
 import { query } from '../kernel/entities';
+import { emit } from '../kernel/events';
 import type { SimState } from '../state';
 import { advanceRoutine } from './routine';
 
@@ -18,5 +19,10 @@ export function automationSystem(state: SimState): void {
     return;
   const who = query(state.entities, 'avatar')[0];
   if (who === undefined) return;
-  for (const r of [...state.automation.routines]) advanceRoutine(state, who, r, r.at, state.tick);
+  for (const r of [...state.automation.routines]) {
+    const was = r.state;
+    advanceRoutine(state, who, r, r.at, state.tick);
+    if (was === 'running' && r.state !== 'running')
+      emit(state.events, { type: 'workStopped', worker: r.worker });
+  }
 }

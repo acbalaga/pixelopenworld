@@ -4471,6 +4471,43 @@ html[data-device='tablet'][data-orient='landscape'] .pow-menu-grip {
   width: 100%;
   text-align: left;
 }
+/* The player's land from above, the four arrows under it, and the steps to a first worker (POW-M12-35). */
+.pow-land {
+  display: block;
+  width: min(100%, 46dvh);
+  height: auto;
+  margin: calc(var(--px) * 2) 0;
+  border: 1px solid var(--ui-line);
+  image-rendering: pixelated;
+  touch-action: manipulation;
+}
+.pow-land-nudge .pow-chipbtn {
+  flex: 1;
+}
+.pow-chipbtn:disabled {
+  opacity: 0.5;
+}
+.pow-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pow-step {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15em 0.6em;
+  padding: calc(var(--px) * 2) 0;
+  border-top: 1px solid var(--ui-line-soft);
+}
+.pow-step .pow-hearts-name {
+  flex: 1;
+}
+.pow-step .pow-hearts-next {
+  flex: 0 0 100%;
+}
+.pow-step.is-done .pow-hearts-count {
+  color: var(--ui-accent);
+}
 /* What a caravan takes (POW-M11-09): what is picked shows, and a count has its two buttons beside it. */
 .pow-work-list .pow-button[aria-pressed='true'] {
   color: var(--ui-sel-text);

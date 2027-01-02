@@ -181,6 +181,9 @@ export const OUTPOST = {
   margin: 3,
 } as const;
 
+/** What of a storehouse is in the way, px: two tiles wide and the depth of its wall, its door in the middle. */
+export const STORE_BODY = { box: [28, 18], half: true } as const;
+
 /** The kinds in list order. */
 export const HOME_KINDS: readonly HomeKind[] = [
   'plot',

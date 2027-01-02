@@ -3,9 +3,9 @@ import { fill } from '../../shared/text';
 import type { SimState } from '../../sim/state';
 import { farPage as farView, type FarPage } from '../menu/farModel';
 import { outpostsView, type OutpostRow, type OutpostsView } from '../menu/outpostModel';
+import { landDesk, landSignature } from './landPage';
 import type { MenuHost } from './menuHost';
 import { el, emptyState, put } from './parts';
-import { siteRows } from './siteRows';
 
 /**
  * The Chronicle's page of the Unwritten (POW-M11-04): how far out the player has been, the clues of each trail
@@ -66,7 +66,16 @@ function foes(h: MenuHost, body: HTMLElement, rows: FarPage['foes']): void {
   put(body, h.sec('far-foes', P.foes, rows.length, held));
 }
 
-export const farSignature = (state: SimState, who: number): unknown => outpostsView(state, who);
+export function farSignature(state: SimState, who: number): unknown {
+  const v = outpostsView(state, who);
+  const here = v.rows.find((r) => r.site)?.site;
+  return [
+    v.held,
+    v.offer,
+    v.rows.map(({ site, ...r }) => [r, site?.id]),
+    here && landSignature(state, who, here),
+  ];
+}
 
 /** The outpost whose Give up button was tapped once and waits for the second tap. */
 let armed = '';
@@ -122,11 +131,9 @@ function card(h: MenuHost, r: OutpostRow): HTMLElement {
     el('p', 'pow-hint', r.store),
   );
   if (!r.site || !r.leave) return put(box, el('p', 'pow-hint', O.away));
-  const at = r.site.ahead;
+  landDesk(h, box, r.site);
   put(
     box,
-    el('p', 'pow-hearts-next', r.site.onLand && at ? fill(O.facing, { ...at }) : O.off),
-    siteRows(h, r.site),
     el('p', 'pow-hint', r.leave.warn),
     r.leave.why ? el('p', 'pow-stuck', r.leave.why) : null,
   );

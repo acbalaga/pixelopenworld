@@ -7,6 +7,7 @@ export const MAP_STRINGS = {
     place: 'Places',
     stone: 'Waystones',
     ask: 'Requests',
+    own: 'Yours',
     note: 'Notes',
     rumor: 'Heard of',
   },
@@ -19,6 +20,7 @@ export const MAP_STRINGS = {
     place: 'Place',
     stone: 'Waystone',
     ask: 'Where a request goes next',
+    own: 'Homestead or claim',
     note: 'Your note',
     rumor: 'Heard of, may sit a little off',
     spot: 'A spot on the map',
@@ -177,6 +179,10 @@ export const MAP_STRINGS = {
   /** The homestead land, while Edda offers its deed and once it is the player's (POW-M8-10). */
   homesteadOffered: 'Homestead land',
   homesteadOwned: 'Your homestead',
+  /** What stands on it, and the claims (POW-M12-35). */
+  ownPlots: '{n} farm plots',
+  ownClaim: '{name}, your claim',
+  claimForSale: '{name}, open to a claim',
   /** Named places the map marks once uncovered (`content/world/mapPlaces`). */
   named: {
     hearthford: 'Hearthford',
@@ -269,6 +275,7 @@ export const MAP_STRINGS = {
     the_drift: 'The drift',
   },
   waystones: {
+    homestead: 'Homestead Waystone',
     hearthford: 'Hearthford Waystone',
     millbrook: 'Millbrook Waystone',
     reedmouth: 'Reedmouth Waystone',

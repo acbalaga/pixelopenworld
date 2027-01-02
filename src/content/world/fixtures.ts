@@ -15,6 +15,8 @@ import type { WayNeeds } from './crossings';
 import { CROWN_FIXTURES } from './crownFixtures';
 import { BUILT_DUNGEONS } from './dungeons/dawnmeadow';
 import { FARMING } from '../balance/farming';
+import { STORE_BODY } from '../balance/housing';
+import { CLAIMS, claimCrate, claimOffer } from './claims';
 import { WORLD_INTERIORS } from './interiors';
 import { MINES, MINE_FIXTURES } from './mines/registry';
 import { IRONVALE_RAIL_FIXTURES } from './rails/ironvale';
@@ -319,6 +321,10 @@ export interface FixtureDef {
   sprite?: string;
   /** Body size in px for things that block. Portals and plates have none. */
   size?: number;
+  /** A body wider than it is deep, px, in place of `size`: a house the player built (POW-M12-35). */
+  box?: readonly [number, number];
+  /** Stands on the line between its tile and the one to its left, as a door two tiles wide does. */
+  half?: boolean;
   /** Portal: the fixture kind it leads to. The avatar arrives at that fixture plus its `arrive` offset. */
   to?: string;
   /** Portal: a stair between the Unwritten and the rooms under it (POW-M11-04). Where one leads is worked out. */
@@ -691,11 +697,19 @@ const LIST: readonly FixtureDef[] = [
     pen: 2 + k,
   })),
   // The storehouse opens the same chest as the inn's, the stable and the boundary posts are
-  // the land's own, and the Waystone is the one stone that is built (`WAYSTONES`, `built`).
-  { kind: 'fixture.home_store', type: 'storage', sprite: 'prop.chest', size: 14 },
-  { kind: 'fixture.home_stable', type: 'site', sprite: 'prop.market_stall', size: 14 },
+  // the land's own, and the Waystone is the one stone that is built (`WAYSTONES`, `built`). The two
+  // houses are drawn by their tier (`render/homeView`).
+  { kind: 'fixture.home_store', type: 'storage', ...STORE_BODY },
+  { kind: 'fixture.home_stable', type: 'site', box: [60, 26], half: true },
   { kind: 'fixture.home_post', type: 'site', sprite: 'prop.post_stand', size: 8 },
   { kind: 'fixture.home_waystone', type: 'waystone', sprite: 'prop.waystone', size: 12 },
+  // A claim's crate once it is bought, and until then a sign that says it is for sale (POW-M12-35).
+  ...Object.values(CLAIMS)
+    .filter((c) => !c.region)
+    .flatMap((c): FixtureDef[] => [
+      { kind: claimCrate(c.id), type: 'site', sprite: 'prop.claim_crate', size: 14 },
+      { kind: claimOffer(c.id), type: 'site', sprite: 'prop.sign', size: 10 },
+    ]),
   // The reeve's two pens, south of the field (POW-M6-03). Placed at the top left tile inside the
   // fence. No body: animals and the player stand in the pen.
   ...[0, 1].map((pen): FixtureDef => ({ kind: `fixture.pen_${pen}`, type: 'pen', pen })),

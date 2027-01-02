@@ -30,6 +30,7 @@ import { railNet } from '../sim/railRide';
 import { requestNotice } from '../sim/requestLog';
 import { feetTile } from '../sim/tide';
 import { stoneName } from '../sim/waystoneAt';
+import { LATE_PAGES } from '../ui/dom/latePages';
 import { MirrorPanel } from '../ui/dom/mirror';
 import { Notices } from '../ui/dom/notices';
 import { scriptEl, scriptSay } from '../ui/dom/script';
@@ -46,6 +47,7 @@ import { MessageRouter } from '../ui/messages/router';
 import type { AudioEngine } from '../platform/audio/engine';
 import type { SimEvent } from '../sim/kernel/events';
 import type { CrossOut } from './crossOut';
+import { pressOwn } from './ownLand';
 import type { Scene } from './scene';
 import type { Sheets } from './sheets';
 
@@ -231,6 +233,16 @@ export function createPlayerNotices(scene: Scene, deps: PlayerNoticeDeps) {
       notices.toast(homesteadToast(state, e, who)!);
       // The ground of an outpost just claimed is drawn again, cleared (POW-M11-06B).
       if (e.type === 'outpostClaimed') deps.repaint(e.cx, e.cy);
+    } else if (
+      e.type === 'fixtureUsed' &&
+      e.who === who &&
+      pressOwn(e.kind, regionId, menu, notices)
+    )
+      return true;
+    else if (e.type === 'workStopped' || e.type === 'handHired') {
+      const say = LATE_PAGES.workers?.[e.type === 'workStopped' ? 'stopped' : 'hired'];
+      const line = say?.(state, e.worker);
+      if (line) notices.toast(line, `${e.type}.${e.worker}`);
     } else if (caravanToast(e, who) !== null) notices.toast(caravanToast(e, who)!);
     else if (fairToast(state, e, who) !== null) notices.toast(fairToast(state, e, who)!);
     else if (e.type === 'bagGrew' && e.who === who)

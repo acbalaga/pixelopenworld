@@ -53,7 +53,7 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
   const def = FIXTURES[kind];
   if (!def) throw new Error(`unknown fixture ${kind}`);
   const id = spawn(state.entities);
-  const pos = { x: px(tx * TILE + 8), y: px(ty * TILE + TILE) };
+  const pos = { x: px(tx * TILE + (def.half ? 0 : 8)), y: px(ty * TILE + TILE) };
   setComp(state.entities, id, 'pos', pos);
   setComp(state.entities, id, 'fixture', {
     kind,
@@ -115,8 +115,8 @@ export function spawnFixture(state: SimState, kind: string, tx: number, ty: numb
   // A hidden niche is a doorway in the wall: it does not block, and it cannot be used until revealed.
   // An arena door stands open until its arena starts.
   setComp(state.entities, id, 'body', {
-    w: size,
-    h: size,
+    w: def.box ? px(def.box[0]) : size,
+    h: def.box ? px(def.box[1]) : size,
     solid:
       def.hidden !== true &&
       def.present === undefined &&

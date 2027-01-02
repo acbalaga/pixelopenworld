@@ -5,7 +5,8 @@ import type { SimState } from '../state';
 import { stationOf } from '../crafting';
 import { pointsOf } from '../skills';
 import { startCaravan, type CaravanLoad } from './caravan';
-import { moveCrate } from './crate';
+import { emptyCrate, moveCrate } from './crate';
+import { payHands } from './hands';
 import { held, take } from './places';
 import { startRoutine, stopRoutine } from './routine';
 import { addGolem, enlistCompanion, payHand, upgradeWorker, workerOf } from './workers';
@@ -25,6 +26,8 @@ export interface WorkCommand {
     | 'assign'
     | 'unassign'
     | 'crate'
+    | 'emptyCrate'
+    | 'payAll'
     | 'caravan';
   worker?: number;
   companion?: number;
@@ -77,6 +80,12 @@ export function workCommand(state: SimState, who: EntityId, c: WorkCommand): voi
     case 'crate':
       if (c.place?.startsWith('claim:') && c.dir && c.slot !== undefined)
         moveCrate(state, who, c.place.slice(6), c.dir, c.slot);
+      return;
+    case 'emptyCrate':
+      if (c.place?.startsWith('claim:')) emptyCrate(state, who, c.place.slice(6));
+      return;
+    case 'payAll':
+      payHands(state, who);
       return;
     case 'unassign': {
       const r = state.automation.routines.find((x) => x.id === c.routine);

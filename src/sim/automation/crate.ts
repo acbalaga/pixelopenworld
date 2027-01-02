@@ -1,3 +1,7 @@
+import { ACTIVITIES } from '../../content/automation/activities';
+import { WORKERS as W } from '../../content/balance/automation';
+import { ITEMS } from '../../content/items';
+import { TAMEABLES } from '../../content/taming';
 import { CLAIMS, claimRegion } from '../../content/world/claims';
 import { addStack } from '../items';
 import { emit } from '../kernel/events';
@@ -52,4 +56,25 @@ export function moveCrate(
   else stack.qty = left;
   emit(state.events, { type: 'storageMoved', who, item: stack.item, qty: moved, dir });
   return true;
+}
+
+/** Takes what a crate holds into the bag, as far as it fits: all but what the workers there use up. */
+export function emptyCrate(state: SimState, who: EntityId, claim: string): void {
+  const crate = storeOf(state, who, `claim:${claim}`) ?? [];
+  for (const [slot, s] of crate.entries())
+    if (s && !usedAt(state, `claim:${claim}`, s.item)) moveCrate(state, who, claim, 'out', slot);
+}
+
+/** Whether a worker at a place uses an item up: the tool of its job, its feed or its fuel. */
+export function usedAt(state: SimState, place: string, item: string): boolean {
+  return state.automation.routines.some((r) => {
+    if (r.place !== place) return false;
+    const w = state.automation.workers.find((x) => x.id === r.worker);
+    const tool = ACTIVITIES[r.activity]?.tool;
+    return (
+      (tool !== undefined && ITEMS[item]?.tool?.kind === tool) ||
+      (w?.kind === 'golem' && item === W.golem.fuelItem) ||
+      (w?.species !== undefined && TAMEABLES[w.species]?.food === item)
+    );
+  });
 }

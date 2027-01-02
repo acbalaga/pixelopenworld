@@ -281,8 +281,8 @@ export default defineConfig(({ mode }) => ({
             {
               name: 'core',
               // The Unwritten's rules and its land maker come with it too (POW-M11-04), all but what a
-              // save, a trip and the map ask of it from anywhere.
-              test: /src[\\/]sim[\\/](?!(under|far)[\\/](?!hook))(?!world[\\/]far[\\/](?!(keep|outposts|edge|noise)\.))/,
+              // save, a trip and the map ask of it from anywhere. Planning the homestead comes with its page (POW-M12-35).
+              test: /src[\\/]sim[\\/](?!homeWorks)(?!(under|far)[\\/](?!hook))(?!world[\\/]far[\\/](?!(keep|outposts|edge|noise)\.))/,
             },
           ],
         },

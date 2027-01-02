@@ -34,7 +34,7 @@ export function darkMapView(state: SimState, who: EntityId, ctx: MapContext): Ma
     ...{ region: ctx.region, regionName: ctx.regionName, player, places, stones },
     outside: under ? (farSim(state)?.through(player.x, player.y, 'up') ?? null) : null,
     ...{ sheet: null, percent: 0, revealed: 0, points: 0, tides: '' },
-    ...{ marks: [], notes: [], edges: [] },
+    ...{ marks: [], notes: [], edges: [], own: [] },
   };
 }
 

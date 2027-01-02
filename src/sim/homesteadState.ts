@@ -44,6 +44,16 @@ export interface FarClaim {
   store: (ItemStack | null)[];
 }
 
+/** A structure the player means to build, and where (POW-M12-35). Nothing is paid or stands until it is built. */
+export interface Planned {
+  /** The site it is for: `homestead`, or an outpost's id. */
+  site: string;
+  kind: HomeKind;
+  x: number;
+  y: number;
+  station?: string;
+}
+
 /** The homestead as saved. */
 export interface HomesteadState {
   /** Edda's deed is granted. */
@@ -55,7 +65,12 @@ export interface HomesteadState {
   claims: FarClaim[];
   /** Coin that went into claims since given up, and what stood on them. It is not paid back. */
   gone: number;
+  /** What is planned, in the order it was drawn up. Absent while there is no plan. */
+  plan?: Planned[];
 }
+
+/** More than every land of the player's can hold, so a plan cannot grow a save. */
+const PLAN_MAX = 80;
 
 export function newHomestead(): HomesteadState {
   return { deed: false, next: 1, built: [], claims: [], gone: 0 };
@@ -92,6 +107,19 @@ function normalClaims(raw: unknown): FarClaim[] {
   });
 }
 
+const normalPlan = (raw: unknown): Planned[] =>
+  (Array.isArray(raw) ? (raw as Planned[]) : [])
+    .filter(
+      (p) =>
+        p &&
+        typeof p.site === 'string' &&
+        (HOME_KINDS as readonly string[]).includes(p.kind) &&
+        Number.isInteger(p.x) &&
+        Number.isInteger(p.y) &&
+        (p.station === undefined || HS.stations.includes(p.station)),
+    )
+    .slice(0, PLAN_MAX);
+
 /** Loaded structures, or none if the save has any it cannot read. Unknown kinds are dropped, never invented. */
 export function normalHomestead(raw: HomesteadState | undefined): HomesteadState {
   if (!raw || !Array.isArray(raw.built)) return newHomestead();
@@ -100,5 +128,6 @@ export function normalHomestead(raw: HomesteadState | undefined): HomesteadState
   const ids = [...built, ...claims.flatMap((c) => c.built)].map((b) => b.id + 1);
   const next = Math.max(raw.next ?? 1, ...ids);
   const gone = Number.isInteger(raw.gone) && raw.gone > 0 ? raw.gone : 0;
-  return { deed: raw.deed === true, next, built, claims, gone };
+  const plan = normalPlan(raw.plan);
+  return { deed: raw.deed === true, next, built, claims, gone, ...(plan.length > 0 && { plan }) };
 }

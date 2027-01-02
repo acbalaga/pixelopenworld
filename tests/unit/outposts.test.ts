@@ -380,7 +380,7 @@ describe('what the player is told', () => {
     expect(now.rows).toHaveLength(1);
     expect(now.rows[0]!.here).toBe(true);
     expect(now.rows[0]!.leave!.warn).toContain('5000 in all');
-    expect(now.rows[0]!.site!.options.map((x) => x.kind)).not.toContain('stable');
+    expect(now.rows[0]!.site!.most.stable).toBe(0);
     const told = events.map((e) => homesteadToast(s, e, me)).filter((t) => t);
     expect(told[0]).toContain('is yours');
     bot.move({ x: o.x + 96, y: o.y });

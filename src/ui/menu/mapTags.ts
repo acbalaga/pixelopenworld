@@ -14,8 +14,16 @@ import type { MapView, StoneView } from './mapModel';
  * lands on. Pure: no DOM, so the rules are tested.
  */
 
-export type TagKind = 'town' | 'place' | 'stone' | 'ask' | 'note' | 'rumor';
-export const TAG_KINDS: readonly TagKind[] = ['town', 'place', 'stone', 'ask', 'note', 'rumor'];
+export type TagKind = 'town' | 'place' | 'stone' | 'own' | 'ask' | 'note' | 'rumor';
+export const TAG_KINDS: readonly TagKind[] = [
+  'town',
+  'place',
+  'stone',
+  'own',
+  'ask',
+  'note',
+  'rumor',
+];
 
 export interface MapTag {
   key: string;
@@ -136,7 +144,7 @@ export function tagsOf(v: MapView): MapTag[] {
     else
       add({
         key: p.key,
-        kind: p.kind === 'rumor' ? 'rumor' : TOWNS.has(id) ? 'town' : 'place',
+        kind: p.kind === 'landmark' ? (TOWNS.has(id) ? 'town' : 'place') : p.kind,
         name: p.name,
         x: p.x,
         y: p.y,
@@ -185,7 +193,15 @@ export interface Box {
 const hits = (a: Box, b: Box): boolean =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-const RANK: Record<TagKind, number> = { ask: 0, town: 1, stone: 2, place: 3, note: 4, rumor: 5 };
+const RANK: Record<TagKind, number> = {
+  ask: 0,
+  town: 1,
+  stone: 2,
+  place: 3,
+  own: 4,
+  note: 5,
+  rumor: 6,
+};
 
 /**
  * Which names fit on the picture and where: the ones that matter most first, each under its mark,
