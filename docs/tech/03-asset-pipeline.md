@@ -20,7 +20,7 @@ Day, dusk, night, and weather are done by palette-level color grading at render 
 
 ### Rules
 
-1. **Sizes.** Tiles 16 x 16. Humanoids 16 wide x 24 tall on a 24 x 32 canvas (room for weapons and hair). Small creatures 16 x 16. Large 32 x 32. Bosses up to 64 x 64. Icons 12 x 12 and 16 x 16.
+1. **Sizes.** Tiles 16 x 16. Humanoids 16 wide x 24 tall on a 24 x 32 canvas (room for weapons and hair). Small creatures 16 x 16. Large 32 x 32. Bosses up to 64 x 64. Icons 12 x 12 and 16 x 16. Real size sets the order, see True sizes below.
 2. **Outline.** Characters and creatures have a 1 px outline, broken on the lit side. It is drawn in the darkest neutral, and the bake turns it into a dark, violet-leaning shade of the color it borders (Storybook shading, below). Terrain has no outline.
 3. **Light.** From the top left, everywhere.
 4. **Shading.** At most 3 tones per material on a sprite. No dithering on characters. Dithering allowed on large terrain only.
@@ -28,6 +28,25 @@ Day, dusk, night, and weather are done by palette-level color grading at render 
 6. **No anti-aliasing, no gradients, no sub-pixel anything.**
 7. **Top-down three-quarter view.** Walls show their front face. Characters are drawn as if seen from slightly above.
 8. **Animation.** Walk: 4 frames per direction. Idle: 2. Attack: 3 to 4. Hurt: 1. Four directions, with left produced by mirroring right unless the sprite is asymmetric.
+
+### True sizes (POW-M12-32)
+
+The measure is the player: 26 px tall, 16 px wide. Nothing is to scale, but what is bigger than a person in life is drawn bigger than one, and what fits in a hand is drawn so that it would. Houses keep their own scale.
+
+| On screen               | What                                                                         |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| 8 to 12 px              | Coins, rings and hand goods on the ground. Wasps, moths, sparrows            |
+| Knee high, 12 to 16 px  | Rats, hares, hens, grouse                                                    |
+| Waist high, 18 to 24 px | Foxes, wolves, goats, sheep, pigs                                            |
+| A person, about 24 px   | People, husks, the drowned, and signs, boards and lamps (a little over them) |
+| Over a person, 28 px up | Ponies, oxen, camels, bears, golems, stalls, boats                           |
+| A landmark, 48 px up    | Fountains, great foes                                                        |
+
+- A creature's size is one number in `sprites/gen/creatureSizes.ts`, the side of its picture. Its body, what a blow can touch and what stops at a wall, is `bodyW` and `bodyH` in its own data. A change of picture changes no fight.
+- A picture hangs at most about 7 px over its body on each side, so nothing seems to stand in a wall.
+- A post is made taller in `sprites/gen/propSizes.ts`. A piece wider than its tile fills the tiles it covers with `tile.solid` in its stamp, and `FILLED_TILES` in `world/redrawn.ts` moves whoever a save left there.
+- An icon keeps its 16 px in the Bag. On the ground it is made smaller as it is dropped (`render/dropIcons.ts`).
+- A rider sits on the mount: behind its head when it faces us, before its flank otherwise.
 
 ### Storybook shading (D38, POW-M12-07A)
 

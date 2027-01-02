@@ -121,8 +121,8 @@ export const LIGHTS = {
     'tile.far_shine': { radius: 70, color: 47, alpha: 0.6 },
     // The Glass Desert (POW-M9-06): the caravan's lamps and its fire, lit cliff and salt windows, tents
     // with somebody home, and the last of the sun in the Burning Glass.
-    'tile.night_lamp': { radius: 40, color: 23, alpha: 0.75, rise: 14 },
-    'tile.lamp_row': { radius: 44, color: 23, alpha: 0.7, rise: 14 },
+    'tile.night_lamp': { radius: 40, color: 23, alpha: 0.75, rise: 29 },
+    'tile.lamp_row': { radius: 44, color: 23, alpha: 0.7, rise: 26 },
     'tile.square_fire': { radius: 130, color: 22, alpha: 0.9, rise: 12 },
     'tile.cliff_window': { radius: 26, color: 47, alpha: 0.6 },
     'tile.wall_salt_window': { radius: 28, color: 47, alpha: 0.6 },
@@ -133,7 +133,7 @@ export const LIGHTS = {
     // The Crown (POW-M9-08): lamps nobody lights, windows in a palace nobody lives in, First Camp's
     // tents, and the streets below.
     'tile.crown_lamp': { radius: 46, color: 47, alpha: 0.7, rise: 22 },
-    'tile.under_lamp': { radius: 52, color: 15, alpha: 0.75, rise: 22 },
+    'tile.under_lamp': { radius: 52, color: 15, alpha: 0.75, rise: 30 },
     'tile.crown_palace': { radius: 130, color: 47, alpha: 0.4, rise: 70 },
     'tile.lightning_house': { radius: 60, color: 27, alpha: 0.6, rise: 90 },
     'tile.woodward_lodge': { radius: 40, color: 23, alpha: 0.55, rise: 16 },

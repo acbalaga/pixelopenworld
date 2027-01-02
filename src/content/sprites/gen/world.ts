@@ -1,4 +1,5 @@
 import { ball, sculpt, stroke, tube } from './creatureKit';
+import { stall } from './propSizes';
 import type { SpriteDef } from '../types';
 import { Img, layCourses, outlined, rng, speckle, type Tones4, toSprite } from './img';
 import { doorIn, fill, shingles, windowIn, wrap } from './groundKit';
@@ -454,17 +455,14 @@ function marketTerminal(): SpriteDef {
   return toSprite('prop.market_terminal', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
-/** A day stall (POW-M6-11): a plank table under a striped awning, a cloth over the front. */
+/** A day stall (POW-M6-11): a table of goods under a striped awning. */
 function marketStall(): SpriteDef {
-  const im = new Img(16, 16);
-  for (let x = 1; x < 15; x += 2) im.rect(x, 1, x + 1, 4, x % 4 === 1 ? 3 : GOLD[3]);
-  im.rect(1, 4, 14, 5, METAL[1]);
-  im.rect(2, 5, 3, 15, WOOD[0]);
-  im.rect(12, 5, 13, 15, WOOD[0]);
-  im.rect(2, 9, 13, 15, WOOD[2]);
-  im.rect(2, 9, 13, 10, WOOD[3]);
-  im.rect(4, 11, 11, 14, WOOD[1]);
-  return toSprite('prop.market_stall', 'core', ORIGIN_FEET, { base: outlined(im) });
+  const im = stall([[2, 2, 3, 3], GOLD], WOOD, WOOD[0], [
+    { c: FIRE, w: 7, h: 4 },
+    { c: LEAF, w: 7, h: 3 },
+    { c: GOLD, w: 7, h: 5 },
+  ]);
+  return toSprite('prop.market_stall', 'core', [16, 33], { base: outlined(im) });
 }
 
 /** The Pit's "Next" board (POW-M5-30): a slate on two posts with a chalked ladder of names. */
@@ -1159,29 +1157,51 @@ function scarecrow(): SpriteDef {
   return toSprite('prop.scarecrow', 'core', ORIGIN_FEET, { base: outlined(im) });
 }
 
-/** The fountain in Hearthford's square (POW-M6-10): a stone basin, a pillar and a little water. */
+/**
+ * The fountain of a town's square (POW-M6-10): a stone basin three tiles wide, a bowl on a pillar over
+ * it, and water coming down all round. It stands on the fixture's tile; the map keeps the tiles beside it clear.
+ */
 function fountain(): SpriteDef {
-  const im = new Img(16, 16);
-  // A round basin with a thick lip, the bowl on its pillar, and water falling both sides.
-  sculpt(im, [ball(8, 11.6, 7, 3.4)], [STONE[0], STONE[1], STONE[2], STONE[3]]);
-  im.rect(1, 11, 14, 12, STONE[1]);
-  im.rect(1, 11, 5, 12, STONE[2]);
-  for (const x of [4, 8, 12]) im.rect(x, 12, x, 13, STONE[0]);
-  sculpt(im, [ball(8, 10, 7, 2.9)], [STONE[2], STONE[3], STONE[3], STONE[3]]);
-  sculpt(im, [ball(8, 10, 5.8, 2.1)], [WATER[1], WATER[1], WATER[2], WATER[2]]);
-  im.rect(7, 4, 7, 10, STONE[3]);
-  im.rect(8, 4, 8, 10, STONE[1]);
-  im.rect(5, 4, 10, 4, STONE[2]);
-  im.rect(5, 3, 10, 3, WATER[3]);
-  im.rect(7, 1, 8, 2, WATER[3]);
-  im.set(7, 1, 3);
-  for (const x of [4, 11]) {
-    im.rect(x, 4, x, 9, WATER[3]);
-    im.set(x, 6, 3);
+  const im = new Img(50, 48);
+  const stone: Tones4 = [STONE[0], STONE[1], STONE[2], STONE[3]];
+  const water: Tones4 = [WATER[0], WATER[1], WATER[2], WATER[3]];
+  // The basin: its wall, its lip, and the water in it.
+  sculpt(im, [ball(25, 36.5, 24, 10.5)], stone);
+  for (let x = 4; x < 47; x += 7) im.recolorWhere((px, y) => px === x && y > 38, STONE[0]);
+  im.recolorWhere((_, y) => y === 42, STONE[0]);
+  sculpt(im, [ball(25, 32.5, 24, 9.5)], [STONE[2], STONE[3], STONE[3], 3]);
+  sculpt(im, [ball(25, 32.5, 21, 7.3)], [WATER[0], WATER[1], WATER[1], WATER[2]]);
+  // The pillar and its foot, the bowl, and the spout.
+  sculpt(im, [ball(25, 33, 6, 3)], stone);
+  im.rect(23, 15, 26, 33, STONE[2]);
+  im.rect(23, 15, 23, 33, STONE[3]);
+  im.rect(26, 15, 26, 33, STONE[0]);
+  sculpt(im, [ball(25, 17, 11, 4.6)], stone);
+  sculpt(im, [ball(25, 15, 11, 3.2)], [STONE[2], STONE[3], STONE[3], 3]);
+  sculpt(im, [ball(25, 15, 9, 2.1)], water);
+  im.rect(24, 7, 25, 15, STONE[2]);
+  im.rect(24, 7, 24, 15, STONE[3]);
+  sculpt(im, [ball(25, 7, 3.4, 2)], stone);
+  // Water: a plume at the top, then sheets from the bowl's rim to the basin.
+  im.rect(24, 1, 25, 5, WATER[3]);
+  im.rect(24, 1, 24, 3, 3);
+  for (const [dx, h] of [
+    [2, 3],
+    [4, 6],
+  ] as const)
+    for (const x of [24 - dx, 25 + dx]) im.rect(x, 2 + dx, x, 2 + dx + h, WATER[3]);
+  for (const [x, top, low] of [
+    [13, 16, 30],
+    [15, 18, 33],
+    [34, 18, 33],
+    [36, 16, 30],
+  ] as const) {
+    for (let y = top; y <= low; y++) im.set(x, y, (y + x) % 4 === 0 ? 3 : WATER[3]);
+    im.rect(x - 2, low + 1, x + 2, low + 1, 3);
+    im.rect(x - 1, low, x + 1, low, WATER[3]);
   }
-  im.rect(3, 10, 5, 10, 3);
-  im.rect(10, 10, 12, 10, 3);
-  return toSprite('prop.fountain', 'core', ORIGIN_FEET, { base: outlined(im) });
+  for (const x of [8, 20, 30, 41]) im.rect(x, 31, x + 2, 31, WATER[3]);
+  return toSprite('prop.fountain', 'core', [25, 47], { base: outlined(im) });
 }
 
 /** Fair day dressing (POW-M6-10): a bunting post, a hay bale and a stage plank, one tile each. */

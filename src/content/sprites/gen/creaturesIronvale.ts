@@ -33,7 +33,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
   return [
     // Lower hills.
     quadMaker('creature.hill_pony', {
-      size: 20,
       build: 'deer',
       body: WOOD,
       snout: 3,
@@ -44,7 +43,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     quadMaker('creature.fell_ibex', {
-      size: 20,
       build: 'stout',
       body: SAND,
       snout: 3,
@@ -56,7 +54,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
     }),
     crabMaker('creature.rock_beetle', { body: STONE, claw: METAL, kind: 'beetle' }),
     quadMaker('creature.fell_wolf', {
-      size: 20,
       build: 'hound',
       body: STONE,
       snout: 1,
@@ -69,7 +66,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
     leechMaker('creature.glowworm_grub', [44, 45, 46, 3], 'grub'),
     // Rail yards and the depot's sheds.
     quadMaker('creature.ore_hound', {
-      size: 20,
       build: 'hound',
       body: FLAME,
       snout: 1,
@@ -80,7 +76,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     quadMaker('creature.tunnel_rat', {
-      size: 16,
       build: 'low',
       body: SOOT,
       snout: 3,
@@ -91,7 +86,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
       pale: 7,
     }),
     birdMaker('creature.soot_bat', {
-      size: 16,
       body: SOOT,
       wing: [16, 16, 17, 18],
       beak: 0,
@@ -103,10 +97,8 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
       figure: 'rubblet',
       body: SAND,
       accent: STONE,
-      size: 20,
     }),
     birdMaker('creature.ashhawk', {
-      size: 20,
       body: SOOT,
       wing: [16, 17, 18, 19],
       beak: 22,
@@ -118,7 +110,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
     leechMaker('creature.sulfur_slime', SULFUR, 'slug'),
     // The Fells, the old works and the high pass.
     quadMaker('creature.crag_bear', {
-      size: 24,
       build: 'bear',
       body: STONE,
       snout: 3,
@@ -132,11 +123,9 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
       figure: 'rubblet',
       body: STONE,
       accent: KELP,
-      size: 20,
     }),
     // The Rimeback: a frost-backed ram of the high passes, pale blue and stone.
     quadMaker('creature.rimeback', {
-      size: 24,
       build: 'stout',
       body: ICE,
       snout: 3,
@@ -150,7 +139,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
     // Dungeon-only.
     crabMaker('creature.tunnel_crawler', { body: METAL, claw: STONE, kind: 'spider' }),
     birdMaker('creature.deep_shrieker', {
-      size: 16,
       body: VIOLET,
       wing: [24, 24, 25, 26],
       beak: 0,
@@ -158,7 +146,6 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
     }),
     // Cinderwing: a quarry drake, ash grey with ember-bright wings, drawn at boss size.
     birdMaker('creature.cinderwing', {
-      size: 32,
       body: SOOT,
       wing: FLAME,
       beak: BONE[0],
@@ -168,9 +155,9 @@ export function ironvaleCreatureSprites(): SpriteDef[] {
     // the same smaller; Clatterjaw a rock beetle the size of a cart, iron-dark, with soot claws.
     wispMaker('creature.firedamp', [8, 9, 10, 3], 'flame'),
     wispMaker('creature.firedamp_drift', [8, 9, 10, 11], 'flame'),
-    crabMaker('creature.clatterjaw', { body: SOOT, claw: METAL, kind: 'beetle', size: 32 }),
+    crabMaker('creature.clatterjaw', { body: SOOT, claw: METAL, kind: 'beetle' }),
     // The Slag Golem (part B2a): a hulk of black slag with the run still glowing in its seams.
-    figureMaker('creature.slag_golem', { figure: 'rubblet', body: SOOT, accent: FLAME, size: 32 }),
-    figureMaker('creature.gatekeeper', { figure: 'engine', body: METAL, accent: SAND, size: 32 }),
+    figureMaker('creature.slag_golem', { figure: 'rubblet', body: SOOT, accent: FLAME }),
+    figureMaker('creature.gatekeeper', { figure: 'engine', body: METAL, accent: SAND }),
   ].map((m) => regionSprite(m, GROUP));
 }

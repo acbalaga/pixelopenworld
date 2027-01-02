@@ -31,7 +31,6 @@ export function frostspineCreatureSprites(): SpriteDef[] {
   return [
     // High pasture.
     quadMaker('creature.woolback', {
-      size: 24,
       build: 'stout',
       body: [18, 19, 31, 3],
       snout: 33,
@@ -43,7 +42,6 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       wool: true,
     }),
     quadMaker('creature.snow_hare', {
-      size: 16,
       build: 'low',
       body: SNOW,
       snout: 38,
@@ -53,9 +51,8 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       tail: 'short',
       pale: 3,
     }),
-    birdMaker('creature.snow_grouse', { size: 16, body: SNOW, wing: SLATE, beak: 0 }),
+    birdMaker('creature.snow_grouse', { body: SNOW, wing: SLATE, beak: 0 }),
     quadMaker('creature.rime_wolf', {
-      size: 20,
       build: 'hound',
       body: STEEL,
       snout: 1,
@@ -66,7 +63,6 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     quadMaker('creature.frost_fox', {
-      size: 16,
       build: 'low',
       body: [17, 30, 15, 31],
       snout: 0,
@@ -78,7 +74,6 @@ export function frostspineCreatureSprites(): SpriteDef[] {
     }),
     // Cloud pines.
     quadMaker('creature.pine_marten', {
-      size: 16,
       build: 'low',
       body: BROWN,
       snout: 0,
@@ -89,7 +84,6 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       pale: 47,
     }),
     quadMaker('creature.snow_ape', {
-      size: 20,
       build: 'bear',
       body: SNOW,
       snout: 37,
@@ -100,13 +94,12 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       pale: 38,
       wool: true,
     }),
-    birdMaker('creature.ice_moth', { size: 16, body: SNOW, wing: ICE, beak: 0, kind: 'moth' }),
+    birdMaker('creature.ice_moth', { body: SNOW, wing: ICE, beak: 0, kind: 'moth' }),
     // Glacier.
     crabMaker('creature.glacier_crab', { body: ICE, claw: STEEL, kind: 'crab' }),
     wispMaker('creature.ice_sprite', ICE, 'jelly'),
     // Avalanche valley, snowfields and the White.
     quadMaker('creature.rimehorn', {
-      size: 24,
       build: 'stout',
       body: DUN,
       snout: 0,
@@ -121,12 +114,10 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       figure: 'drowned',
       body: STEEL,
       accent: ICE,
-      size: 20,
     }),
     // Broken crags and the Ledgewalk.
     figureMaker('creature.cairnling', { figure: 'rubblet', body: SLATE, accent: SNOW }),
     quadMaker('creature.snow_leopard', {
-      size: 20,
       build: 'low',
       body: [17, 18, 19, 31],
       snout: 38,
@@ -137,16 +128,15 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     // The visitor from the Crown.
-    birdMaker('creature.skyling', { size: 24, body: DUSK, wing: WAX, beak: 47, crest: true }),
+    birdMaker('creature.skyling', { body: DUSK, wing: WAX, beak: 47, crest: true }),
     // Dungeon-only.
     wispMaker('creature.cold_candle', [24, 13, 14, 31], 'flame'),
     figureMaker('creature.drop_icicle', { figure: 'strawman', body: ICE, accent: SNOW }),
     // Underwhite: a pike as long as a cart, white over a black back.
-    leechMaker('creature.underwhite', [NIGHT[0], 29, 30, 3], 'eel', 32),
+    leechMaker('creature.underwhite', [NIGHT[0], 29, 30, 3], 'eel'),
     // The dungeons' bosses (POW-M9-05 part A): a bear of ice and a lump of it, a house's cold given
     // legs, a ram with a great deal to say, and the pass's own snow, up on its feet.
     quadMaker('creature.shardback', {
-      size: 32,
       build: 'bear',
       body: ICE,
       snout: 31,
@@ -156,10 +146,9 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       tail: 'none',
       pale: 3,
     }),
-    figureMaker('creature.ice_shard', { figure: 'rubblet', body: ICE, accent: SNOW, size: 16 }),
-    figureMaker('creature.hearthless', { figure: 'drowned', body: NIGHT, accent: SNOW, size: 32 }),
+    figureMaker('creature.ice_shard', { figure: 'rubblet', body: ICE, accent: SNOW }),
+    figureMaker('creature.hearthless', { figure: 'drowned', body: NIGHT, accent: SNOW }),
     quadMaker('creature.ram_king', {
-      size: 32,
       build: 'stout',
       body: DUN,
       snout: 0,
@@ -171,7 +160,6 @@ export function frostspineCreatureSprites(): SpriteDef[] {
       wool: true,
     }),
     quadMaker('creature.whitemane', {
-      size: 32,
       build: 'bear',
       body: SNOW,
       snout: 16,

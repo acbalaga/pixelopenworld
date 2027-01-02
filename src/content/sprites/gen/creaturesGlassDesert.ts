@@ -33,7 +33,6 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
   return [
     // The dunes.
     quadMaker('creature.sand_skink', {
-      size: 16,
       build: 'low',
       body: [33, 45, 46, 47],
       snout: 0,
@@ -44,7 +43,6 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
       pale: 3,
     }),
     quadMaker('creature.dune_hopper', {
-      size: 16,
       build: 'hound',
       body: DUN,
       snout: 0,
@@ -54,9 +52,8 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
       tail: 'long',
       pale: 3,
     }),
-    crabMaker('creature.antlion', { body: RUST, claw: SMOKE, kind: 'beetle', size: 20 }),
+    crabMaker('creature.antlion', { body: RUST, claw: SMOKE, kind: 'beetle' }),
     quadMaker('creature.moon_jackal', {
-      size: 20,
       build: 'hound',
       body: [1, 33, 34, 35],
       snout: 0,
@@ -67,7 +64,6 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
       pale: 7,
     }),
     quadMaker('creature.fennec', {
-      size: 16,
       build: 'low',
       body: [34, 35, 7, 39],
       snout: 0,
@@ -79,7 +75,6 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
     }),
     // The oasis.
     quadMaker('creature.saltback_camel', {
-      size: 32,
       build: 'deer',
       body: DUN,
       snout: 33,
@@ -91,12 +86,11 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
       hump: true,
     }),
     // The salt pan.
-    figureMaker('creature.salt_golem', { figure: 'rubblet', body: SALT, accent: GLASS, size: 24 }),
-    birdMaker('creature.cinder_vulture', { size: 20, body: SMOKE, wing: EMBER, beak: 47 }),
+    figureMaker('creature.salt_golem', { figure: 'rubblet', body: SALT, accent: GLASS }),
+    birdMaker('creature.cinder_vulture', { body: SMOKE, wing: EMBER, beak: 47 }),
     // The red canyons.
-    leechMaker('creature.horned_viper', [33, 5, 45, 47], 'eel', 20),
+    leechMaker('creature.horned_viper', [33, 5, 45, 47], 'eel'),
     quadMaker('creature.sunray_lizard', {
-      size: 20,
       build: 'low',
       body: GOLD,
       snout: 21,
@@ -107,23 +101,22 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
       pale: 21,
     }),
     // The glass flats.
-    crabMaker('creature.glass_scorpion', { body: GLASS, claw: PRISM, kind: 'crayfish', size: 20 }),
-    birdMaker('creature.mirrorfly', { size: 16, body: PRISM, wing: GLASS, beak: 0, kind: 'wasp' }),
+    crabMaker('creature.glass_scorpion', { body: GLASS, claw: PRISM, kind: 'crayfish' }),
+    birdMaker('creature.mirrorfly', { body: PRISM, wing: GLASS, beak: 0, kind: 'wasp' }),
     // The buried city.
-    figureMaker('creature.dust_clerk', { figure: 'bones', body: BONE, accent: RUST, size: 20 }),
-    crabMaker('creature.jar_lurker', { body: RUST, claw: INK, kind: 'bell', size: 20 }),
+    figureMaker('creature.dust_clerk', { figure: 'bones', body: BONE, accent: RUST }),
+    crabMaker('creature.jar_lurker', { body: RUST, claw: INK, kind: 'bell' }),
     // The visitor from the Crown.
-    figureMaker('creature.stone_herald', { figure: 'engine', body: BONE, accent: GOLD, size: 28 }),
+    figureMaker('creature.stone_herald', { figure: 'engine', body: BONE, accent: GOLD }),
     // Dungeon-only.
     figureMaker('creature.glass_sentry', {
       figure: 'rubblet',
       body: PRISM,
       accent: GOLD,
-      size: 20,
     }),
     wispMaker('creature.ink_blot', INK, 'jelly'),
     // Manyfold: a mantis as tall as a wagon, green as a bottle.
-    crabMaker('creature.manyfold', { body: JADE, claw: PRISM, kind: 'spider', size: 32 }),
+    crabMaker('creature.manyfold', { body: JADE, claw: PRISM, kind: 'spider' }),
     // Its four others, which the bake gives no shadow.
     crabMaker('fx.manyfold', { body: JADE, claw: PRISM, kind: 'spider', size: 32 }),
     // The dungeons' bosses (POW-M9-07 part A): a lamp that learned to look back, a clerk with a great deal
@@ -132,13 +125,12 @@ export function glassDesertCreatureSprites(): SpriteDef[] {
       figure: 'engine',
       body: GOLD,
       accent: PRISM,
-      size: 32,
     }),
-    figureMaker('creature.recorder', { figure: 'bones', body: INK, accent: BONE, size: 32 }),
-    crabMaker('creature.grinder', { body: [32, 33, 34, 35], claw: SALT, kind: 'beetle', size: 32 }),
+    figureMaker('creature.recorder', { figure: 'bones', body: INK, accent: BONE }),
+    crabMaker('creature.grinder', { body: [32, 33, 34, 35], claw: SALT, kind: 'beetle' }),
     ...(['creature.noon_lion', 'fx.noon_lion'] as const).map((id) =>
       quadMaker(id, {
-        size: 32,
+        size: 42,
         build: 'bear',
         body: GOLD,
         snout: 33,

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "saltreach",
-  "hash": "bc395b8bb9277e34",
+  "hash": "c79c55e310843c76",
   "seed": 20260316,
   "chunks": {
     "w": 12,
@@ -420,7 +420,7 @@
       "file": "chunk-6-4.bin",
       "cx": 6,
       "cy": 4,
-      "hash": "936317303a7a9651"
+      "hash": "c392b3fd88b8aca7"
     },
     {
       "file": "chunk-7-4.bin",

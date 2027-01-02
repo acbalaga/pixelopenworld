@@ -12,7 +12,9 @@ import {
   stroke,
   tube,
   type Part,
+  Zoom,
 } from './creatureKit';
+import { sizeOf } from './creatureSizes';
 import { Img, type Tones4 } from './img';
 
 /**
@@ -37,7 +39,8 @@ export type Tail = 'bush' | 'short' | 'long' | 'none';
 export type Build = 'low' | 'hound' | 'deer' | 'stout' | 'bear';
 
 export interface QuadLook {
-  size: number;
+  /** For what `creatureSizes.ts` does not list. */
+  size?: number;
   build: Build;
   body: Tones4;
   snout: number;
@@ -173,7 +176,7 @@ function antler(im: Img, x: number, y: number, k: number, side: boolean, dx = 1)
 
 /** A four legged animal. The side view is the main drawing. Front and back are narrower. */
 export function quadMaker(id: string, look: QuadLook): Maker {
-  const size = look.size;
+  const size = sizeOf(id, look.size);
   const k = size / 16;
   const b = BUILDS[look.build];
   const pale = look.pale;
@@ -460,7 +463,8 @@ export function quadMaker(id: string, look: QuadLook): Maker {
 export type FlierKind = 'bird' | 'owl' | 'wasp' | 'moth' | 'bat';
 
 export interface BirdLook {
-  size: number;
+  /** For what `creatureSizes.ts` does not list. */
+  size?: number;
   kind?: FlierKind;
   body: Tones4;
   wing: Tones4;
@@ -479,7 +483,7 @@ function beat(p: Pose): number {
 
 /** A flier on the wing: a bird, an owl, a wasp, a moth or a bat. */
 export function birdMaker(id: string, look: BirdLook): Maker {
-  const size = look.size;
+  const size = sizeOf(id, look.size);
   const k = size / 16;
   const kind = look.kind ?? 'bird';
   const lightEye = look.body[2] < 4 || kind === 'wasp';
@@ -840,14 +844,17 @@ export type WispKind = 'flame' | 'jelly' | 'spore';
 
 /** A floating light. `glow` is its ramp, dark to light: a wisp of flame, a jelly bell or a spore. */
 export function wispMaker(id: string, glow: Tones4 = WATER, kind: WispKind = 'flame'): Maker {
+  const size = sizeOf(id);
+  const k = size / 16;
   const core: Tones4 = [glow[2], glow[3], 3, 3];
   return {
     id,
-    size: 16,
-    origin: [8, 13],
+    size,
+    origin: [size / 2, Math.round(13 * k)],
     walks: true,
     draw(p) {
-      const im = new Img(16, 16);
+      const im = new Img(size, size);
+      const z = new Zoom(im, k);
       const right = p.view === 'right';
       const cx = 8 + (right ? Math.round(reachOf(p)) + 1 : 0);
       const cy = 6.6 - p.bob - (p.rear ? 0.6 : 0) + (p.view === 'down' && p.lunge > 1 ? 1 : 0);
@@ -861,18 +868,18 @@ export function wispMaker(id: string, glow: Tones4 = WATER, kind: WispKind = 'fl
             const x = Math.round(
               cx - 4 + i * 1.8 + Math.sin(j * 1.1 + n * 1.57 + i) * 0.8 - (right ? j * 0.5 : 0),
             );
-            im.set(
+            z.set(
               x,
               Math.round(cy + 1.5 + j),
               j > len - 3 ? glow[1] : i % 2 === 0 ? glow[2] : glow[3],
             );
           }
         }
-        sculpt(im, [ball(cx, cy, 4.6 - squeeze, 3.9 + squeeze)], glow);
+        z.sculpt([ball(cx, cy, 4.6 - squeeze, 3.9 + squeeze)], glow);
         for (let x = 0; x < 16; x++)
           for (let y = Math.round(cy + 2.2); y < 16; y++)
-            if (y < cy + 4 && Math.abs(x + 0.5 - cx) > 4) im.set(x, y, null);
-        im.rect(Math.round(cx) - 2, Math.round(cy - 2), Math.round(cx) - 1, Math.round(cy - 2), 3);
+            if (y < cy + 4 && Math.abs(x + 0.5 - cx) > 4) z.set(x, y, null);
+        z.rect(Math.round(cx) - 2, Math.round(cy - 2), Math.round(cx) - 1, Math.round(cy - 2), 3);
       } else {
         // A teardrop of light whose tail licks from side to side.
         const lick = [0, 1.4, 0, -1.4][n] as number;
@@ -885,13 +892,12 @@ export function wispMaker(id: string, glow: Tones4 = WATER, kind: WispKind = 'fl
               tube(cx, cy, 3, cx + lick * 0.7, cy + 4, 1.4),
               tube(cx + lick * 0.7, cy + 4, 1.4, cx - lick * 0.6, cy + 6.4, 0.6),
             ];
-        sculpt(im, [...tail, ball(cx, cy, 3.9)], [glow[1], glow[1], glow[2], glow[2]]);
-        sculpt(
-          im,
+        z.sculpt([...tail, ball(cx, cy, 3.9)], [glow[1], glow[1], glow[2], glow[2]]);
+        z.sculpt(
           [ball(cx, cy, 2.9 + (n % 2 === 1 ? 0.3 : 0))],
           [glow[2], glow[3], glow[3], glow[3]],
         );
-        sculpt(im, [ball(cx - 0.4, cy - 0.5, 1.7)], core);
+        z.sculpt([ball(cx - 0.4, cy - 0.5, 1.7)], core);
         // Sparks that drift off it.
         const s = [
           [-5, -3],
@@ -899,32 +905,32 @@ export function wispMaker(id: string, glow: Tones4 = WATER, kind: WispKind = 'fl
           [-4, 5],
           [5, 3],
         ][n] as [number, number];
-        im.set(Math.round(cx + s[0]), Math.round(cy + s[1]), glow[3]);
+        z.set(Math.round(cx + s[0]), Math.round(cy + s[1]), glow[3]);
         if (kind === 'spore') {
-          im.rect(
+          z.rect(
             Math.round(cx) - 3,
             Math.round(cy - 4),
             Math.round(cx) + 2,
             Math.round(cy - 3),
             glow[1],
           );
-          im.rect(
+          z.rect(
             Math.round(cx) - 4,
             Math.round(cy - 2),
             Math.round(cx) + 3,
             Math.round(cy - 2),
             glow[0],
           );
-          im.set(Math.round(cx) - 2, Math.round(cy - 4), 47);
-          im.set(Math.round(cx) + 1, Math.round(cy - 3), 47);
+          z.set(Math.round(cx) - 2, Math.round(cy - 4), 47);
+          z.set(Math.round(cx) + 1, Math.round(cy - 3), 47);
         }
       }
       if (p.view === 'up') return im;
       const ey = Math.round(cy);
       const ex = right ? [Math.round(cx) + 1] : [Math.round(cx) - 2, Math.round(cx) + 1];
-      for (const x of ex) im.rect(x, p.hurt ? ey + 1 : ey, x, ey + 1, 0);
+      for (const x of ex) z.rect(x, p.hurt ? ey + 1 : ey, x, ey + 1, 0);
       if (p.open)
-        im.rect(
+        z.rect(
           Math.round(cx) - (right ? -1 : 1),
           ey + 2,
           Math.round(cx) + (right ? 1 : 0),
@@ -948,7 +954,7 @@ export interface CrabLook {
 
 /** The low crawlers: crabs, spiders, beetles, tortoises and crayfish. */
 export function crabMaker(id: string, look: CrabLook): Maker {
-  const size = look.size ?? 16;
+  const size = sizeOf(id, look.size);
   const k = size / 16;
   const kind = look.kind ?? 'crab';
   const w = Math.max(1, Math.round(k * 0.9));
@@ -1426,13 +1432,8 @@ export function crabMaker(id: string, look: CrabLook): Maker {
 export type SlugKind = 'slug' | 'eel' | 'grub';
 
 /** A long body: a slug that humps along, a finned eel that winds, or a fat ringed grub. */
-export function leechMaker(
-  id: string,
-  tones: Tones4,
-  kind: SlugKind = 'slug',
-  /** 16 unless it is a boss. */
-  size = 16,
-): Maker {
+export function leechMaker(id: string, tones: Tones4, kind: SlugKind = 'slug'): Maker {
+  const size = sizeOf(id);
   const k = size / 16;
   const fat = kind === 'grub' ? 1.15 : kind === 'eel' ? 0.82 : 1;
   return {
@@ -1568,7 +1569,7 @@ export interface FigureLook {
 
 /** A standing figure on two legs. The kind sets its build, its head and what it is made of. */
 export function figureMaker(id: string, look: FigureLook): Maker {
-  const size = look.size ?? 16;
+  const size = sizeOf(id, look.size);
   const k = size / 16;
   const { body, accent, figure } = look;
   const w = Math.max(1, Math.round(k * 0.9));

@@ -123,3 +123,10 @@ export const BOAT_RULES = {
   /** Woodworking XP for building and repairing, by tier index (balance only: the skill table pays it). */
   buildXp: [20, 45, 80],
 } as const;
+
+/** How far behind its middle a boat's wake starts, px: just past the stern of its drawing. */
+export const WAKE_ASTERN: Readonly<Record<BoatTierId, number>> = {
+  skiff: 18,
+  sloop: 23,
+  cutter: 29,
+};

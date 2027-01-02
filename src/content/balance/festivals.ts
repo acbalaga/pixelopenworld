@@ -25,8 +25,8 @@ export const FAIR = {
   /** Chance a Traveler's social stretch is spent at the fair, while it is on (POW-M5-27's hook). */
   festivalPull: 0.7,
   /** The fountain, its wishing tile to the south, and the stage beside it, in region tiles. */
-  fountain: { x: 189, y: 196 },
-  wishSpot: { x: 189, y: 198 },
+  fountain: { x: 188, y: 196 },
+  wishSpot: { x: 188, y: 198 },
   stage: { x: 191, y: 195, w: 6, h: 3 },
   /** Where the player stands to play the stage: the tile in front of it. */
   stageSpot: { x: 194, y: 198 },

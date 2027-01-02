@@ -1,7 +1,7 @@
 {
   "version": 1,
   "region": "dawnmeadow",
-  "hash": "0a55b08f61a91a57",
+  "hash": "6aad47c060fdb157",
   "seed": 20260101,
   "chunks": {
     "w": 12,
@@ -598,13 +598,13 @@
       "file": "chunk-5-6.bin",
       "cx": 5,
       "cy": 6,
-      "hash": "12db6eabba1c594e"
+      "hash": "4ddc8a4789ca6b00"
     },
     {
       "file": "chunk-6-6.bin",
       "cx": 6,
       "cy": 6,
-      "hash": "8183c7705e019ef8"
+      "hash": "62bc17eda3f15b56"
     },
     {
       "file": "chunk-7-6.bin",

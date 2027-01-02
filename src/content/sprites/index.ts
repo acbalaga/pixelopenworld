@@ -18,6 +18,7 @@ import { TIER56_ICONS } from './gen/itemsTier56';
 import { TIER78_ICONS } from './gen/itemsTier78';
 import { natureSprites } from './gen/nature';
 import { nodeSprites } from './gen/nodes';
+import { taller } from './gen/propSizes';
 import { projectileSprites } from './gen/projectiles';
 import { skillFxSprites } from './gen/skillFx';
 import { dawnmeadowSprites } from './gen/dawnmeadow';
@@ -66,7 +67,7 @@ import { SHADOW } from './palette';
 import type { SpriteDef, TileDef } from './types';
 
 /** Every sprite. Hand-authored text grids plus seeded generators. The bake sorts by id. */
-export const SPRITES: readonly SpriteDef[] = [
+const DRAWN: readonly SpriteDef[] = [
   tileGrass0,
   tileGrass1,
   tileGrass2,
@@ -142,6 +143,9 @@ export const SPRITES: readonly SpriteDef[] = [
   ...TRAIL_ICONS,
   ...FONT_SPRITES,
 ];
+
+/** Every sprite, the posts and boards at their full height (`gen/propSizes.ts`). */
+export const SPRITES: readonly SpriteDef[] = DRAWN.map(taller);
 
 /** Every tile definition. */
 export const TILES: readonly TileDef[] = CORE_TILES;

@@ -8,7 +8,7 @@
  */
 import { MOVEMENT as M } from '../../content/balance/movement';
 import { FIXTURES } from '../../content/world/fixtures';
-import { CLOSED_CELLS, RETIRED_PIECES } from '../../content/world/redrawn';
+import { CLOSED_CELLS, FILLED_TILES, RETIRED_PIECES } from '../../content/world/redrawn';
 import { roomAt } from '../../content/world/rooms';
 import { arriveAt } from '../doorstep';
 import { destroy, getComp, query } from '../kernel/entities';
@@ -55,8 +55,17 @@ export function fitLand(state: SimState, reachable: Fog | undefined): number {
   }
   // Only where the land was drawn again. Elsewhere standing in water can be right: a tide came in.
   const cells = CLOSED_CELLS[region];
-  if (!cells) return 0;
-  const closed = new Set(cells.map(([x, y]) => `${x},${y}`));
+  const filled = new Set(FILLED_TILES[region]?.map(([x, y]) => `${x},${y}`));
+  if (!cells && filled.size === 0) return 0;
+  const closed = new Set(cells?.map(([x, y]) => `${x},${y}`));
+  /** Any tile under the feet is under something new. */
+  const under = (p: Vec): boolean => {
+    const { ty } = tileAt(p);
+    const half = M.bodyW / 2;
+    return [-half, half - 1].some((dx) =>
+      filled.has(`${Math.floor((p.x / SUBPX + dx) / TILE)},${ty}`),
+    );
+  };
   const loaded = (tx: number, ty: number): boolean =>
     !state.stream ||
     !!state.stream.source.chunk(Math.floor(tx / CHUNK_TILES), Math.floor(ty / CHUNK_TILES));
@@ -72,7 +81,9 @@ export function fitLand(state: SimState, reachable: Fog | undefined): number {
   const lost = (p: Vec, walks: boolean): boolean => {
     const { tx, ty } = tileAt(p);
     const room = roomAt(tx, ty, region);
-    if ((room && !room.outdoors) || !loaded(tx, ty)) return false;
+    const grew = under(p);
+    if ((room && !room.outdoors && !grew) || !loaded(tx, ty)) return false;
+    if (!cells && !grew) return false;
     if (walks ? body(p) : blocks(world.solidAt(tx, ty))) return true;
     return closed.has(`${Math.floor(tx / 8)},${Math.floor(ty / 8)}`) && !reached(tx, ty);
   };

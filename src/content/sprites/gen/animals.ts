@@ -1,11 +1,11 @@
 import type { SpriteDef } from '../types';
 import { Img, outlined, toSprite } from './img';
-import { ball, sculpt, tube } from './creatureKit';
-import { CREAM, FIRE, GOLD, LEAF, ROSE, STONE, WOOD, line, type Ramp } from './iconKit';
+import { ball, tube, Zoom } from './creatureKit';
+import { CREAM, FIRE, GOLD, LEAF, ROSE, STONE, WOOD, type Ramp } from './iconKit';
 
 /**
  * Animals in the reeve's pens (POW-M6-03), and the pens' troughs. Each animal is `animal.<name>`,
- * 16 x 16 with its feet on the bottom row, in four frames: `r_a` and `r_b` facing right (standing,
+ * with its feet on the bottom row, in four frames: `r_a` and `r_b` facing right (standing,
  * then mid step or head down), and `l_a`, `l_b`, the same mirrored. The form is drawn from a few
  * numbers per kind: body, head, legs and one mark of its own (comb, bill, ears, wool, horns, spots,
  * snout). `pen.trough` is a feed trough and a water trough, each `empty` or `full`.
@@ -15,6 +15,8 @@ const PALE: Ramp = [16, 2, 3, 3];
 const DARK: Ramp = [32, 33, 34, 35];
 
 interface Form {
+  /** How big it is beside the others, as the side of its square in px. */
+  size: number;
   body: Ramp;
   rx: number;
   ry: number;
@@ -27,11 +29,12 @@ interface Form {
   legs: Ramp;
   /** Two legs (birds) or four. */
   four: boolean;
-  mark: (im: Img, hx: number, hy: number, b: boolean) => void;
+  mark: (im: Zoom, hx: number, hy: number, b: boolean) => void;
 }
 
 const FORMS: Readonly<Record<string, Form>> = {
   hen: {
+    size: 14,
     body: CREAM,
     rx: 3.5,
     ry: 3,
@@ -53,6 +56,7 @@ const FORMS: Readonly<Record<string, Form>> = {
     },
   },
   duck: {
+    size: 14,
     body: PALE,
     rx: 4,
     ry: 2.6,
@@ -69,6 +73,7 @@ const FORMS: Readonly<Record<string, Form>> = {
     },
   },
   rabbit: {
+    size: 12,
     body: STONE,
     rx: 3,
     ry: 2.6,
@@ -78,13 +83,14 @@ const FORMS: Readonly<Record<string, Form>> = {
     legs: STONE,
     four: false,
     mark: (im, hx, hy, b) => {
-      line(im, hx - 1, hy - 2, hx - 1, hy - (b ? 4 : 5), STONE[2]);
-      line(im, hx, hy - 2, hx + (b ? 1 : 0), hy - 5, STONE[3]);
+      im.line(hx - 1, hy - 2, hx - 1, hy - (b ? 4 : 5), STONE[2]);
+      im.line(hx, hy - 2, hx + (b ? 1 : 0), hy - 5, STONE[3]);
       im.set(hx, hy - 3, ROSE[2]);
       im.set(hx - 5, hy + 1, PALE[3]);
     },
   },
   sheep: {
+    size: 20,
     body: PALE,
     rx: 5,
     ry: 3.5,
@@ -105,6 +111,7 @@ const FORMS: Readonly<Record<string, Form>> = {
     },
   },
   goat: {
+    size: 18,
     body: WOOD,
     rx: 4.5,
     ry: 2.8,
@@ -114,13 +121,14 @@ const FORMS: Readonly<Record<string, Form>> = {
     legs: WOOD,
     four: true,
     mark: (im, hx, hy) => {
-      line(im, hx - 1, hy - 2, hx - 3, hy - 4, STONE[3]);
+      im.line(hx - 1, hy - 2, hx - 3, hy - 4, STONE[3]);
       im.set(hx + 1, hy + 2, PALE[3]);
       im.set(hx + 1, hy + 3, PALE[2]);
       im.rect(hx - 8, hy + 1, hx - 6, hy + 2, PALE[3]);
     },
   },
   cow: {
+    size: 26,
     body: PALE,
     rx: 5.5,
     ry: 3.4,
@@ -138,6 +146,7 @@ const FORMS: Readonly<Record<string, Form>> = {
     },
   },
   pig: {
+    size: 18,
     body: ROSE,
     rx: 4.5,
     ry: 3,
@@ -156,8 +165,10 @@ const FORMS: Readonly<Record<string, Form>> = {
 
 /** One animal, facing right. `b` is the second frame: legs mid step and the head a little lower. */
 function animalFrame(f: Form, b: boolean): Img {
-  const im = new Img(16, 16);
-  const cx = 7;
+  const out = new Img(f.size, f.size);
+  const im = new Zoom(out, f.size / 16);
+  // The head needs its room in front of a wide body.
+  const cx = f.rx > 4.8 ? 6 : 7;
   const cy = 15 - f.lift - f.ry + 1;
   const footY = 14;
   const legX = f.four
@@ -166,19 +177,19 @@ function animalFrame(f: Form, b: boolean): Img {
   legX.forEach((x, i) => {
     const step = b ? (i % 2 === 0 ? 1 : -1) : 0;
     const top = Math.round(cy + f.ry - 1);
-    line(im, Math.round(x), top, Math.round(x) + step, footY, f.legs[i % 2 === 0 ? 1 : 2]);
+    im.line(Math.round(x), top, Math.round(x) + step, footY, f.legs[i % 2 === 0 ? 1 : 2]);
     // Hooves for the four legged, spread toes for the birds.
     if (f.four) im.set(Math.round(x) + step, footY, f.legs[0]);
     else im.set(Math.round(x) + step + 1, footY, f.legs[1]);
   });
-  sculpt(im, [ball(cx + 0.5, cy + 0.5, f.rx + 0.4, f.ry + 0.4)], f.body);
+  im.sculpt([ball(cx + 0.5, cy + 0.5, f.rx + 0.4, f.ry + 0.4)], f.body);
   const hx = Math.round(cx + f.rx + f.hr - 1);
   const hy = Math.round(cy - f.ry + (b ? 1 : 0));
-  sculpt(im, [tube(cx + f.rx * 0.5, cy, f.hr, hx + 0.5, hy + 0.5, f.hr * 0.9)], f.neck ?? f.body);
-  sculpt(im, [ball(hx + 0.5, hy + 0.5, f.hr + 0.4)], f.head);
+  im.sculpt([tube(cx + f.rx * 0.5, cy, f.hr, hx + 0.5, hy + 0.5, f.hr * 0.9)], f.neck ?? f.body);
+  im.sculpt([ball(hx + 0.5, hy + 0.5, f.hr + 0.4)], f.head);
   im.set(hx + 1, hy - 1, 0);
   f.mark(im, hx, hy, b);
-  return outlined(im);
+  return outlined(out);
 }
 
 /** A wooden frame with silk moths on it; the second frame has the moths' wings open. */
@@ -210,7 +221,7 @@ function mirror(src: Img): Img {
 }
 
 function sprite(name: string, a: Img, b: Img): SpriteDef {
-  return toSprite(`animal.${name}`, 'core', [8, 15], {
+  return toSprite(`animal.${name}`, 'core', [a.w / 2, a.h - 1], {
     r_a: a,
     r_b: b,
     l_a: mirror(a),

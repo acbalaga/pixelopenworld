@@ -766,7 +766,7 @@ export const YARD = {
  * The tile south of the square's fountain, where wishes are made (POW-M5-27, moved from the well by
  * POW-M6-10). It is open cobble.
  */
-export const FOUNTAIN_SPOT = { x: 189, y: 198 } as const;
+export const FOUNTAIN_SPOT = { x: 188, y: 198 } as const;
 /**
  * The Pit (POW-M5-29). Once the player has slid the crates aside (journal flag `flag.pit_open`), a
  * Traveler who likes a duel may spend a social stretch there: any bold Traveler, the members of The
