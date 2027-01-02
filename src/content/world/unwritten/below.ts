@@ -12,7 +12,6 @@ import { FAR_ROOM } from './slot';
 const ROOMS = 6;
 /** The letter in a room's picture that opens its gate: a weight, a lever, the last bell, or a target. */
 export const FAR_KEYS = ['p', 'l', '3', 'x'] as const;
-export type FarKey = (typeof FAR_KEYS)[number];
 export const FAR_PART_CHARS = 'pbBl123Txv';
 
 const name = (land: FarLand, room: number, part: string): string => `fd_${land}_${room}_${part}`;

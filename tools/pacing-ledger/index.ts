@@ -7,11 +7,7 @@ import { dirname } from 'node:path';
 import { PACING_LABELS } from '../../src/content/balance/pacing';
 import { sailingTable } from '../sea-report/report';
 import { check, collectItems, sum, type Floor } from './ledger';
-
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+import { arg } from '../args';
 const OUT = arg('--out') ?? 'reports/pacing-ledger.md';
 const FLOOR_FILE = 'tools/pacing-floor.json';
 

@@ -2,21 +2,15 @@ import { line } from '../draw';
 import type { SpriteDef } from '../../types';
 import { ball, sculpt, tube } from '../creatureKit';
 import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from '../img';
+import { WOOD, LEAF, WATER, STONE, VIOLET, METAL, ROSE } from '../tones';
 
 /**
  * The furniture of the dungeons (POW-M8-12): the things that say whose place this was. Each stands
  * on one tile and may rise above it. `solid` ones block, the rest are walked past.
  */
 const GROUP = 'dungeon' as const;
-const STONE: Tones4 = [16, 17, 18, 19];
-const WOOD: Tones4 = [4, 5, 6, 7];
 const DEEP: Tones4 = [32, 33, 34, 35];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
 const FIRE: Tones4 = [20, 21, 22, 23];
-const VIOLET: Tones4 = [24, 25, 26, 27];
-const METAL: Tones4 = [28, 29, 30, 31];
-const ROSE: Tones4 = [40, 41, 42, 43];
 const OCHRE: Tones4 = [44, 45, 46, 47];
 const BONE: Tones4 = [1, 2, 19, 3];
 const SERPENT: Tones4 = [8, 29, 14, 15];

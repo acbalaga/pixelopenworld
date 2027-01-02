@@ -1,6 +1,7 @@
 import { ring, line as seg } from './draw';
 import type { SpriteDef } from '../types';
 import { Img, outlined, rng, shadedEllipse, type Tones4, toSprite } from './img';
+import { WOOD, LEAF, WATER, STONE, FLAME, METAL, GOLD } from './tones';
 
 /*
  * The Undercroft's own things (POW-M9-09): lamps, stairs, roots, rope works, the shoal and its jetties, and
@@ -12,13 +13,6 @@ const ABOVE = 'dungeon' as const;
 const DARK = 0;
 const SOOT = 1;
 const PALE = 3;
-const WOOD: Tones4 = [4, 5, 6, 7];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const METAL: Tones4 = [28, 29, 30, 31];
-const GOLD: Tones4 = [44, 45, 46, 47];
 const ROPE: Tones4 = [34, 35, 7, 39];
 const ROOT: Tones4 = [4, 5, 9, 6];
 

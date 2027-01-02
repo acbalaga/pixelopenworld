@@ -38,7 +38,7 @@ import { inShape, len } from './geometry';
 import { mastered } from './knowledge';
 import { rankFor, spellPower } from './magic';
 import type { MasteryRt } from './masteryMarks';
-import { castsShadow, inHand, skystepLanding } from './masteryReady';
+import { castsShadow, inHand, skystepLanding, near } from './masteryReady';
 
 /**
  * The rank 75 techniques of a fight (POW-M9-10B, design/16 section 5): what each does when it goes
@@ -46,11 +46,6 @@ import { castsShadow, inHand, skystepLanding } from './masteryReady';
  */
 const TILE = 16;
 const rt = (state: SimState): MasteryRt => (state.mastery ??= {});
-
-const near = (state: SimState, id: EntityId, at: Vec, r: number): boolean => {
-  const c = centerPx(state, id);
-  return !!c && len({ x: c.x - at.x, y: c.y - at.y }) <= r;
-};
 
 /** The caster's friends in a fight: party members and a tamed companion. */
 function friends(state: SimState, who: EntityId): EntityId[] {

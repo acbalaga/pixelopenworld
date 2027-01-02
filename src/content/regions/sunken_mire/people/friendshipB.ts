@@ -1,10 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 | 75 = 75) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed } from '../../../people/needs';
 
 /** Roz, Ivo, Tam, Petra (who may become partners), Gil, Agnes, Crake. Text only. */
 export const FRIENDS_B: readonly FriendDef[] = [
@@ -36,7 +31,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('fishing')],
+        if: [passed('fishing', 75)],
         line: 'Two gar and ten fingers. I have been telling everyone. In my version there were three.',
       },
       {
@@ -109,7 +104,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('performance')],
+        if: [passed('performance', 75)],
         line: 'Three lullabies, in the middle of a fight. I would have paid to see it. I would have fallen asleep.',
       },
       {
@@ -376,7 +371,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('delving')],
+        if: [passed('delving', 75)],
         line: 'Col came back and told us where you had been. I put a second spoon of honey in your cup. Drink it.',
       },
       {

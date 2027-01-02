@@ -1,6 +1,7 @@
 import { divesIn } from '../../dives';
 import { LOWLIGHT_FISHING } from '../../stamps/sunkenMire';
 import type { Placement } from '../types';
+import { at } from '../placing';
 
 /**
  * Sunken Mire's gathering clusters, fishing spots and dive holes (POW-M9-02), in region tiles. Every
@@ -8,7 +9,6 @@ import type { Placement } from '../types';
  * something to find in each. Kinds follow the land: reeds and cotton in the shallows, bog oak and
  * moonwort under the alders, peat and iron in the west, tar in the still marsh.
  */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 /** Lowlight's corner, which its jetty's spots are counted from (`AT.lowlight` in the spec). */
 const LOWLIGHT = { x: 258, y: 226 } as const;
 

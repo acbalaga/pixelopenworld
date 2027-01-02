@@ -1,14 +1,10 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
+import { skill, passed } from '../../../people/needs';
 
 /**
  * The text and unlock data for the Crown's six hermits (POW-M9-08, design/13 section 7). The likes are on
  * the person in `./people`. Text only here: nothing explains anything about the hidden layer.
  */
-const passed = (skill: string, rank: 30 | 50 | 75 = 75) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
 
 export const FRIEND_LIST: readonly FriendDef[] = [
   {
@@ -111,7 +107,7 @@ export const FRIEND_LIST: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('shieldcraft')],
+        if: [passed('shieldcraft', 75)],
         line: 'I have been told how you stand. Weight on the back foot. I have written it in the book. Under remarks.',
       },
       {

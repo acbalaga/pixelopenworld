@@ -1,5 +1,5 @@
-import { drop } from '../../creatures/make';
-import type { CreatureDef, DropDef } from '../../creatures/types';
+import { drop, coin } from '../../creatures/make';
+import type { CreatureDef } from '../../creatures/types';
 
 /**
  * Whisperwood's roster (POW-M8-03 part A, regions/02-whisperwood section 3): 18 new tier 2
@@ -8,9 +8,6 @@ import type { CreatureDef, DropDef } from '../../creatures/types';
  * the existing archetypes, and every attack is an existing one, so the tells are ones the player
  * has met in Dawnmeadow, now with tier 2 bite. Rootling and Hush Bat live only in dungeons.
  */
-
-const coin = (chance: number, min: number, max = min): DropDef =>
-  drop('item.coin', chance, min, max);
 
 type Entry = Omit<CreatureDef, 'tier' | 'wander' | 'staggerMax' | 'sounds' | 'sprite'> & {
   tier?: number;

@@ -1,5 +1,6 @@
 import type { SpriteDef } from '../types';
 import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from './img';
+import { WATER, STONE, VIOLET } from './tones';
 
 /**
  * Sprites for things in flight (G6a playtest: bolts and arrows were colored squares). Arrows have
@@ -10,10 +11,7 @@ import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from './img';
 const SIZE = 14;
 const C = 7;
 const FIRE: Tones4 = [20, 21, 22, 23];
-const STONE: Tones4 = [16, 17, 18, 19];
-const VIOLET: Tones4 = [24, 25, 26, 27];
 const BILE: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
 const WIND: Tones4 = [28, 30, 15, 3];
 
 /** East, south east, south, south west, west, north west, north, north east. */

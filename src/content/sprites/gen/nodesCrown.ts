@@ -1,6 +1,7 @@
 import { blade, dots as dot } from './draw';
 import type { SpriteDef } from '../types';
-import { Img, outlined, shadedEllipse, toSprite } from './img';
+import { Img, shadedEllipse } from './img';
+import { nodeSprites } from './kit';
 
 /**
  * What can be gathered in the Crown (POW-M9-08), each as it stands and as it is left, 16 x 16 with its
@@ -249,14 +250,4 @@ const ART: readonly (readonly [string, Draw])[] = [
   ],
 ];
 
-export function crownNodeSprites(): SpriteDef[] {
-  return ART.flatMap(([name, draw]) =>
-    [false, true].map((spent) => {
-      const im = new Img(16, 16);
-      draw(im, spent);
-      return toSprite(`node.${name}${spent ? '_spent' : ''}`, GROUP, [0, 0], {
-        base: outlined(im),
-      });
-    }),
-  );
-}
+export const crownNodeSprites = (): SpriteDef[] => nodeSprites(GROUP, ART);

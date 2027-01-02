@@ -11,6 +11,8 @@ import {
   toSprite,
 } from './img';
 import { doorIn, fill, scatter, windowIn, wrap } from './groundKit';
+import { WOOD, LEAF, WATER, STONE, FLAME, VIOLET, METAL, ROSE, GOLD } from './tones';
+import { spriteKit } from './kit';
 
 /*
  * The Crown's own art (POW-M9-08, regions/08-the-crown): open sky with the undersides of what still
@@ -23,27 +25,13 @@ const GROUP = 'region-8' as const;
 const DARK = 0;
 const SOOT = 1;
 const PALE = 3;
-const WOOD: Tones4 = [4, 5, 6, 7];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const VIOLET: Tones4 = [24, 25, 26, 27];
-const METAL: Tones4 = [28, 29, 30, 31];
-const ROSE: Tones4 = [40, 41, 42, 43];
-const GOLD: Tones4 = [44, 45, 46, 47];
 /** The palace's stone: cream with a rosy shade, as nothing else in the game is. */
 const CREAM: Tones4 = [37, 2, 19, PALE];
 /** The rock the city stood on, and still does. */
 const ROCK: Tones4 = [16, 17, 34, 35];
 const ORIGIN_TILE = [8, 14] as const;
 
-const ground = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, [0, 0], { base: im });
-const prop = (id: string, im: Img): SpriteDef =>
-  toSprite(id, GROUP, ORIGIN_TILE, { base: outlined(im) });
-const mark = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, ORIGIN_TILE, { base: im });
-const tall = (id: string, im: Img): SpriteDef =>
-  toSprite(id, GROUP, [Math.floor(im.w / 2), im.h - 2], { base: outlined(im) });
+const { ground, prop, mark, tall } = spriteKit(GROUP);
 
 // ---- Ground
 

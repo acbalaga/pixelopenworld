@@ -1,15 +1,13 @@
 import type { SpriteDef } from '../types';
 import { Img, layCourses, outlined, rng, speckle, type Tones4, toSprite } from './img';
 import { doorIn, fill, windowIn } from './groundKit';
+import { WOOD, STONE } from './tones';
 
 /**
  * Dawnmeadow's own art (POW-M4-04): thatch and timber for farms, huts and homes, the low stone
  * town wall, barley, hay and reeds. Seeded like the other generators, so the same code is the same
  * art. Light comes from the top left (tech/03 art bible).
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
-const STONE: Tones4 = [16, 17, 18, 19];
 const FOLIAGE: Tones4 = [8, 9, 10, 11];
 const STRAW: Tones4 = [44, 45, 46, 47];
 const DARK = 0;

@@ -1,11 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 = 30) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const cleared = (boss: string) => ({ flag: `cleared:boss.${boss}` });
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed, cleared } from '../../../people/needs';
 
 /** Quill, Gannet, Ottilie, Sister Ebb, Dagny, Perrin, Vell, Halvard, Brannagh. Text only. */
 export const FRIENDS_A: readonly FriendDef[] = [
@@ -37,7 +31,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('fishing')],
+        if: [passed('fishing', 30)],
         line: 'Gannet tells me you land fish at dawn now. Good. A quiet pier is a safe pier.',
       },
       {
@@ -88,7 +82,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('fishing')],
+        if: [passed('fishing', 30)],
         line: 'Six at dawn. You did not talk once. The pier noticed.',
       },
       {
@@ -140,7 +134,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('bartering')],
+        if: [passed('bartering', 30)],
         line: 'Three better prices in an afternoon. Orrin was not pleased. I was.',
       },
       {
@@ -190,7 +184,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('tide')],
+        if: [passed('tide', 30)],
         line: 'Four crabs, turned with the tide alone. The flats were quiet for an hour after.',
       },
       {
@@ -240,7 +234,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('cooking')],
+        if: [passed('cooking', 30)],
         line: 'A Fine chowder, first go. I would have hired you for the stove.',
       },
       {
@@ -312,7 +306,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('tailoring')],
+        if: [passed('tailoring', 30)],
         line: 'The canvas you made had no pucker in the seam. I held it up to the light twice.',
       },
       {
@@ -384,7 +378,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('alchemy')],
+        if: [passed('alchemy', 30)],
         line: 'A ward draught, Fine, on the first try. I tasted it. I am a little jealous.',
       },
       {
@@ -435,7 +429,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('polearms')],
+        if: [passed('polearms', 30)],
         line: 'Three jackals, spear alone. I put it in the log. In ink.',
       },
       {
@@ -485,7 +479,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('unarmed')],
+        if: [passed('unarmed', 30)],
         line: 'Three rats, bare hands, not a bite. I told the whole quay. They did not believe me.',
       },
       {

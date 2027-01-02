@@ -22,7 +22,7 @@ import { recomputePools } from '../../src/sim/skills';
 import { stepWorld } from '../../src/sim/step';
 import { applyStatus } from '../../src/sim/statuses';
 import type { TacticRule } from '../../src/sim/automationState';
-import { decide, newTacticsMemory } from '../../src/sim/tactics/decide';
+import { decide, newTacticsMemory, dirToward } from '../../src/sim/tactics/decide';
 import { CREATURES } from '../../tests/support/content';
 import type { FarTwist } from '../../src/content/world/unwritten/twists';
 import { UNWRITTEN } from '../../src/content/world/unwritten/region';
@@ -578,10 +578,4 @@ function dishOf(tier: number): string {
   const dishes = Object.values(ITEMS).filter((i) => i.tier === tier && i.food?.fed && !i.food.raw);
   return dishes.sort((a, b) => (b.food?.hp ?? 0) - (a.food?.hp ?? 0) || (a.id < b.id ? -1 : 1))[0]!
     .id;
-}
-
-/** The nearest of the eight directions toward a vector. */
-function dirToward(dx: number, dy: number): Direction {
-  const a = Math.atan2(dx, -dy);
-  return (((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8) as Direction;
 }

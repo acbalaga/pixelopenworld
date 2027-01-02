@@ -1,6 +1,7 @@
 import { CONSUMABLES56 } from '../content/balance/consumables56';
 import { CONSUMABLES78 } from '../content/balance/consumables78';
 import { T75 } from '../content/balance/techniques75';
+import { rnd } from './noise';
 
 /**
  * What a cloud looks like (POW-M9-10A): small blocks of color round its middle, worked out from its
@@ -16,12 +17,6 @@ export interface Dab {
   color: string;
   alpha: number;
 }
-
-/** A steady number from 0 to 1 for the `i`th block and a step of time. */
-const rnd = (i: number, k = 0): number => {
-  const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
 /** The `i`th of `n` points spread evenly over a flattened disc. */
 const spread = (i: number, n: number, r: number): [number, number] => {
   const d = Math.sqrt((i + 0.5) / n) * r;

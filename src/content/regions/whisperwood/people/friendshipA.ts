@@ -1,11 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 = 30) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const cleared = (boss: string) => ({ flag: `cleared:boss.${boss}` });
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed, cleared } from '../../../people/needs';
 
 /** Thessaly, Sorrel, Ysolde, Hob, Corran, Pim, Wick, Greythorn, Nightjar, Ondine. Text only. */
 export const FRIENDS_A: readonly FriendDef[] = [
@@ -40,7 +34,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
         line: 'The moths are calmer in the Wending since you went down. The lamplighter noticed before I did.',
       },
       {
-        if: [passed('foraging')],
+        if: [passed('foraging', 30)],
         line: 'Sorrel tells me you pick at dawn now. She does not say that about many people.',
       },
     ],
@@ -86,7 +80,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('foraging')],
+        if: [passed('foraging', 30)],
         line: 'Twelve before the dew lifted. I watched you work. You do not trample.',
       },
       {
@@ -137,7 +131,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('taming')],
+        if: [passed('taming', 30)],
         line: 'Four creatures, four sets of terms. You listened to each of them. That is the work.',
       },
       {
@@ -188,7 +182,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('archery')],
+        if: [passed('archery', 30)],
         line: 'Three Cinderbacks and only arrows. I heard about it from Corran before you got back.',
       },
       {
@@ -238,7 +232,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('logging')],
+        if: [passed('logging', 30)],
         line: 'Six ash and your arms still work. You will do.',
       },
       {
@@ -289,7 +283,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('woodworking')],
+        if: [passed('woodworking', 30)],
         line: 'Tansy played your lute last night. The whole inn went quiet. I was very proud.',
       },
       {
@@ -361,7 +355,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('survival')],
+        if: [passed('survival', 30)],
         line: 'You walked the Eaves in the dark and came back whistling. The oil was there at dawn.',
       },
       {
@@ -412,7 +406,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('cartography')],
+        if: [passed('cartography', 30)],
         line: 'Your map is getting good. Better than mine was at your age. Not better than mine now.',
       },
       {
@@ -463,7 +457,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('stealth')],
+        if: [passed('stealth', 30)],
         line: 'Round the webs and down in three minutes. I did it in two. Next year you might.',
       },
       {
@@ -513,7 +507,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('hexing')],
+        if: [passed('hexing', 30)],
         line: 'Four wisps, put out like candles. Your hand is steadier than it was.',
       },
       {

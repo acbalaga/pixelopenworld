@@ -2,6 +2,7 @@ import type { SpriteDef } from '../types';
 import { Img, outlined, rng, shadedEllipse, speckle, type Tones4, toSprite } from './img';
 import { autotileSprite } from './autotile';
 import { doorIn, fill, rippleTile, waterTile, windowIn, wrap } from './groundKit';
+import { WOOD, LEAF, WATER, STONE, FLAME, VIOLET } from './tones';
 
 /*
  * Saltreach's own art (POW-M8-04, regions/03-saltreach): sand, wet sand and salt crust ground,
@@ -10,14 +11,7 @@ import { doorIn, fill, rippleTile, waterTile, windowIn, wrap } from './groundKit
  * phases. Seeded like the other generators, so the same code is the same art. Light from the top
  * left (tech/03 art bible).
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
-const STONE: Tones4 = [16, 17, 18, 19];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const FLAME: Tones4 = [20, 21, 22, 23];
 const SAND: Tones4 = [44, 45, 46, 47];
-const VIOLET: Tones4 = [24, 25, 26, 27];
 const PALE = 3;
 const GREY = 2;
 const DARK = 0;

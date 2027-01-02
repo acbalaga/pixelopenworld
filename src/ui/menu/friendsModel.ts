@@ -6,9 +6,10 @@ import { daysAgoText, subjectName } from '../../sim/chat/social';
 import type { SimState } from '../../sim/state';
 import { identitiesOf } from '../../sim/travelers/generate';
 import { PLACE_LIST } from '../../sim/travelers/lists';
-import { dayIndexOf, localMinute } from '../../sim/travelers/schedule';
+import { dayIndexOf } from '../../sim/travelers/schedule';
 import { tierNow } from '../../sim/travelers/social';
 import type { MemoryEntry } from '../../sim/travelers/types';
+import { nowMin } from './localTime';
 
 /** A row of the friend list (POW-M5-06): who, online or not, where and what they are doing. */
 export interface FriendRow {
@@ -19,9 +20,6 @@ export interface FriendRow {
   place: string;
   doing: string;
 }
-
-const nowMin = (state: SimState): number =>
-  state.clock ? localMinute(state.clock.nowMs, state.clock.tzOffsetMin) : 0;
 
 /** The player's friends, online ones first, then by name. */
 export function friendRows(state: SimState): FriendRow[] {

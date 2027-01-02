@@ -2,6 +2,7 @@ import { chest } from './parts';
 import { FS_ICE_DOOR_FLAG } from '../world/dungeons/flags';
 import type { FixtureDef } from '../world/fixtures';
 import { FS_CARVER_YARD, FS_ICE_ROOM } from './yards';
+import { vigil } from './vigil';
 
 /**
  * Frostspine's secrets (POW-M9-05 part B, regions/06-frostspine section 13). The four return-visit
@@ -25,13 +26,6 @@ export const FS_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: FS_ICE_ROOM_AT.y + FS_ICE_ROOM.gap.y,
   },
 ];
-
-const vigil = (
-  kind: string,
-  flag: string,
-  more: Omit<NonNullable<FixtureDef['secret']>, 'flag' | 'radius'> = {},
-  radius = 32,
-): FixtureDef => ({ kind, type: 'vigil', secret: { radius, flag, ...more } });
 
 export const FS_SECRET_FIXTURES: readonly FixtureDef[] = [
   chest(

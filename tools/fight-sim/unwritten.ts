@@ -1,6 +1,5 @@
-import { fork } from 'node:child_process';
+import { runShare, runShares } from './shares';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
 import { dirname } from 'node:path';
 import { FAR_LIFE } from '../../src/content/balance/unwritten';
 import { UNWRITTEN_CREATURES } from '../../src/content/regions/unwritten/creatures';
@@ -113,38 +112,14 @@ function runJob(j: Job, seeds: number): Sum {
   return s;
 }
 
-/** Every job over the machine's cores, this same script started once for each with its share. */
-async function runAll(seeds: number): Promise<Map<string, Sum>> {
-  const n = Math.max(1, availableParallelism());
-  const parts = await Promise.all(
-    Array.from(
-      { length: n },
-      (_, i) =>
-        new Promise<[string, Sum][]>((done, fail) => {
-          const args = ['--unwritten', '--seeds', String(seeds), '--part', `${i}/${n}`];
-          const child = fork(process.argv[1] as string, args);
-          let got: [string, Sum][] | null = null;
-          child.on('message', (m) => (got = m as [string, Sum][]));
-          child.on('exit', (code) =>
-            got && code === 0 ? done(got) : fail(new Error(`part ${i} ended with ${code}`)),
-          );
-        }),
-    ),
-  );
-  return new Map(parts.flat());
-}
+const SHARED = { flag: '--unwritten', jobs, keyOf, run: runJob };
 
-/** One share of the jobs, sent back to the run that asked for it. */
-export function runUnwrittenPart(seeds: number, part: string): Promise<void> {
-  const [i, n] = part.split('/').map(Number) as [number, number];
-  const got = jobs()
-    .filter((_, k) => k % n === i)
-    .map((j) => [keyOf(j), runJob(j, seeds)] as const);
-  return new Promise((done) => process.send!(got, () => done()));
-}
+/** One share of the jobs, for the run that asked for it. */
+export const runUnwrittenPart = (seeds: number, part: string): Promise<void> =>
+  runShare(SHARED, seeds, part);
 
 export async function runUnwritten(seeds: number, out: string, write: boolean): Promise<void> {
-  const results = await runAll(seeds);
+  const results = await runShares(SHARED, seeds);
   /** The sum of every cell a test picks. */
   const sumOf = (pick: (j: Job) => boolean): Sum => {
     const s = none();

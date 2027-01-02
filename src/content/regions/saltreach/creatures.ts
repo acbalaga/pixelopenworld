@@ -1,8 +1,5 @@
-import { drop } from '../../creatures/make';
-import type { CreatureDef, DropDef } from '../../creatures/types';
-
-const coin = (chance: number, min: number, max = min): DropDef =>
-  drop('item.coin', chance, min, max);
+import { drop, coin } from '../../creatures/make';
+import type { CreatureDef } from '../../creatures/types';
 
 type Entry = Omit<CreatureDef, 'tier' | 'wander' | 'staggerMax' | 'sounds' | 'sprite'> & {
   tier?: number;

@@ -1,10 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 = 30) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed } from '../../../people/needs';
 
 /** Nan, Bryn, Hogg, Marta, Jory, Sulla, Fen, Lark, Sabine. Text only. */
 export const FRIENDS_B: readonly FriendDef[] = [
@@ -31,7 +26,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('delving')],
+        if: [passed('delving', 30)],
         line: 'You touched the bottom of the second shaft in the dark. That is how I started, love.',
       },
       {
@@ -77,7 +72,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('husbandry')],
+        if: [passed('husbandry', 30)],
         line: 'Three kinds of beast, all with a good heart for you. The ponies saw. They are jealous.',
       },
       {
@@ -127,7 +122,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('cooking')],
+        if: [passed('cooking', 30)],
         line: 'You cook now? Good. Come in the back and tell me what is wrong with my gravy.',
       },
       {
@@ -421,7 +416,7 @@ export const FRIENDS_B: readonly FriendDef[] = [
         line: 'Your seams are straight now. I checked. I always check.',
       },
       {
-        if: [passed('smithing')],
+        if: [passed('smithing', 30)],
         line: 'Brannoc says you made a fine pick. Did you wear the apron I made? Good.',
       },
     ],

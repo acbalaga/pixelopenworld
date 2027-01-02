@@ -4,7 +4,8 @@ import { BELOW_REQUESTS } from './lamplighter';
 import { THREAD_STAGES } from './threads';
 import type { Cond } from '../../../dialogue/types';
 import { requestDefs, requestStrings, type AuthoredRequest } from '../../../requests/authored';
-import type { RequestDef, RequestObjective } from '../../../requests/types';
+import type { RequestDef } from '../../../requests/types';
+import { deliver } from '../../../requests/parts';
 
 /** The town has come to know the player: enough Renown at home for the far and weighty jobs. */
 const KNOWN_TOWN: Cond = { renown: { region: RB.homeRegion, atLeast: RB.knownTownRenown } };
@@ -20,19 +21,6 @@ const KNOWN_TOWN: Cond = { renown: { region: RB.homeRegion, atLeast: RB.knownTow
  * Voice: plain, a little dry, no lore. No em dashes. Titles are at most 24 characters.
  */
 export type { AuthoredRequest };
-
-const deliver = (
-  item: string,
-  qty: number,
-  to: string,
-  minQuality?: 1 | 2 | 3,
-): RequestObjective => ({
-  kind: 'deliver',
-  item,
-  qty,
-  to,
-  ...(minQuality ? { minQuality } : {}),
-});
 
 export const AUTHORED: readonly AuthoredRequest[] = [
   {

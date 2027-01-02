@@ -2,6 +2,8 @@ import type { SpriteDef } from '../types';
 import { Img, outlined, rng, shadedEllipse, speckle, type Tones4, toSprite } from './img';
 import { autotileSprite } from './autotile';
 import { fill, scatter, waterTile, wrap } from './groundKit';
+import { WOOD, LEAF, WATER, STONE, FLAME, METAL } from './tones';
+import { spriteKit } from './kit';
 
 /*
  * Ironvale's own art (POW-M8-07 part A, regions/04-ironvale): scree and slate ground, hot spring
@@ -11,12 +13,6 @@ import { fill, scatter, waterTile, wrap } from './groundKit';
  */
 
 const GROUP = 'region-4' as const;
-const WOOD: Tones4 = [4, 5, 6, 7];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const METAL: Tones4 = [28, 29, 30, 31];
 const OCHRE: Tones4 = [44, 45, 46, 47];
 const BRICK: Tones4 = [32, 33, 34, 35];
 const DARK = 0;
@@ -26,15 +22,7 @@ const PALE = 3;
 const ORIGIN_TILE = [8, 14] as const;
 
 /** A ground tile: no origin, no outline, drawn flat under everything. */
-const ground = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, [0, 0], { base: im });
-/** A prop standing on its tile, outlined. */
-const prop = (id: string, im: Img): SpriteDef =>
-  toSprite(id, GROUP, ORIGIN_TILE, { base: outlined(im) });
-/** A mark lying on the ground, or a wall piece that must tile: no outline. */
-const mark = (id: string, im: Img): SpriteDef => toSprite(id, GROUP, ORIGIN_TILE, { base: im });
-/** A sprite wider or taller than its tile, standing on the tile's bottom centre. */
-const tall = (id: string, im: Img): SpriteDef =>
-  toSprite(id, GROUP, [Math.floor(im.w / 2), im.h - 2], { base: outlined(im) });
+const { ground, prop, mark, tall } = spriteKit(GROUP);
 
 /** Loose hill gravel: grey ground with small stones, each lit from the top left. */
 function scree(v: number): SpriteDef {

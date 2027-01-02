@@ -17,4 +17,3 @@ export const FAR_THINGS = {
   U: 'end',
   A: 'lamp',
 } as const;
-export type FarThing = (typeof FAR_THINGS)[keyof typeof FAR_THINGS];

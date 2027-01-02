@@ -1,5 +1,6 @@
 import { site } from './parts';
 import type { FixtureDef } from '../world/fixtures';
+import { all } from './sites';
 
 /**
  * Places the Crown's requests and quest lines send people to (POW-M9-08, regions/08-the-crown). Region
@@ -25,9 +26,6 @@ export const CR_SITES = {
   anchor: 'fixture.cr_req_anchor',
   sack: 'fixture.cr_req_mail_sack',
 } as const;
-
-const all = (kind: string, spots: readonly (readonly [number, number])[]) =>
-  spots.map(([x, y]) => ({ kind, x, y }));
 
 export const CR_REQUEST_SITES: readonly { kind: string; x: number; y: number }[] = [
   // The four lamps of the western gate, a step below each (r1).

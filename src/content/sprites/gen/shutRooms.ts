@@ -1,5 +1,6 @@
 import type { SpriteDef } from '../types';
 import { Img, outlined, shadedEllipse, type Tones4, toSprite } from './img';
+import { WOOD, LEAF, WATER, STONE, FLAME, METAL, ROSE, GOLD } from './tones';
 
 /*
  * What stands in the rooms behind the eight shut doors (POW-M10-07 and 08). In the `region-9` atlas with the
@@ -9,14 +10,6 @@ import { Img, outlined, shadedEllipse, type Tones4, toSprite } from './img';
 const GROUP = 'region-9' as const;
 const DARK = 0;
 const PALE = 3;
-const WOOD: Tones4 = [4, 5, 6, 7];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const METAL: Tones4 = [28, 29, 30, 31];
-const ROSE: Tones4 = [40, 41, 42, 43];
-const GOLD: Tones4 = [44, 45, 46, 47];
 const CREAM: Tones4 = [37, 2, 19, PALE];
 
 const draw = (id: string, w: number, h: number, paint: (im: Img) => void): SpriteDef => {

@@ -2,6 +2,7 @@ import { GD_SITES } from '../../../pois/glassDesertRequestSites';
 import type { AuthoredRequest } from '../../../requests/authored';
 import type { ThreadDef } from '../../../requests/types';
 import { deliver, KNOWN_MIRAGE, use } from './shared';
+import { stagesFrom } from '../../../requests/parts';
 
 /**
  * The Glass Desert's quest lines (POW-M9-07 part B, regions/07-glass-desert): longer jobs of about 45
@@ -12,14 +13,6 @@ import { deliver, KNOWN_MIRAGE, use } from './shared';
  *
  * Voice: plain, dry, no lore. No em dashes. Titles are at most 24 characters.
  */
-
-type Stage = Omit<AuthoredRequest, 'thread' | 'giver'>;
-const stages = (thread: string, giver: string, list: Stage[]): AuthoredRequest[] =>
-  list.map((s, i) => ({
-    ...s,
-    giver,
-    thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
-  }));
 
 export const GD_THREADS: readonly ThreadDef[] = [
   {
@@ -65,7 +58,7 @@ export const GD_THREADS: readonly ThreadDef[] = [
 ];
 
 export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
-  ...stages('thread.fourth_well', 'npc.oriel', [
+  ...stagesFrom('thread.fourth_well', 'npc.oriel', [
     {
       key: 'well_gauge',
       row: 't1',
@@ -144,7 +137,7 @@ export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.forty_names', 'npc.idris', [
+  ...stagesFrom('thread.forty_names', 'npc.idris', [
     {
       key: 'names_west',
       row: 't2',
@@ -217,7 +210,7 @@ export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.storm_took', 'npc.joss', [
+  ...stagesFrom('thread.storm_took', 'npc.joss', [
     {
       key: 'storm_pole',
       row: 't3',
@@ -290,7 +283,7 @@ export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.corrected_map', 'npc.corvin', [
+  ...stagesFrom('thread.corrected_map', 'npc.corvin', [
     {
       key: 'map_marks',
       row: 't4',
@@ -363,7 +356,7 @@ export const GD_THREAD_STAGES: readonly AuthoredRequest[] = [
       },
     },
   ]),
-  ...stages('thread.lamplight_bread', 'npc.cyprian', [
+  ...stagesFrom('thread.lamplight_bread', 'npc.cyprian', [
     {
       key: 'bread_down',
       row: 't5',

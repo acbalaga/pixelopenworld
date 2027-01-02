@@ -21,6 +21,7 @@ import type { SimState } from '../state';
 import { addXp, challengePct, pointsOf, xpToNext } from '../skills';
 import { revealPay } from './map';
 import { dayIndex, dayPhase } from '../time';
+import { footTile } from '../world/foot';
 
 const TILE = 16;
 
@@ -179,11 +180,6 @@ function isShaftRoom(state: SimState, room: string): boolean {
   return mineRoomsOf(currentRegion(state)).some((r) => r.id === room);
 }
 
-/** The tile the avatar's feet are on. */
-function feetTile(p: { x: number; y: number }): { tx: number; ty: number } {
-  return { tx: Math.floor(p.x / SUBPX / TILE), ty: Math.floor((p.y / SUBPX - 1) / TILE) };
-}
-
 /**
  * What a tablet's first-time lump keys on (POW-M4-23E): the kind, the tile it stands on and the
  * reader's Deciphering band. A tablet read again in the same band pays nothing, and a new band
@@ -192,7 +188,7 @@ function feetTile(p: { x: number; y: number }): { tx: number; ty: number } {
 function tabletSubject(state: SimState, who: EntityId, id: EntityId): string | null {
   const f = getComp(state.entities, id, 'fixture');
   if (!f) return null;
-  const { tx, ty } = feetTile(f.home);
+  const { tx, ty } = footTile(f.home);
   const points = getComp(state.entities, who, 'skills')?.points['skill.deciphering'] ?? 0;
   return `${f.kind}@${tx},${ty}#${Math.floor(points / B.deciphering.bandSize)}`;
 }
@@ -246,7 +242,7 @@ function campNear(state: SimState, tx: number, ty: number): string | null {
     if (!kind || FIXTURES[kind]?.type !== 'rest') continue;
     const q = getComp(state.entities, id, 'pos');
     if (!q) continue;
-    const c = feetTile(q);
+    const c = footTile(q);
     const d = Math.hypot(c.tx - tx, c.ty - ty);
     if (d <= r && d < bestD) {
       bestD = d;
@@ -276,7 +272,7 @@ function camping(state: SimState, who: EntityId, eventCount: number): void {
     .some((e) => e.type === 'damageDealt' && e.dst === who && e.amount > 0);
   if (getComp(state.entities, who, 'fighter')?.state !== 'idle' || a.intent !== null || hurt)
     return stop();
-  const { tx, ty } = feetTile(p);
+  const { tx, ty } = footTile(p);
   const region = currentRegion(state);
   if (!roomAt(tx, ty, region)?.outdoors || inSettlement(region, tx, ty)) return stop();
   const camp = campNear(state, tx, ty);

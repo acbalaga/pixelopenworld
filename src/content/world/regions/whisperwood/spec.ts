@@ -23,6 +23,7 @@ import { WW_REGION_SECRETS } from '../../../regions/whisperwood/pois/secrets';
 import { WW_CARVER_DOOR, WW_DUNGEON_SECRETS } from '../../../pois/whisperwoodSecrets';
 import { WW_FRAGMENT_SLOTS, fragmentMarker } from '../../../pois/fragments';
 import { WHISPERWOOD_CLUSTERS } from './clusters';
+import { at } from '../placing';
 
 /*
  * Whisperwood (POW-M8-02 part A, regions/02-whisperwood). 12 x 12 chunks. This file is
@@ -161,7 +162,6 @@ const districts: District[] = MOSSGATE_PARTS.map((p) => ({
 }));
 
 const stamp = (id: string, x: number, y: number): Placement => ({ kind: id, stamp: id, x, y });
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 /** The Root Walk: a boardwalk ring round Mossgate, with a spoke to each root arch. */
 const M = MOSSGATE_ORIGIN;

@@ -1,15 +1,12 @@
-import { drop } from '../../creatures/make';
+import { drop, coin, ring } from '../../creatures/make';
 import type { BossDef } from '../../creatures/bosses/types';
-import type { CreatureDef, DropDef, SpawnerDef } from '../../creatures/types';
+import type { CreatureDef, SpawnerDef } from '../../creatures/types';
 
 /**
  * Saltreach's first two dungeon bosses (POW-M8-06 part B1, regions/03-saltreach section 8): the Sea
  * Hag's Crab of the Tidewell and the Drowned Captain of the Wreck of the Merrow. Every body is an
  * existing archetype and every attack an existing one, as for the roster (part A).
  */
-
-const coin = (chance: number, min: number, max = min): DropDef =>
-  drop('item.coin', chance, min, max);
 
 type Entry = Omit<CreatureDef, 'tier' | 'wander' | 'sounds' | 'sprite'> & { voice: string };
 
@@ -161,14 +158,6 @@ const LIST: CreatureDef[] = [
 export const SALTREACH_BOSS_CREATURES: Readonly<Record<string, CreatureDef>> = Object.fromEntries(
   LIST.map((c) => [c.id, c]),
 );
-
-/** A ring of tiles round the boss's home, `r` tiles out. */
-const ring = (r: number): [number, number][] => {
-  const out: [number, number][] = [];
-  for (let i = -r; i <= r; i++) out.push([i, -r], [i, r]);
-  for (let i = -r + 1; i <= r - 1; i++) out.push([-r, i], [r, i]);
-  return out;
-};
 
 export const SEA_HAGS_CRAB_BOSS: BossDef = {
   id: 'boss.sea_hags_crab',

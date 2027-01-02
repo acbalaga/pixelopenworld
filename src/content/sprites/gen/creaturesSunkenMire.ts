@@ -9,6 +9,7 @@ import {
   quadMaker,
   wispMaker,
 } from './creatureShapes';
+import { STONE, VIOLET, METAL } from './tones';
 
 /**
  * Sunken Mire's creatures (POW-M9-02), in the `region-5` atlas with the region's tiles. Every body
@@ -19,10 +20,7 @@ const PEAT: Tones4 = [0, 4, 5, 6];
 const REED: Tones4 = [44, 45, 46, 47];
 const MOSS: Tones4 = [8, 9, 10, 11];
 const BLACK: Tones4 = [0, 1, 16, 17];
-const STONE: Tones4 = [16, 17, 18, 19];
-const METAL: Tones4 = [28, 29, 30, 31];
 const LAMP: Tones4 = [21, 22, 23, 3];
-const VIOLET: Tones4 = [24, 25, 26, 27];
 const PALE: Tones4 = [18, 19, 2, 3];
 const DEEP: Tones4 = [0, 12, 13, 14];
 const DUST: Tones4 = [4, 44, 45, 46];

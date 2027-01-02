@@ -1,5 +1,6 @@
 import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
+import { vigil } from './vigil';
 
 /**
  * Saltreach's secrets (POW-M8-06 part C2c, regions/03 section 13). The four return-visit secrets
@@ -18,13 +19,6 @@ export const SR_DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
   // The Wyrmstair keepers' room, by the goat path.
   { id: 'wyrmstair_keepers_room' },
 ];
-
-const vigil = (
-  kind: string,
-  flag: string,
-  more: Omit<NonNullable<FixtureDef['secret']>, 'flag' | 'radius'> = {},
-  radius = 32,
-): FixtureDef => ({ kind, type: 'vigil', secret: { radius, flag, ...more } });
 
 export const SR_SECRET_FIXTURES: readonly FixtureDef[] = [
   chest(

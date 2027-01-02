@@ -45,6 +45,7 @@ import { FS_REGION_SECRETS } from '../../../regions/frostspine/pois/secrets';
 import type { District, Placement, RegionSpec, TilePoint } from '../types';
 import { FROSTSPINE_CLUSTERS } from './clusters';
 import { CHUNKS, ZONE_OF } from './zones';
+import { keeper } from '../placing';
 
 /*
  * Frostspine (POW-M9-04, regions/06-frostspine). 12 x 12 chunks of land on two levels: the slopes, and
@@ -472,10 +473,7 @@ const districts: District[] = HIGHHEARTH_PARTS.map((p) => ({
 /** The mask cells a stamp or a road stands on, with a few tiles to spare. */
 function keptCells(): Set<number> {
   const out = new Set<number>();
-  const keep = (x0: number, y0: number, x1: number, y1: number): void => {
-    for (let y = Math.floor(y0 / 8); y <= Math.floor(y1 / 8); y++)
-      for (let x = Math.floor(x0 / 8); x <= Math.floor(x1 / 8); x++) out.add(y * 48 + x);
-  };
+  const keep = keeper(out);
   for (const o of Object.values(AT)) keep(o.x - 5, o.y - 5, o.x + 34, o.y + 32);
   for (const r of SLED_RUNS) keep(r.x - 3, r.y - 5, r.x + r.w + 3, r.y + r.h + 8);
   // The frozen beacon has to show from the east as well as the west.

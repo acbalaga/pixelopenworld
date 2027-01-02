@@ -9,6 +9,7 @@ import {
   quadMaker,
   wispMaker,
 } from './creatureShapes';
+import { GOLD } from './tones';
 
 /**
  * The Glass Desert's creatures (POW-M9-06), in the `region-7` atlas with the region's tiles. Every
@@ -18,7 +19,6 @@ import {
 const RUST: Tones4 = [32, 33, 5, 6];
 const DUN: Tones4 = [33, 34, 35, 7];
 const SMOKE: Tones4 = [0, 1, 17, 18];
-const GOLD: Tones4 = [44, 45, 46, 47];
 const GLASS: Tones4 = [29, 30, 31, 3];
 const PRISM: Tones4 = [25, 26, 27, 3];
 const SALT: Tones4 = [18, 19, 31, 3];

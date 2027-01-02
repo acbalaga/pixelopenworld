@@ -1,14 +1,6 @@
 import type { SpriteDef } from '../types';
-import {
-  Img,
-  leafMass,
-  outlined,
-  rng,
-  toSprite,
-  type LeafTones,
-  type Puff,
-  type Tones4,
-} from './img';
+import { Img, leafMass, outlined, rng, toSprite, type LeafTones, type Puff } from './img';
+import { WOOD, LEAF, WATER, STONE, FLAME } from './tones';
 
 /*
  * Whisperwood's six landmarks (POW-M8-02 part B, regions/02-whisperwood section 3), drawn above
@@ -16,12 +8,6 @@ import {
  * Lookout Pine, the Hollow Oak, the Fog Ring's white stones, the Glimmerpool shine and the
  * Causeway beacon. Light from the top left (tech/03 art bible).
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
-const STONE: Tones4 = [16, 17, 18, 19];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const FLAME: Tones4 = [20, 21, 22, 23];
 const PALE = 3;
 const DARK = 0;
 const ORIGIN_TILE = [8, 14] as const;

@@ -27,6 +27,7 @@ import { SKILL_LIST } from './travelers/lists';
 import { dayIndexOf, localMinute, MIN_PER_DAY } from './travelers/schedule';
 import { remember, tierNow } from './travelers/social';
 import type { TravelerIdentity } from './travelers/types';
+import { cardinal } from './heading';
 
 /**
  * Parties (POW-M5-07, design/07 Parties, design/04 Companions in combat). Up to three Travelers run
@@ -729,9 +730,6 @@ export function partySystem(state: SimState): void {
 }
 
 // ---- Members in the world ----
-
-const cardinal = (dx: number, dy: number, keep: 0 | 2 | 4 | 6): 0 | 2 | 4 | 6 =>
-  dx === 0 && dy === 0 ? keep : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 6) : dy > 0 ? 4 : 0;
 
 /** The target a member fights: the player's lock, or what is after the party. */
 function targetFor(state: SimState, me: EntityId, ids: Set<EntityId>): EntityId | null {

@@ -19,11 +19,7 @@ import { pendingTrial, xpToNext } from '../../src/sim/skills';
 import { POLICIES, type Policy } from './policies';
 import { ALL_LOOPS, POINTS, measureLoop, type Measure } from './rates';
 import { AUTOMATION_SHARES } from './rateShares';
-
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+import { arg } from '../args';
 const MINUTES = Number(arg('--minutes') ?? 60);
 const CAP = Number(arg('--cap') ?? 600);
 const OUT = arg('--out') ?? 'reports/sim-bot.md';

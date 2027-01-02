@@ -1,4 +1,5 @@
 import type { Placement } from '../types';
+import { at } from '../placing';
 
 /**
  * Node clusters (POW-M8-09 part A, design/14 section 2): three gathering nodes of two kinds in
@@ -8,7 +9,6 @@ import type { Placement } from '../types';
  * round each node) and kept as data, so the map does not shift if a fill generator changes.
  * Port Brine's town chunks and the Wyrmstair pass stay pending (POW-M8-10).
  */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 export const SALTREACH_CLUSTERS: readonly Placement[] = [
   // 1,1 (h)

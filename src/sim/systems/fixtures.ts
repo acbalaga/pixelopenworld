@@ -44,6 +44,7 @@ import { touchMark } from '../courtMark';
 import { arriveAt, doorstepSystem, stepsInto } from '../doorstep';
 import { underSim } from '../under/hook';
 import { keyFits } from '../undercroft';
+import { overlap } from './box';
 
 const TILE = 16;
 
@@ -174,10 +175,6 @@ function solidBodies(state: SimState, except: EntityId): Box[] {
     out.push({ x: p.x - b.w / 2, y: p.y - b.h, w: b.w, h: b.h });
   }
   return out;
-}
-
-function overlap(a: Box, b: Box): boolean {
-  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
 
 export function roomOfPos(state: SimState, x: number, y: number): string {

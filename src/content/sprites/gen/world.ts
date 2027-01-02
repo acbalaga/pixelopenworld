@@ -3,18 +3,13 @@ import { stall } from './propSizes';
 import type { SpriteDef } from '../types';
 import { Img, layCourses, outlined, rng, speckle, type Tones4, toSprite } from './img';
 import { doorIn, fill, shingles, windowIn, wrap } from './groundKit';
+import { WOOD, LEAF, WATER, STONE, VIOLET, METAL, GOLD } from './tones';
 
 /**
  * Generated art for the Hearthford slice: square paving, bridge, cave rock, buildings, fences,
  * and the puzzle fixtures. Seeded like the other generators, so the same code is the same art.
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
-const STONE: Tones4 = [16, 17, 18, 19];
-const METAL: Tones4 = [28, 29, 30, 31];
 const FIRE: Tones4 = [20, 21, 22, 23];
-const WATER: Tones4 = [12, 13, 14, 15];
-const GOLD: Tones4 = [44, 45, 46, 47];
 const DARK = 0;
 const ORIGIN_TILE = [8, 14] as const;
 const ORIGIN_FEET = [8, 15] as const;
@@ -675,9 +670,6 @@ function gateBars(rise: number): Img {
   }
   return im;
 }
-
-const LEAF: Tones4 = [8, 9, 10, 11];
-const VIOLET: Tones4 = [24, 25, 26, 27];
 
 /** A wall of dry brush: tangled sticks and leaves. Burnt, it is a low heap of ash. */
 function brushWall(): SpriteDef {

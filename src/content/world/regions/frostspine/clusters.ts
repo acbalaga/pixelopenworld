@@ -1,4 +1,5 @@
 import type { Placement } from '../types';
+import { at } from '../placing';
 
 /**
  * Frostspine's gathering clusters and fishing spots (POW-M9-04), in region tiles. Every open chunk
@@ -7,7 +8,6 @@ import type { Placement } from '../types';
  * wool and berries on the pasture, timber and mushrooms under the pines. The ice holes are cut where
  * the ice is widest; the meltwater is fished from its banks.
  */
-const at = (kind: string, x: number, y: number): Placement => ({ kind, x, y });
 
 export const FROSTSPINE_CLUSTERS: readonly Placement[] = [
   at('node.moonstone_drift', 45, 37),

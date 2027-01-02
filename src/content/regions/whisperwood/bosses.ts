@@ -1,6 +1,6 @@
-import { drop } from '../../creatures/make';
+import { drop, coin, ring } from '../../creatures/make';
 import type { BossDef } from '../../creatures/bosses/types';
-import type { CreatureDef, DropDef, SpawnerDef } from '../../creatures/types';
+import type { CreatureDef, SpawnerDef } from '../../creatures/types';
 import { LANTERN_ORDER } from '../../world/dungeons/whisperwood';
 
 /**
@@ -10,9 +10,6 @@ import { LANTERN_ORDER } from '../../world/dungeons/whisperwood';
  * body is an existing archetype and every attack an existing one, as for the roster (part A).
  * Health gates and objective steps name fixtures of the dungeons (`world/dungeons/whisperwood`).
  */
-
-const coin = (chance: number, min: number, max = min): DropDef =>
-  drop('item.coin', chance, min, max);
 
 type Entry = Omit<CreatureDef, 'tier' | 'wander' | 'sounds' | 'sprite'> & { voice: string };
 
@@ -170,14 +167,6 @@ const LIST: CreatureDef[] = [
 export const WHISPERWOOD_BOSS_CREATURES: Readonly<Record<string, CreatureDef>> = Object.fromEntries(
   LIST.map((c) => [c.id, c]),
 );
-
-/** A ring of tiles round the boss's home, `r` tiles out: the edge of a fog bank closing in. */
-const ring = (r: number): [number, number][] => {
-  const out: [number, number][] = [];
-  for (let i = -r; i <= r; i++) out.push([i, -r], [i, r]);
-  for (let i = -r + 1; i <= r - 1; i++) out.push([-r, i], [r, i]);
-  return out;
-};
 const line = (axis: 'x' | 'y', at: number, half = 5): [number, number][] =>
   Array.from({ length: half * 2 + 1 }, (_v, i) => (axis === 'x' ? [i - half, at] : [at, i - half]));
 

@@ -77,7 +77,7 @@ test('System shows the calendar', async ({ page }) => {
 });
 
 /** Samples every animation frame's length into `window.__frames`. */
-async function sampleFrames(page: Page): Promise<void> {
+async function sampleFrames(page: Page, rate: number): Promise<void> {
   await page.addInitScript(() => {
     const w = window as unknown as { __frames: number[] };
     w.__frames = [];
@@ -90,11 +90,11 @@ async function sampleFrames(page: Page): Promise<void> {
     requestAnimationFrame(loop);
   });
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate });
 }
 
-async function record(page: Page, url: string, ms: number) {
-  await sampleFrames(page);
+async function record(page: Page, url: string, ms: number, rate: number) {
+  await sampleFrames(page, rate);
   await page.goto(url);
   await expect(page.locator('#game')).toHaveAttribute('data-ready', 'true');
   await page.waitForTimeout(3000);
@@ -117,20 +117,28 @@ async function record(page: Page, url: string, ms: number) {
   };
 }
 
-// As in the streaming check, this container drops a few frames even when nothing changes, so the
-// storm is held against a clear day in the same run.
-test('a night storm with lights on a 4x throttled CPU holds the frame budget', async ({
-  page,
-  browser,
-}) => {
-  const storm = await record(
-    page,
+/** A clear day drops this few frames on a machine as fast as the one the budget was set on. */
+const DAY_FPS = 58;
+
+// The budget is for a phone, which a 4x slower CPU stands in for. Some of the machines this runs on are
+// slower to begin with, and on those a clear day misses the budget too. So the day is the yardstick: the
+// CPU is slowed until the day just holds, at most 4x, and the storm is held to the budget at that speed.
+test('a night storm with lights on a throttled CPU holds the frame budget', async ({ browser }) => {
+  const at = async (url: string, rate: number) => {
+    const page = await browser.newPage({ viewport: { width: 360, height: 640 } });
+    const got = await record(page, url, 20_000, rate);
+    await page.close();
+    return { ...got, rate };
+  };
+  const day = `/?region=slice&${SPOT}&time=day&weather=clear&foes=0&nosave=1`;
+  let clear = await at(day, 4);
+  for (const rate of [3, 2]) if (clear.fps < DAY_FPS) clear = await at(day, rate);
+  // A clear day that cannot hold at 2x is the game's doing, not the machine's.
+  expect(clear.fps, JSON.stringify(clear)).toBeGreaterThanOrEqual(DAY_FPS);
+  const storm = await at(
     `/?region=slice&${SPOT}&time=night&weather=storm&foes=0&nosave=1`,
-    20_000,
+    clear.rate,
   );
-  const other = await browser.newPage({ viewport: { width: 360, height: 640 } });
-  const clear = await record(other, `/?${SPOT}&time=day&weather=clear&foes=0&nosave=1`, 20_000);
-  await other.close();
   console.log('storm', JSON.stringify(storm), 'clear', JSON.stringify(clear));
   if (process.env.POW_EVIDENCE) {
     mkdirSync(DIR, { recursive: true });

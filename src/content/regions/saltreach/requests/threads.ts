@@ -4,6 +4,7 @@ import { SR_REQUEST_FLAGS } from '../../../pois/saltreachRequestSites';
 import type { AuthoredRequest } from '../../../requests/authored';
 import type { ThreadDef } from '../../../requests/types';
 import { deliver, KNOWN_BRINE, reach } from './shared';
+import { stages } from '../../../requests/parts';
 
 /**
  * Saltreach's five Threads (POW-M8-06 part C2b, regions/03-saltreach section 10): longer jobs of
@@ -17,13 +18,6 @@ import { deliver, KNOWN_BRINE, reach } from './shared';
  *
  * Voice: plain, a little dry, no lore. No em dashes. Titles are at most 24 characters.
  */
-
-type Stage = Omit<AuthoredRequest, 'thread'>;
-const stages = (thread: string, list: Stage[]): AuthoredRequest[] =>
-  list.map((s, i) => ({
-    ...s,
-    thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
-  }));
 
 export const SR_THREADS: readonly ThreadDef[] = [
   {

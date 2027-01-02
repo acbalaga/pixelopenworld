@@ -1,10 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 | 75 = 75) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed } from '../../../people/needs';
 
 /** Hettie, Silas, Morwen, Lisbet, Bede, Nerys, Posy, Col. Text only. */
 export const FRIENDS_A: readonly FriendDef[] = [
@@ -36,7 +31,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('tide')],
+        if: [passed('tide', 75)],
         line: 'Nerys let you near the wheel? Nerys does not let me near the wheel.',
       },
       {
@@ -86,7 +81,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('alchemy')],
+        if: [passed('alchemy', 75)],
         line: 'I still have your Stillwater on the sill. It has not moved. I check.',
       },
       {
@@ -136,7 +131,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('hexing')],
+        if: [passed('hexing', 75)],
         line: 'Four of them, and none laid a hand on you. The peat is quieter this week. Thank you.',
       },
       {
@@ -187,7 +182,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('stealth')],
+        if: [passed('stealth', 75)],
         line: 'Five minutes, and nothing down there turned its head. I had someone counting. You did not see them.',
       },
       {
@@ -238,7 +233,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('mending')],
+        if: [passed('mending', 75)],
         line: 'Six, one after another. I told the ward about it. They want to know if you do house calls.',
       },
       {
@@ -289,7 +284,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('tide')],
+        if: [passed('tide', 75)],
         line: 'Three eels, and all of it with water. I wrote it in the book. Under weather.',
       },
       {
@@ -340,7 +335,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('foraging')],
+        if: [passed('foraging', 75)],
         line: 'Eight, in one night! I got lost for my first eight. It took until Tuesday.',
       },
       {
@@ -391,7 +386,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('delving')],
+        if: [passed('delving', 75)],
         line: 'All the way to the cells and out again. I have been to the steps. The steps were enough for me.',
       },
       {

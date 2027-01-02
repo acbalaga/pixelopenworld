@@ -32,11 +32,7 @@ import { BUILDS } from '../fight-sim/builds';
 import { caravanRoutes } from './caravans';
 import { fight, MAX_SECONDS, runScript } from '../fight-sim/harness';
 import { STEP_OF } from '../fight-sim/targets';
-
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+import { arg } from '../args';
 const SEEDS = Number(arg('--seeds') ?? 3);
 const OUT = 'reports/automation-vs-manual.md';
 const COIN = 'item.coin';

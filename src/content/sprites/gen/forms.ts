@@ -2,15 +2,12 @@ import type { AtlasGroup, SpriteDef } from '../types';
 import { sprite } from './creatures';
 import { figureMaker, quadMaker, wispMaker } from './creatureShapes';
 import { Img, outlined, shadedEllipse, type Tones4, toSprite } from './img';
+import { WOOD, WATER, STONE, GOLD } from './tones';
 
 /** The shapes a player can take, and where each is come by (POW-M10-09). */
 const DUSK: Tones4 = [24, 25, 26, 27];
 const NIGHT: Tones4 = [0, 0, 24, 25];
-const STONE: Tones4 = [16, 17, 18, 19];
 const MOSS: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
-const GOLD: Tones4 = [44, 45, 46, 47];
-const WOOD: Tones4 = [4, 5, 6, 7];
 const PALE = 3;
 
 const prop = (

@@ -9,17 +9,13 @@ import {
   quadMaker,
   wispMaker,
 } from './creatureShapes';
+import { WOOD, STONE, FLAME, VIOLET, METAL } from './tones';
 
 /**
  * Ironvale's creatures (POW-M8-08 part A), in the `region-4` atlas with the region's tiles, so the
  * core atlas keeps its room. Every body is one of the shared shapes in the hills' slate, ash, rust
  * and ember tones. Light from the top left, a 1 px outline added to every frame.
  */
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const VIOLET: Tones4 = [24, 25, 26, 27];
-const METAL: Tones4 = [28, 29, 30, 31];
-const WOOD: Tones4 = [4, 5, 6, 7];
 const KELP: Tones4 = [8, 9, 10, 11];
 const SAND: Tones4 = [44, 45, 46, 47];
 const BONE: Tones4 = [2, 3, 3, 3];

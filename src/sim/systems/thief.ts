@@ -9,14 +9,12 @@ import { findSpawner } from '../../content/registry';
 import { TEMPERAMENT as TB } from '../../content/balance/temperament';
 import { ITEMS } from '../../content/items';
 import { addStack, spawnPickup } from '../items';
-import { getComp, isAlive, query, type EntityId } from '../kernel/entities';
+import { getComp, query, type EntityId } from '../kernel/entities';
 import { emit } from '../kernel/events';
 import { int } from '../kernel/rng';
 import type { SimState } from '../state';
 import { scare } from './ai';
-
-const alive = (state: SimState, id: EntityId): boolean =>
-  isAlive(state.entities, id) && getComp(state.entities, id, 'fighter')?.state !== 'dead';
+import { alive } from './standing';
 
 /** Takes one unit from a random eligible bag slot of `who`. Returns it, or null if there is none. */
 function take(state: SimState, who: EntityId) {

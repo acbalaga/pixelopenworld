@@ -521,11 +521,6 @@ body {
 .pow-skill-rank {
   color: var(--ui-accent);
 }
-.pow-gear {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
-  gap: calc(var(--px) * 2);
-}
 .pow-gear-slot {
   min-height: 44px;
   display: flex;
@@ -838,11 +833,6 @@ body {
 .pow-lesson-why {
   grid-column: 1 / -1;
   font-size: 0.85em;
-}
-.pow-hearts {
-  list-style: none;
-  margin: 0 0 1em;
-  padding: 0;
 }
 .pow-hearts-name {
   font-weight: 700;
@@ -3415,9 +3405,6 @@ body {
   gap: 8px;
   padding: 8px 0;
   border-bottom: 1px solid var(--ui-line);
-}
-.pow-mail-letter.is-sale {
-  align-items: center;
 }
 .pow-mail-main {
   flex: 1;

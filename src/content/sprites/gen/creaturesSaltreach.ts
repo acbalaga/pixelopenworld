@@ -21,6 +21,7 @@ import {
   quadMaker,
   wispMaker,
 } from './creatureShapes';
+import { WOOD, WATER, STONE, FLAME, VIOLET } from './tones';
 
 /**
  * Saltreach's creatures (POW-M8-05 part C: the four of the sea), in the `region-3` atlas so the core
@@ -28,16 +29,11 @@ import {
  * three tones a material. The sea is seen from above and in front like the rest, so each creature
  * shows its back and its fin: they are drawn at the waterline, with a short wake of foam.
  */
-const STONE: Tones4 = [16, 17, 18, 19];
-const VIOLET: Tones4 = [24, 25, 26, 27];
-const FLAME: Tones4 = [20, 21, 22, 23];
 const PALE = 3;
 const SAND: Tones4 = [44, 45, 46, 47];
 const SHELL: Tones4 = [32, 33, 34, 35];
-const WATER: Tones4 = [12, 13, 14, 15];
 const KELP: Tones4 = [8, 9, 10, 11];
 const BONE: Tones4 = [2, 3, 3, 3];
-const WOOD: Tones4 = [4, 5, 6, 7];
 
 const GROUP = 'region-3' as const;
 

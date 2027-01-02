@@ -1,6 +1,7 @@
 import type { SpriteDef } from '../types';
 import { ball, sculpt, stroke, tube } from './creatureKit';
 import { Img, outlined, toSprite, type Tones4 } from './img';
+import { WOOD, WATER, STONE, FLAME } from './tones';
 
 /*
  * The three boats (POW-M8-05 part B): Skiff, Sloop and Cutter, seen from above and a little in
@@ -8,11 +9,6 @@ import { Img, outlined, toSprite, type Tones4 } from './img';
  * flipped) and two sails (up, down), and a wake of two phases. Hulls grow with the tier. Light
  * from the top left (tech/03 art bible).
  */
-
-const WOOD: Tones4 = [4, 5, 6, 7];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const WATER: Tones4 = [12, 13, 14, 15];
 const PALE = 3;
 
 interface Look {

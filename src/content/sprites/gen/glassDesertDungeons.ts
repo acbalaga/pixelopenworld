@@ -1,6 +1,7 @@
 import { disc, box, line as seg } from './draw';
 import type { SpriteDef } from '../types';
 import { Img, outlined, shadedEllipse, type Tones4, toSprite } from './img';
+import { WOOD, WATER, STONE, FLAME, VIOLET, METAL, ROSE, GOLD, BARK } from './tones';
 
 /*
  * The working parts of the Glass Desert's dungeons (POW-M9-07 part A): lenses, wax, brass signs and the
@@ -12,15 +13,6 @@ const GROUP = 'region-7' as const;
 const DARK = 0;
 const SOOT = 1;
 const PALE = 3;
-const WOOD: Tones4 = [4, 5, 6, 7];
-const WATER: Tones4 = [12, 13, 14, 15];
-const STONE: Tones4 = [16, 17, 18, 19];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const VIOLET: Tones4 = [24, 25, 26, 27];
-const METAL: Tones4 = [28, 29, 30, 31];
-const BARK: Tones4 = [32, 33, 34, 35];
-const ROSE: Tones4 = [40, 41, 42, 43];
-const GOLD: Tones4 = [44, 45, 46, 47];
 const SAND: Tones4 = [34, 35, 7, 39];
 const CLAY: Tones4 = [32, 33, 5, 37];
 const BONE: Tones4 = [SOOT, 2, 19, PALE];

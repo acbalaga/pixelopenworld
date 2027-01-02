@@ -1,6 +1,7 @@
 import { chest } from './parts';
 import type { FixtureDef } from '../world/fixtures';
 import { SM_YARD } from './yards';
+import { vigil } from './vigil';
 
 /**
  * Sunken Mire's secrets (POW-M9-03 part B, regions/05-sunken-mire section 13). The four return-visit
@@ -30,13 +31,6 @@ export const SM_PUZZLE_SITES: readonly { kind: string; x: number; y: number }[] 
     y: SM_YARD_AT.y + SM_YARD.gap.y,
   },
 ];
-
-const vigil = (
-  kind: string,
-  flag: string,
-  more: Omit<NonNullable<FixtureDef['secret']>, 'flag' | 'radius'> = {},
-  radius = 32,
-): FixtureDef => ({ kind, type: 'vigil', secret: { radius, flag, ...more } });
 
 export const SM_SECRET_FIXTURES: readonly FixtureDef[] = [
   chest('sm_air_pocket', { items: [{ item: 'item.amber', qty: 1 }], coin: 280 }),

@@ -1,10 +1,5 @@
 import type { FriendDef } from '../../../people/friendshipTypes';
-
-const passed = (skill: string, rank: 30 | 50 | 75 = 75) => ({
-  trial: `trial.${skill}.${rank}`,
-  is: 'passed' as const,
-});
-const skill = (id: string, atLeast: number) => ({ skill: `skill.${id}`, atLeast });
+import { skill, passed } from '../../../people/needs';
 
 /** Ursel, Eirik, Sunniva, Bram, Kasper, Ingrid, Oswin. Text only. */
 export const FRIENDS_A: readonly FriendDef[] = [
@@ -36,7 +31,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('survival')],
+        if: [passed('survival', 75)],
         line: 'Eirik says you kept your head out on the White. He said it twice. He does not say things twice.',
       },
       {
@@ -86,7 +81,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
     ],
     deeds: [
       {
-        if: [passed('athletics')],
+        if: [passed('athletics', 75)],
         line: 'Sunniva showed me your time. She had underlined it. I have never seen her underline.',
       },
       {
@@ -140,7 +135,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
         line: 'You went up the Guides Wall and you were not even breathing hard. I was watching. I was annoyed!',
       },
       {
-        if: [passed('survival')],
+        if: [passed('survival', 75)],
         line: 'Eirik passed you? For the White? He made me do it twice. TWICE.',
       },
     ],
@@ -191,7 +186,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
         line: 'I told a student to stand the way you stand. They fell over. It takes some doing, evidently.',
       },
       {
-        if: [passed('evasion')],
+        if: [passed('evasion', 75)],
         line: 'Kasper could not hit you? Kasper is unbearable about hitting people. This is a great day.',
       },
     ],
@@ -241,7 +236,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
         line: 'You leaned out of the way of a door this morning. I saw it. I nearly wept.',
       },
       {
-        if: [passed('blades')],
+        if: [passed('blades', 75)],
         line: 'So Bram has passed you. Did he do the sigh? He does the sigh when he is pleased.',
       },
     ],
@@ -292,7 +287,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
         line: 'You keep the point low now. I stopped worrying about you. I did not mention it, so I am mentioning it.',
       },
       {
-        if: [passed('unarmed')],
+        if: [passed('unarmed', 75)],
         line: 'Oswin says you listened. He has told me I do not, for six years.',
       },
     ],
@@ -342,7 +337,7 @@ export const FRIENDS_A: readonly FriendDef[] = [
         line: 'You closed the gate behind you without a sound. Your hands are learning on their own now.',
       },
       {
-        if: [passed('gale')],
+        if: [passed('gale', 75)],
         line: 'Yrsa says the wind does as you ask. I have asked it things for years. Mostly to stop.',
       },
     ],

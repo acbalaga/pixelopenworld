@@ -3,6 +3,7 @@ import { ball, frontLift, gait, sculpt, stroke, tube } from './creatureKit';
 import { Img, type Tones4 } from './img';
 import { regionSprite, type Maker } from './creatures';
 import { birdMaker, crabMaker, figureMaker, quadMaker } from './creatureShapes';
+import { LEAF, STONE, FLAME } from './tones';
 
 /**
  * The Unwritten's twelve creatures (POW-M11-03), in the `region-10` atlas with its tiles: the shared shapes
@@ -16,10 +17,7 @@ const BLACK: Tones4 = [0, 16, 28, 29];
 const RED: Tones4 = [32, 33, 5, 6];
 const SAND: Tones4 = [34, 35, 7, 39];
 const SEED: Tones4 = [33, 45, 46, 47];
-const STONE: Tones4 = [16, 17, 18, 19];
 const MUD: Tones4 = [33, 5, 6, 22];
-const FLAME: Tones4 = [20, 21, 22, 23];
-const LEAF: Tones4 = [8, 9, 10, 11];
 
 const GROUP = 'region-10' as const;
 

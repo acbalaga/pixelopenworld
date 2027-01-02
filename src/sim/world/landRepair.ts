@@ -19,15 +19,11 @@ import { blocks, overlapsSolid } from '../systems/collision';
 import { CHUNK_TILES } from './chunk';
 import { tileOf } from './deltas';
 import { blockOf, isRevealed, type Fog } from './fog';
+import { footTile } from './foot';
 
 const TILE = 16;
 /** How far to look for open ground, in tiles. The loaded window reaches 64. */
 const REACH = 60;
-
-const tileAt = (p: Vec): { tx: number; ty: number } => ({
-  tx: Math.floor(p.x / SUBPX / TILE),
-  ty: Math.floor((p.y / SUBPX - 1) / TILE),
-});
 
 /** Feet on the middle of a tile. */
 const feetOn = (tx: number, ty: number): Vec => ({ x: px(tx * TILE + 8), y: px(ty * TILE + 14) });
@@ -60,7 +56,7 @@ export function fitLand(state: SimState, reachable: Fog | undefined): number {
   const closed = new Set(cells?.map(([x, y]) => `${x},${y}`));
   /** Any tile under the feet is under something new. */
   const under = (p: Vec): boolean => {
-    const { ty } = tileAt(p);
+    const { ty } = footTile(p);
     const half = M.bodyW / 2;
     return [-half, half - 1].some((dx) =>
       filled.has(`${Math.floor((p.x / SUBPX + dx) / TILE)},${ty}`),
@@ -79,7 +75,7 @@ export function fitLand(state: SimState, reachable: Fog | undefined): number {
       h: px(M.bodyH),
     });
   const lost = (p: Vec, walks: boolean): boolean => {
-    const { tx, ty } = tileAt(p);
+    const { tx, ty } = footTile(p);
     const room = roomAt(tx, ty, region);
     const grew = under(p);
     if ((room && !room.outdoors && !grew) || !loaded(tx, ty)) return false;
@@ -89,7 +85,7 @@ export function fitLand(state: SimState, reachable: Fog | undefined): number {
   };
   /** The nearest open tile, ring by ring, or null if none is loaded. */
   const nearest = (p: Vec): Vec | null => {
-    const { tx, ty } = tileAt(p);
+    const { tx, ty } = footTile(p);
     let best: { at: Vec; d: number } | null = null;
     for (let r = 1; r <= REACH && (!best || r * r <= best.d); r++)
       for (let dy = -r; dy <= r; dy++)

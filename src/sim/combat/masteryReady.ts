@@ -16,7 +16,8 @@ import { len } from './geometry';
  */
 const TILE = 16;
 
-const near = (state: SimState, id: EntityId, at: Vec, r: number): boolean => {
+/** Within `r` px of a point. */
+export const near = (state: SimState, id: EntityId, at: Vec, r: number): boolean => {
   const c = centerPx(state, id);
   return !!c && len({ x: c.x - at.x, y: c.y - at.y }) <= r;
 };

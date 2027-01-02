@@ -1,6 +1,7 @@
 import type { AnimDef, SpriteDef } from '../../types';
 import { ball, sculpt } from '../creatureKit';
 import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from '../img';
+import { WOOD, LEAF, WATER, STONE, METAL, ROSE } from '../tones';
 
 /**
  * The working parts of a dungeon (POW-M8-12): gates, plates, blocks, levers, bells, vents, mirrors
@@ -10,15 +11,9 @@ import { Img, outlined, shadedEllipse, toSprite, type Tones4 } from '../img';
  */
 const GROUP = 'dungeon' as const;
 const FEET = [8, 15] as const;
-const STONE: Tones4 = [16, 17, 18, 19];
-const WOOD: Tones4 = [4, 5, 6, 7];
 const DEEP: Tones4 = [32, 33, 34, 35];
-const LEAF: Tones4 = [8, 9, 10, 11];
-const WATER: Tones4 = [12, 13, 14, 15];
 const FIRE: Tones4 = [20, 21, 22, 23];
-const METAL: Tones4 = [28, 29, 30, 31];
 const PALE: Tones4 = [36, 37, 38, 39];
-const ROSE: Tones4 = [40, 41, 42, 43];
 const OCHRE: Tones4 = [44, 45, 46, 47];
 const BONE: Tones4 = [1, 2, 19, 3];
 

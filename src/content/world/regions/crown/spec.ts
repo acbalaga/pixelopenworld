@@ -31,6 +31,7 @@ import { cityStamp, CITY_PLANS } from '../../stamps/crownCity';
 import { CROWN_CITY } from './city';
 import { CROWN_CLUSTERS } from './clusters';
 import { CHUNKS, DRIFT_RIM, ZONE_OF } from './zones';
+import { keeper } from '../placing';
 
 /*
  * The Crown (POW-M9-08, regions/08-the-crown). 12 x 12 chunks of land on one level round a hole in the
@@ -370,10 +371,7 @@ const DUNGEON_SECRETS: readonly { id: string; skill?: string }[] = [
 /** The mask cells a stamp or a road stands on, with a few tiles to spare. */
 function keptCells(): Set<number> {
   const out = new Set<number>();
-  const keep = (x0: number, y0: number, x1: number, y1: number): void => {
-    for (let y = Math.floor(y0 / 8); y <= Math.floor(y1 / 8); y++)
-      for (let x = Math.floor(x0 / 8); x <= Math.floor(x1 / 8); x++) out.add(y * 48 + x);
-  };
+  const keep = keeper(out);
   for (const o of Object.values(AT)) keep(o.x - 4, o.y - 4, o.x + 32, o.y + 28);
   for (const o of [...RUINS, ...SPIRE_RINGS]) keep(o.x - 4, o.y - 4, o.x + 20, o.y + 18);
   for (const o of CROWN_CITY) {

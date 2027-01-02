@@ -2,6 +2,7 @@ import { UNDERMILL_BUILT } from '../../../world/dungeons/undermill';
 import type { RequestObjective, ThreadDef } from '../../../requests/types';
 import type { AuthoredRequest } from './authored';
 import { LAMPLIGHTER, LAMPLIGHTER_STAGES } from './lamplighter';
+import { stages } from '../../../requests/parts';
 
 /** Reach the Undermill's wheel hall from the entry (no race: the time allowed is generous). */
 const WHEEL_HALL: RequestObjective = {
@@ -30,13 +31,6 @@ const deliver = (item: string, qty: number, to: string): RequestObjective => ({
   qty,
   to,
 });
-
-type Stage = Omit<AuthoredRequest, 'thread'>;
-const stages = (thread: string, list: Stage[]): AuthoredRequest[] =>
-  list.map((s, i) => ({
-    ...s,
-    thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
-  }));
 
 export const THREADS: readonly ThreadDef[] = [
   {

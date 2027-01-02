@@ -30,3 +30,11 @@ export function make(c: Entry): CreatureDef {
     sounds: { notice: `sfx.${voice}_notice`, die: `sfx.${voice}_die` },
   } as CreatureDef;
 }
+
+/** A ring of tiles round the boss's home, `r` tiles out. */
+export const ring = (r: number): [number, number][] => {
+  const out: [number, number][] = [];
+  for (let i = -r; i <= r; i++) out.push([i, -r], [i, r]);
+  for (let i = -r + 1; i <= r - 1; i++) out.push([-r, i], [r, i]);
+  return out;
+};

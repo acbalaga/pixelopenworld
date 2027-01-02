@@ -31,11 +31,7 @@ import { IV_MINIS } from '../../src/content/world/dungeons/ironvaleMinis';
 import { SM_MINIS } from '../../src/content/world/dungeons/sunkenMireMinis';
 import { ARMOR, BUILDS, type SimTier } from './builds';
 import { runScript, type Encounter } from './harness';
-
-const arg = (name: string): string | undefined => {
-  const i = process.argv.indexOf(name);
-  return i >= 0 ? process.argv[i + 1] : undefined;
-};
+import { arg } from '../args';
 const SEEDS = Number(arg('--seeds') ?? 10);
 const OUT = arg('--out') ?? 'reports/fight-sim-minis.md';
 

@@ -13,6 +13,7 @@ import { emit } from '../kernel/events';
 import { SUBPX } from '../kernel/fixed';
 import type { SimState } from '../state';
 import { nudge } from './movement';
+import { inBox as onDeck } from './box';
 
 const TILE = 16;
 
@@ -28,9 +29,6 @@ function deckRect(state: SimState, id: EntityId): [number, number, number, numbe
   const y0 = Math.floor((p.y / SUBPX - 1) / TILE) * TILE;
   return [x0, y0, x0 + t.w * TILE, y0 + t.h * TILE];
 }
-
-const onDeck = (r: [number, number, number, number], x: number, y: number): boolean =>
-  x >= r[0] && x < r[2] && y >= r[1] && y < r[3];
 
 /** True if any fixture of this kind is in the state asked for (open, or shut). */
 function anyIs(state: SimState, kind: string, open: boolean): boolean {

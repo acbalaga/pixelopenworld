@@ -4,6 +4,7 @@ import { NUMBER_NINE_BUILT } from '../../../world/dungeons/ironvale';
 import { MASTER_NICHE_FLAG } from '../../../world/dungeons/forgeOfAsh';
 import { TERMINUS_FLAG } from '../../../world/dungeons/switchyard';
 import { deliver, flag, KNOWN_ANVIL, reach } from './shared';
+import { stages } from '../../../requests/parts';
 
 /**
  * Ironvale's Threads (POW-M8-08 part C2, regions/04-ironvale section 10): longer jobs of about 45
@@ -20,13 +21,6 @@ import { deliver, flag, KNOWN_ANVIL, reach } from './shared';
  *
  * Voice: plain, a little gruff, no lore. No em dashes. Titles are at most 24 characters.
  */
-
-type Stage = Omit<AuthoredRequest, 'thread'>;
-const stages = (thread: string, list: Stage[]): AuthoredRequest[] =>
-  list.map((s, i) => ({
-    ...s,
-    thread: { id: thread, ...(i > 0 ? { after: list[i - 1]!.key } : {}) },
-  }));
 
 export const IV_THREADS: readonly ThreadDef[] = [
   {
