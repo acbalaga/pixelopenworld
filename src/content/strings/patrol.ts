@@ -53,8 +53,9 @@ export const PATROL_STRINGS = {
   /** The welcome-back panel's section. */
   welcome: {
     head: 'Patrol',
-    kills: 'In {zone}: {kills} creatures beaten.',
-    none: 'In {zone}: nothing beaten.',
+    /** One beaten, then more than one. */
+    kills: ['Patrol in {zone}: {n} creature beaten.', 'Patrol in {zone}: {n} creatures beaten.'],
+    none: 'Patrol in {zone}: nothing beaten.',
     goods: 'Goods: {list}.',
     coin: 'Coin: {n}.',
     bagFull: 'It stopped when your bag was full.',

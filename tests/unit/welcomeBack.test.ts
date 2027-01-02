@@ -40,8 +40,23 @@ describe('the welcome-back panel', () => {
     expect(lines[0]).toContain('2 h 5 min');
     expect(lines.join('\n')).toContain('Gwenna');
     expect(lines.join('\n')).toContain('12 made');
-    expect(lines.join('\n')).toContain('Out of pick copper.');
+    expect(lines.join('\n')).toContain('Out of Copper Pick.');
     expect(lines.join('\n')).toContain('2 crops are ripe.');
+  });
+
+  it('says one of a thing as one, and more as more', () => {
+    const words = (n: number): string =>
+      welcomeLines({
+        ...base,
+        ripe: n,
+        penGoods: n,
+        mail: n,
+        patrol: { zone: 'commons', kills: n, items: {}, coin: 0 } as never,
+      }).join(' ');
+    for (const one of ['1 crop is', '1 item is', '1 letter is', 'the Commons: 1 creature beaten'])
+      expect(words(1)).toContain(one);
+    for (const many of ['2 crops are', '2 items are', '2 letters are', '2 creatures beaten'])
+      expect(words(2)).toContain(many);
   });
 
   it('says so when no one was working, and uses no em dash', () => {

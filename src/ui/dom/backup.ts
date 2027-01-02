@@ -59,7 +59,7 @@ export function confirmImport(
   plan: ImportPlan,
   replacing: boolean,
 ): Promise<boolean> {
-  const box = el('div', 'pow-sheet pow-import');
+  const box = el('div', 'pow-panel pow-sheet pow-pause pow-import');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
   box.setAttribute('aria-label', S.importTitle);
@@ -182,7 +182,7 @@ export function showReminder(
   onExport: () => Promise<void>,
   onDismiss: () => void,
 ): void {
-  const box = el('div', 'pow-reminder');
+  const box = el('div', 'pow-panel pow-reminder');
   box.setAttribute('role', 'status');
   const text = el('p', undefined, S.reminder);
   const now = el('button', 'pow-button', S.reminderNow);

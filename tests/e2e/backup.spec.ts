@@ -104,6 +104,10 @@ test('export in one profile, import in a fresh profile with the network blocked:
   await expect(dialog).toContainText('Exporter_1');
   await expect(dialog).toContainText('Save sealed');
   await expect(dialog).toContainText('no save on this device');
+  // All of its frame is on the phone: it used to run off both sides (POW-M12-38).
+  const at = (await dialog.boundingBox())!;
+  expect(at.x).toBeGreaterThanOrEqual(0);
+  expect(at.x + at.width).toBeLessThanOrEqual(other.viewportSize()!.width);
   await dialog.getByRole('button', { name: 'Import' }).click();
 
   await inWorld(other);

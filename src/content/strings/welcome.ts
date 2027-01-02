@@ -10,9 +10,10 @@ export const WELCOME_STRINGS = {
   caravan: '{name}: caravan, {units} sold for {coin} coin.',
   caravanNone: '{name}: caravan, nothing sold.',
   noLoad: 'Nothing to take.',
-  ripe: '{n} crops are ripe.',
-  pens: '{n} goods are waiting in the pens.',
-  mail: '{n} letters are waiting.',
+  /** One of a thing, then more than one. */
+  ripe: ['{n} crop is ripe.', '{n} crops are ripe.'],
+  pens: ['{n} item is waiting in the pens.', '{n} items are waiting in the pens.'],
+  mail: ['{n} letter is waiting.', '{n} letters are waiting.'],
   collect: 'Collect all',
   hours: '{h} h {m} min',
   minutes: '{m} min',
